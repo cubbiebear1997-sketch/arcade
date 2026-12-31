@@ -148,7 +148,7 @@ body:not(.shelf-o) #pass{display:none}
   <div class="wrap">
     <div class="two">
       <div>
-        <span class="mono" style="color:var(--lamp)">Supporter pass &middot; Originals only <span class="passed">&middot; unlocked on this device</span></span>
+        <span class="mono" style="color:var(--lamp)">Supporter pass &middot; Originals only &middot; Through Substack <span class="passed">&middot; unlocked on this device</span></span>
         <h2>Every Original is free to play. The pass buys the extra innings.</h2>
         <ul>
           <li>Scenario packs for the Originals as each one ships, starting with the other six world's fairs.</li>
@@ -160,7 +160,7 @@ body:not(.shelf-o) #pass{display:none}
       </div>
       <div class="window">
         <h3>Already a supporter?</h3>
-        <p>Enter the code from your receipt. It unlocks packs in this browser.</p>
+        <p>Enter the code from the subscriber-only Arcade post on Substack. It unlocks packs in this browser.</p>
         <form id="pass-form" class="code-row">
           <input id="pass-code" name="pass-code" autocomplete="off" spellcheck="false" aria-label="Supporter code" placeholder="CODE">
           <button class="btn" type="submit">Unlock</button>
@@ -221,8 +221,7 @@ body.playing #player{display:flex} body.playing{overflow:hidden}
 /* ============ EDIT HERE ============ */
 const CONFIG = {
   substack: "https://adamniedbalski.substack.com/subscribe",
-  payUrl: "",            // payment link for the pass. Leave "" until it exists.
-  passPrice: "",         // e.g. "$15 once"
+  codePost: "",          // link to the subscriber-only Substack post that holds the code. Until set, the button goes to the subscribe page.
   passHash: "9a3ac44d3fe4edaa28a32810dc117511876f762c2b1c44faeb04dd1ba3d9f7b5"  // SHA-256 of the code, uppercase
 };
 const CATS = {college:"College", baseball:"Baseball", golf:"Golf", sports:"More sports", tycoon:"Tycoons", history:"History & Chicago", money:"Money school"};
@@ -278,8 +277,9 @@ $("n-beta").textContent = GAMES.filter(g => g.beta).length;
 
 $("sub").href = CONFIG.substack;
 $("sub-url").textContent = CONFIG.substack.replace(/^https?:\/\//,"");
-if (CONFIG.payUrl){ $("buy").href = CONFIG.payUrl; if (CONFIG.passPrice) $("buy").textContent = "Get the pass · " + CONFIG.passPrice; }
-else { $("buy").href = CONFIG.substack; $("buy").textContent = "Tell me when the pass opens"; $("buy-note").textContent = "The pass isn't on sale yet. The email list hears first."; }
+$("buy").href = CONFIG.codePost || CONFIG.substack;
+$("buy").textContent = "Get the code on Substack";
+$("buy-note").textContent = "The pass comes with a paid subscription to Adaptive Asset Analytics. The code is in a subscriber-only post.";
 
 /* supporter pass: an honor-system unlock kept in this browser */
 const KEY = "cubbiebear.pass";
@@ -292,10 +292,10 @@ async function sha(s){
 $("pass-form").addEventListener("submit", async e => {
   e.preventDefault();
   const m = $("pass-msg"), v = $("pass-code").value.trim().toUpperCase();
-  if (!v){ m.className = "no"; m.textContent = "Type the code from your receipt."; return; }
+  if (!v){ m.className = "no"; m.textContent = "Type the code from the Substack post."; return; }
   let ok = false; try { ok = (await sha(v)) === CONFIG.passHash; } catch(err){}
   if (ok){ try { localStorage.setItem(KEY,"1"); } catch(err){} document.body.classList.add("has-pass"); m.className = "ok"; m.textContent = "Unlocked. Thanks for backing the arcade."; $("pass-code").value = ""; }
-  else { m.className = "no"; m.textContent = "That code didn't match. Check the receipt email and try again."; }
+  else { m.className = "no"; m.textContent = "That code didn't match. Check the Substack post and try again."; }
 });
 
 /* player: each game runs in its own folder, shown here in a frame */
