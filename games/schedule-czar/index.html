@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schedule Czar</title>
+<meta name="claude:search" content="Schedule Czar is a college football scheduling strategy game. You are the athletic director of an independent school filling 12 Saturdays: buy guarantee games, sell home dates for paychecks, sign home-and-homes, and race four named rival ADs for a permanent bowl tie-in over six seasons. The screen is a white desk-pad calendar on a wood desk with colored contract cards, rubber stamps and a green-bar bowl race printout. Sports management sim, tycoon, card drafting.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Courier+Prime:wght@400;700&family=Libre+Franklin:wght@400;600;700&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a wood desk; left = white desk-pad calendar (12 Saturdays), right = in-tray of triplicate contract cards, below = green-bar bowl race printout. Single theme by choice. */
+:root{
+  color-scheme:light;
+  --desk:#3b2a1e; --desk2:#33241a; --paper:#fbfbf6; --ink:#1d1a16; --blue:#24509a; --red:#c2281f;
+  --hi:#ffe95c; --tape:#191919; --dim:#6d675d;
+  --buy:#f7e58a; --pay:#f6c6cf; --hh:#cfe8cf; --cls:#cfe0f5;
+  --disp:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --type:"Courier Prime","Courier New",monospace;
+  --body:"Libre Franklin",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mark:"Permanent Marker","Comic Sans MS",cursive;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--desk) repeating-linear-gradient(92deg,transparent 0 22px,rgba(0,0,0,.09) 22px 23px,transparent 23px 61px,rgba(255,255,255,.025) 61px 62px);color:var(--ink);font:14px/1.4 var(--body)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px var(--blue)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* HUD: label-maker tape */
+.hud{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:12px 16px 4px}
+.brand{font:800 30px/1 var(--disp);letter-spacing:.04em;color:#f6efe0;margin-right:6px;text-transform:uppercase}
+.brand small{display:block;font:600 12px/1.2 var(--body);letter-spacing:.02em;color:#d9cdb8;text-transform:none;margin-top:3px}
+.tape{background:var(--tape);color:#fff;font:600 15px/1 var(--disp);letter-spacing:.09em;text-transform:uppercase;padding:7px 10px 6px;border-radius:2px;box-shadow:0 1px 0 rgba(255,255,255,.15) inset,0 2px 3px rgba(0,0,0,.4);white-space:nowrap}
+.tape b{font-weight:800;color:var(--hi)}
+.tape.bad b{color:#ff8d7a}
+.act{margin-left:auto;display:flex;gap:10px;align-items:center}
+.dots{color:#f6efe0;font:600 12px var(--body);white-space:nowrap}
+.dots i{display:inline-block;width:11px;height:11px;border-radius:50%;border:2px solid #f6efe0;margin-left:4px;vertical-align:-1px}
+.dots i.on{background:var(--hi);border-color:var(--hi)}
+.go{background:var(--red);color:#fff;border:0;border-radius:4px;padding:10px 16px;font:800 18px/1 var(--disp);letter-spacing:.08em;text-transform:uppercase;box-shadow:0 3px 0 #7d1711}
+.go:active{transform:translateY(2px);box-shadow:0 1px 0 #7d1711}
+.go.alt{background:#f6efe0;color:var(--ink);box-shadow:0 3px 0 #a99f8b}
+.go[disabled]{opacity:.5;cursor:default}
+
+.desk{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-areas:"pad tray" "race tray";grid-template-rows:auto 1fr;gap:16px;padding:10px 16px 28px;align-items:start;max-width:1500px;margin:0 auto}
+
+/* The pad */
+.pad{grid-area:pad;background:var(--paper);border-radius:3px;box-shadow:0 10px 24px rgba(0,0,0,.5);position:relative}
+.pad::before,.pad::after{content:"";position:absolute;bottom:-5px;width:44px;height:44px;background:#5d1a1c;z-index:2}
+.pad::before{left:-5px;clip-path:polygon(0 0,0 100%,100% 100%)}
+.pad::after{right:-5px;clip-path:polygon(100% 0,0 100%,100% 100%)}
+.bind{background:#111;color:#fff;padding:9px 14px 8px;border-radius:3px 3px 0 0;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.bind h1{margin:0;font:800 26px/1 var(--disp);letter-spacing:.06em;text-transform:uppercase}
+.bind h1 em{font-style:normal;color:#ff6a5e}
+.bind span{font:700 12px var(--type);color:#cfcfcf}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:3px solid var(--blue)}
+.cell{position:relative;min-height:112px;border:0;border-right:1.5px solid var(--blue);border-bottom:1.5px solid var(--blue);background:transparent;text-align:left;padding:6px 8px 8px;display:flex;flex-direction:column;gap:2px;overflow:hidden;min-width:0}
+.cell:nth-child(4n){border-right:0}
+.cell[disabled]{cursor:default;color:inherit}
+.dn{font:800 30px/.9 var(--disp);color:var(--blue)}
+.dn small{font:600 13px var(--disp);letter-spacing:.1em;margin-left:4px}
+.key{position:absolute;right:6px;bottom:4px;font:700 11px var(--type);color:var(--dim);border:1px solid #b9b3a6;border-radius:3px;padding:0 4px;background:#fff}
+.tvw{position:absolute;right:0;top:0;background:var(--red);color:#fff;font:800 11px/1 var(--disp);letter-spacing:.1em;padding:4px 6px 3px}
+.open{font:700 12px var(--type);color:#b3aea2;margin-top:8px;letter-spacing:.1em}
+.cell.elig{background:var(--hi);animation:pulse 1s ease-in-out infinite alternate}
+.cell.elig .open{color:var(--ink)}
+@keyframes pulse{from{box-shadow:inset 0 0 0 0 var(--red)}to{box-shadow:inset 0 0 0 4px var(--red)}}
+.gm{font:700 13.5px/1.15 var(--type);margin-top:4px;overflow-wrap:anywhere}
+.gm i{font-style:normal;font-weight:400;color:var(--dim)}
+.gs{font:400 11.5px/1.2 var(--type);color:var(--dim)}
+.strip{position:absolute;left:0;top:0;bottom:0;width:5px}
+.t-buy .strip,.t-scr .strip{background:#d9b400}.t-pay .strip{background:#d9607a}.t-hh .strip,.t-ret .strip{background:#4f9b58}.t-classic .strip{background:#3f78c4}.t-riv .strip{background:var(--red)}
+.tvw.hc{background:var(--blue)}
+.res{font:400 20px/1 var(--mark);margin-top:auto;transform:rotate(-3deg);transform-origin:left}
+.res.w{color:var(--red)}.res.l{color:var(--blue)}
+.cell.now{background:#fff6c9}
+.stamp{display:inline-block;font:800 15px/1 var(--disp);letter-spacing:.12em;color:var(--red);border:2.5px solid var(--red);padding:3px 6px 2px;border-radius:3px;transform:rotate(-7deg);text-transform:uppercase;opacity:.9}
+.cell .stamp{position:absolute;right:6px;top:26px;font-size:12px;animation:thunk .25s ease-out}
+@keyframes thunk{from{transform:rotate(-7deg) scale(2.2);opacity:0}to{transform:rotate(-7deg) scale(1);opacity:.9}}
+.bo{font:700 11.5px var(--type);background:var(--red);color:#fff;padding:2px 5px;border-radius:2px;margin-top:auto;align-self:flex-start}
+.padfoot{padding:7px 12px 16px;font:400 12px var(--type);color:var(--dim);display:flex;gap:6px 16px;flex-wrap:wrap}
+.padfoot b{color:var(--ink)}
+
+/* Tray and contract cards */
+.tray{grid-area:tray;min-width:0}
+.tray h2,.race h2{margin:0 0 8px;font:800 20px/1 var(--disp);letter-spacing:.08em;text-transform:uppercase;color:#f6efe0;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tray h2 small,.race h2 small{font:400 12px var(--body);letter-spacing:0;text-transform:none;color:#d9cdb8}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{position:relative;border:0;text-align:left;padding:9px 10px 8px;border-radius:2px;box-shadow:0 3px 7px rgba(0,0,0,.45);font:400 12.5px/1.3 var(--type);display:flex;flex-direction:column;gap:3px;min-width:0;background:#fff;transition:transform .12s}
+.card::after{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 3px,transparent 3px 9px)}
+.card.buy{background:var(--buy)}.card.pay{background:var(--pay)}.card.hh{background:var(--hh)}.card.classic{background:var(--cls)}
+.card:hover{transform:translateY(-2px)}
+.card.sel{outline:4px solid #fff;transform:translateY(-3px) rotate(-.6deg)}
+.card.dead{opacity:.55}
+.ct{font:800 13px/1 var(--disp);letter-spacing:.12em;text-transform:uppercase;display:flex;justify-content:space-between;margin-top:4px}
+.ct kbd{font:700 11px var(--type);border:1px solid rgba(0,0,0,.5);border-radius:3px;padding:0 4px;background:rgba(255,255,255,.6)}
+.co{font:700 17px/1.1 var(--type)}
+.co i{font:400 12px var(--type);font-style:normal}
+.cd b{background:rgba(255,255,255,.65);padding:0 4px;border-radius:2px;white-space:nowrap}
+.cf{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:11.5px;border-top:1px dashed rgba(0,0,0,.4);padding-top:4px;margin-top:2px}
+.eye{color:#8c160f;font-weight:700}
+.card .stamp{position:absolute;right:8px;top:30%;font-size:17px;background:rgba(255,255,255,.5);animation:thunk .25s ease-out}
+.cbtn{margin-top:4px;background:var(--ink);color:#fff;border:0;border-radius:3px;padding:6px 8px;font:700 12px var(--type)}
+.note{background:#fffbe6;border-left:5px solid var(--red);padding:9px 11px;font:400 13px/1.4 var(--body);box-shadow:0 3px 7px rgba(0,0,0,.4);margin-bottom:10px}
+.sheet{background:var(--paper);padding:14px 16px 16px;box-shadow:0 6px 16px rgba(0,0,0,.5);font:400 13px/1.45 var(--type);border-radius:2px}
+.sheet h3{margin:0 0 6px;font:800 24px/1 var(--disp);letter-spacing:.05em;text-transform:uppercase}
+.sheet h4{margin:14px 0 4px;font:800 15px/1 var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
+.sheet p{margin:6px 0}
+.big{font:400 26px/1.1 var(--mark);color:var(--red);margin:8px 0}
+.big.l{color:var(--blue)}
+table{border-collapse:collapse;width:100%;font:400 12.5px var(--type);font-variant-numeric:tabular-nums}
+th,td{padding:3px 6px;text-align:right;border-bottom:1px solid #d8d3c6}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:700;color:var(--dim);font-size:11.5px}
+tr.me td{font-weight:700;background:#fff3b8}
+.opts{display:grid;gap:8px;margin-top:8px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--ink);border-radius:3px;padding:8px 10px;font:400 13px var(--type)}
+.opt b{font:800 16px var(--disp);letter-spacing:.06em;text-transform:uppercase;display:block}
+.opt[disabled]{opacity:.45;cursor:default}
+.opt kbd,.go kbd,.cbtn kbd{font:700 11px var(--type);border:1px solid currentColor;border-radius:3px;padding:0 4px;margin-right:6px;opacity:.8}
+.wire{margin-top:10px;background:#efece2;padding:8px 10px;font:400 12px/1.4 var(--type);box-shadow:0 3px 7px rgba(0,0,0,.4);max-height:170px;overflow:auto}
+.wire b{color:var(--red)}
+.wire div{padding:1px 0}
+.rivals{margin-top:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.rv{background:#e9e2d2;padding:6px 8px;font:400 11.5px/1.3 var(--type);border-radius:2px}
+.rv b{display:block;font:800 14px var(--disp);letter-spacing:.06em;text-transform:uppercase}
+
+/* Bowl race: green-bar printout */
+.race{grid-area:race;min-width:0}
+.bar-paper{background:repeating-linear-gradient(180deg,#f7faf3 0 26px,#dcedd6 26px 52px);padding:12px 14px 12px;box-shadow:0 6px 16px rgba(0,0,0,.5);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 22px;border-left:14px solid #f7faf3;border-right:14px solid #f7faf3;border-image:repeating-linear-gradient(180deg,#f7faf3 0 8px,#bdb8aa 8px 14px,#f7faf3 14px 22px) 14;font:400 12px var(--type)}
+.bowl h5{margin:0;font:800 18px/1 var(--disp);letter-spacing:.06em;text-transform:uppercase;display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+.bowl h5 span{font:700 11.5px var(--type);color:var(--dim);letter-spacing:0;text-transform:none}
+.bowl p{margin:2px 0 5px;font-size:11.5px;color:#3d463a;min-height:2.6em}
+.rb{display:grid;grid-template-columns:44px 1fr 92px;gap:6px;align-items:center;height:15px}
+.rb .tr{height:8px;background:rgba(0,0,0,.1);position:relative}
+.rb .tr i{position:absolute;left:0;top:0;bottom:0;background:#5f6c78}
+.rb .tr i.gh{background:repeating-linear-gradient(135deg,var(--red) 0 3px,#f3b1ab 3px 6px)}
+.rb.me{font-weight:700}.rb.me .tr i{background:var(--red)}
+.rb span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.bowl .stamp{font-size:12px;margin-top:4px}
+.bowl .stamp.mine{color:#136b2c;border-color:#136b2c}
+
+/* Start + end */
+.start{padding:16px 18px 22px;font:400 14px/1.5 var(--type)}
+.start p{margin:0 0 8px;max-width:64ch}
+.start .goal{font:400 21px/1.25 var(--mark);color:var(--red);margin:10px 0 12px;max-width:40ch}
+.jobs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+.job{background:var(--buy);border:0;text-align:left;padding:10px;box-shadow:0 3px 7px rgba(0,0,0,.3);font:400 12.5px/1.35 var(--type)}
+.job:nth-child(2){background:var(--hh)}.job:nth-child(3){background:var(--cls)}.job:nth-child(4){background:var(--pay)}
+.job b{display:block;font:800 22px/1 var(--disp);letter-spacing:.04em;text-transform:uppercase}
+.job em{font:800 12px var(--disp);letter-spacing:.12em;text-transform:uppercase;font-style:normal}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 4px}
+.how div{border-top:3px solid var(--blue);padding-top:6px;font-size:12.5px}
+.how b{font:800 15px var(--disp);letter-spacing:.08em;text-transform:uppercase;display:block}
+.grade{font:800 120px/.85 var(--disp);color:var(--red);float:right;margin:0 0 6px 14px;border:6px solid var(--red);padding:10px 16px 2px;transform:rotate(5deg);border-radius:6px}
+.conf{position:fixed;top:-20px;width:9px;height:15px;animation:fall 3.2s linear forwards;z-index:9;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(700deg)}}
+.fine{color:#cbbfa9;font:400 11.5px var(--body);padding:0 16px 20px;max-width:1500px;margin:0 auto}
+.adslot{display:none}
+
+/* Phone layout (class set by script) */
+.phone .desk{grid-template-columns:minmax(0,1fr);grid-template-areas:"pad" "tray" "race";gap:14px;padding:8px 10px 90px}
+.phone .hud{padding:10px 10px 2px;gap:6px}
+.phone .brand{font-size:24px;width:100%}
+.phone .tape{font-size:13px;padding:6px 7px 5px}
+.phone .act{position:fixed;left:0;right:0;bottom:0;z-index:8;background:#1c140e;padding:9px 10px;margin:0;justify-content:space-between;box-shadow:0 -4px 12px rgba(0,0,0,.5)}
+.phone .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.phone .cell{min-height:92px;padding:5px 5px 6px}
+.phone .cell:nth-child(4n){border-right:1.5px solid var(--blue)}
+.phone .cell:nth-child(3n){border-right:0}
+.phone .dn{font-size:23px}
+.phone .gm{font-size:12px}.phone .gs{font-size:10.5px}
+.phone .key,.phone .tvw span{display:none}
+.phone .tvw{font-size:10px;padding:3px 4px 2px}
+.phone .desk{grid-template-rows:none}
+.phone .cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding:4px 2px 12px}
+.phone .card{flex:0 0 76%;max-width:300px;scroll-snap-align:center}
+.phone .bar-paper,.phone .jobs,.phone .how{grid-template-columns:minmax(0,1fr)}
+.phone .jobs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.phone .grade{font-size:84px}
+.phone kbd{display:none}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="hud"><div class="brand">Schedule Czar<small>Twelve Saturdays. No conference. One bowl tie-in to win.</small></div></header>
+  <main class="desk"><section class="pad"><div class="bind"><h1>Loading the desk&hellip;</h1></div></section></main>
+</div>
+<div class="adslot" id="adslot" aria-hidden="true"></div>
+<p class="fine">Schools and bowls are real names; athletic directors, offers, ratings, money and results are simulated. Progress saves in this browser.</p>
+
+<script id="engine">
+/* ================= ENGINE (no DOM) ================= */
+const E=(()=>{
+const CONFIG={seasons:6,rounds:5,signs:3,startYear:1990,market:8,ads:false,pack:'base'};
+const SCHOOLS=[
+ {id:'sc',name:'South Carolina',ab:'SC',rating:74,cap:72,interest:.62,diff:'Comfortable',pack:'base',blurb:'Big stadium, loyal crowd. The gate pays the bills.',riv:['Clemson',87],par:78},
+ {id:'vt',name:'Virginia Tech',ab:'VT',rating:70,cap:51,interest:.58,diff:'Standard',pack:'base',blurb:'Decent team, tight budget. Every date matters.',riv:['Virginia',80],par:60},
+ {id:'lou',name:'Louisville',ab:'LOU',rating:68,cap:35,interest:.55,diff:'Hard',pack:'base',blurb:'Small house. You will need road paychecks.',riv:['Memphis State',62],par:55},
+ {id:'ecu',name:'East Carolina',ab:'ECU',rating:64,cap:35,interest:.60,diff:'Brutal',pack:'base',blurb:'Outgunned everywhere. Schedule your way up.',riv:['NC State',74],par:38}];
+const RIVALS=[
+ {id:'wvu',name:'West Virginia',ab:'WVU',ad:'Hal Brannigan',rating:78,cap:63,interest:.62,style:'tv',tag:'TV hound. Grabs classics and marquee series.'},
+ {id:'pitt',name:'Pittsburgh',ab:'PITT',ad:'Dot Kessler',rating:79,cap:56,interest:.50,style:'pay',tag:'Paycheck collector. Sells dates to anyone.'},
+ {id:'syr',name:'Syracuse',ab:'SYR',ad:'Ray Oakes',rating:78,cap:50,interest:.60,style:'cup',tag:'Cupcake baker. Buys wins by the dozen.'},
+ {id:'usm',name:'Southern Miss',ab:'USM',ad:'Buddy Thibodeaux',rating:75,cap:33,interest:.58,style:'road',tag:'Road warrior. Plays anyone, anywhere.'}];
+const BOWLS=[
+ {id:'ind',name:'Independence Bowl',city:'Shreveport',pay:300,th:105,opp:72,want:'Wants winners: 4 pts a win, +6 for being eligible.'},
+ {id:'lib',name:'Liberty Bowl',city:'Memphis',pay:500,th:150,opp:76,want:'Wants crowds: 2 pts a win, up to 45 for full home gates.'},
+ {id:'gat',name:'Gator Bowl',city:'Jacksonville',pay:900,th:165,opp:82,want:'Wants television: 2.5 pts a win, 7 per TV game.'},
+ {id:'fie',name:'Fiesta Bowl',city:'Tempe',pay:2000,th:175,opp:88,want:'Wants scalps: 2 pts a win, 10 per win over an 80+ team, plus schedule strength.'}];
+const MARQ=[['Notre Dame',93],['Miami (FL)',95],['Florida State',94],['Penn State',88],['Michigan',90],['Nebraska',90],['Oklahoma',87],['Tennessee',89],['Auburn',88],['Alabama',86],['Florida',88],['Clemson',87],['Ohio State',85],['USC',86],['Colorado',92],['Washington',90],['Texas',86],['Georgia Tech',88],['BYU',84],['Houston',84]];
+const PEER=[['Georgia',78],['Kentucky',68],['NC State',74],['North Carolina',72],['Maryland',70],['Virginia',80],['Rutgers',62],['Temple',64],['Army',63],['Duke',62],['Indiana',72],['Minnesota',66],['Kansas',62],['Missouri',60],['Arkansas',72],['Baylor',72],['Texas Tech',68],['Mississippi State',66],['Ole Miss',74],['LSU',72],['Memphis State',62],['Boston College',66],['Oregon',76],['Arizona State',70],['Air Force',70],['Fresno State',74],['Wyoming',68],['Louisiana Tech',62],['Toledo',60],['Michigan State',80],['Illinois',81],['Iowa',82],['Texas A&M',82],['Arizona',78],['UCLA',76],['Stanford',72],['Wake Forest',60],['Purdue',60]];
+const CUP=[['Akron',50],['Northern Illinois',56],['Western Michigan',54],['Bowling Green',52],['Kent State',38],['Ohio',36],['Eastern Michigan',48],['Ball State',55],['SW Louisiana',54],['Tulsa',57],['New Mexico State',30],['UTEP',46],['Cal State Fullerton',35],['Long Beach State',48],['Tulane',56],['Cincinnati',50],['Navy',52],['Vanderbilt',54],['Northwestern',46],['Wisconsin',52],['Iowa State',56],['Marshall',50],['The Citadel',44],['Furman',48],['William & Mary',46],['Richmond',38],['James Madison',44],['VMI',32],['Western Carolina',38],['Delaware',46],['Youngstown State',50],['East Tennessee State',36]];
+const SCR=['Morehead State','Austin Peay','Tennessee Tech','Liberty','Samford','Towson State','Bucknell','Lehigh','Wofford','Davidson'];
+const STYLE={tv:{classic:10,mhh:8,hh:5,pay:4,buy:4},pay:{pay:9,classic:7,buy:4,hh:3,mhh:5},cup:{buy:9,hh:5,classic:3,pay:1,mhh:2},road:{mhh:9,classic:8,pay:7,hh:7,buy:2}};
+const FILL={tv:[.35,.75],pay:[.3,.6],cup:[.65,.9],road:[.2,.65]};
+let S=null;
+const rnd=()=>{S.rs=(S.rs+0x6D2B79F5)|0;let t=S.rs;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
+const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+const pick=a=>a[Math.floor(rnd()*a.length)];
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const r5=x=>Math.round(x/5)*5;
+const ids=()=>['me',...RIVALS.map(r=>r.id)];
+const team=id=>id==='me'?S.me:S.rivals.find(r=>r.id===id);
+const year=()=>CONFIG.startYear+S.y;
+function dates(y){const d=new Date(y,7,30);while(d.getDay()!==6)d.setDate(d.getDate()+1);const o=[];for(let i=0;i<12;i++){o.push({m:['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][d.getMonth()],d:d.getDate()});d.setDate(d.getDate()+7)}return o}
+const winProb=(R,g)=>1/(1+Math.pow(10,-(R-g.r+(g.site==='H'?3:g.site==='A'?-3:0))/18));
+const draw=r=>r>=84?.30:r>=70?.12:r>=58?0:-.18;
+const expFill=(t,g,mom)=>clamp(t.interest+draw(g.r)+(g.type==='scr'?-.08:0)+clamp(.02*(mom||0),-.1,.1),.25,1);
+const overhead=t=>r5((t.cap*t.interest*12*5+300)*Math.pow(1.06,S?S.y:0));
+const isTV=(g,d)=>!!g.tvc||(g.r>=80&&S.tv.includes(d));
+
+function newGame(sid,seed){
+  const sc=SCHOOLS.find(s=>s.id===sid);
+  S={v:2,rs:seed|0,me:{id:'me',sid,name:sc.name,ab:sc.ab,rating:sc.rating,cap:sc.cap,interest:sc.interest,riv:sc.riv,par:sc.par},cash:500,y:0,phase:'sched',round:1,signs:CONFIG.signs,cal:Array(12).fill(null),market:[],carry:[],tv:[],
+     rivals:RIVALS.map(r=>({...r,cal:Array(12).fill(null),w:0,l:0})),race:{},holders:{},hist:[],wire:[],week:0,cid:1,post:null,rec:{w:0,l:0},end:null,lastW:6};
+  BOWLS.forEach(b=>{S.race[b.id]={};ids().forEach(i=>S.race[b.id][i]=0)});
+  S.tro={};ids().forEach(i=>S.tro[i]=0);
+  startYear();S.st0=stature('me');return S;
+}
+function startYear(){
+  S.cal=Array(12).fill(null);
+  S.carry.forEach(c=>{let d=c.d;for(let k=0;k<12&&S.cal[d];k++)d=(d+1)%12;S.cal[d]={opp:c.opp,r:c.r,site:c.site,money:0,type:'ret'}});
+  S.carry=[];{const fr=[8,9,10,11].filter(d=>!S.cal[d]),d=fr.length?fr[Math.floor(rnd()*fr.length)]:S.cal.findIndex(g=>!g);if(d>=0)S.cal[d]={opp:S.me.riv[0],r:S.me.riv[1],site:S.y%2?'A':'H',money:0,type:'riv'}}
+  const p=[...Array(11)].map((_,i)=>i+1);S.tv=[];while(S.tv.length<3)S.tv.push(p.splice(Math.floor(rnd()*p.length),1)[0]);S.tv.sort((a,b)=>a-b);{const hp=[2,3,4,5,6,7].filter(d=>!S.tv.includes(d));S.hc=hp[Math.floor(rnd()*hp.length)]}
+  S.rivals.forEach(r=>{r.cal=Array(12).fill(null);r.w=0;r.l=0});
+  S.market=[];S.round=1;S.signs=CONFIG.signs;S.phase='sched';S.week=0;S.rec={w:0,l:0};S.post=null;S.wire=[];
+  deal();
+}
+function used(){const u=new Set(S.market.map(c=>c.opp));S.cal.forEach(g=>g&&u.add(g.opp));S.carry.forEach(g=>u.add(g.opp));return u}
+function opp(pool,f){const u=used();let c=pool.filter(o=>!u.has(o[0])&&(!f||f(o)));if(!c.length)c=pool;return pick(c)}
+function genCard(force){
+  const x=rnd();const t=force||(x<.30?'buy':x<.55?'pay':x<.85?'hh':x<.92?'classic':'mhh');
+  const n=ri(2,4),p=[...Array(12)].map((_,i)=>i),ds=[];while(ds.length<n)ds.push(p.splice(Math.floor(rnd()*p.length),1)[0]);ds.sort((a,b)=>a-b);
+  const c={id:S.cid++,type:t,dates:ds,ttl:ri(1,3),cnt:false,j:[rnd(),rnd(),rnd(),rnd()],tv:false,money:0,ret:null,eye:[]};let o;
+  if(t==='buy'){o=opp(CUP);c.site='H';c.money=-r5(100+(o[1]-30)*5)}
+  else if(t==='pay'){o=rnd()<.75?opp(MARQ):opp(PEER,q=>q[1]>=72);c.site='A';c.money=r5(150+(o[1]-70)*12)}
+  else if(t==='hh'){o=opp(PEER);c.site=rnd()<.5?'H':'A';c.ret=c.site==='H'?'A':'H'}
+  else if(t==='mhh'){o=opp(MARQ);c.type='hh';c.site='A';c.ret='H'}
+  else{o=opp(MARQ);c.site='N';c.money=r5(ri(450,650));c.tv=true}
+  c.opp=o[0];c.r=o[1];return c;
+}
+function deal(){while(S.market.length<CONFIG.market){const buys=S.market.filter(c=>c.type==='buy').length;S.market.push(genCard(buys<2?'buy':null))}eyes()}
+function kind(c){return c.type==='hh'?(c.r>=84?'mhh':'hh'):c.type}
+function score(rv,i,c){let s=STYLE[rv.style][kind(c)]+c.j[i]*3;const tough=rv.cal.filter(g=>g&&g.r>rv.rating-4).length;if(tough>=3){if(c.type==='buy')s+=5;else if(c.r>rv.rating)s-=4}return s}
+function plan(){const taken=new Set(),out=[];S.rivals.forEach((rv,i)=>{let best=null,bs=-9;S.market.forEach(c=>{if(taken.has(c.id)||c.by)return;if(!c.dates.some(d=>!rv.cal[d]))return;const s=score(rv,i,c);if(s>bs){bs=s;best=c}});if(best){taken.add(best.id);out.push([rv,best])}});return out}
+function eyes(){S.market.forEach(c=>c.eye=[]);plan().forEach(([rv,c])=>c.eye.push(rv.id))}
+function counter(id){
+  const c=S.market.find(x=>x.id===id);if(!c||c.cnt||S.phase!=='sched')return null;c.cnt=true;
+  const walk=c.type==='hh'&&c.r>=84?.6:.35;
+  if(rnd()<walk){S.market=S.market.filter(x=>x!==c);S.wire.unshift(`<b>${c.opp} walked.</b> They did not like your counter.`);eyes();return false}
+  if(c.type==='buy')c.money=-r5(-c.money*.75);else if(c.type==='pay'||c.type==='classic')c.money=r5(c.money*1.25);
+  else if(c.site==='A'){c.site='H';c.ret='A'}else c.ret=null;
+  S.wire.unshift(`${c.opp} took your counter.`);eyes();return true;
+}
+function counterLabel(c){return c.type==='buy'?'Counter: pay 25% less':c.type==='hh'?(c.site==='A'?'Counter: we host first':'Counter: no return trip'):'Counter: ask 25% more'}
+function sign(id,d){
+  const c=S.market.find(x=>x.id===id);if(!c||S.phase!=='sched'||S.signs<1||S.cal[d]||!c.dates.includes(d)||c.by)return false;
+  S.cal[d]={opp:c.opp,r:c.r,site:c.site,money:c.money,type:c.type,tvc:c.tv};
+  if(c.ret)S.carry.push({opp:c.opp,r:c.r,site:c.ret,d});
+  S.market=S.market.filter(x=>x!==c);S.signs--;eyes();return true;
+}
+function buyout(d){const g=S.cal[d];if(!g||S.phase!=='sched'||g.type==='riv')return false;S.cash-=150;S.cal[d]=null;S.carry=S.carry.filter(c=>c.opp!==g.opp);return true}
+function endRound(){
+  const picks=plan();picks.forEach(([rv,c])=>{const d=c.dates.find(x=>!rv.cal[x]);rv.cal[d]={opp:c.opp,r:c.r,site:c.site,type:c.type,tv:c.tv||(c.r>=80&&rnd()<(rv.style==='tv'?.9:.5))};c.by=rv.id;
+    S.wire.unshift(`<b>${rv.ad}</b> (${rv.name}) signed ${c.site==='H'?'a home game with':c.site==='A'?'a trip to':'a classic against'} ${c.opp}.`)});
+  return picks.length;
+}
+function advance(){
+  S.market=S.market.filter(c=>!c.by);S.market.forEach(c=>c.ttl--);S.market=S.market.filter(c=>c.ttl>0);
+  S.round++;if(S.round>CONFIG.rounds){startSeason();return}
+  S.signs=CONFIG.signs;deal();
+}
+function fillRival(rv){const f=FILL[rv.style];for(let d=0;d<12;d++){if(rv.cal[d])continue;const x=rnd();let o,site,tv=false;
+  if(x<f[0]){o=pick(CUP);site='H'}else if(x<f[1]){o=pick(PEER);site=rnd()<.5?'H':'A'}else{o=pick(MARQ);site='A';tv=rnd()<(rv.style==='tv'?.6:.3)}
+  rv.cal[d]={opp:o[0],r:o[1],site,type:'fill',tv}}}
+function startSeason(){
+  for(let d=0;d<12;d++)if(!S.cal[d])S.cal[d]={opp:pick(SCR.filter(n=>!S.cal.some(g=>g&&g.opp===n))),r:ri(30,40),site:'H',money:-220,type:'scr'};
+  S.rivals.forEach(fillRival);S.cash-=overhead(S.me);S.market=[];S.phase='season';S.week=0;S.rec={w:0,l:0};
+  S.wire=[`Football budget of $${overhead(S.me)}K paid. Twelve Saturdays to earn it back.`];
+}
+function myFill(g,d,mom){if(g.type==='riv')return 1;let f=expFill(S.me,g,mom)+(d===S.hc?.15:0);if(g.r<60){let n=0;for(let i=0;i<d;i++){const q=S.cal[i];if(q&&q.site==='H'&&q.r<60)n++}if(n>=3)f-=.12}return clamp(f,.2,1)}
+const fix=x=>x===1?0:(x===2||x===4||x===5)?3:x;
+function simGame(t,g,mom){
+  const w=rnd()<winProb(t.rating,g);const hi=ri(17,38),m=Math.max(1,Math.round(Math.abs(t.rating-g.r)/3)+ri(1,13)),lo=fix(Math.max(0,hi-m));
+  return {w,us:w?hi:lo,th:w?lo:hi,fill:g.site==='H'?expFill(t,g,mom):0};
+}
+function playWeek(){
+  if(S.phase!=='season')return null;const d=S.week,g=S.cal[d];const res=simGame(S.me,g,S.rec.w-S.rec.l);
+  if(g.site==='H')res.fill=myFill(g,d,S.rec.w-S.rec.l);res.tv=isTV(g,d);res.delta=g.site==='H'?Math.round(S.me.cap*res.fill*12)+g.money+(res.tv?350:0):g.money-40;
+  g.res=res;S.cash+=res.delta;res.w?S.rec.w++:S.rec.l++;if(res.w&&g.type==='riv')S.me.interest=Math.min(.8,S.me.interest+.02);if(res.w&&d===S.hc&&g.site==='H')S.me.interest=Math.min(.8,S.me.interest+.01);
+  S.rivals.forEach(rv=>{const q=rv.cal[d];q.res=simGame(rv,q,rv.w-rv.l);q.res.w?rv.w++:rv.l++});
+  S.week++;if(S.week>=12){S.phase='post';S.post=postseason()}
+  return g;
+}
+function resume(cal,meFlag){
+  const R={W:0,L:0,TV:0,QW:0,CW:0,SOS:0,fill:0,home:0};
+  cal.forEach(g=>{g.res.w?R.W++:R.L++;if(meFlag?g.res.tv:g.tv)R.TV++;if(g.res.w&&g.r>=80)R.QW++;if(g.res.w&&g.r<60)R.CW++;R.SOS+=g.r/12;if(g.site==='H'){R.home++;R.fill+=g.res.fill}});
+  R.fill=R.home?R.fill/R.home:.4;R.SW=R.W-Math.max(0,R.CW-3);return R;
+}
+function bowlPts(r){const w=r.SW==null?r.W:r.SW,p={ind:4*w+(r.W>=6?6:0),lib:2*w+45*r.fill,gat:2.5*w+7*r.TV,fie:2*w+10*r.QW+Math.max(0,r.SOS-60)};for(const k in p)p[k]=Math.round(p[k]*(r.W<6?.4:1));return p}
+const ATL={id:'cop',name:'Copper Bowl',city:'Tucson',pay:250,opp:70};
+const bowlOf=id=>id==='cop'?ATL:BOWLS.find(b=>b.id===id);
+function projPts(){let W=S.rec.w,CW=0,TV=0,QW=0,sos=0,n=0,fill=0,home=0;S.cal.forEach((g,d)=>{if(!g)return;n++;sos+=g.r;const p=g.res?(g.res.w?1:0):winProb(S.me.rating,g);if(!g.res)W+=p;if(isTV(g,d))TV++;if(g.r>=80)QW+=p;if(g.r<60)CW+=p;if(g.site==='H'){home++;fill+=g.res?g.res.fill:myFill(g,d,0)}});return n?bowlPts({W,SW:W-Math.max(0,CW-3),TV,QW,SOS:sos/n,fill:home?fill/home:.4}):null}
+function holderOf(tid){return BOWLS.find(b=>S.holders[b.id]===tid)}
+function postseason(){
+  const P={rows:[],berths:[],signed:[],mine:null};const res={},pts={};
+  ids().forEach(i=>{res[i]=resume(i==='me'?S.cal:team(i).cal,i==='me');pts[i]=bowlPts(res[i])});
+  const placed=new Set();
+  [...BOWLS].reverse().forEach(b=>{
+    let t=S.holders[b.id];
+    if(t){if(res[t].W<6)t=null}
+    else{let bs=0;ids().forEach(i=>{if(placed.has(i)||holderOf(i)||res[i].W<6)return;if(pts[i][b.id]>bs){bs=pts[i][b.id];t=i}})}
+    if(!t)return;placed.add(t);
+    const pool=[...MARQ,...PEER].filter(o=>Math.abs(o[1]-b.opp)<=6),o=pick(pool),g={opp:o[0],r:o[1],site:'N'};const r=simGame(team(t),g,0);
+    const be={bowl:b.id,team:t,opp:o[0],r:o[1],w:r.w,us:r.us,th:r.th,tie:S.holders[b.id]===t};P.berths.push(be);
+    if(r.w){pts[t][b.id]+=8;S.tro[t]+=3}if(t==='me'){S.cash+=b.pay;P.mine=be}
+  });
+  if(!P.mine&&res.me.W>=6){const o=pick(PEER.filter(q=>Math.abs(q[1]-ATL.opp)<=6)),r=simGame(S.me,{opp:o[0],r:o[1],site:'N'},0);P.mine={bowl:'cop',team:'me',opp:o[0],r:o[1],w:r.w,us:r.us,th:r.th,tie:false};S.cash+=ATL.pay;if(r.w)S.tro.me+=2}
+  ids().forEach(i=>{if(res[i].W>=9)S.tro[i]+=1});
+  BOWLS.forEach(b=>ids().forEach(i=>S.race[b.id][i]+=pts[i][b.id]));
+  [...BOWLS].reverse().forEach((b,ri_)=>{
+    if(S.holders[b.id])return;const tier=BOWLS.indexOf(b);let t=null,bs=0;
+    ids().forEach(i=>{const h=holderOf(i);if(h&&BOWLS.indexOf(h)>=tier)return;const v=S.race[b.id][i];if(v>=b.th&&v>bs){bs=v;t=i}});
+    if(!t)return;const old=holderOf(t);if(old)delete S.holders[old.id];S.holders[b.id]=t;P.signed.push({bowl:b.id,team:t,from:old?old.id:null});
+  });
+  ids().forEach(i=>P.rows.push({id:i,W:res[i].W,L:res[i].L,TV:res[i].TV,QW:res[i].QW,pts:pts[i]}));
+  P.res=res.me;return P;
+}
+const investCost=k=>k===1?400+200*(S.inv||0):k===2?200:0;
+function invest(k){
+  if(S.phase!=='post')return false;const cost=investCost(k);if(cost&&S.cash<cost)return false;
+  S.cash-=cost;if(k===1){S.me.rating+=2;S.inv=(S.inv||0)+1}if(k===2)S.me.interest=Math.min(.8,S.me.interest+.04);
+  const R=S.post.res;if(R.W>=9)S.me.rating++;if(R.W<=4)S.me.rating--;if(R.home<6)S.me.interest=Math.max(.3,S.me.interest-.05);
+  S.rivals.forEach(r=>r.rating=clamp(r.rating+ri(-1,1),66,84));
+  const mb=S.post.mine;S.hist.push({year:year(),W:R.W,L:R.L,cash:S.cash,bowl:mb?mb.bowl:null,bw:mb?mb.w:null,home:R.home});S.lastW=R.W;
+  const mine=holderOf('me');const full=BOWLS.every(b=>S.holders[b.id]);
+  if(S.cash<-750){S.phase='end';S.end='fired';return true}
+  S.y++;if(S.y>=CONFIG.seasons){S.phase='end';S.end='done';return true}
+  startYear();return true;
+}
+const TIE={ind:10,lib:16,gat:24,fie:36};
+function stature(id){const t=team(id),h=holderOf(id);return Math.round((t.rating-60)*1.5+t.interest*40+(h?TIE[h.id]:0)+(S.tro[id]||0)+(id==='me'?clamp(S.cash/100,-10,15):5))}
+function grade(){if(S.end==='fired')return'F';const GR=gr(),g=stature('me')-S.st0,top=ids().every(i=>stature('me')>=stature(i));return(g>=GR[0]?'A':g>=GR[1]?'B':g>=GR[2]?'C':g>=GR[3]?'D':'F')+(top&&g>=GR[3]?'+':'')}
+const gr=()=>[1,.78,.55,.3].map(x=>Math.round(S.me.par*x));
+function projection(){let w=0,net=0,home=0,open=0;S.cal.forEach((g,d)=>{if(!g){open++;return}if(g.site==='H')home++;if(g.res)return;const p=winProb(S.me.rating,g);w+=p;
+  net+=g.site==='H'?Math.round(S.me.cap*myFill(g,d,0)*12)+g.money+(isTV(g,d)?350:0):g.money-40});
+  return{w:w+S.rec.w,cash:S.cash+net-(S.phase==='sched'?overhead(S.me):0),home,open}}
+return{CONFIG,SCHOOLS,RIVALS,BOWLS,get S(){return S},load(s){S=s},newGame,counter,counterLabel,sign,buyout,endRound,advance,playWeek,invest,investCost,grade,projection,projPts,bowlOf,stature,TIE,gr,dates,winProb,expFill,overhead,isTV,holderOf,team,ids,year};
+})();
+if(typeof module!=='undefined')module.exports=E;
+</script>
+
+<script id="ui">
+/* ================= UI ================= */
+const FORCE_PHONE=false;
+(function(){
+const $app=document.getElementById('app');const KEY='sczar-v2';const L='ABCDEFGHIJKL';
+const ui={sel:null,bo:null,busy:false,last:null,postStep:0,auto:false,conf:false};
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const fm=k=>{const a=Math.abs(k),s=k<0?'\u2212':'';return a>=1000?s+'$'+(a/1000).toFixed(2).replace(/0$/,'')+'M':s+'$'+a+'K'};
+const pct=p=>Math.round(p*100)+'%';
+const ab=id=>id==='me'?'YOU':E.team(id).ab;
+const nm=id=>id==='me'?E.S.me.name:E.team(id).name;
+function phoneMode(){document.documentElement.classList.toggle('phone',FORCE_PHONE||matchMedia('(max-width:820px)').matches)}
+phoneMode();addEventListener('resize',phoneMode);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(E.S))}catch(e){}}
+function boot(d){let s=d&&d.S;if(!s){try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}if(s&&s.v===2)E.load(s);render()}
+
+function hud(){
+  const S=E.S;if(!S)return `<header class="hud"><div class="brand">Schedule Czar<small>Twelve Saturdays. No conference. One bowl tie-in to win.</small></div></header>`;
+  const p=E.projection(),h=E.holderOf('me');let act='';
+  if(S.phase==='sched'){const last=S.round>=E.CONFIG.rounds;
+    act=`<span class="dots">Signings left${[0,1,2].map(i=>`<i class="${i<S.signs?'on':''}"></i>`).join('')}</span><button class="go" data-act="end" ${ui.busy?'disabled':''}><kbd>Enter</kbd>${last?(p.open?`Kick off (${p.open} scramble)`:'Kick off the season'):'End round '+S.round+' of '+E.CONFIG.rounds}</button>`}
+  else if(S.phase==='season')act=`<button class="go alt" data-act="simrest" ${ui.auto?'disabled':''}><kbd>S</kbd>Sim the rest</button><button class="go" data-act="week" ${ui.auto?'disabled':''}><kbd>Enter</kbd>Play ${E.dates(E.year())[S.week].m} ${E.dates(E.year())[S.week].d}</button>`;
+  return `<header class="hud"><div class="brand">Schedule Czar<small>${S.me.name}, independent \u00b7 team rated ${S.me.rating}</small></div>
+  <span class="tape">Season <b>${Math.min(S.y+1,E.CONFIG.seasons)}/${E.CONFIG.seasons}</b> \u00b7 ${E.year()-(S.phase==='end'&&S.end==='done'?1:0)}</span>
+  <span class="tape ${S.cash<0?'bad':''}">Cash <b>${fm(S.cash)}</b></span>
+  ${S.phase==='sched'||S.phase==='season'?`<span class="tape ${p.cash<0?'bad':''}">Year-end est. <b>${fm(p.cash)}</b></span>
+  <span class="tape ${p.w<6?'bad':''}">${S.phase==='season'?`Record <b>${S.rec.w}-${S.rec.l}</b> \u00b7 `:''}Exp. wins <b>${p.w.toFixed(1)}</b> / 6</span>
+  <span class="tape ${p.home<6?'bad':''}">Home <b>${p.home}</b> / 6</span>`:''}
+  <span class="tape">Program <b>${E.stature('me')}</b> (${E.stature('me')>=S.st0?'+':'\u2212'}${Math.abs(E.stature('me')-S.st0)} \u00b7 A at +${E.gr()[0]})</span>
+  <span class="tape">Tie-in <b>${h?h.name.replace(' Bowl',''):'none'}</b></span>
+  <div class="act">${act}</div></header>`;
+}
+function cell(i,ds){
+  const S=E.S,g=S.cal[i],d=ds[i],c=ui.sel&&S.market.find(x=>x.id===ui.sel);
+  const elig=S.phase==='sched'&&c&&!g&&c.dates.includes(i)&&S.signs>0;
+  const tvw=S.tv.includes(i)?'<span class="tvw">TV<span> WINDOW</span></span>':S.hc===i?'<span class="tvw hc">H<span>OME</span>C<span>OMING</span></span>':'';
+  let body='<span class="open">OPEN</span>',cls='';
+  if(g){cls='t-'+g.type;const tv=E.isTV(g,i);
+    const money=g.type==='riv'?(g.site==='H'?'rivalry \u00b7 sellout':'rivalry game'):g.type==='scr'?'scramble \u00b7 '+fm(g.money):g.money<0?'guarantee '+fm(g.money):g.money>0?'check +'+fm(g.money).replace('\u2212',''):g.type==='ret'?'return game':'home-and-home';
+    body=`<span class="strip"></span><span class="gm"><i>${g.site==='H'?'vs':g.site==='A'?'at':'vs*'}</i> ${g.opp}</span><span class="gs">${money}${tv?' \u00b7 <b style="color:var(--red)">TV</b>':''}${g.res?'':' \u00b7 '+pct(E.winProb(S.me.rating,g))}</span>`;
+    if(g.res)body+=`<span class="res ${g.res.w?'w':'l'}">${g.res.w?'W':'L'} ${g.res.us}-${g.res.th}</span>`;
+    else if(ui.bo===i)body+=`<span class="bo">Buy out \u2212$150K? Click again</span>`;
+    if(ui.last===i)body+='<span class="stamp">Signed</span>';}
+  const now=S.phase==='season'&&S.week===i?' now':'';
+  const dis=S.phase!=='sched'||(!elig&&!g)?'disabled':'';
+  return `<button class="cell ${cls}${elig?' elig':''}${now}" data-act="date" data-d="${i}" ${dis} aria-label="${d.m} ${d.d}${g?', '+g.opp:', open'}">${tvw}<span class="dn">${d.d}<small>${d.m}</small></span>${body}${S.phase==='sched'?`<span class="key">${L[i]}</span>`:''}</button>`;
+}
+function pad(){
+  const S=E.S;if(!S)return startPad();const ds=E.dates(E.year());
+  return `<section class="pad"><div class="bind"><h1><em>${E.year()}</em> ${S.me.name} football</h1><span>12 SATURDAYS \u00b7 BUDGET ${fm(E.overhead(S.me))}</span></div>
+  <div class="grid">${ds.map((_,i)=>cell(i,ds)).join('')}</div>
+  <div class="padfoot"><span><b>vs</b> home \u00b7 <b>at</b> away \u00b7 <b>vs*</b> neutral</span><span><b>TV WINDOW</b>: an 80+ opponent there goes national (+$350K at home)</span><span><b>HOMECOMING</b>: a home game there draws 15% more</span><span>Fewer than 6 home games angers ticket holders</span><span><b>Cupcake limit</b>: scouts count only 3 wins over sub-60 teams, and crowds thin after the third one at home</span><span><b>Rivalry game</b> is fixed every year: a sellout at home, and a win grows the fan base</span></div></section>`;
+}
+function startPad(){
+  return `<section class="pad"><div class="bind"><h1><em>1990</em> The independents</h1><span>PICK A DESK</span></div><div class="start">
+  <p>The conferences are closing ranks and you are not in one. Nobody hands you a schedule or a bowl. You fill twelve Saturdays yourself, one contract at a time.</p>
+  <p class="goal">Goal: grow the program. Six seasons to raise your Program number further than four rival ADs raise theirs.</p>
+  <p><b>Program</b> = team rating + fan base + money in the bank + trophies + the big one, a permanent bowl tie-in (worth 10 to 36). You are graded on how far you climb from where you start, on a scale set for each school.</p>
+  <div class="how"><div><b>Buy</b>Pay a small school to visit. Likely win, modest gate.</div><div><b>Sell</b>Take a check to play at a power. Likely loss, real money.</div><div><b>Trade</b>Home-and-homes and classics. Fair fights, TV, and bowl scouts watching.</div></div>
+  <p>Each bowl scores your season its own way, so <b>pick one bowl and build the schedule it wants</b>. The race board shows, live, what your current schedule is worth to each bowl. First to a bowl's number signs it for good. Under six wins, scouts count only 40%.</p>
+  <div class="jobs">${E.SCHOOLS.filter(s=>s.pack===E.CONFIG.pack).map((s,i)=>`<button class="job" data-act="school" data-id="${s.id}"><em><kbd>${i+1}</kbd> ${s.diff}</em><b>${s.name}</b>Team ${s.rating} \u00b7 ${s.cap},000 seats \u00b7 A at +${s.par}<br>${s.blurb} Rival: ${s.riv[0]}.</button>`).join('')}</div>
+  </div></section>`;
+}
+function card(c,i){
+  const S=E.S,me=S.me,p=E.winProb(me.rating,c),ds=E.dates(E.year());
+  const open=c.dates.filter(d=>!S.cal[d]);const sel=ui.sel===c.id;
+  const head={buy:'Buy game \u00b7 home',pay:'Paycheck \u00b7 away',hh:c.r>=84?'Marquee series':'Home-and-home',classic:'Kickoff classic'}[c.type];
+  const terms=c.type==='buy'?`You pay <b>${fm(-c.money)}</b>. They come to you.`:c.type==='pay'?`They pay <b>${fm(c.money)}</b>. You go there.`:c.type==='classic'?`Neutral site. <b>${fm(c.money)}</b> and national TV.`:c.site==='H'?(c.ret?'Home this year. You return the trip next year.':'One-off at your place. No return.'):'Away this year. They visit you next year.';
+  const gate=c.site==='H'?` \u00b7 gate \u2248 ${fm(Math.round(me.cap*E.expFill(me,c,0)*12))}`:'';
+  const eye=c.eye.length?`<span class="eye">${c.eye.map(e=>E.team(e).ad.split(' ')[1]).join(', ')} circling</span>`:'<span></span>';
+  return `<div class="card ${c.type}${sel?' sel':''}${open.length?'':' dead'}" role="button" tabindex="0" data-act="card" data-id="${c.id}">
+  <div class="ct"><span>${head}</span><kbd>${i+1}</kbd></div><div class="co">${c.opp} <i>rated ${c.r}</i></div><div>${terms}</div>
+  <div>Win odds <b>${pct(p)}</b>${gate}${c.r>=80&&c.type!=='classic'?' \u00b7 TV-worthy':''}</div>
+  <div>Scouts: <b>${hint(c)}</b></div>
+  <div class="cd">Dates: ${c.dates.map(d=>S.cal[d]?`<s>${ds[d].m} ${ds[d].d}</s>`:`<b>${ds[d].m} ${ds[d].d}</b>`).join(' ')}</div>
+  <div class="cf"><span>${c.ttl===1?'Last call':'Good for '+c.ttl+' rounds'}${c.cnt?' \u00b7 final offer':''}</span>${eye}</div>
+  ${sel&&!c.cnt&&!c.by?`<button class="cbtn" data-act="counter" data-id="${c.id}"><kbd>C</kbd>${E.counterLabel(c)} (${c.type==='hh'&&c.r>=84?60:35}% they walk)</button>`:''}
+  ${c.by?`<span class="stamp">Taken \u00b7 ${E.team(c.by).ab}</span>`:''}</div>`;
+}
+function hint(c){const h=[];if(c.type==='buy')h.push('Independence (likely win)');if(c.site==='H'&&c.r>=70)h.push('Liberty (big gate)');if(c.type==='classic')h.push('Gator (TV)');else if(c.r>=80)h.push('Gator if on a TV window');if(c.r>=80)h.push('Fiesta if you win');return h.join(' \u00b7 ')||'a toss-up win, nothing special'}
+function wire(){const S=E.S;return S.wire.length?`<div class="wire">${S.wire.slice(0,14).map(w=>`<div>${w}</div>`).join('')}</div>`:''}
+function tray(){
+  const S=E.S;if(!S)return `<aside class="tray"><h2>Rival desks</h2><div class="rivals">${E.RIVALS.map(r=>`<div class="rv"><b>${r.ad}</b>${r.name} \u00b7 team ${r.rating}<br>${r.tag}</div>`).join('')}</div></aside>`;
+  if(S.phase==='sched'){
+    const c=ui.sel&&S.market.find(x=>x.id===ui.sel);
+    const tip=S.signs<1?'No signings left this round. End the round; rivals pick next.':c?(c.dates.some(d=>!S.cal[d])?'Now click a lit date on the calendar to sign it.':'None of its dates are open on your calendar.'):'Pick a contract, then a lit date. You sign up to 3 a round; then each rival takes the card they are circling.';
+    return `<aside class="tray"><h2>In-tray <small>Round ${S.round} of ${E.CONFIG.rounds}</small></h2><div class="note">${tip}</div><div class="cards">${S.market.map(card).join('')}</div>${wire()}
+    <div class="rivals">${S.rivals.map(r=>`<div class="rv"><b>${r.ad}</b>${r.name} \u00b7 team ${r.rating} \u00b7 ${r.cal.filter(Boolean).length} signed<br>${r.tag}</div>`).join('')}</div></aside>`;}
+  if(S.phase==='season'){
+    const ds=E.dates(E.year()),g=S.cal[S.week],prev=S.week?S.cal[S.week-1]:null;
+    return `<aside class="tray"><h2>Saturday <small>Week ${S.week+1} of 12</small></h2><div class="sheet">
+    ${prev?`<div class="big ${prev.res.w?'':'l'}">${prev.res.w?'Won':'Lost'} ${prev.res.us}-${prev.res.th} ${prev.site==='A'?'at':'vs'} ${prev.opp}</div><p>${prev.site==='H'?`Crowd ${Math.round(S.me.cap*prev.res.fill*1000).toLocaleString()} (${pct(prev.res.fill)} full). `:''}Net ${prev.res.delta>=0?'+':''}${fm(prev.res.delta)}${prev.res.tv?' with national TV':''}.</p>`:'<p>The schedule is locked. Results stay sealed until each Saturday is played.</p>'}
+    <h4>Next: ${ds[S.week].m} ${ds[S.week].d}</h4><p><b>${g.site==='H'?'vs':g.site==='A'?'at':'vs (neutral)'} ${g.opp}</b>, rated ${g.r}. Win odds ${pct(E.winProb(S.me.rating,g))}.${E.isTV(g,S.week)?' National TV.':''}</p>
+    <h4>The independents</h4>${standings()}</div>${wire()}</aside>`;}
+  if(S.phase==='post')return post();
+  return '';
+}
+function standings(){const S=E.S;const rows=[{id:'me',w:S.rec.w,l:S.rec.l},...S.rivals.map(r=>({id:r.id,w:r.w,l:r.l}))].sort((a,b)=>b.w-a.w);
+  return `<table><tr><th>School</th><th>W</th><th>L</th><th>Bowl-eligible</th></tr>${rows.map(r=>`<tr class="${r.id==='me'?'me':''}"><td>${nm(r.id)}</td><td>${r.w}</td><td>${r.l}</td><td>${r.w>=6?'yes':r.l>6?'out':'\u2014'}</td></tr>`).join('')}</table>`}
+function post(){
+  const S=E.S,P=S.post,B=E.BOWLS,mb=P.mine;
+  const tbl=`<table><tr><th>Scouts' points</th><th>W-L</th>${B.map(b=>`<th>${b.name.split(' ')[0]}</th>`).join('')}</tr>${P.rows.map(r=>`<tr class="${r.id==='me'?'me':''}"><td>${nm(r.id)}</td><td>${r.W}-${r.L}</td>${B.map(b=>`<td>${ui.postStep||!mb||r.id!=='me'||b.id!==mb.bowl?r.pts[b.id]:'?'}</td>`).join('')}</tr>`).join('')}</table>`;
+  let h=`<aside class="tray"><h2>Postseason <small>${E.year()} season</small></h2><div class="sheet"><h3>${P.res.W}-${P.res.L}${P.res.W>=6?', bowl-eligible':', home for the holidays'}</h3>
+  <p>${P.res.TV} TV game${P.res.TV===1?'':'s'} \u00b7 ${P.res.QW} win${P.res.QW===1?'':'s'} over 80+ teams \u00b7 home gates ${pct(P.res.fill)} full \u00b7 ${P.res.home} home games</p>${P.res.W<6?'<p>Under six wins the scouts count only 40% of your season.</p>':''}${tbl}`;
+  if(mb&&!ui.postStep){const b=E.bowlOf(mb.bowl);
+    return h+`<h4>${mb.tie?'Your tie-in calls':'An invitation'}</h4><p>The <b>${b.name}</b> in ${b.city} wants you against ${mb.opp} (rated ${mb.r}). Payout ${fm(b.pay)}, and you keep every dollar. ${mb.bowl==='cop'?'It is an at-large game: no tie-in points, just the check.':'A win is worth 8 more points with this bowl.'}</p><div class="opts"><button class="go" data-act="bowl"><kbd>Enter</kbd>Play the ${b.name}</button></div></div></aside>`;}
+  if(mb){const b=E.bowlOf(mb.bowl);h+=`<h4>${b.name}</h4><div class="big ${mb.w?'':'l'}">${mb.w?'Won':'Lost'} ${mb.us}-${mb.th} vs ${mb.opp}</div>`}
+  const others=P.berths.filter(x=>x.team!=='me');
+  if(others.length)h+=`<h4>Other bowls</h4>${others.map(x=>`<p>${B.find(b=>b.id===x.bowl).name}: ${nm(x.team)} ${x.w?'beat':'lost to'} ${x.opp}, ${x.us}-${x.th}.</p>`).join('')}`;
+  if(P.signed.length)h+=`<h4>Tie-ins signed</h4>${P.signed.map(x=>{const b=B.find(q=>q.id===x.bowl);return `<p><span class="stamp" style="${x.team==='me'?'color:#136b2c;border-color:#136b2c':''}">${x.team==='me'?'Yours':'Gone'}</span> &nbsp;${nm(x.team)} signed the <b>${b.name}</b> for good${x.from?', trading up from the '+B.find(q=>q.id===x.from).name:''}.</p>`}).join('')}`;
+  const last=S.y+1>=E.CONFIG.seasons;
+  h+=`<h4>${last?'Close the books':'Spend the winter'} \u00b7 cash ${fm(S.cash)}</h4><div class="opts">
+  <button class="opt" data-act="invest" data-k="1" ${S.cash<E.investCost(1)?'disabled':''}><b><kbd>1</kbd>Coaches and facilities \u00b7 ${fm(E.investCost(1))}</b>Team rating +2 for good. Costs $200K more each time.</button>
+  <button class="opt" data-act="invest" data-k="2" ${S.cash<200?'disabled':''}><b><kbd>2</kbd>Marketing \u00b7 $200K</b>Bigger home crowds every game from now on.</button>
+  <button class="opt" data-act="invest" data-k="0"><b><kbd>3</kbd>Bank it</b>Keep the cushion. ${S.cash<-750?'The president is waiting in your office.':''}</button></div>
+  <p style="color:var(--dim)">9+ wins lifts the program a point; 4 or fewer drops it. Below \u2212$750K you are fired.</p></div></aside>`;
+  return h;
+}
+function progTable(){const S=E.S,rows=E.ids().map(i=>({i,t:E.team(i),h:E.holderOf(i),v:E.stature(i)})).sort((a,b)=>b.v-a.v);
+  return `<div class="sheet" style="margin-top:12px"><h4 style="margin-top:0">Program standings \u00b7 the scoreboard that grades you</h4><table><tr><th>School</th><th>Team</th><th>Fans</th><th>Tie-in</th><th>Trophies</th><th>Program</th></tr>${rows.map(r=>`<tr class="${r.i==='me'?'me':''}"><td>${nm(r.i)}</td><td>${r.t.rating}</td><td>${Math.round(r.t.interest*100)}</td><td>${r.h?r.h.name.replace(' Bowl','')+' +'+E.TIE[r.h.id]:'\u2014'}</td><td>${S.tro[r.i]||0}</td><td>${r.v}</td></tr>`).join('')}</table><p style="color:var(--dim);margin:6px 0 0">Trophies: bowl win +3 (Copper +2), nine-win season +1. Your cash adds up to 15 ($100K a point).</p></div>`}
+function race(){
+  const S=E.S;if(!S)return '';
+  const pj=(S.phase==='sched'||S.phase==='season')?E.projPts():null,mine=E.holderOf('me');let adv='';
+  if(pj){let best=null;E.BOWLS.forEach((b,t)=>{if(S.holders[b.id]||(mine&&E.BOWLS.indexOf(mine)>=t))return;const left=b.th-S.race[b.id].me-pj[b.id],yrs=left<=0?0:Math.ceil(left/Math.max(1,pj[b.id]));if(!best||yrs<best.yrs||(yrs===best.yrs&&t>best.t))best={b,t,yrs,left}});
+    if(best){const lead=E.ids().filter(i=>i!=='me').sort((a,c)=>S.race[best.b.id][c]-S.race[best.b.id][a])[0],ahead=S.race[best.b.id][lead]>S.race[best.b.id].me;
+      adv=`<div class="note"><b>Your closest bowl: ${best.b.name}.</b> This schedule is worth about +${pj[best.b.id]} there. ${best.yrs===0?'That reaches the number this year if the wins come in.':`At this pace you get there in about ${best.yrs} more season${best.yrs===1?'':'s'} after this one.`} ${ahead?nm(lead)+' is ahead of you in it.':'You lead it.'} Sign games that bowl wants.</div>`}
+    else adv=`<div class="note">Every bowl above yours is signed. Bank money and win games.</div>`}
+  return `<section class="race"><h2>Bowl tie-in race <small>first to a bowl's number signs it for good</small></h2>${adv}<div class="bar-paper">${[...E.BOWLS].reverse().map(b=>{
+    const h=S.holders[b.id];const rows=E.ids().map(i=>({i,v:S.race[b.id][i]})).sort((a,c)=>c.v-a.v);
+    return `<div class="bowl"><h5>${b.name}<span>${fm(b.pay)}/yr \u00b7 needs ${b.th}</span></h5><p>${b.want}</p>${h?`<span class="stamp ${h==='me'?'mine':''}">${h==='me'?'Yours':'Signed \u00b7 '+nm(h)}</span>`:rows.map(r=>{const g=r.i==='me'&&pj?pj[b.id]:0;return `<div class="rb ${r.i==='me'?'me':''}"><span>${ab(r.i)}</span><span class="tr"><i style="width:${Math.min(100,r.v/b.th*100)}%"></i>${g?`<i class="gh" style="left:${Math.min(100,r.v/b.th*100)}%;width:${Math.max(0,Math.min(100-r.v/b.th*100,g/b.th*100))}%"></i>`:''}</span><span>${r.v}${g?` +${g}`:''}/${b.th}</span></div>`}).join('')}</div>`}).join('')}</div>${progTable()}</section>`;
+}
+function endScreen(){
+  const S=E.S,g=E.grade(),h=E.holderOf('me'),B=E.BOWLS;
+  const now=E.stature('me'),gr=now-S.st0,rank=E.ids().filter(i=>E.stature(i)>now).length+1;
+  const head=S.end==='fired'?'The president has your keys':`Program ${S.st0} \u2192 ${now}`;
+  const line=S.end==='fired'?'The department went more than $750K into the red.':`${h?h.name+' tie-in signed. ':'No tie-in. '}The program ${gr>=0?'grew':'fell'} ${Math.abs(gr)} points in ${S.hist.length} seasons and finished ${['first','second','third','fourth','fifth'][rank-1]} of five independents.`;
+  const share=`Schedule Czar \u00b7 ${S.me.name} \u00b7 Grade ${g}\nProgram ${S.st0}\u2192${now} \u00b7 ${h?h.name+' tie-in':'No tie-in'} \u00b7 ${S.hist.reduce((a,x)=>a+x.W,0)}-${S.hist.reduce((a,x)=>a+x.L,0)} \u00b7 ${fm(S.cash)} banked\n${S.hist.map(x=>x.bowl?(x.bw?'\ud83c\udfc6':'\ud83c\udfc8'):x.W>=6?'\u2705':'\u2b1c').join('')}`;
+  if(!ui.conf&&g[0]!=='F'&&!still){ui.conf=true;setTimeout(confetti,50)}
+  return `<header class="hud"><div class="brand">Schedule Czar<small>${S.me.name} \u00b7 final report</small></div></header><main class="desk"><section class="pad" style="grid-column:1/-1"><div class="bind"><h1><em>Final</em> ${head}</h1><span>${S.hist.length} SEASON${S.hist.length===1?'':'S'}</span></div>
+  <div class="start"><div class="grade">${g}</div><p class="goal">${line}</p>
+  <p>Grades run on growth, scaled to the school: at ${S.me.name} +${E.gr()[0]} is an A, +${E.gr()[1]} a B, +${E.gr()[2]} a C, +${E.gr()[3]} a D. Finish first among the independents for a plus.</p>${progTable()}
+  <table style="max-width:560px"><tr><th>Season</th><th>W-L</th><th>Home</th><th>Bowl</th><th>Cash</th></tr>${S.hist.map(x=>`<tr><td>${x.year}</td><td>${x.W}-${x.L}</td><td>${x.home}</td><td>${x.bowl?E.bowlOf(x.bowl).name.replace(' Bowl','')+(x.bw?' (W)':' (L)'):'\u2014'}</td><td>${fm(x.cash)}</td></tr>`).join('')}</table>
+  <p style="margin-top:12px"><b>Where the bowls landed:</b> ${[...B].reverse().map(b=>`${b.name.replace(' Bowl','')}: ${S.holders[b.id]?nm(S.holders[b.id]):'unsigned'}`).join(' \u00b7 ')}</p>
+  <div class="opts" style="max-width:420px"><button class="go" data-act="restart"><kbd>Enter</kbd>Take another desk</button><button class="go alt" data-act="copy" data-t="${encodeURIComponent(share)}">Copy result card</button></div></div></section></main>`;
+}
+function confetti(){const c=['#c2281f','#24509a','#ffe95c','#4f9b58','#fff'];for(let i=0;i<46;i++){const e=document.createElement('i');e.className='conf';e.style.left=Math.random()*100+'vw';e.style.background=c[i%5];e.style.animationDelay=Math.random()*1.2+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),4600)}}
+function render(){
+  const S=E.S;
+  if(S&&S.phase==='end'){$app.innerHTML=endScreen()}
+  else $app.innerHTML=hud()+`<main class="desk">${pad()}${tray()}${race()}</main>`;
+  if(S)save();
+}
+
+/* ---- actions ---- */
+function selCard(id){const S=E.S;if(S.phase!=='sched'||ui.busy)return;ui.sel=ui.sel===id?null:id;ui.bo=null;ui.last=null;render()}
+function pickDate(d){const S=E.S;if(S.phase!=='sched'||ui.busy)return;
+  if(ui.sel&&!S.cal[d]){if(E.sign(ui.sel,d)){ui.last=d;ui.sel=null;ui.bo=null}render();return}
+  if(S.cal[d]&&S.cal[d].type!=='riv'){if(ui.bo===d){E.buyout(d);ui.bo=null}else{ui.bo=d;ui.sel=null}ui.last=null;render()}}
+function endRound(){const S=E.S;if(S.phase!=='sched'||ui.busy)return;ui.sel=null;ui.bo=null;ui.last=null;ui.busy=true;E.endRound();render();
+  setTimeout(()=>{E.advance();ui.busy=false;render()},still?0:1300)}
+function week(){if(E.S.phase!=='season')return;ui.last=null;E.playWeek();ui.postStep=0;render()}
+function simRest(){if(E.S.phase!=='season'||ui.auto)return;ui.auto=true;(function step(){if(E.S.phase!=='season'){ui.auto=false;render();return}E.playWeek();ui.postStep=0;render();setTimeout(step,still?0:330)})()}
+function primary(){const S=E.S;if(!S)return;if(S.phase==='sched')endRound();else if(S.phase==='season')week();else if(S.phase==='post'&&S.post.mine&&!ui.postStep){ui.postStep=1;render()}else if(S.phase==='end')restart()}
+function restart(){try{localStorage.removeItem(KEY)}catch(e){}E.load(null);ui.conf=false;ui.postStep=0;render()}
+function invest(k){if(E.S.phase!=='post'||(E.S.post.mine&&!ui.postStep))return;if(E.invest(k)){ui.postStep=0;render();scrollTo({top:0,behavior:still?'auto':'smooth'})}}
+$app.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
+  if(a==='school'){E.newGame(t.dataset.id,(Date.now()^(Math.random()*1e9))|0);render()}
+  else if(a==='counter'){e.stopPropagation();const r=E.counter(+t.dataset.id);if(r===false)ui.sel=null;render()}
+  else if(a==='card')selCard(+t.dataset.id);
+  else if(a==='date')pickDate(+t.dataset.d);
+  else if(a==='end')endRound();else if(a==='week')week();else if(a==='simrest')simRest();
+  else if(a==='bowl'){ui.postStep=1;render()}
+  else if(a==='invest')invest(+t.dataset.k);
+  else if(a==='restart')restart();
+  else if(a==='copy'){const txt=decodeURIComponent(t.dataset.t);navigator.clipboard.writeText(txt).then(()=>{t.textContent='Copied'},()=>{t.textContent='Copy blocked'})}
+});
+addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;const S=E.S,k=e.key.toLowerCase();
+  if(!S){const s=E.SCHOOLS.filter(x=>x.pack===E.CONFIG.pack)[+k-1];if(s){E.newGame(s.id,(Date.now()^(Math.random()*1e9))|0);render()}return}
+  if(k==='enter'){if(e.target.closest('button,[role=button]'))return;e.preventDefault();primary();return}
+  if(e.target.closest('[role=button]')&&k===' '){e.preventDefault();e.target.click();return}
+  if(S.phase==='sched'){
+    if(k>='1'&&k<='8'){const c=S.market[+k-1];if(c)selCard(c.id)}
+    else if(k==='escape'){ui.sel=null;ui.bo=null;render()}
+    else if(k==='c'&&ui.sel){const r=E.counter(ui.sel);if(r===false)ui.sel=null;render()}
+    else if(k.length===1&&L.toLowerCase().includes(k))pickDate(L.toLowerCase().indexOf(k));
+  }else if(S.phase==='season'){if(k==='s')simRest()}
+  else if(S.phase==='post'){if(k==='1')invest(1);else if(k==='2')invest(2);else if(k==='3')invest(0)}
+});
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({S:E.S}));
+if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
+})();
+</script>
+</body>
+</html>

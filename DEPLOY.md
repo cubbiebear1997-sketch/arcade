@@ -12,3 +12,7 @@ Deploy only when Adam says to.
 4. Commit and push to `main`. GitHub Pages republishes in about a minute: https://cubbiebear1997-sketch.github.io/arcade/
 
 The member code is checked as a SHA-256 hash (`CONFIG.passHash` in `index.html` and in `games/expositions/index.html`). To rotate it, hash the new code in uppercase, replace both, and update the "Your Cubbiebear Arcade code" post and the paid welcome email on Substack.
+
+## Traffic counter
+
+The arcade page counts visits and game opens with Abacus (abacus.jasoncameron.dev), a free hit counter that needs no account. Settings are in `CONFIG` in `index.html` (`counter`, `counterNs`, `showVisits`). New games are counted automatically once they are in `GAMES`. To see the totals, open https://cubbiebear1997-sketch.github.io/arcade/#stats. Opening that page also stops counting that browser, so Adam's own visits stay out of the numbers.

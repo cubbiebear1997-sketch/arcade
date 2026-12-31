@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Scalper</title>
+<meta name="claude:search" content="The Scalper is a browser ticket-broker game set outside the ballpark in Wrigleyville across the 2027 home schedule. The player buys and sells seats to upcoming games as forecasts, pitching matchups and the standings move prices, racing three rival brokers for the biggest bankroll. It looks like a dark brokerage terminal whose rows are paper ticket stubs under a scrolling price ticker. A trading sim, tycoon or stock-market style sports game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0f0d;--panel:#111916;--line:#22322b;--ink:#eaf3ed;--dim:#86a295;--up:#49e08a;--dn:#ff6a5c;--amber:#ffc34d;--paper:#f2e7cd;--pink:#1b1914;--red:#d2232a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 "DM Mono",ui-monospace,Menlo,monospace}
+h1,h2,h3,.disp{font-family:"Big Shoulders Display",Impact,sans-serif;letter-spacing:.02em;margin:0;text-transform:uppercase}
+button{font:inherit;cursor:pointer;color:inherit}
+.up{color:var(--up)}.dn{color:var(--dn)}.dim{color:var(--dim)}.amber{color:var(--amber)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#tape{border-bottom:1px solid var(--line);background:#060a08;overflow:hidden;white-space:nowrap;height:30px;line-height:30px;font-size:12px}
+#tape .run{display:inline-block;padding-left:100%;animation:tape 60s linear infinite}
+#tape b{color:var(--amber);font-weight:500;margin-left:26px}
+@keyframes tape{to{transform:translateX(-100%)}}
+</style>
+<div id="tape"><span class="run" id="tapeRun">THE SCALPER &nbsp;·&nbsp; CLARK &amp; ADDISON &nbsp;·&nbsp; 2027 HOME SCHEDULE</span></div>
+
+<style>
+#hud{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:flex-end;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+#hud h1{font-size:34px;font-weight:900;line-height:1;color:var(--paper)}
+#hud h1 i{font-style:normal;color:var(--red)}
+.kv{display:flex;flex-direction:column}
+.kv span{font-size:10px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+.kv b{font-family:"Big Shoulders Display",sans-serif;font-size:24px;font-weight:800;line-height:1.05}
+#hud .sp{flex:1}
+#helpBtn{background:none;border:1px solid var(--line);border-radius:4px;padding:6px 10px;color:var(--dim)}
+</style>
+<header id="hud">
+  <h1>The <i>Scalper</i></h1>
+  <div class="kv"><span>Today</span><b id="hDate">—</b></div>
+  <div class="kv"><span>Cubs</span><b id="hRec">0-0</b></div>
+  <div class="kv"><span>NL Central</span><b id="hGB">—</b></div>
+  <div class="sp"></div>
+  <div class="kv"><span>Cash</span><b id="hCash">$2,500</b></div>
+  <div class="kv"><span>Seats held</span><b id="hInv">$0</b></div>
+  <div class="kv"><span>Bankroll</span><b id="hBank" class="amber">$2,500</b></div>
+  <button id="helpBtn" data-act="help">How it works</button>
+</header>
+
+<style>
+#wrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;padding:14px 16px 90px;max-width:1400px;margin:0 auto}
+#recap{background:#fffdf5;color:var(--pink);padding:10px 14px;margin-bottom:12px;border-left:6px solid var(--red);font-size:13px;display:none}
+#recap b{font-weight:500}
+#recap .g{color:#0a7a3d}#recap .r{color:#b3261e}
+.boardhead{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase;margin:0 0 6px}
+.stub{display:grid;grid-template-columns:86px minmax(0,1fr) 66px 108px 150px 208px;align-items:center;background:var(--paper);color:var(--pink);margin-bottom:8px;position:relative;border-radius:3px;outline:2px solid transparent}
+.stub.sel{outline-color:var(--amber)}
+.stub.today{box-shadow:0 0 0 2px var(--red)}
+.tear{align-self:stretch;color:#fff;padding:8px 6px;text-align:center;border-right:2px dashed rgba(255,255,255,.55);position:relative;display:flex;flex-direction:column;justify-content:center}
+.tear::before,.tear::after{content:"";position:absolute;right:-8px;width:14px;height:14px;border-radius:50%;background:var(--bg)}
+.tear::before{top:-7px}.tear::after{bottom:-7px}
+.tear .dw{font-size:10px;letter-spacing:.16em}
+.tear .dt{font-family:"Big Shoulders Display",sans-serif;font-weight:900;font-size:24px;line-height:1}
+.tear .cd{font-size:10px;opacity:.85}
+.mid{padding:8px 12px;min-width:0}
+.mid .opp{font-family:"Big Shoulders Display",sans-serif;font-weight:800;font-size:22px;line-height:1;text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.chip{font-size:10.5px;padding:1px 6px;border:1px solid rgba(27,25,20,.35);border-radius:2px;white-space:nowrap}
+.chip.hot{background:var(--red);color:#fff;border-color:var(--red)}
+.chip.wet{background:#274b7a;color:#fff;border-color:#274b7a}
+.chip.ace{background:#1b1914;color:var(--paper)}
+.px{text-align:right;padding-right:10px}
+.px b{font-family:"Big Shoulders Display",sans-serif;font-size:28px;font-weight:900;line-height:1;display:block}
+.px small{font-size:11px;font-weight:500}
+.px .u{color:#0a7a3d}.px .d{color:#b3261e}
+.posn{font-size:11px;padding:0 8px;border-left:1px dashed rgba(27,25,20,.3);align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.posn b{font-size:13px;font-weight:500}
+.btns{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:8px 10px 8px 0}
+.btns button{border:1px solid var(--pink);background:transparent;color:var(--pink);padding:5px 0;font-size:11px;border-radius:2px}
+.btns button.b{background:var(--pink);color:var(--paper)}
+.btns button:disabled{opacity:.25;cursor:default}
+.btns .q{grid-column:1/-1;font-size:10px;color:#5b5545;text-align:center}
+@media(max-width:900px){#wrap{grid-template-columns:1fr}.stub{grid-template-columns:70px minmax(0,1fr) 96px}.stub svg{display:none}.posn{grid-column:1/-1;border-left:0;border-top:1px dashed rgba(27,25,20,.3);padding:5px 10px;flex-direction:row;gap:12px;justify-content:flex-start}.btns{grid-column:1/-1;padding:0 8px 8px;grid-template-columns:repeat(6,1fr)}.btns .q{grid-column:1/-1}}
+</style>
+<main id="wrap">
+  <section>
+    <div id="recap"></div>
+    <p class="boardhead"><span>The board · next ten dates</span><span>ask +3% · bid −3% · 30 seats per date per day</span></p>
+    <div id="board"></div>
+  </section>
+
+<style>
+aside .card{background:var(--panel);border:1px solid var(--line);padding:12px;margin-bottom:12px}
+aside h3{font-size:16px;font-weight:800;color:var(--dim);margin-bottom:8px;letter-spacing:.12em}
+.bk{display:grid;grid-template-columns:18px 1fr auto;gap:2px 8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.bk:first-of-type{border-top:0}
+.bk .nm{font-weight:500}.bk .sh{font-size:10.5px;color:var(--dim);grid-column:2/4}
+.bk .bar{grid-column:2/4;height:4px;background:#1b2a24}.bk .bar i{display:block;height:100%;background:var(--dim)}
+.bk.me .nm{color:var(--amber)}.bk.me .bar i{background:var(--amber)}
+#wire{list-style:none;margin:0;padding:0;font-size:12px;max-height:330px;overflow:auto}
+#wire li{padding:5px 0;border-top:1px solid var(--line)}#wire li:first-child{border-top:0}
+#wire time{color:var(--dim);font-size:10px;display:block}
+</style>
+  <aside>
+    <div class="card"><h3>Clark Street standings</h3><div id="lb"></div></div>
+    <div class="card"><h3>The wire</h3><ul id="wire"></ul></div>
+  </aside>
+</main>
+
+<style>
+#go{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,var(--bg) 35%);padding:22px 16px 14px;display:flex;justify-content:center;gap:12px;align-items:center}
+#goBtn{background:var(--red);border:0;color:#fff;font-family:"Big Shoulders Display",sans-serif;font-weight:900;font-size:24px;letter-spacing:.06em;padding:10px 34px;border-radius:3px;text-transform:uppercase}
+#go small{color:var(--dim);font-size:11px}
+.ov{position:fixed;inset:0;background:rgba(4,7,6,.88);display:none;align-items:center;justify-content:center;padding:16px;z-index:9;overflow:auto}
+.ov.on{display:flex}
+.tix{background:var(--paper);color:var(--pink);max-width:640px;width:100%;padding:26px 28px;border-radius:4px;position:relative;border:2px dashed rgba(27,25,20,.4)}
+.tix h2{font-size:54px;font-weight:900;line-height:.9}.tix h2 i{font-style:normal;color:var(--red)}
+.tix p{margin:10px 0}.tix ul{padding-left:18px;margin:8px 0}.tix li{margin:4px 0}
+.tix .cta{background:var(--red);color:#fff;border:0;font-family:"Big Shoulders Display",sans-serif;font-weight:900;font-size:22px;padding:10px 26px;border-radius:3px;text-transform:uppercase;margin-top:8px}
+.tix .alt{background:none;border:1px solid var(--pink);color:var(--pink);padding:9px 14px;border-radius:3px;margin-left:8px}
+.tix .grade{position:absolute;right:22px;top:18px;font-family:"Big Shoulders Display",sans-serif;font-weight:900;font-size:86px;line-height:1;color:var(--red);transform:rotate(8deg);border:5px solid var(--red);padding:0 14px;border-radius:8px}
+.tix table{width:100%;border-collapse:collapse;margin:10px 0}.tix td{padding:5px 4px;border-top:1px solid rgba(27,25,20,.25)}.tix td:last-child{text-align:right}
+.tix tr.me td{font-weight:500;background:rgba(210,35,42,.12)}
+.conf{position:fixed;top:-12px;width:8px;height:14px;animation:fall 3.2s linear forwards;z-index:10}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+#shareBox{width:100%;height:84px;margin-top:8px;display:none;font:12px "DM Mono",monospace}
+</style>
+<div id="go"><button id="goBtn" data-act="go">First pitch ▶</button><small>Space = first pitch · ↑↓ pick a date · B / S trade 2 · Shift = 10 · M max · A sell all</small></div>
+
+<div class="ov on" id="start"><div class="tix">
+  <h2>The <i>Scalper</i></h2>
+  <p><b>Work the corner of Clark &amp; Addison for the 2027 home season.</b> Buy seats to upcoming games, sell them before first pitch, and finish with the biggest bankroll on the street.</p>
+  <ul>
+    <li><b>The goal:</b> out-earn three rival brokers. Everyone starts with $2,500. Bankroll is the score.</li>
+    <li><b>What moves a price:</b> the forecast (appears 7 days out), who is pitching (5 days out), the Cubs' record and streak, weekends, holidays, and what the other brokers are buying.</li>
+    <li><b>The edge:</b> the market is slow. When news lands, a price moves about halfway that day and finishes the move later. Get in or out before it does.</li>
+    <li><b>Simple plan that works:</b> buy dry weekend dates a week or more out, hold them as the date gets close, and dump anything the radar turns on.</li>
+    <li><b>At the gate:</b> anything you still hold for today's game sells on the street at first pitch. Sunshine pays. A rainout pays 30 cents on the dollar.</li>
+  </ul>
+  <p class="smallnote" style="font-size:11.5px;color:#5b5545">38 home dates across 12 published 2027 home series plus the All-Star Game at Wrigley. A few series dates are estimated and marked. Brokers, weather, pitching slots and results are simulated.</p>
+  <button class="cta" data-act="start" data-mode="rookie">Rookie season</button><button class="alt" data-act="start" data-mode="vet">Veteran (no hints)</button>
+  <p style="font-size:11.5px;color:#5b5545;margin:8px 0 0">Rookie puts a rough "cheap / rich" read on every stub, flags fresh news with a NEW tag, and the other brokers bet smaller. Veteran is the original game.</p>
+</div></div>
+
+<div class="ov" id="end"><div class="tix" id="endBody"></div></div>
+
+<script id="engine">
+/* ---------- THE SCALPER engine (no DOM) ---------- */
+const R=Math.random, clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), pick=a=>a[Math.floor(R()*a.length)];
+/* Home series from the published 2027 schedule. est = exact dates inferred, not confirmed. */
+const SCHED=[
+ {opp:'Guardians',code:'CLE',col:'#0c2340',base:55,str:.53,dates:['2027-03-25','2027-03-27','2027-03-28'],est:1},
+ {opp:'Cardinals',code:'STL',col:'#b3122c',base:76,str:.5,dates:['2027-03-29','2027-03-30','2027-03-31'],est:1},
+ {opp:'Rangers',code:'TEX',col:'#003278',base:46,str:.51,dates:['2027-04-09','2027-04-10','2027-04-11']},
+ {opp:'Mariners',code:'SEA',col:'#005c5c',base:46,str:.53,dates:['2027-05-07','2027-05-08','2027-05-09']},
+ {opp:'Royals',code:'KC',col:'#174885',base:42,str:.5,dates:['2027-05-25','2027-05-26','2027-05-27']},
+ {opp:'Cardinals',code:'STL',col:'#b3122c',base:76,str:.5,dates:['2027-07-02','2027-07-03','2027-07-04'],est:1},
+ {opp:'All-Star Game',code:'ASG',col:'#6b4e16',base:850,str:.5,dates:['2027-07-13'],asg:1},
+ {opp:'White Sox',code:'CWS',col:'#27251f',base:96,str:.45,dates:['2027-07-16','2027-07-17','2027-07-18']},
+ {opp:'Red Sox',code:'BOS',col:'#a31621',base:90,str:.53,dates:['2027-07-30','2027-07-31','2027-08-01']},
+ {opp:'Rays',code:'TB',col:'#092c5c',base:40,str:.5,dates:['2027-08-13','2027-08-14','2027-08-15']},
+ {opp:'Reds',code:'CIN',col:'#a80f1e',base:50,str:.5,dates:['2027-09-09','2027-09-10','2027-09-11','2027-09-12']},
+ {opp:'Orioles',code:'BAL',col:'#c9480a',base:48,str:.52,dates:['2027-09-14','2027-09-15','2027-09-16']},
+ {opp:'Mets',code:'NYM',col:'#002d72',base:66,str:.54,dates:['2027-09-17','2027-09-18','2027-09-19']}
+];
+const HOL={'2027-03-25':{n:'Opening Day',x:2.3},'2027-03-28':{n:'Easter',x:.92},'2027-05-09':{n:"Mother's Day",x:1.12},'2027-07-04':{n:'July 4th',x:1.45}};
+const DOWX=[1.25,.86,.86,.9,.92,1.2,1.4], DOWN=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+const MONN=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP'];
+const MONX={2:.75,3:.8,4:.95,5:1.1,6:1.2,7:1.15,8:1.02}, CLIM={2:.34,3:.32,4:.28,5:.24,6:.2,7:.2,8:.22}, NORM={2:44,3:54,4:66,5:77,6:82,7:80,8:71};
+const SLOTX=[0,1.12,1.04,1,.97,.94], SLOTN=['','Ace','No. 2','No. 3','No. 4','No. 5'];
+const SPREAD=.03, CAP=30, IMPACT=.0015, START=2500;
+
+const tempF=t=>t<45?.8:t<58?.92:t<=86?1.06:.98;
+const wxMult=(p,t)=>{const f=tempF(t);return (1-p)*f+p*f*.5};
+const label=g=>DOWN[g.dow]+' '+MONN[g.m]+' '+g.dom+' '+g.code;
+const gamesBack=S=>.56*(S.W+S.L)+S.drift-S.W;
+const outDays=(S,g)=>g.day-S.games[Math.min(S.turn,S.games.length-1)].day;
+
+function standF(S,g){
+  const pct=(S.W+12)/(S.W+S.L+24);
+  let f=1+(pct-.5)*2+clamp(S.streak,-6,8)*.012;
+  const gb=gamesBack(S), gp=S.W+S.L;
+  if(gp>90){ if(g.m>=8) f*=gb<=3?1.2:gb>=9?.7:1; else if(g.m===7) f*=gb<=3?1.08:gb>=10?.85:1; }
+  return clamp(f,.6,1.65);
+}
+function fair(S,g){
+  const out=outDays(S,g);
+  let v=g.base*DOWX[g.dow]*MONX[g.m];
+  if(g.hol) v*=g.hol.x;
+  if(g.promo) v*=1.12;
+  if(!g.asg){ v*=standF(S,g); if(out<=5){ v*=SLOTX[g.slot]; if(g.oppAce) v*=1.05; } }
+  v*= out<=7 ? wxMult(g.fP,g.fT) : wxMult(CLIM[g.m],NORM[g.m]);
+  v*= 1+Math.max(0,12-out)*.02;
+  return v;
+}
+function updateInfo(S,news){
+  for(let i=S.turn;i<S.games.length;i++){
+    const g=S.games[i], out=outDays(S,g);
+    g.nf=0; g.np=(out<=5&&!g.pk&&!g.asg)?1:0; if(out<=5) g.pk=1;
+    if(out<=7){
+      const first=g.fP==null; g.nf=first?1:0;
+      g.fP=clamp(Math.round((g.trueP+(R()-.5)*out*.09)*20)/20,0,.95);
+      g.fT=g.temp+Math.round((R()-.5)*out*2.5);
+      if(news&&first&&out>0){
+        if(g.fP>=.5) S.news.unshift({t:S.turn,x:'Radar: '+Math.round(g.fP*100)+'% rain for '+label(g)+'.'});
+        else if(g.fP<=.1&&g.fT>=68&&(g.dow===6||g.dow===0||g.dow===5)) S.news.unshift({t:S.turn,x:'Postcard forecast for '+label(g)+': '+g.fT+'° and dry.'});
+      }
+    }
+    if(news&&out<=5&&out>0&&!g.told&&!g.asg){ g.told=1; if(g.slot===1) S.news.unshift({t:S.turn,x:'Probables: the ace goes '+label(g)+'.'}); }
+  }
+}
+const setRead=S=>{for(let i=S.turn;i<S.games.length;i++){const x=S.games[i];x.read=fair(S,x)/x.price*(1+(R()-.5)*.1)}};
+function newGame(mode){
+  const S={v:1,mode:mode||'rookie',turn:0,cash:START,pos:{},real:{},last:START,W:0,L:0,streak:0,drift:0,str:.47+R()*.11,games:[],news:[],recap:null,over:false,ppd:0,vol:0,sel:0,
+    rivals:[
+      {name:'Sal Marchetti',shop:"Marchetti's Corner · chases whatever is running",style:'mom',cash:START,pos:{},real:{},last:START},
+      {name:'Dottie Kowalczyk',shop:'Clark St. Seats · buys cheap, reads the sky',style:'val',cash:START,pos:{},real:{},last:START},
+      {name:'Tripp Vandermeer',shop:'Premium Row LLC · corners the marquee dates',style:'whale',cash:START,pos:{},real:{},last:START}
+    ]};
+  let id=0, slot=1+Math.floor(R()*5);
+  SCHED.forEach((s,si)=>{ slot=1+Math.floor(R()*5);
+    s.dates.forEach(d=>{
+      const dt=new Date(d+'T12:00:00Z'), m=dt.getUTCMonth();
+      let p=(R()<.25?.5+R()*.4:.03+R()*.25)*CLIM[m]/.29;
+      S.games.push({id:id++,si,opp:s.opp,code:s.code,col:s.col,d,day:Math.round(dt/864e5),dow:dt.getUTCDay(),dom:dt.getUTCDate(),m,asg:!!s.asg,est:!!s.est,
+        hol:HOL[d]||null,base:s.base,ostr:s.str,trueP:clamp(p,.02,.92),temp:Math.round(NORM[m]+(R()-.5)*26),slot,oppAce:R()<.2,
+        promo:(!s.asg&&!HOL[d]&&R()<.13)?pick(['Bobblehead','Fireworks','Jersey giveaway']):null,
+        price:0,prev:0,hist:[],fP:null,fT:null,done:false,cap:CAP});
+      slot=slot%5+1;
+    });
+  });
+  updateInfo(S,false);
+  S.games.forEach(g=>{g.price=fair(S,g)*(.92+R()*.16);g.prev=g.price;g.hist=[g.price]});
+  setRead(S);
+  S.news.unshift({t:0,x:'Opening Day. Four brokers, $2,500 apiece.'});
+  return S;
+}
+const bankroll=(a,S)=>a.cash+Object.keys(a.pos).reduce((t,k)=>t+a.pos[k].q*S.games[k].price*(1-SPREAD),0);
+const invValue=(a,S)=>bankroll(a,S)-a.cash;
+function costOf(g,n){return n*g.price*(1+SPREAD)*(1+IMPACT*n/2)}
+function maxBuy(a,g,cap){let n=Math.min(cap,CAP);n-=n%2;while(n>0&&costOf(g,n)>a.cash)n-=2;return Math.max(0,n)}
+function buy(a,g,n){
+  if(n<=0||g.done) return 0; const c=costOf(g,n); if(c>a.cash+1e-6) return 0;
+  a.cash-=c; const p=a.pos[g.id]||(a.pos[g.id]={q:0,c:0}); p.q+=n; p.c+=c; g.price*=1+IMPACT*n; return n;
+}
+function sell(a,g,n){
+  const p=a.pos[g.id]; if(!p||n<=0||g.done) return 0; n=Math.min(n,p.q);
+  const got=n*g.price*(1-SPREAD)*(1-IMPACT*n/2), cp=p.c*n/p.q;
+  a.cash+=got; a.real[g.id]=(a.real[g.id]||0)+got-cp; p.c-=cp; p.q-=n; if(p.q<=0) delete a.pos[g.id];
+  g.price*=1-IMPACT*n; return n;
+}
+function liquidate(a,g,px){
+  const p=a.pos[g.id]; if(!p) return null;
+  const got=p.q*px, pnl=got-p.c; a.cash+=got; a.real[g.id]=(a.real[g.id]||0)+pnl; delete a.pos[g.id];
+  return {q:p.q,got,pnl};
+}
+function rivalsTrade(S){
+  const win=S.games.slice(S.turn,S.turn+10); let said=0; const k=S.mode==='rookie'?.6:1;
+  const say=(r,g,n)=>{ if(n>=12&&said<2){said++;S.news.unshift({t:S.turn,x:r.name.split(' ')[0]+' is loading up on '+label(g)+'.'})} };
+  S.rivals.forEach(r=>{
+    win.forEach(g=>{
+      const out=outDays(S,g), p=r.pos[g.id], chg=(g.price-g.prev)/g.prev;
+      const size=b=>{let n=Math.floor(b/(g.price*(1+SPREAD))/2)*2;return maxBuy(r,g,Math.min(n,CAP))};
+      if(r.style==='mom'){
+        if(p&&chg<-.05) sell(r,g,p.q);
+        else if(chg>.05&&out>0) say(r,g,buy(r,g,size(r.cash*.22*k)));
+      }else if(r.style==='val'){
+        const est=fair(S,g)*(1+(R()-.5)*.18);
+        if(p&&(g.price>est*1.08||(g.fP!=null&&g.fP>=.5))) sell(r,g,p.q);
+        else if(g.price<est*.9&&!(g.fP>=.4)) say(r,g,buy(r,g,size(r.cash*.2*k)));
+      }else{
+        const marquee=g.base>=75||g.asg||(g.hol&&g.hol.x>1.1);
+        if(p&&g.price*(1-SPREAD)>1.35*p.c/p.q) sell(r,g,Math.ceil(p.q/2));
+        else if(marquee&&out>=2&&(!p||p.q<40)) say(r,g,buy(r,g,size(r.cash*.3*k)));
+      }
+    });
+  });
+}
+function firstPitch(S){
+  if(S.over) return;
+  const g=S.games[S.turn], rec={id:g.id,lab:label(g),asg:g.asg};
+  [S,...S.rivals].forEach(a=>a.last=bankroll(a,S));
+  const exp=wxMult(g.fP,g.fT), tf=tempF(g.temp);
+  const rain=R()<g.trueP, ppd=rain&&!g.asg&&R()<.4, scratch=!g.asg&&g.slot===1&&R()<.07, walk=.98+R()*.2;
+  const mult=(ppd?.3:rain?(g.asg?.8:.62):1)*tf/exp*walk*(scratch?.88:1);
+  const gate=g.price*mult; rec.gate=gate; rec.chg=mult-1; rec.rain=rain; rec.ppd=ppd; rec.temp=g.temp; rec.scratch=scratch;
+  g.hist.push(gate); g.price=gate;
+  rec.me=liquidate(S,g,gate*.97); S.rivals.forEach(r=>liquidate(r,g,gate*.97));
+  if(ppd&&rec.me) S.ppd+=rec.me.q;
+  if(scratch) S.news.unshift({t:S.turn,x:'Late scratch: the ace is out for '+label(g)+'. Gate softens.'});
+  if(!ppd&&!g.asg){
+    const w=R()<clamp(S.str+.04-(g.ostr-.5)+(g.slot===1&&!scratch?.05:0),.25,.75);
+    const hi=2+Math.floor(R()*7), lo=Math.floor(R()*hi);
+    if(w){S.W++;S.streak=S.streak>0?S.streak+1:1;rec.res='W '+hi+'-'+lo}else{S.L++;S.streak=S.streak<0?S.streak-1:-1;rec.res='L '+lo+'-'+hi}
+    rec.win=w;
+  }
+  g.done=true; S.turn++;
+  if(S.turn>=S.games.length){S.over=true;S.recap=rec;return rec}
+  const gap=S.games[S.turn].day-g.day-1, n=Math.round(gap*.92);
+  if(n>0){let w=0;for(let i=0;i<n;i++){ if(R()<S.str-.02){w++;S.W++;S.streak=S.streak>0?S.streak+1:1}else{S.L++;S.streak=S.streak<0?S.streak-1:-1} }
+    rec.away=w+'-'+(n-w); S.news.unshift({t:S.turn,x:'Since the last home date the Cubs went '+rec.away+'.'});}
+  S.drift=clamp(S.drift+(R()-.5)*(1.2+gap*.3),-7,7);
+  if(Math.abs(S.streak)>=5) S.news.unshift({t:S.turn,x:S.streak>0?'Cubs have won '+S.streak+' straight. The corner is buzzing.':'Cubs have dropped '+(-S.streak)+' in a row. Sellers everywhere.'});
+  updateInfo(S,true);
+  for(let i=S.turn;i<S.games.length;i++){const x=S.games[i];x.prev=x.price;x.price=Math.max(5,x.price+.45*(fair(S,x)-x.price)+x.price*(R()-.5)*.07);x.cap=CAP}
+  rivalsTrade(S); setRead(S);
+  for(let i=S.turn;i<S.games.length;i++){const x=S.games[i];x.hist.push(x.price);if(x.hist.length>14)x.hist.shift()}
+  S.news.length=Math.min(S.news.length,16);
+  S.recap=rec; return rec;
+}
+function standings(S){return [{name:'You',me:1,v:bankroll(S,S),last:S.last,shop:'Your corner'},...S.rivals.map(r=>({name:r.name,shop:r.shop,v:bankroll(r,S),last:r.last}))].sort((a,b)=>b.v-a.v)}
+function grade(S){
+  const st=standings(S), rank=st.findIndex(x=>x.me)+1, v=bankroll(S,S);
+  let g=v<START*.5?'F':v<=START?'D':rank>=3?'C':rank===2?'B':v>=START*3?'A+':'A';
+  const title={'A+':'King of Clark & Addison','A':'Top of the street','B':'Made a living','C':'In the black, barely noticed','D':'Paid to watch baseball','F':'Back to the day job'}[g];
+  return {g,title,rank,v,st};
+}
+if(typeof module!=='undefined') module.exports={newGame,firstPitch,bankroll,buy,sell,maxBuy,fair,grade,standings,outDays};
+</script>
+
+<script>
+/* ---------- UI ---------- */
+let S=null;
+const $=id=>document.getElementById(id);
+const money=n=>(n<0?'-':'')+'$'+Math.round(Math.abs(n)).toLocaleString('en-US');
+const pct=x=>(x>=0?'+':'')+(x*100).toFixed(1)+'%';
+const BEST='scalper_best_v1';
+
+function spark(h,up){
+  if(h.length<2) return '<svg width="60" height="24"></svg>';
+  const lo=Math.min(...h),hi=Math.max(...h),sp=hi-lo||1;
+  const pts=h.map((v,i)=>(2+i*56/(h.length-1)).toFixed(1)+','+(21-(v-lo)/sp*18).toFixed(1)).join(' ');
+  return '<svg width="60" height="24" viewBox="0 0 60 24"><polyline fill="none" stroke="'+(up?'#0a7a3d':'#b3261e')+'" stroke-width="2" points="'+pts+'"/></svg>';
+}
+function stubHTML(g,i){
+  const out=outDays(S,g), chg=(g.price-g.prev)/g.prev, up=chg>=0, p=S.pos[g.id];
+  const chips=[];
+  if(out===0) chips.push('<span class="chip hot">TODAY · sells at the gate</span>');
+  if(g.hol) chips.push('<span class="chip hot">'+g.hol.n+'</span>');
+  if(g.promo) chips.push('<span class="chip">'+g.promo+'</span>');
+  const nw='<i style="font-style:normal;background:#ffc34d;color:#1b1914;padding:0 3px;margin-right:4px">NEW</i>';
+  if(S.mode==='rookie'&&out>0) chips.push(g.read>1.07?'<span class="chip" style="background:#0a7a3d;color:#fff;border-color:#0a7a3d">▲ street says cheap</span>':g.read<.93?'<span class="chip" style="background:#b3261e;color:#fff;border-color:#b3261e">▼ street says rich</span>':'<span class="chip">≈ priced about right</span>');
+  if(g.fP!=null){const ic=g.fP<.2?'☀':g.fP<.45?'⛅':'🌧';chips.push('<span class="chip'+(g.fP>=.45?' wet':'')+'">'+(g.nf?nw:'')+ic+' '+g.fT+'° · '+Math.round(g.fP*100)+'% rain</span>')}
+  else chips.push('<span class="chip">forecast in '+(out-7)+'d</span>');
+  if(!g.asg){ if(out<=5) chips.push('<span class="chip'+(g.slot===1?' ace':'')+'">'+(g.np?nw:'')+'SP: '+SLOTN[g.slot]+'</span>'+(g.oppAce?'<span class="chip">vs their ace</span>':'')); else chips.push('<span class="chip">SP: TBD</span>'); }
+  if(g.est) chips.push('<span class="chip" title="Series is on the published schedule; exact date inferred">date est.</span>');
+  const mb=maxBuy(S,g,g.cap), q=p?p.q:0;
+  const pl=p?q*g.price*(1-SPREAD)-p.c:0;
+  return '<div class="stub'+(i===S.sel?' sel':'')+(out===0?' today':'')+'" data-i="'+i+'">'
+   +'<div class="tear" style="background:'+g.col+'"><span class="dw">'+DOWN[g.dow]+'</span><span class="dt">'+MONN[g.m]+' '+g.dom+'</span><span class="cd">'+(out===0?'GATES OPEN':'in '+out+'d')+'</span></div>'
+   +'<div class="mid"><div class="opp">'+(g.asg?'All-Star Game':'vs '+g.opp)+'</div><div class="chips">'+chips.join('')+'</div></div>'
+   +spark(g.hist,up)
+   +'<div class="px"><b>'+money(g.price)+'</b><small class="'+(up?'u':'d')+'">'+(up?'▲':'▼')+' '+pct(chg)+'</small></div>'
+   +'<div class="posn">'+(p?'<b>'+q+' seats @ '+money(p.c/q)+'</b><span style="color:'+(pl>=0?'#0a7a3d':'#b3261e')+'">'+(pl>=0?'+':'')+money(pl)+' if sold now</span>':'<span style="color:#7a735f">no position</span>')+'</div>'
+   +'<div class="btns">'
+   +'<button class="b" data-buy="2" '+(mb<2?'disabled':'')+'>+2</button><button class="b" data-buy="10" '+(mb<10?'disabled':'')+'>+10</button><button class="b" data-buy="'+mb+'" '+(mb<2?'disabled':'')+'>MAX '+mb+'</button>'
+   +'<button data-sell="2" '+(q<2?'disabled':'')+'>−2</button><button data-sell="10" '+(q<10?'disabled':'')+'>−10</button><button data-sell="'+q+'" '+(q<1?'disabled':'')+'>ALL</button>'
+   +'<span class="q">ask '+money(g.price*(1+SPREAD))+' · bid '+money(g.price*(1-SPREAD))+' · '+g.cap+' left today</span>'
+   +'</div></div>';
+}
+function render(){
+  if(!S) return;
+  const win=S.games.slice(S.turn,S.turn+10); S.sel=clamp(S.sel,0,Math.max(0,win.length-1));
+  const t=S.games[Math.min(S.turn,S.games.length-1)];
+  $('hDate').textContent=DOWN[t.dow]+' '+MONN[t.m]+' '+t.dom;
+  $('hRec').textContent=S.W+'-'+S.L;
+  const gb=gamesBack(S), gp=S.W+S.L;
+  $('hGB').textContent=gp<8?'—':gb<=0?'1st · +'+(-gb).toFixed(1):gb.toFixed(1)+' GB';
+  $('hGB').className=gp<8?'':gb<=3?'up':gb>=9?'dn':'';
+  $('hCash').textContent=money(S.cash); $('hInv').textContent=money(invValue(S,S)); $('hBank').textContent=money(bankroll(S,S));
+  $('board').innerHTML=win.map(stubHTML).join('');
+  const st=standings(S), top=st[0].v;
+  $('lb').innerHTML=st.map((x,i)=>{const d=x.v-x.last;return '<div class="bk'+(x.me?' me':'')+'"><span class="dim">'+(i+1)+'</span><span class="nm">'+x.name+'</span><b>'+money(x.v)+' <small class="'+(d>=0?'up':'dn')+'">'+(d>=0?'+':'')+money(d)+'</small></b><span class="sh">'+x.shop+'</span><span class="bar"><i style="width:'+Math.max(2,x.v/top*100)+'%"></i></span></div>'}).join('');
+  $('wire').innerHTML=S.news.map(n=>{const g=S.games[Math.min(n.t,S.games.length-1)];return '<li><time>'+MONN[g.m]+' '+g.dom+'</time>'+n.x+'</li>'}).join('');
+  $('tapeRun').innerHTML=S.games.slice(S.turn,S.turn+16).map(g=>{const c=(g.price-g.prev)/g.prev;return '<b>'+g.code+' '+(g.m+1)+'/'+g.dom+'</b> '+money(g.price)+' <span class="'+(c>=0?'up':'dn')+'">'+(c>=0?'▲':'▼')+Math.abs(c*100).toFixed(1)+'%</span>'}).join('')||'FINAL';
+  const r=S.recap, el=$('recap');
+  if(r){
+    const wx=r.ppd?'<b class="r">RAINED OUT</b>, paper went for 30 cents on the dollar':r.rain?r.temp+'° and wet':r.temp+'° and dry';
+    let h='<b>GATE · '+r.lab+':</b> '+wx+'. Street price '+money(r.gate)+' (<span class="'+(r.chg>=0?'g':'r')+'">'+pct(r.chg)+'</span> on the day).';
+    if(r.scratch) h+=' Ace scratched late.';
+    h+=r.me?' You moved <b>'+r.me.q+' seats</b> for '+money(r.me.got)+' — <b class="'+(r.me.pnl>=0?'g':'r')+'">'+(r.me.pnl>=0?'+':'')+money(r.me.pnl)+'</b>.':' You had nothing on it.';
+    if(r.res) h+=' Cubs <b class="'+(r.win?'g':'r')+'">'+r.res+'</b>.';
+    if(r.away) h+=' Then '+r.away+' before the next home date.';
+    el.innerHTML=h; el.style.display='block';
+  }else el.style.display='none';
+  $('goBtn').textContent=S.turn===S.games.length-1?'Last first pitch ▶':'First pitch ▶';
+}
+function go(){ if(!S||S.over) return; firstPitch(S); S.sel=0; if(S.over) finish(); render(); }
+function trade(i,kind,n){
+  const g=S.games[S.turn+i]; if(!g) return; S.sel=i;
+  if(kind==='buy'){ n=Math.min(n,maxBuy(S,g,g.cap)); n-=n%2; const got=buy(S,g,n); g.cap-=got; S.vol+=got; }
+  else sell(S,g,n);
+  render();
+}
+function finish(){
+  const G=grade(S); let best=null;
+  try{best=+localStorage.getItem(BEST)||null; if(!best||G.v>best) localStorage.setItem(BEST,String(Math.round(G.v)))}catch(e){}
+  const flips=Object.keys(S.real).map(k=>({g:S.games[k],v:S.real[k]})).sort((a,b)=>b.v-a.v);
+  const bf=flips[0], wb=flips[flips.length-1];
+  const share='THE SCALPER · 2027 Wrigleyville ('+(S.mode==='rookie'?'Rookie':'Veteran')+')\nBankroll '+money(G.v)+' ('+pct(G.v/START-1)+') · #'+G.rank+' of 4 · Grade '+G.g+'\n'+(bf?'Best flip: '+label(bf.g)+' '+(bf.v>=0?'+':'')+money(bf.v)+'\n':'')+'Cubs finished '+S.W+'-'+S.L;
+  $('endBody').innerHTML='<div class="grade">'+G.g+'</div><h2>Season<br><i>over</i></h2><p><b>'+G.title+'.</b> You finished #'+G.rank+' of 4 with '+money(G.v)+' ('+pct(G.v/START-1)+'). Cubs went '+S.W+'-'+S.L+'.</p>'
+   +'<table>'+G.st.map((x,i)=>'<tr class="'+(x.me?'me':'')+'"><td>'+(i+1)+'</td><td>'+x.name+'</td><td>'+money(x.v)+'</td></tr>').join('')+'</table>'
+   +'<table>'+(bf?'<tr><td>Best flip</td><td>'+label(bf.g)+'</td><td>'+(bf.v>=0?'+':'')+money(bf.v)+'</td></tr>':'')+(wb&&wb!==bf?'<tr><td>Worst bag</td><td>'+label(wb.g)+'</td><td>'+(wb.v>=0?'+':'')+money(wb.v)+'</td></tr>':'')
+   +'<tr><td>Seats bought</td><td></td><td>'+S.vol+'</td></tr><tr><td>Seats eaten in rainouts</td><td></td><td>'+S.ppd+'</td></tr>'+(best?'<tr><td>Your previous best</td><td></td><td>'+money(best)+'</td></tr>':'')+'</table>'
+   +'<button class="cta" data-act="start">Run it back</button><button class="alt" data-act="copy">Copy result</button><textarea id="shareBox" readonly></textarea>';
+  $('endBody').dataset.share=share; $('end').classList.add('on');
+  if(G.rank===1) for(let i=0;i<60;i++){const c=document.createElement('i');c.className='conf';c.style.left=Math.random()*100+'vw';c.style.background=['#d2232a','#ffc34d','#f2e7cd','#0e3386'][i%4];c.style.animationDelay=Math.random()*1.2+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),4800)}
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button'), s=e.target.closest('.stub');
+  if(b&&b.dataset.buy!==undefined&&s) return trade(+s.dataset.i,'buy',+b.dataset.buy);
+  if(b&&b.dataset.sell!==undefined&&s) return trade(+s.dataset.i,'sell',+b.dataset.sell);
+  if(s&&!b){S.sel=+s.dataset.i;return render()}
+  const a=b&&b.dataset.act; if(!a) return;
+  if(a==='start'){S=newGame(b.dataset.mode||(S&&S.mode));$('start').classList.remove('on');$('end').classList.remove('on');render()}
+  else if(a==='go') go();
+  else if(a==='help'){$('start').classList.add('on');if(S&&!$('resume')){const r=document.createElement('button');r.id='resume';r.className='alt';r.dataset.act='resume';r.textContent='Back to the board';$('start').querySelector('.tix').appendChild(r)}}
+  else if(a==='resume') $('start').classList.remove('on');
+  else if(a==='copy'){const t=$('endBody').dataset.share, box=$('shareBox');const show=()=>{box.style.display='block';box.value=t;box.select()};
+    try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied'},show)}catch(err){show()}}
+});
+document.addEventListener('keydown',e=>{
+  if(!S||S.over||$('start').classList.contains('on')||e.metaKey||e.ctrlKey) return;
+  const k=e.key.toLowerCase(), g=S.games[S.turn+S.sel], p=g&&S.pos[g.id];
+  if(k===' '){e.preventDefault();go()}
+  else if(k==='arrowdown'){e.preventDefault();S.sel++;render()}
+  else if(k==='arrowup'){e.preventDefault();S.sel--;render()}
+  else if(k==='b') trade(S.sel,'buy',e.shiftKey?10:2);
+  else if(k==='s') trade(S.sel,'sell',e.shiftKey?10:2);
+  else if(k==='m'&&g) trade(S.sel,'buy',maxBuy(S,g,g.cap));
+  else if(k==='a'&&p) trade(S.sel,'sell',p.q);
+});
+function boot(d){ if(d&&d.games&&d.v===1){S=d;$('start').classList.remove('on');render();if(S.over)finish()} }
+window.claude?.hot?.snapshot(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??null);
+</script>
+</body>
+</html>
