@@ -134,6 +134,10 @@ main{padding:22px 0 10px}
   <div class="wrap">
     <div class="strip"><span><b>Members' room</b> &nbsp;Members-only Originals, packs and early access, with a code from Substack.</span><a class="btn lit" href="#members">Open</a></div>
     <div class="mail"><span><b>New games by email</b> &nbsp;One email when a new game goes live. Free.</span><button class="btn lit" type="button" data-join="strip">Get the email</button></div>
+    <section class="start" id="start" aria-labelledby="start-h" hidden>
+      <div class="start-head"><h2 id="start-h">Start here</h2><span class="mono">New to the arcade? These three are the easiest to get into.</span></div>
+      <ol class="start-row" id="start-row"></ol>
+    </section>
     <p class="notice" id="notice"></p>
     <p class="count mono" id="count" aria-live="polite"></p>
     <div class="grid" id="grid"></div>
@@ -167,6 +171,16 @@ body.shelf-m .rail,body.shelf-m main{display:none}
 .strip b{font-family:var(--display);font-size:22px;text-transform:uppercase;letter-spacing:.03em}
 .strip .btn{font-size:15px;padding:4px 12px}
 body:not(.shelf-o) .strip{display:none}
+.start{margin:0 0 20px}
+.start-head{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin:0 0 10px;color:var(--chalk-dim)}
+.start-head h2{font-family:var(--display);font-weight:900;font-size:34px;line-height:1;text-transform:uppercase;letter-spacing:.02em;margin:0;color:var(--lamp)}
+.start-row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.start-row li{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:4px 14px;align-items:start;background:var(--board);border:2px solid var(--lamp);border-radius:3px;padding:14px 16px 16px}
+.start-row .num{grid-row:span 3;font-family:var(--display);font-weight:900;font-size:64px;line-height:.85;color:var(--lamp);font-variant-numeric:tabular-nums}
+.start-row h3{font-family:var(--display);font-weight:800;font-size:28px;line-height:1;text-transform:uppercase;letter-spacing:.02em;margin:0;overflow-wrap:anywhere}
+.start-row p{margin:0 0 8px;font-size:15px}
+.start-row .btn{font-size:17px;padding:6px 16px;justify-self:start}
+@media (max-width:860px){.start-row{grid-template-columns:minmax(0,1fr)}}
 .mail{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:var(--board);border:1px solid var(--rule);border-left:4px solid var(--lamp);border-radius:3px;padding:10px 14px;margin:0 0 18px}
 .mail b{font-family:var(--display);font-size:22px;text-transform:uppercase;letter-spacing:.03em}
 .mail .btn{font-size:15px;padding:4px 12px}
@@ -339,6 +353,11 @@ body.joining #join{display:flex}
 const CONFIG = {
   substack: "https://adamniedbalski.substack.com/subscribe",
   embed: "https://adamniedbalski.substack.com/embed",   // Substack's signup form, shown in the email pop-up
+  startHere: [                                    // the "Start here" row on the Free Play shelf: game id and a one-line pitch. Empty list hides the row.
+    ["schedule-czar", "Fill twelve Saturdays as an independent athletic director. The quickest one to pick up."],
+    ["conference-wars", "Run a conference through realignment. Sign the TV deal and poach the school next door."],
+    ["the-scalper", "Work Wrigleyville tickets for a season and out-earn three rival brokers."]
+  ],
   nudgeAfter: 180,                                // seconds of play before the "Liking this one?" box appears. 0 turns it off.
   codePost: "https://adamniedbalski.substack.com/p/your-cubbiebear-arcade-code",          // link to the subscriber-only Substack post that holds the code. Until set, the button goes to the subscribe page.
   counter: "https://abacus.jasoncameron.dev",   // free hit counter, no account. Set to "" to turn counting off.
@@ -387,6 +406,7 @@ function draw(){
   $("empty").hidden = list.length > 0;
   $("count").textContent = list.length + (list.length===1?" game":" games") + (cat==="all"?"":" in "+CATS[cat]);
   $("notice").textContent = NOTICE[shelf];
+  $("start").hidden = !(shelf === "f" && cat === "all" && !q && $("start-row").children.length);
 }
 function chips(){
   const used = new Set(GAMES.filter(g => g.s===shelf).map(g => g.c));
@@ -404,6 +424,8 @@ $("cats").addEventListener("click", e => { const b = e.target.closest(".chip"); 
 $("q").addEventListener("input", draw);
 for (const d of document.querySelectorAll(".door")) d.addEventListener("click", () => { location.hash = {f:"#free", o:"#originals", m:"#members"}[d.dataset.shelf]; });
 
+$("start-row").innerHTML = (CONFIG.startHere || []).map(([id, pitch]) => [GAMES.find(g => g.id === id), pitch]).filter(([g]) => g && !g.m)
+  .map(([g, pitch], i) => `<li><span class="num" aria-hidden="true">${i+1}</span><h3>${esc(g.t)}</h3><p>${esc(pitch)}</p><a class="btn lit" href="#play-${g.id}">Play</a></li>`).join("");
 $("n-all").textContent = GAMES.length;
 $("n-free").textContent = GAMES.filter(g => g.s==="f").length;
 $("n-orig").textContent = GAMES.filter(g => g.s==="o").length;

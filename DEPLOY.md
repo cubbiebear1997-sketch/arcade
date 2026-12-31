@@ -22,3 +22,7 @@ The traffic page shows visits today, the last 7 and 14 days, first-time visitors
 ## Email signup
 
 Visitors can join the email list without leaving the arcade. A pop-up shows Substack's own signup form (`CONFIG.embed`). It opens from the "New games by email" strip above the lineup, the button in the game player bar, the list section at the bottom, and a "Liking this one?" box that appears once after `CONFIG.nudgeAfter` seconds of play (180 by default; 0 turns it off). The box never shows again in a browser that opened the form or clicked "No thanks". The traffic page counts how often the form was opened from each place.
+
+## Start here row
+
+The Free Play shelf opens with a "Start here" row of three games for first-time visitors. Pick the games and their one-line pitches in `CONFIG.startHere` in `index.html`. The row hides while someone is searching or filtering.
