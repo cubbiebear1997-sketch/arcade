@@ -226,6 +226,16 @@ body.stats #stats{display:block} body.stats{overflow:hidden}
 #stats td.n,#stats th.n{text-align:right;font-family:var(--mono)}
 #stats .bar{height:8px;background:var(--lamp);min-width:2px;border-radius:2px}
 #stats p{color:var(--chalk-dim)}
+#stats h3{font-family:var(--display);text-transform:uppercase;letter-spacing:.04em;font-size:20px;margin:30px 0 8px}
+#stats .big b{font-size:46px}
+#stats .days{display:flex;align-items:flex-end;gap:4px;height:150px;border-bottom:1px solid var(--rule)}
+#stats .day{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0;position:relative}
+#stats .day .cols{display:flex;align-items:flex-end;gap:2px;height:112px;width:100%;justify-content:center}
+#stats .day .cols i{display:block;width:42%;max-width:16px;border-radius:2px 2px 0 0;min-height:1px}
+#stats .day .cols i.v,#stats .k.v{background:var(--lamp)} #stats .day .cols i.o,#stats .k.o{background:var(--chalk-dim)}
+#stats .day small{font-family:var(--mono);font-size:10px;color:var(--chalk-dim);padding:3px 0;white-space:nowrap}
+#stats .day em{font-family:var(--mono);font-style:normal;font-size:11px;color:var(--chalk)}
+#stats .k{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:-1px}
 </style>
 <div id="stats" role="dialog" aria-label="Arcade traffic">
   <div class="in">
@@ -233,12 +243,21 @@ body.stats #stats{display:block} body.stats{overflow:hidden}
     <h2 style="margin-top:18px">Arcade traffic</h2>
     <p class="mono" id="st-when"></p>
     <div class="big">
-      <div><b id="st-visits">&ndash;</b><span class="mono">Visits</span></div>
-      <div><b id="st-plays">&ndash;</b><span class="mono">Game opens</span></div>
-      <div><b id="st-top">&ndash;</b><span class="mono">Most opened</span></div>
+      <div><b id="st-today">&ndash;</b><span class="mono">Visits today</span></div>
+      <div><b id="st-7">&ndash;</b><span class="mono">Last 7 days</span></div>
+      <div><b id="st-visits">&ndash;</b><span class="mono">All time</span></div>
+      <div><b id="st-new">&ndash;</b><span class="mono">First-time visitors</span></div>
     </div>
+    <h3>Last 14 days</h3>
+    <div id="st-days" class="days"></div>
+    <p class="mono" style="margin-top:6px"><i class="k v"></i> Visits &nbsp; <i class="k o"></i> Game opens &nbsp; (days are Chicago time)</p>
+    <h3>What visitors do</h3>
+    <table><tbody id="st-funnel"></tbody></table>
+    <h3>Where they come from</h3>
+    <table><tbody id="st-src"></tbody></table>
+    <h3>Games</h3>
     <table><thead><tr><th>Game</th><th class="n">Opens</th><th style="width:40%"></th></tr></thead><tbody id="st-rows"></tbody></table>
-    <p>A visit is one browser session on the arcade page. A game open is counted once per game per session. This browser stopped being counted when you opened this page.</p>
+    <p>A visit is one browser session on the arcade page. A game open counts once per game per session. Source comes from a tag on the link (for example ?from=linkedin) or, without one, from the site the visitor arrived from. This browser stopped being counted when you opened this page.</p>
   </div>
 </div>
 
@@ -272,6 +291,7 @@ const CONFIG = {
   codePost: "https://adamniedbalski.substack.com/p/your-cubbiebear-arcade-code",          // link to the subscriber-only Substack post that holds the code. Until set, the button goes to the subscribe page.
   counter: "https://abacus.jasoncameron.dev",   // free hit counter, no account. Set to "" to turn counting off.
   counterNs: "cubbiebear-arcade",
+  counterSince: "Dec 30, 2026",
   showVisits: false,                              // true shows the total visit count in the footer
   passHash: "9a3ac44d3fe4edaa28a32810dc117511876f762c2b1c44faeb04dd1ba3d9f7b5"  // SHA-256 of the code, uppercase
 };
@@ -369,7 +389,7 @@ function play(g){
   $("p-own").href = src;
   if ($("frame").getAttribute("src") !== src) $("frame").setAttribute("src", src);
   document.body.classList.add("playing");
-  if (typeof CT !== "undefined") CT.hit("play-" + g.id);
+  countPlay(g);
 }
 function stop(){ document.body.classList.remove("playing"); $("frame").removeAttribute("src"); }
 $("p-back").addEventListener("click", () => { const g = GAMES.find(x => "#play-"+x.id === location.hash); location.hash = g && g.m ? "#members" : g && g.s==="o" ? "#originals" : "#free"; });
@@ -404,37 +424,75 @@ const CT = {
 };
 function mine(){ try { return localStorage.getItem("cb-owner") === "1"; } catch(e){ return false; } }
 const wait = ms => new Promise(r => setTimeout(r, ms));
+const SOURCES = {linkedin:"LinkedIn", substack:"Substack", x:"X / Twitter", facebook:"Facebook", reddit:"Reddit", search:"Search", direct:"Direct or unknown", other:"Other sites"};
+function dayKey(back){ const d = new Date(Date.now() - (back||0)*864e5); try { return d.toLocaleDateString("en-CA", {timeZone:"America/Chicago"}); } catch(e){ return d.toISOString().slice(0,10); } }
+function source(){
+  let t = ""; try { t = (new URLSearchParams(location.search).get("from") || "").toLowerCase(); } catch(e){}
+  let r = ""; try { r = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : ""; } catch(e){}
+  const x = t || r; if (!x) return "direct";
+  if (/linkedin|lnkd/.test(x) || x === "li") return "linkedin";
+  if (/substack/.test(x)) return "substack";
+  if (/twitter|^x$|(^|\.)x\.com|t\.co/.test(x)) return "x";
+  if (/facebook|fb\.|instagram/.test(x)) return "facebook";
+  if (/reddit/.test(x)) return "reddit";
+  if (/google|bing|duckduckgo|yahoo/.test(x)) return "search";
+  if (/github\.io/.test(x)) return "direct";
+  return "other";
+}
 async function countVisit(){
   if (location.hash === "#stats") return;
   const v = await CT.hit("visits");
+  CT.hit("visits-" + dayKey()); CT.hit("src-" + source());
+  try { if (CT.on() && !localStorage.getItem("cb-seen")){ localStorage.setItem("cb-seen", "1"); CT.hit("new"); } } catch(e){}
   if (CONFIG.showVisits){ const n = v != null ? v : await CT.get("visits"); if (n){ $("visits").textContent = Number(n).toLocaleString() + " visits"; $("visits").hidden = false; } }
 }
+function countPlay(g){
+  let first = true; try { first = !sessionStorage.getItem("ct-play-" + g.id); } catch(e){}
+  CT.hit("play-" + g.id); CT.hit("players");
+  if (first && CT.on()) fetch(CT.url("hit", "opens-" + dayKey())).catch(() => {});
+}
+$("sub").addEventListener("click", () => CT.hit("click-subscribe"));
+$("buy").addEventListener("click", () => CT.hit("click-member"));
+$("pass-form").addEventListener("submit", () => setTimeout(() => { if (hasPass) CT.hit("unlock"); }, 1500));
 let statsRun = 0;
+const fmt = n => n == null ? "?" : Number(n).toLocaleString();
+const pct = (a,b) => b ? Math.round(100*a/b) + "%" : "\u2013";
 async function showStats(){
   try { localStorage.setItem("cb-owner", "1"); } catch(e){}
   document.body.classList.add("stats");
-  const run = ++statsRun;
-  $("st-when").textContent = "Loading counts…";
-  $("st-rows").innerHTML = "";
-  if (!CONFIG.counter){ $("st-when").textContent = "Counting is turned off in CONFIG."; return; }
-  const visits = await CT.get("visits");
+  const run = ++statsRun; let bad = false;
+  const get = async k => { const n = await CT.get(k); if (n == null) bad = true; await wait(340); return n || 0; };  /* the counter allows 30 requests per 10 seconds */
+  const note = t => { $("st-when").textContent = t; };
+  if (!CONFIG.counter){ note("Counting is turned off in CONFIG."); return; }
+  note("Loading\u2026");
+  const visits = await get("visits"), fresh = await get("new"), players = await get("players"), subs = await get("click-subscribe"), mem = await get("click-member"), unlock = await get("unlock");
   if (run !== statsRun) return;
-  $("st-visits").textContent = visits == null ? "?" : Number(visits).toLocaleString();
+  $("st-visits").textContent = fmt(visits);
+  $("st-new").textContent = pct(fresh, visits);
+  $("st-funnel").innerHTML = [["Visited the arcade", visits, ""], ["Opened at least one game", players, pct(players, visits) + " of visits"], ["Clicked through to subscribe on Substack", subs, pct(subs, visits) + " of visits"], ["Clicked \u201cBecome a member\u201d", mem, pct(mem, visits) + " of visits"], ["Unlocked the members\u2019 room with the code", unlock, ""]]
+    .map(r => `<tr><td>${r[0]}</td><td class="n">${fmt(r[1])}</td><td class="n" style="color:var(--chalk-dim)">${r[2]}</td></tr>`).join("");
+  note("Loading the last 14 days\u2026");
+  const days = [];
+  for (let i = 13; i >= 0; i--){ const k = dayKey(i); days.push({k, v: await get("visits-" + k), o: await get("opens-" + k)}); if (run !== statsRun) return; }
+  const dmax = Math.max(1, ...days.map(d => Math.max(d.v, d.o)));
+  $("st-today").textContent = fmt(days[13].v);
+  $("st-7").textContent = fmt(days.slice(7).reduce((t,d) => t + d.v, 0));
+  $("st-days").innerHTML = days.map(d => `<div class="day" title="${d.k}: ${d.v} visits, ${d.o} game opens"><em>${d.v || ""}</em><div class="cols"><i class="v" style="height:${Math.round(100*d.v/dmax)}%"></i><i class="o" style="height:${Math.round(100*d.o/dmax)}%"></i></div><small>${Number(d.k.slice(5,7))}/${Number(d.k.slice(8))}</small></div>`).join("");
+  note("Loading sources\u2026");
+  const src = [];
+  for (const k of Object.keys(SOURCES)){ src.push({k, n: await get("src-" + k)}); if (run !== statsRun) return; }
+  src.sort((a,b) => b.n - a.n); const smax = Math.max(1, src[0].n), stot = src.reduce((t,r) => t + r.n, 0);
+  $("st-src").innerHTML = src.map(r => `<tr><td>${SOURCES[r.k]}</td><td class="n">${fmt(r.n)}</td><td class="n" style="color:var(--chalk-dim);width:60px">${pct(r.n, stot)}</td><td style="width:40%">${r.n ? `<div class="bar" style="width:${Math.round(100*r.n/smax)}%"></div>` : ""}</td></tr>`).join("");
   const rows = [];
   for (let i = 0; i < GAMES.length; i++){
-    const n = await CT.get("play-" + GAMES[i].id);
+    rows.push({g: GAMES[i], n: await get("play-" + GAMES[i].id)});
     if (run !== statsRun) return;
-    rows.push({g: GAMES[i], n: n || 0, bad: n == null});
-    $("st-when").textContent = "Loading counts… " + (i+1) + " of " + GAMES.length;
-    await wait(380);  /* the counter allows 30 requests per 10 seconds */
+    note("Loading games\u2026 " + (i+1) + " of " + GAMES.length);
   }
   rows.sort((a,b) => b.n - a.n);
-  const total = rows.reduce((t,r) => t + r.n, 0), max = Math.max(1, rows[0].n);
-  $("st-plays").textContent = total.toLocaleString();
-  $("st-top").textContent = rows[0].n ? rows[0].g.t : "–";
-  $("st-top").style.fontSize = "30px";
-  $("st-rows").innerHTML = rows.map(r => `<tr><td>${esc(r.g.t)}</td><td class="n">${r.bad ? "?" : r.n.toLocaleString()}</td><td>${r.n ? `<div class="bar" style="width:${Math.round(100*r.n/max)}%"></div>` : ""}</td></tr>`).join("");
-  $("st-when").textContent = "As of " + new Date().toLocaleString() + (rows.some(r => r.bad) || visits == null ? ". Some counts did not load; reload to retry." : "");
+  const max = Math.max(1, rows[0].n);
+  $("st-rows").innerHTML = rows.map(r => `<tr><td>${esc(r.g.t)}</td><td class="n">${fmt(r.n)}</td><td>${r.n ? `<div class="bar" style="width:${Math.round(100*r.n/max)}%"></div>` : ""}</td></tr>`).join("");
+  note("As of " + new Date().toLocaleString() + ". Counting since " + CONFIG.counterSince + "." + (bad ? " Some counts did not load; reload to retry." : ""));
 }
 addEventListener("hashchange", route);
 countVisit();

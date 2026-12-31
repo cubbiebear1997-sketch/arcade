@@ -16,3 +16,5 @@ The member code is checked as a SHA-256 hash (`CONFIG.passHash` in `index.html` 
 ## Traffic counter
 
 The arcade page counts visits and game opens with Abacus (abacus.jasoncameron.dev), a free hit counter that needs no account. Settings are in `CONFIG` in `index.html` (`counter`, `counterNs`, `showVisits`). New games are counted automatically once they are in `GAMES`. To see the totals, open https://cubbiebear1997-sketch.github.io/arcade/#stats. Opening that page also stops counting that browser, so Adam's own visits stay out of the numbers.
+
+The traffic page shows visits today, the last 7 and 14 days, first-time visitors, where visitors came from, how many opened a game or clicked through to Substack, and opens per game. To label where a link was posted, add `?from=<place>` to the arcade address, for example `https://cubbiebear1997-sketch.github.io/arcade/?from=linkedin`. Counting began Dec 30, 2026; daily and source numbers began that evening.
