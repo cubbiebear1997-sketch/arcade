@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en" class="m">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Network Mobile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;600;700&family=Public+Sans:wght@400;600;700&family=Spline+Sans+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a full-width TV listings grid on top (channels down, time windows across),
+   the rights market as "close-up" boxes below, a standings rail beside it. Palette changes by era. */
+:root{
+  --bg:#dcd9cd; --paper:#f5f3ea; --cell:#fbfaf4; --ink:#131313; --mute:#5d5a50; --rule:#131313; --soft:#c9c5b6;
+  --acc:#c1121f; --accink:#ffffff; --hi:#ffe04a; --hiink:#131313; --good:#0a6a39; --bad:#b21f17;
+  --btn:#131313; --btnink:#ffffff; --rad:0px;
+  --disp:'Antonio','Arial Narrow','Helvetica Neue',sans-serif;
+  --body:'Public Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'Spline Sans Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+body{color-scheme:light}
+body[data-era="prevue"]{
+  --bg:#050d3f; --paper:#0c1c74; --cell:#1630a8; --ink:#f3f5ff; --mute:#b3bdf2; --rule:#5468dd; --soft:#2a3fb5;
+  --acc:#ffd400; --accink:#050d3f; --hi:#0a8f8a; --hiink:#ffffff; --good:#86ffb8; --bad:#ff9a9a;
+  --btn:#ffd400; --btnink:#050d3f; --rad:2px; color-scheme:dark;
+}
+body[data-era="stream"]{
+  --bg:#0d0e12; --paper:#16181e; --cell:#1d2028; --ink:#eceef2; --mute:#9ba1ad; --rule:#2c303b; --soft:#2c303b;
+  --acc:#ff4d5e; --accink:#ffffff; --hi:#3a1d27; --hiink:#ffffff; --good:#4fe3a1; --bad:#ff8080;
+  --btn:#ff4d5e; --btnink:#ffffff; --rad:10px; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--body);transition:background .6s,color .6s}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#app{container-type:inline-size;max-width:1320px;margin:0 auto;padding:0 16px 104px}
+html.m #app{max-width:480px}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.good{color:var(--good)} .bad{color:var(--bad)}
+.k{font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+
+/* masthead */
+.mast{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 24px;padding:14px 0 10px;border-bottom:4px double var(--rule)}
+.logo{display:flex;align-items:stretch;gap:10px}
+.logo b{background:var(--acc);color:var(--accink);font:700 30px/1 var(--disp);letter-spacing:.02em;padding:8px 10px 6px;border-radius:var(--rad);text-transform:uppercase}
+.logo span{display:flex;flex-direction:column;justify-content:flex-end;font:600 13px/1.15 var(--disp);text-transform:uppercase;letter-spacing:.06em}
+.logo span i{font-style:normal;font:700 30px/1 var(--disp)}
+.stats{display:flex;flex-wrap:wrap;gap:8px 18px;margin-left:auto}
+.st{min-width:84px}
+.st b{display:block;font:600 22px/1.1 var(--disp);letter-spacing:.01em}
+.meter{height:6px;background:var(--soft);margin-top:4px;border-radius:var(--rad);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ink)}
+.meter i.w{background:var(--bad)}
+.tick{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--rule);min-height:38px}
+.tick .tag{background:var(--ink);color:var(--bg);font:700 12px/1 var(--disp);letter-spacing:.08em;padding:4px 6px;border-radius:var(--rad);flex:none}
+.tick p{margin:0;font-size:14px}
+
+/* listings grid */
+.gh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:14px 0 6px}
+.gh h2{font:700 20px/1 var(--disp);text-transform:uppercase;margin:0;letter-spacing:.03em}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{background:transparent;border:1.5px solid var(--rule);padding:5px 10px;font:600 13px/1 var(--disp);letter-spacing:.06em;text-transform:uppercase;border-radius:var(--rad)}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.gw{overflow-x:auto;border:2px solid var(--rule);border-radius:var(--rad);background:var(--paper)}
+table.grid{border-collapse:collapse;width:100%;min-width:900px;table-layout:fixed}
+.grid th,.grid td{border:1px solid var(--rule);padding:5px 6px;vertical-align:top;text-align:left}
+.grid thead th{font:700 13px/1 var(--disp);letter-spacing:.05em;background:var(--ink);color:var(--bg);text-align:center;padding:7px 4px}
+.grid th.ch{width:84px;position:sticky;left:0;z-index:2}
+.grid tbody th.ch{background:var(--paper);font:700 15px/1 var(--disp);letter-spacing:.03em;vertical-align:middle}
+.grid tbody th.ch em{font-style:normal;display:inline-block;min-width:24px;text-align:center;background:var(--ink);color:var(--bg);border-radius:999px;padding:3px 5px;margin-right:5px;font:600 11px/1 var(--mono)}
+.grid td{background:var(--cell);height:46px}
+.grid tr.me th.ch,.grid tr.me td{background:var(--hi);color:var(--hiink)}
+.prog{display:block;font:600 13px/1.12 var(--disp);text-transform:uppercase;letter-spacing:.02em}
+.prog small{font:400 10px/1 var(--mono);opacity:.75;letter-spacing:0}
+.prog+.prog{margin-top:4px;padding-top:4px;border-top:1px dotted currentColor}
+.fill{font:400 11px/1.2 var(--body);font-style:italic;opacity:.55}
+td.new{animation:flash 1s 3}
+@keyframes flash{50%{background:var(--acc);color:var(--accink)}}
+
+/* lower layout */
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start;margin-top:18px}
+.ptabs{display:flex;gap:4px;border-bottom:2px solid var(--rule);margin-bottom:12px;flex-wrap:wrap}
+.ptabs button{background:transparent;border:0;border-bottom:4px solid transparent;padding:8px 10px 6px;font:700 15px/1 var(--disp);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.ptabs button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--acc)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.card{background:var(--paper);border:1.5px solid var(--rule);border-radius:var(--rad);padding:12px;display:flex;flex-direction:column;gap:9px}
+.card.cu{border-width:3px}
+.card.in{box-shadow:inset 0 0 0 3px var(--acc)}
+.ctop{display:flex;justify-content:space-between;gap:8px}
+.card h3{margin:0;font:700 22px/1.05 var(--disp);text-transform:uppercase;letter-spacing:.01em;text-wrap:balance}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chips span{font:600 10px/1 var(--mono);border:1px solid var(--rule);padding:3px 5px;border-radius:var(--rad);letter-spacing:.03em}
+.chips .pp{background:var(--ink);color:var(--bg)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:0}
+.facts dt{font:600 10px/1.1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.facts dd{margin:2px 0 0;font:600 17px/1.15 var(--disp)}
+.facts small{display:block;font:400 11px/1.2 var(--body);color:var(--mute)}
+.bidrow{display:flex;align-items:center;gap:8px}
+.bidrow input[type=range]{flex:1;min-width:0;accent-color:var(--acc);height:28px}
+.sq{width:34px;height:34px;border:1.5px solid var(--rule);background:transparent;border-radius:var(--rad);font:700 18px/1 var(--mono);flex:none}
+.read{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-top:1px solid var(--rule);padding-top:8px}
+.read output{font:700 26px/1 var(--disp)}
+.read span{font-size:12px;color:var(--mute);text-align:right}
+.qs{display:flex;flex-wrap:wrap;gap:5px}
+.qs button,.ghost{background:transparent;border:1px solid var(--rule);border-radius:var(--rad);padding:6px 8px;font:600 11px/1 var(--mono);letter-spacing:.03em;text-transform:uppercase}
+.qs button:disabled,.ghost:disabled{opacity:.4;cursor:not-allowed}
+.renew{background:var(--hi);color:var(--hiink);border:1.5px solid var(--rule);border-radius:var(--rad);padding:8px;font:700 14px/1.1 var(--disp);letter-spacing:.04em;text-transform:uppercase;text-align:left}
+.renew small{display:block;font:400 11px/1.3 var(--body);text-transform:none;letter-spacing:0;margin-top:3px}
+.empty{padding:22px;border:1.5px dashed var(--rule);border-radius:var(--rad);color:var(--mute)}
+
+.rail{display:flex;flex-direction:column;gap:14px}
+.box{background:var(--paper);border:1.5px solid var(--rule);border-radius:var(--rad);padding:12px}
+.box h4{margin:0 0 8px;font:700 15px/1 var(--disp);letter-spacing:.06em;text-transform:uppercase}
+.srow{display:grid;grid-template-columns:22px 1fr auto;gap:6px;align-items:baseline;padding:5px 0;border-top:1px solid var(--soft);font:600 16px/1 var(--disp)}
+.srow.me{background:var(--hi);color:var(--hiink);margin:0 -6px;padding:5px 6px}
+.srow span:last-child{font:600 14px/1 var(--mono)}
+.box p{margin:6px 0 0;font-size:13px;color:var(--mute)}
+
+.rep h3{font:700 24px/1 var(--disp);text-transform:uppercase;margin:0 0 4px}
+.rt{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+.rt th{font:600 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);text-align:right;padding:4px 6px;border-bottom:2px solid var(--rule)}
+.rt th:first-child,.rt td:first-child{text-align:left}
+.rt td{padding:5px 6px;border-bottom:1px solid var(--soft);text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.rt td:first-child{font:600 15px/1.1 var(--disp);text-transform:uppercase}
+.rt td:first-child small{display:block;font:400 11px/1.3 var(--body);text-transform:none;color:var(--mute)}
+.rt tfoot td{font-weight:600;border-top:2px solid var(--rule);border-bottom:0}
+.tw{overflow-x:auto}
+.notes{display:flex;flex-direction:column;gap:6px;margin:10px 0;padding:0;list-style:none}
+.notes li{border-left:4px solid var(--rule);padding:2px 0 2px 10px;font-size:14px}
+.notes li.g{border-color:var(--good)} .notes li.b{border-color:var(--bad)} .notes li.a{border-color:var(--acc)}
+.wire{list-style:none;margin:0;padding:0;font-size:14px}
+.wire li{display:grid;grid-template-columns:44px 1fr;gap:8px;padding:6px 0;border-bottom:1px solid var(--soft)}
+.wire li b{font:600 13px/1.4 var(--mono)}
+.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.ach div{border:1.5px solid var(--rule);border-radius:var(--rad);padding:9px;opacity:.4}
+.ach div.on{opacity:1;background:var(--paper)}
+.ach b{display:block;font:700 15px/1.1 var(--disp);text-transform:uppercase;letter-spacing:.03em}
+.ach span{font-size:12px;color:var(--mute)}
+
+/* action bar */
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:3px solid var(--rule);z-index:20}
+.bar div{max-width:1320px;margin:0 auto;padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+html.m .bar div{max-width:480px}
+.bar p{margin:0;font-size:13px;min-width:0}
+.bar p b{font-family:var(--mono)}
+.go{background:var(--btn);color:var(--btnink);border:0;border-radius:var(--rad);padding:13px 18px;font:700 17px/1 var(--disp);letter-spacing:.06em;text-transform:uppercase;flex:none}
+.go:disabled{opacity:.45;cursor:not-allowed}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:4vh 14px;overflow-y:auto}
+.modal[hidden]{display:none}
+.mb{background:var(--paper);color:var(--ink);border:3px solid var(--rule);border-radius:var(--rad);width:100%;max-width:620px;padding:22px}
+.mb h1{font:700 44px/.95 var(--disp);text-transform:uppercase;margin:6px 0 10px;text-wrap:balance}
+.mb h2{font:700 32px/1 var(--disp);text-transform:uppercase;margin:6px 0 4px;text-wrap:balance}
+.mb p{margin:8px 0}
+.bids{list-style:none;margin:14px 0;padding:0;border-top:2px solid var(--rule)}
+.bids li{display:flex;justify-content:space-between;align-items:baseline;padding:9px 6px;border-bottom:1px solid var(--rule);font:700 22px/1 var(--disp);text-transform:uppercase;transition:opacity .25s,transform .25s}
+.bids li.you{background:var(--hi);color:var(--hiink)}
+.bids li span:last-child{font-family:var(--mono);font-size:19px}
+.hid{opacity:0;transform:translateY(6px)}
+.bids li.hid span:last-child{visibility:hidden}
+.stamp{display:inline-block;border:4px solid var(--acc);color:var(--acc);font:700 30px/1 var(--disp);letter-spacing:.05em;text-transform:uppercase;padding:8px 12px;transform:rotate(-3deg);margin:6px 0 10px;transition:opacity .2s,transform .2s}
+.stamp.hid{transform:scale(1.6) rotate(-3deg)}
+.real{border:1.5px solid var(--rule);border-radius:var(--rad);padding:10px 12px;margin:10px 0;transition:opacity .3s}
+.real b{font:700 13px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:4px}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.pick button{background:var(--cell);border:2px solid var(--rule);border-radius:var(--rad);padding:12px;text-align:left}
+.pick button:hover{background:var(--hi);color:var(--hiink)}
+.pick b{display:block;font:700 30px/1 var(--disp)}
+.pick small{display:block;font-size:12px;margin-top:5px}
+.rules{margin:10px 0;padding-left:18px;font-size:14px}
+.rules li{margin:4px 0}
+.big{font:700 84px/1 var(--disp);color:var(--acc)}
+.fin{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0}
+.fin div{border-top:3px solid var(--rule);padding-top:6px}
+.fin b{display:block;font:700 22px/1.1 var(--disp)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:60}
+
+@container (max-width:900px){
+  .cols{grid-template-columns:1fr}
+  .stats{margin-left:0;width:100%;gap:8px 14px}
+  .st{min-width:74px}
+  .st b{font-size:19px}
+  .logo b,.logo span i{font-size:25px}
+  .cards{grid-template-columns:1fr}
+  .rail{flex-direction:column}
+}
+@media (max-width:560px){.mb{padding:16px}.mb h1{font-size:36px}.big{font-size:64px}.bar p{font-size:12px}.go{padding:12px 12px;font-size:15px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-era="print">
+<div id="app">
+  <header class="mast">
+    <div class="logo"><b>The Network</b><span id="sub">Rights desk<i>1960</i></span></div>
+    <div class="stats" id="stats"></div>
+  </header>
+  <div class="tick"><span class="tag" id="ttag">WIRE</span><p id="tick"></p></div>
+  <div class="gh"><h2 id="gtitle">Listings</h2><div class="tabs" id="stabs"></div></div>
+  <div class="gw"><table class="grid" id="grid"></table></div>
+  <div class="cols">
+    <section>
+      <nav class="ptabs" id="ptabs"></nav>
+      <div id="panel"></div>
+    </section>
+    <aside class="rail" id="rail"></aside>
+  </div>
+</div>
+<div class="bar"><div><p id="barinfo"></p><button class="go" id="go">Start</button></div></div>
+<div class="modal" id="modal" hidden><div class="mb" id="mb"></div></div>
+<canvas id="fx"></canvas>
+<script>
+/* ---------- config: flip these on when you want a call-to-action on the end screen ---------- */
+const CFG={cta:{label:'',url:''}};
+
+/* ---------- world ---------- */
+const W=['SAT NOON','SAT 3:30','SAT NIGHT','SUN 1PM','SUN 4PM','SUN NIGHT','MON NIGHT','THU NIGHT','BIG EVENT'];
+const SE={F:'FALL',W:'WINTER',P:'SPRING',U:'SUMMER'};
+const NET={CBS:{ch:'2',from:1960,big:1},NBC:{ch:'5',from:1960,big:1},ABC:{ch:'7',from:1960,big:1},FOX:{ch:'32',from:1987,big:1},ESPN:{ch:'CBL',from:1980},TNT:{ch:'CBL',from:1989},STRM:{ch:'APP',from:2017}};
+const ORDER=['CBS','NBC','ABC','FOX','ESPN','TNT','STRM'];
+const NAME={CBS:'CBS',NBC:'NBC',ABC:'ABC',FOX:'Fox',ESPN:'ESPN',TNT:'Turner',STRM:'Streamers'};
+// year|key|name|term|fee $M/yr|historical winner|cells|value multiple|prestige|what really happened
+const RAW=`
+1960|nfl.afl|AFL Sunday Football|5|2.1|ABC|F4,W4|1.25|6|ABC's five-year deal kept the new league alive long enough to force a merger.
+1960|cfb.ncaa|NCAA Football Game of the Week|2|3.1|ABC|F1|1.2|6|
+1960|mlb.net|World Series + All-Star Game|6|3.5|NBC|F8,U8|1.4|9|
+1960|oly.s|Rome Summer Olympics|1|0.4|CBS|U8|1.6|3|CBS paid $394,000 and flew the tapes home from Rome by jet.
+1961|golf.mas|The Masters|14|0.3|CBS|P4|1.4|5|Augusta National signs one year at a time and limits commercials to four minutes an hour. CBS has kept it since 1956.
+1962|nfl.nfc|NFL Sunday|2|4.65|CBS|F3,W3|1.5|14|The Sports Broadcasting Act of 1961 let the league sell every team as one package for the first time.
+1962|cfb.ncaa|NCAA Football Game of the Week|2|5.1|CBS|F1|1.15|6|
+1962|pba|Pro Bowlers Tour|10|0.3|ABC|W1|2.0|2|Bowling ran 36 years on ABC's Saturday afternoons and often outdrew college basketball.
+1964|nfl.nfc|NFL Sunday|2|14.1|CBS|F3,W3|1.3|16|The sealed bids: CBS $14.1M a year, ABC about $13M, NBC about $10M.
+1964|cfb.ncaa|NCAA Football Game of the Week|2|6.5|NBC|F1|1.1|6|
+1964|oly.s|Tokyo Summer Olympics|1|1.5|NBC|U8|1.3|4|
+1965|nfl.afl|AFL Sunday Football|5|7.2|NBC|F4,W4|1.3|8|NBC's $36M over five years bankrolled the Jets' signing of Joe Namath.
+1965|nba.net|NBA Sunday Game of the Week|8|1.2|ABC|W3,P3|1.1|4|
+1966|nfl.nfc|NFL Sunday|4|18.8|CBS|F3,W3|1.3|18|
+1966|mlb.net|MLB Game of the Week + World Series|6|12|NBC|P1,U1,F8|1.25|10|
+1966|cfb.ncaa|NCAA Football Game of the Week|8|9|ABC|F1|1.3|7|
+1967|nhl.net|NHL Game of the Week|5|1.5|CBS|W0,P2|0.9|3|
+1968|oly.w|Grenoble Winter Olympics|1|2.5|ABC|W8|1.2|3|
+1968|oly.s|Mexico City Summer Olympics|1|4.5|ABC|U8|1.4|5|
+1969|mm|NCAA Basketball Tournament|8|0.8|NBC|P8|1.5|4|
+1970|nfl.nfc|NFC Sunday|4|22|CBS|F3,W3|1.25|18|
+1970|nfl.afc|AFC Sunday|4|15|NBC|F4,W4|1.25|14|
+1970|nfl.mnf|Monday Night Football|4|8.6|ABC|F6|1.9|12|CBS and NBC both turned it down rather than move their Monday hits. ABC took it.
+1972|mlb.net|MLB Game of the Week + World Series|4|18|NBC|P1,U1,F8|1.2|10|
+1972|oly.w|Sapporo Winter Olympics|1|6.4|NBC|W8|0.9|3|
+1972|oly.s|Munich Summer Olympics|1|7.5|ABC|U8|1.6|6|ABC stayed on the air live through the hostage crisis.
+1972|pba|Pro Bowlers Tour|15|1.2|ABC|W1|1.5|2|
+1973|nba.net|NBA on Network TV|5|9|CBS|W3,P3|0.8|5|
+1973|one.bots|Battle of the Sexes: King vs. Riggs|1|0.75|ABC|F8|2.5|2|An estimated 50 million Americans watched.
+1974|nfl.nfc|NFC Sunday|4|27|CBS|F3,W3|1.25|18|
+1974|nfl.afc|AFC Sunday|4|21|NBC|F4,W4|1.2|14|
+1974|nfl.mnf|Monday Night Football|4|19|ABC|F6|1.5|13|
+1974|cfb.ncaa|NCAA Football Game of the Week|8|22|ABC|F1|1.2|7|
+1975|golf.mas|The Masters|15|2|CBS|P4|1.4|5|Augusta National signs one year at a time and limits commercials to four minutes an hour.
+1975|turf|Kentucky Derby + Triple Crown|13|1.5|ABC|P1|1.4|3|
+1976|mlb.net|MLB Saturday Game of the Week|4|12|NBC|P1,U1,F8|1.15|9|
+1976|mlb.b|Monday Night Baseball|4|12.5|ABC|P6,U6|1.0|6|
+1976|oly.w|Innsbruck Winter Olympics|1|10|ABC|W8|1.3|4|
+1976|oly.s|Montreal Summer Olympics|1|25|ABC|U8|1.5|7|
+1977|mm|NCAA Basketball Tournament|5|5|NBC|P8|2.0|5|The 1979 final, Magic against Bird, drew a 24.1 rating. It is still the record.
+1978|nfl.nfc|NFC Sunday|4|54|CBS|F3,W3|1.2|18|
+1978|nfl.afc|AFC Sunday|4|46|NBC|F4,W4|1.15|14|
+1978|nfl.mnf|Monday Night Football|4|60|ABC|F6|1.2|13|
+1978|nba.net|NBA on Network TV|4|18.5|CBS|W3,P3|0.75|5|CBS aired NBA Finals games on tape delay after the late local news as late as 1981.
+1978|one.ali|Ali vs. Spinks II|1|5.3|ABC|F8|2.0|2|An estimated 90 million viewers, one of the largest audiences ever for a fight.
+1979|car.a|Daytona 500 + NASCAR|10|1.5|CBS|W4,P4|2.0|3|The first live flag-to-flag Daytona 500 ended with a last-lap crash and a fistfight while a blizzard kept the East Coast indoors.
+1979|ten.wim|Wimbledon|10|5|NBC|U0|1.5|3|NBC began carrying the final live as Breakfast at Wimbledon in 1979.
+1980|mlb.net|MLB Saturday Game of the Week|4|24|NBC|P1,U1,F8|1.2|9|
+1980|mlb.b|Monday Night Baseball|4|22|ABC|P6,U6|1.0|6|
+1980|oly.w|Lake Placid Winter Olympics|1|15.5|ABC|W8|2.0|5|The Miracle on Ice aired on tape delay in prime time.
+1980|oly.s|Moscow Summer Olympics|1|87|NBC|U8|0.12|6|The U.S. boycotted. NBC cancelled nearly all coverage and insurance covered most of the loss.
+1982|nfl.nfc|NFC Sunday|5|145|CBS|F3,W3|1.1|18|A 57-day strike cut the 1982 season to nine games.
+1982|nfl.afc|AFC Sunday|5|125|NBC|F4,W4|1.1|14|
+1982|nfl.mnf|Monday Night Football|5|150|ABC|F6|1.05|13|
+1982|nba.net|NBA on Network TV|4|23|CBS|W3,P3|1.7|6|Magic and Bird, then Jordan. CBS held the league through the whole climb for under $25M a year.
+1982|mm|NCAA Basketball Tournament|3|16|CBS|P8|1.5|6|CBS took the tournament from NBC and added the live selection show.
+1982|cfb.ncaa|NCAA Football Package A|2|66|ABC|F1|1.0|7|In 1984 the Supreme Court ruled the NCAA's TV plan an illegal restraint of trade and voided these contracts.
+1982|cfb.ncaab|NCAA Football Package B|2|66|CBS|F0|1.0|6|In 1984 the Supreme Court ruled the NCAA's TV plan an illegal restraint of trade and voided these contracts.
+1983|alt.usfl|USFL Spring Football|3|9|ABC|P3,U3|1.2|2|Good spring ratings at first. Then the owners voted to move to the fall and sued the NFL, winning $3.
+1984|mlb.net|MLB Saturday Game of the Week|6|95|NBC|P1,U1,F8|1.0|9|
+1984|mlb.b|Monday Night Baseball|6|96|ABC|P6,U6|0.85|6|
+1984|cfb.cfa|CFA Football (63 schools)|3|12|ABC|F1|1.7|6|With every school free to sell, supply flooded the market and the price of college football fell by more than half.
+1984|cfb.b10|Big Ten + Pac-10 Football|3|10|CBS|F0|1.6|5|
+1984|oly.w|Sarajevo Winter Olympics|1|91.5|ABC|W8|0.8|5|
+1984|oly.s|Los Angeles Summer Olympics|1|225|ABC|U8|1.6|9|ABC paid a record $225M for a home Games with the Soviet bloc absent.
+1985|mm|NCAA Basketball Tournament|6|45|CBS|P8|1.4|7|
+1986|nba.net|NBA on Network TV|4|43|CBS|W3,P3|1.9|7|
+1987|nfl.nfc|NFC Sunday|3|165|CBS|F3,W3|1.0|18|
+1987|nfl.afc|AFC Sunday|3|135|NBC|F4,W4|1.0|14|
+1987|nfl.mnf|Monday Night Football|3|160|ABC|F6|1.0|13|
+1987|cfb.cfa|CFA Football|4|16|CBS|F1|1.5|6|
+1987|cfb.b10|Big Ten + Pac-10 Football|9|18|ABC|F0|1.5|5|
+1988|oly.w|Calgary Winter Olympics|1|309|ABC|W8|0.65|5|ABC's $309M bid lost a reported $65M.
+1988|oly.s|Seoul Summer Olympics|1|300|NBC|U8|0.9|7|
+1988|turf|Kentucky Derby + Triple Crown|13|6|ABC|P1|1.2|3|
+1989|car.a|Daytona 500 + NASCAR|12|6|CBS|W4,P4|1.6|3|
+1989|ten.wim|Wimbledon|11|13|NBC|U0|1.1|3|
+1990|nfl.nfc|NFC Sunday|4|265|CBS|F3,W3|0.9|18|The networks paid $3.6B combined in this round and all three said they lost money.
+1990|nfl.afc|AFC Sunday|4|188|NBC|F4,W4|0.9|14|
+1990|nfl.mnf|Monday Night Football|4|225|ABC|F6|0.92|13|
+1990|mlb.net|MLB Exclusive: World Series, Playoffs, All-Star|4|265|CBS|P1,U1,F8|0.55|10|CBS paid $1.06B for four years, showed 16 regular-season games a year, and lost roughly $500M.
+1990|nba.net|NBA on Network TV|4|150|NBC|W3,P3|1.5|12|NBC paid $600M for four years, more than triple CBS's fee, then got six Bulls titles.
+1990|nba.thu|NBA Thursday (cable)|12|120|TNT|W7,P7|1.15|4|
+1990|golf.mas|The Masters|15|8|CBS|P4|1.4|5|
+1991|mm|NCAA Basketball Tournament|4|143|CBS|P8|1.15|9|
+1991|cfb.cfa|CFA Football|5|42|ABC|F1|1.1|6|
+1991|cfb.nd|Notre Dame Home Games|5|7.6|NBC|F1|1.6|4|Notre Dame left the CFA package to sell its own home games. The CFA folded five years later.
+1992|oly.w|Albertville Winter Olympics|1|243|CBS|W8|1.05|5|
+1992|oly.s|Barcelona Summer Olympics|1|401|NBC|U8|0.85|7|NBC's pay-per-view Triplecast lost about $100M.
+1994|nfl.nfc|NFC Sunday|4|395|FOX|F3,W3|1.2|22|Fox bid $1.58B for four years, about $100M a year more than CBS. CBS lost the NFL after 38 years and a dozen affiliates switched to Fox.
+1994|nfl.afc|AFC Sunday|4|217|NBC|F4,W4|1.05|14|
+1994|nfl.mnf|Monday Night Football|4|230|ABC|F6|1.1|13|
+1994|nba.net|NBA on Network TV|4|187|NBC|W3,P3|1.45|12|
+1994|oly.w|Lillehammer Winter Olympics|1|300|CBS|W8|1.7|6|Harding and Kerrigan skated to a 48.5 rating, one of the highest in TV history.
+1994|wc|FIFA World Cup (USA)|1|11|ABC|U8|2.2|4|ABC and ESPN paid about $11M for a home World Cup.
+1995|mm|NCAA Basketball Tournament|8|215|CBS|P8|1.2|10|
+1995|nhl.net|NHL + Stanley Cup Final|5|31|FOX|W0,P2|0.85|4|Fox gave hockey the glowing puck.
+1995|golf.uso|U.S. Open Golf|10|13|NBC|U4|1.2|4|NBC took the U.S. Open from ABC after 29 years.
+1996|mlb.net|MLB Saturday + World Series|5|115|FOX|P1,U1,F8|1.15|9|After the strike and the failed Baseball Network venture, Fox got in at a discount.
+1996|cfb.nd|Notre Dame Home Games|10|9|NBC|F1|1.4|4|
+1996|cfb.sec|SEC Game of the Week|13|20|CBS|F1|2.0|6|CBS, freshly out of the NFL, signed the SEC and built its 3:30 window around it.
+1996|cfb.b10|Big Ten Football|11|50|ABC|F0|1.3|6|
+1996|oly.s|Atlanta Summer Olympics|1|456|NBC|U8|1.4|8|
+1998|nfl.afc|AFC Sunday|8|500|CBS|F4,W4|1.1|16|CBS paid $500M a year, more than double NBC's old fee, to get back in. NBC went eight years without the NFL.
+1998|nfl.nfc|NFC Sunday|8|550|FOX|F3,W3|1.05|20|
+1998|nfl.mnf|Monday Night Football|8|550|ABC|F6|0.8|13|
+1998|nfl.snf|Sunday Night Football|8|600|ESPN|F5|0.95|8|
+1998|nba.net|NBA on Network TV|4|437|NBC|W3,P3|0.72|11|Jordan retired, a lockout wiped out 32 games a team, and NBC lost a reported $300M.
+1998|cfb.post|Bowl Championship Series|8|75|ABC|W2|1.2|8|
+1998|oly.w|Nagano Winter Olympics|1|375|CBS|W8|0.8|5|
+2000|oly.all|Olympic Games 2000 to 2008 (five Games)|10|390|NBC|U8,W8|1.1|12|NBC bought five Games for $3.5B before most of the host cities had been chosen.
+2000|nhl.net|NHL + Stanley Cup Final|5|120|ABC|W0,P2|0.55|4|Ratings fell, and the 2004-05 lockout cancelled an entire season.
+2000|ten.wim|Wimbledon|12|15|NBC|U0|0.9|3|
+2001|mlb.net|MLB Exclusive: Saturday, Playoffs, World Series|6|417|FOX|P1,U1,F8|0.9|10|
+2001|car.a|NASCAR First Half + Daytona 500|6|200|FOX|W4,P4|1.2|6|NASCAR pooled the tracks' rights into one $2.4B deal.
+2001|car.b|NASCAR Second Half|6|200|NBC|U4|0.9|5|
+2001|turf|Kentucky Derby + Triple Crown|10|13|NBC|P1|1.3|3|NBC took the Triple Crown from ABC.
+2001|alt.xfl|XFL|2|50|NBC|W2|0.3|1|A 9.5 rating on opening night. Within weeks it posted the lowest prime-time rating on record, and the league folded after one season.
+2002|nba.net|NBA on Network TV|6|400|ABC|W3,P3|0.9|11|NBC offered $1.3B and lost to ABC and ESPN. NBC said it would not lose money on sports again.
+2002|nba.thu|NBA Thursday (cable)|6|370|TNT|W7,P7|1.1|4|
+2003|mm|NCAA Basketball Tournament|8|545|CBS|P8|0.85|10|
+2005|golf.mas|The Masters|15|20|CBS|P4|1.4|5|
+2005|golf.uso|U.S. Open Golf|10|40|NBC|U4|1.0|4|
+2006|nfl.afc|AFC Sunday|8|622|CBS|F4,W4|1.15|16|
+2006|nfl.nfc|NFC Sunday|8|712|FOX|F3,W3|1.1|20|
+2006|nfl.snf|Sunday Night Football|8|600|NBC|F5|1.4|14|NBC got flex scheduling, and Sunday night became the most-watched show in prime time.
+2006|nfl.mnf|Monday Night Football|8|1100|ESPN|F6|0.9|10|
+2006|nhl.net|NHL + Stanley Cup Final|5|4|NBC|W0,P2|2.2|3|NBC paid no rights fee at all, only a revenue split.
+2006|cfb.post|BCS (without the Rose Bowl)|4|80|FOX|W2|0.8|7|
+2006|cfb.nd|Notre Dame Home Games|10|13|NBC|F1|1.2|4|
+2006|wc|FIFA World Cup (Germany)|1|30|ABC|U8|1.2|3|
+2007|mlb.net|MLB Saturday + World Series|7|257|FOX|P1,U1,F8|1.1|9|
+2007|cfb.b10|Big Ten Football|10|100|ABC|F0|1.3|6|
+2007|car.a|NASCAR First Half + Daytona 500|8|220|FOX|W4,P4|1.05|6|
+2007|car.b|NASCAR Second Half|8|270|ABC|U4|0.7|5|
+2008|nba.net|NBA on Network TV|8|485|ABC|W3,P3|1.3|11|
+2008|nba.thu|NBA Thursday (cable)|8|445|TNT|W7,P7|1.2|4|
+2009|cfb.sec|SEC Game of the Week|15|55|CBS|F1|2.6|8|$55M a year for 15 years. By the end it was the most-watched package in college football at a fraction of market price.
+2010|oly.all|Olympic Games 2010 and 2012|4|550|NBC|U8,W8|0.9|12|NBC lost a reported $223M on Vancouver alone.
+2010|cfb.post|Bowl Championship Series|4|125|ESPN|W2|1.1|8|The title game moved to cable for the first time.
+2010|wc|FIFA World Cup (South Africa)|1|50|ABC|U8|1.4|3|
+2011|mm|NCAA Basketball Tournament|14|770|CBS|P8|1.05|10|CBS brought in Turner as a partner to afford it: $10.8B over 14 years.
+2011|nhl.net|NHL + Stanley Cup Final|10|200|NBC|W0,P2|1.15|5|
+2011|turf|Kentucky Derby + Triple Crown|15|22|NBC|P1|1.3|3|
+2011|ufc|UFC|8|100|FOX|F2,W2,P2,U2|1.3|3|Fox put the UFC on broadcast TV for the first time.
+2012|cfb.p12|Pac-12 Football|12|125|FOX|F2|0.85|4|A record deal in 2011. Twelve years later the league could not get a comparable offer and ten schools left.
+2012|ten.wim|Wimbledon|12|45|ESPN|U0|1.0|3|ESPN took every match to cable, ending NBC's 43-year run.
+2013|epl|Premier League|3|83|NBC|F0,W0,P0|1.5|3|NBC put every match on air or online and built a Saturday morning habit.
+2014|nfl.afc|AFC Sunday|9|1000|CBS|F4,W4|1.2|16|
+2014|nfl.nfc|NFC Sunday|9|1100|FOX|F3,W3|1.2|20|
+2014|nfl.snf|Sunday Night Football|9|950|NBC|F5|1.3|15|
+2014|nfl.mnf|Monday Night Football|9|1900|ESPN|F6|0.8|10|
+2014|nfl.tnf|Thursday Night Football|4|300|CBS|F7|1.1|6|
+2014|mlb.net|MLB Saturday + World Series|8|525|FOX|P1,U1,F8|1.0|9|
+2014|oly.all|Olympic Games 2014 to 2020 (four Games)|8|550|NBC|U8,W8|1.05|12|$4.38B for four Games. Tokyo slipped a year to 2021.
+2014|cfb.post|College Football Playoff|12|470|ESPN|W2,W8|1.35|10|ESPN paid about $5.6B over 12 years for the four-team playoff.
+2014|wc|FIFA World Cup (Brazil)|1|50|ABC|U8|1.7|3|
+2015|golf.uso|U.S. Open Golf|12|93|FOX|U4|0.5|4|Fox paid about $1.1B for 12 years and handed the contract to NBC in 2020.
+2015|car.a|NASCAR First Half + Daytona 500|10|380|FOX|W4,P4|0.75|6|
+2015|car.b|NASCAR Second Half|10|440|NBC|U4|0.7|5|
+2016|nba.net|NBA on Network TV|9|1400|ABC|W3,P3|1.0|11|
+2016|nba.thu|NBA Thursday (cable)|9|1200|TNT|W7,P7|0.95|4|
+2016|cfb.nd|Notre Dame Home Games|9|22|NBC|F1|1.1|4|
+2016|epl|Premier League|6|167|NBC|F0,W0,P0|1.2|3|
+2017|cfb.b10|Big Ten Football|6|240|FOX|F0|1.35|8|Fox took the top Big Ten pick and built its noon window around it.
+2018|nfl.tnf|Thursday Night Football|4|660|FOX|F7|0.8|6|Fox paid about $660M a year and left a year early to make way for Amazon.
+2018|wc|FIFA World Cup (Russia)|1|200|FOX|U8|0.5|3|Fox paid over $400M for two tournaments. The U.S. men failed to qualify for the first.
+2019|ufc|UFC|7|300|ESPN|F2,W2,P2,U2|1.1|3|
+2019|wwe.sd|WWE SmackDown|5|205|FOX|W7,P7,U7|0.7|2|
+2020|golf.mas|The Masters|11|30|CBS|P4|1.4|5|
+2021|nhl.net|NHL + Stanley Cup Final|7|400|ABC|W0,P2|0.95|5|
+2022|nfl.tnf|Thursday Night Football|9|1000|STRM|F7|1.0|6|Amazon took Thursday night at about $1B a year, the first all-streaming NFL package.
+2022|mlb.net|MLB Saturday + World Series|7|729|FOX|P1,U1,F8|0.95|9|
+2022|oly.all|Olympic Games 2022 to 2030|9|850|NBC|U8,W8|1.0|12|NBC paid $7.65B to hold the Games through 2032.
+2022|epl|Premier League|6|450|NBC|F0,W0,P0|0.9|3|
+2022|wc|FIFA World Cup (Qatar)|1|225|FOX|F8|0.85|3|
+2023|nfl.afc|AFC Sunday|8|2100|CBS|F4,W4|1.15|16|
+2023|nfl.nfc|NFC Sunday|8|2250|FOX|F3,W3|1.15|20|
+2023|nfl.snf|Sunday Night Football|8|2000|NBC|F5|1.2|15|
+2023|nfl.mnf|Monday Night Football|8|2700|ESPN|F6|0.9|10|
+2023|cfb.b10|Big Ten: Noon|8|450|FOX|F0|1.2|9|Seven years, more than $7B, three networks. ESPN was out of Big Ten football for the first time in 40 years.
+2023|cfb.b10b|Big Ten: 3:30|8|350|CBS|F1|1.05|7|
+2023|cfb.b10c|Big Ten: Saturday Night|8|350|NBC|F2|0.9|7|
+2023|mls|MLS (every match)|8|250|STRM|P2,U2|0.6|1|Apple bought every match worldwide for ten years at $250M a year.
+2024|cfb.sec|SEC Football (every game)|7|300|ABC|F1,F2|1.4|9|ESPN and ABC took every SEC game at about $300M a year, ending CBS's 28-year run.
+2024|nfl.xmas|NFL Christmas Day|7|150|STRM|W8|1.4|4|Netflix paid about $150M for two Christmas games in 2024 and signed on for more.
+2024|ten.wim|Wimbledon|7|55|ESPN|U0|1.0|3|
+2025|nba.net|NBA A: Finals + Sunday|6|2600|ABC|W3,P3|0.95|14|An 11-year, $76B deal across three partners. Turner lost the NBA after 36 years.
+2025|nba.b|NBA B: Sunday + Tuesday Night|6|2500|NBC|W5,P5|0.85|10|
+2025|nba.thu|NBA C: Thursday + Friday|6|1800|STRM|W7,P7|0.95|4|
+2025|mm|NCAA Basketball Tournament|6|1100|CBS|P8|1.0|10|
+2025|cfb.nd|Notre Dame Home Games|6|50|NBC|F1|1.0|4|
+2025|cfb.b12|Big 12 Football|6|190|FOX|F2|1.05|4|
+2025|car.a|NASCAR First Half + Daytona 500|6|380|FOX|W4,P4|0.9|6|
+2025|car.b|NASCAR Second Half|6|300|NBC|U4|0.9|5|
+2025|wwe.raw|WWE Raw|6|500|STRM|W6,P6,U6|1.0|2|Netflix paid about $5B over ten years.
+2026|cfb.post|College Football Playoff (12 teams)|5|1300|ESPN|W2,W8|0.95|12|
+2026|mlb.b|Sunday Night Baseball|3|200|NBC|U5|0.95|4|ESPN opted out after 35 years of Sunday Night Baseball. NBC picked it up.
+2026|ufc|UFC|5|1100|CBS|F2,W2,P2,U2|0.9|5|Paramount paid $7.7B over seven years and ended the pay-per-view model.
+2026|wc|FIFA World Cup (North America)|1|480|FOX|U8|1.7|8|FIFA extended Fox without an open bid after moving 2022 to November.
+2026|f1|Formula 1 (U.S.)|5|140|STRM|P0,U0|0.9|2|Apple took U.S. rights from ESPN starting in 2026.
+2026|turf|Kentucky Derby + Triple Crown|5|35|NBC|P1|1.1|3|
+2027|golf.uso|U.S. Open Golf|4|95|NBC|U4|1.0|4|
+2028|nhl.net|NHL + Stanley Cup Final|3|650|ABC|W0,P2|0.95|5|
+2028|epl|Premier League|3|600|NBC|F0,W0,P0|0.95|3|
+2029|mlb.net|MLB National Package + World Series|2|950|FOX|P1,U1,F8|1.0|9|
+2029|mlb.b|Sunday Night Baseball|2|260|NBC|U5|1.0|4|
+2030|wc|FIFA World Cup (Spain, Portugal, Morocco)|1|700|FOX|U8|1.0|6|`;
+const AUC=RAW.trim().split('\n').map((l,i)=>{const p=l.split('|');return{i,y:+p[0],key:p[1],name:p[2],term:+p[3],fee:+p[4],win:p[5],cells:p[6].split(','),m:+p[7],pr:+p[8],note:p[9]||'',fam:p[1].split('.')[0]}});
+const Y0=1960,Y1=2030;
+// revenue shocks by league family
+const SHOCK={1981:{mlb:.7,t:'MLB players strike for 50 days in midseason'},1982:{nfl:.6,t:'NFL strike cuts the season to nine games'},1987:{nfl:.85,t:'NFL strike: three weeks of replacement players'},
+ 1994:{mlb:.55,t:'Baseball strike cancels the World Series'},1995:{mlb:.8,t:'Baseball returns late to angry fans'},1999:{nba:.65,t:'NBA lockout cuts the season to 50 games'},
+ 2001:{all:.94,t:'Ad market slumps'},2005:{nhl:.1,t:'NHL lockout cancels the entire season'},2009:{all:.9,t:'Recession guts the ad market'},2011:{nba:.85,t:'NBA lockout delays the season to Christmas'},
+ 2020:{all:.75,nfl:.95,t:'Pandemic shuts down sports for months'}};
+const NEWS={1960:'Three networks. No cable, no league-wide deals. Leagues sell TV rights by sealed bid.',1961:'Congress passes the Sports Broadcasting Act. Leagues can now sell every team as one package.',
+ 1963:'Instant replay debuts during the Army-Navy game.',1967:'The first Super Bowl airs on two networks at once.',1968:'A network cuts away from Jets-Raiders for the movie Heidi and misses two touchdowns.',
+ 1970:'The NFL and AFL finish their merger. Football gets a prime-time night.',1972:'Title IX becomes law.',1975:'HBO goes up on satellite. Cable has a way to reach the whole country.',
+ 1979:'A 24-hour sports channel launches from Bristol, Connecticut.',1980:'ESPN starts bidding on rights. The cable row opens on your grid.',1984:'Supreme Court ends the NCAA’s control of football on TV. Every conference can sell its own games.',
+ 1986:'Fox Broadcasting launches as a fourth network.',1987:'Fox starts bidding. ESPN lands its first NFL games.',1989:'Turner’s TNT enters the rights market.',
+ 1993:'Fox tells the NFL it will pay whatever it takes. Every football package comes up for bid in 1994.',1995:'Disney agrees to buy ABC and ESPN.',1996:'The CFA dissolves. Conferences sell on their own.',
+ 1998:'NFL fees double. The BCS begins.',2002:'NBA rights are up. NBC says it will not lose money on sports again.',2005:'YouTube launches.',2007:'The Big Ten launches its own network. Netflix starts streaming.',
+ 2010:'Conference realignment begins in earnest.',2011:'Comcast takes over NBC. Texas launches the Longhorn Network.',2014:'The College Football Playoff begins.',2015:'Cord-cutting arrives: ESPN loses millions of subscribers.',
+ 2017:'Tech companies start bidding on live sports. The streaming row opens on your grid.',2018:'The Supreme Court clears the way for legal sports betting.',2019:'Disney buys most of Fox. Fox keeps the network and its sports.',
+ 2021:'The NFL signs deals worth more than $100B. Texas and Oklahoma say they are leaving for the SEC.',2022:'USC and UCLA announce a move to the Big Ten.',2023:'The Pac-12 collapses. Regional sports networks go bankrupt.',
+ 2024:'The NFL puts Christmas Day up for bid, and the streamers are interested.',2025:'The NBA splits its rights into three packages. Nine properties come up for bid in one year.',2026:'The World Cup comes to North America.',2027:'From here on the market is a projection, not history.'};
+
+// rights budget per year: enough to hold about half the market, and always enough for the biggest single package
+const CAP={};(function(){const tot={},mx={};for(let y=Y0-1;y<=Y1+1;y++){tot[y]=0;mx[y]=0;}
+ AUC.forEach(a=>{for(let y=a.y;y<a.y+a.term&&y<=Y1+1;y++){tot[y]+=a.fee;mx[y]=Math.max(mx[y],a.fee);}});
+ let prev=0;for(let y=Y0;y<=Y1;y++){const avg=((tot[y-1]||tot[y])+tot[y]+(tot[y+1]||tot[y]))/3;prev=CAP[y]=Math.max(prev,.5*avg,1.2*mx[y]);}})();
+
+const ACH=[['first','On the Air','Win your first package.'],['steal','Poached','Take a marquee package that really went to a rival.'],['heist','Highway Robbery','Close out a contract at +100% ROI or better.'],
+ ['curse','Winner’s Curse','Close out a contract at -25% ROI or worse.'],['sweep','Football Sunday','Hold both Sunday afternoon NFL packages at once.'],['shield','The Shield','Hold three NFL packages at once.'],
+ ['rings','Five Rings','Win five Olympic auctions.'],['puck','Glow Puck','Hold the NHL.'],['hate','He Hate Me','Win the XFL.'],['pins','Saturday Strikes','Hold the Pro Bowlers Tour.'],
+ ['picket','Picket Line','Hold a league through a strike or lockout.'],['top','Sweeps Leader','Lead the Big Four at the end of a decade.'],['full','No Dead Air','Have 14 windows programmed across the year.'],['gold','Sign-Off','Reach 2030 without being fired.']];
+const GR=[[.24,'S','Hall of Fame programmer'],[.17,'A','Network president'],[.11,'B','Head of Sports'],[.06,'C','VP, Programming'],[0,'D','Affiliate relations']];
+
+/* ---------- state ---------- */
+let S=null,UI={season:'F',tab:'main',busy:false};
+function rnd(){S.rs=(S.rs+0x6D2B79F5)|0;let t=Math.imul(S.rs^(S.rs>>>15),1|S.rs);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;}
+const U=(a,b)=>a+(b-a)*rnd();
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function nice(x){if(x>=1000)return Math.round(x/10)*10;if(x>=100)return Math.round(x);if(x>=10)return Math.round(x*10)/10;return Math.round(x*100)/100;}
+function fm(x){const s=x<0?'−':'';x=Math.abs(x);if(x>=1000)return s+'$'+(x/1000).toFixed(x>=10000?1:2)+'B';if(x>=100)return s+'$'+Math.round(x)+'M';if(x>=10)return s+'$'+x.toFixed(1)+'M';if(x>=1)return s+'$'+x.toFixed(2)+'M';return s+'$'+Math.round(x*1000)+'K';}
+function pc(x){return x==null?'—':(x>=0?'+':'−')+Math.abs(x*100).toFixed(Math.abs(x)<1?1:0)+'%';}
+function cls(x){return x>=0?'good':'bad';}
+const active=(c,y)=>c.y0<=y&&y<c.y0+c.term;
+const mine=y=>S.con.filter(c=>c.net===S.net&&active(c,y));
+const commit=y=>mine(y).reduce((s,c)=>s+c.fee,0);
+const era=y=>y<1980?'print':y<2007?'prevue':'stream';
+function log(t,k){S.log.unshift({y:S.year,t,k:k||''});if(S.log.length>160)S.log.length=160;}
+function award(id){if(S.ach[id])return;S.ach[id]=S.year;const a=ACH.find(x=>x[0]===id);log('Trophy: '+a[1]+'. '+a[2],'a');S.toast='Trophy unlocked: '+a[1];}
+
+function newGame(net,seed){
+  S={v:2,net,start:net==='FOX'?1987:1960,year:1960,rs:(seed!=null?seed:(Date.now()^(Math.random()*1e9)))|0,favors:3,board:65,prest:net==='FOX'?20:40,
+     con:[],adj:{},nomF:0,nomP:0,slate:[],rev:[],ri:0,log:[],ach:{},deals:[],won:0,oly:0,lostBig:[],phase:'market',rep:null,fired:false,toast:''};
+  ORDER.forEach(n=>S.adj[n]={f:0,p:0});
+  for(let y=1960;y<S.start;y++){S.year=y;S.slate=buildSlate(y);resolve(true);runSeason(true);}
+  S.log=[];S.year=S.start;
+  log('You take over sports at '+NAME[net]+'. The board wants the best return in the business by 2030.','a');
+  openYear();
+}
+function buildSlate(y){
+  const out=[];const act=n=>NET[n].from<=y&&n!==S.net;
+  AUC.filter(a=>a.y===y).forEach(a=>{
+    const F=a.fee,V=F*a.m*U(.85,1.15);
+    const bigs=ORDER.filter(n=>NET[n].big&&act(n));
+    const topNet=(a.win!==S.net&&act(a.win))?a.win:bigs[Math.floor(rnd()*bigs.length)];
+    const heat=clamp(Math.pow(V/F*U(.9,1.1)/1.12,.38),.82,1.28);let T=F*U(.92,1.08)*heat,war=false;if(rnd()<.12){T*=U(1.1,1.3);war=true;}
+    const rb=[{net:topNet,bid:nice(T)}];
+    ORDER.forEach(n=>{if(!act(n)||n===topNet)return;const p=NET[n].big?.6:.25;if(rnd()<p)rb.push({net:n,bid:nice(F*U(.55,.9))});});
+    const prev=S.con.find(c=>c.key===a.key&&c.y0+c.term===y);
+    const inc=prev?prev.net:null;
+    const bias=U(.85,1.15);
+    out.push({ai:a.i,V,bias,street:nice(T*U(.9,1.1)),rb,inc,war,ask:nice(T*U(.94,1.1)),pct:0,renew:false,scout:false,src:0});
+  });
+  out.sort((a,b)=>AUC[b.ai].fee-AUC[a.ai].fee);
+  return out;
+}
+function est(it){const b=it.scout?1+(it.bias-1)*.2:it.bias,hw=it.scout?.05:.15,mid=it.V*b;return[mid*(1-hw),mid*(1+hw)];}
+function bidOf(it){return it.renew?it.ask:(it.pct>0?nice(it.street*it.pct/100):0);}
+function lean(it){const a=AUC[it.ai];return clamp((S.prest-40)/600,-.05,.08)+(it.inc===S.net?(a.key==='golf.mas'?.25:.05):0);}
+function topRival(it){const a=AUC[it.ai];let best=null;it.rb.forEach(r=>{const eff=r.bid*(r.net===it.inc?(a.key==='golf.mas'?1.25:1.05):1);if(!best||eff>best.eff)best={net:r.net,bid:r.bid,eff};});return best;}
+function room(){return CAP[S.year]-commit(S.year);}
+function bidsTotal(){return S.slate.reduce((s,it)=>s+bidOf(it),0);}
+
+function resolve(silent){
+  S.rev=[];const y=S.year;
+  S.slate.forEach(it=>{
+    const a=AUC[it.ai],b=silent?0:bidOf(it),best=topRival(it);let win;
+    if(!silent&&it.renew)win={net:S.net,bid:b};
+    else if(b>0&&(!best||b*(1+lean(it))>=best.eff))win={net:S.net,bid:b};
+    else win=best;
+    if(!win)return;
+    const chased=b>0&&win.net!==S.net;
+    S.con.push({key:a.key,name:a.name,net:win.net,fee:win.bid,term:a.term,y0:y,V:it.V,cells:a.cells,pr:a.pr,fam:a.fam,rev:0,paid:0,chased,ai:a.i});
+    if(silent)return;
+    if(win.net===S.net){
+      S.won++;award('first');
+      if(a.win!==S.net&&a.pr>=9)award('steal');
+      if(a.fam==='oly'){S.oly++;if(S.oly>=5)award('rings');}
+      if(a.key==='alt.xfl')award('hate');if(a.key==='pba')award('pins');if(a.fam==='nhl')award('puck');
+      log('You win '+a.name+' at '+fm(win.bid)+' a year'+(a.term>1?' through '+(y+a.term-1):'')+'.','g');
+    }else{
+      if(it.inc===S.net&&a.pr>=9)S.lostBig.push(a.name);
+      log(NAME[win.net]+' takes '+a.name+' at '+fm(win.bid)+' a year.'+(it.inc===S.net?' You were the holder.':''),it.inc===S.net?'b':'');
+    }
+    if(b>0)S.rev.push({ai:a.i,b,renew:it.renew,win:win.net,wbid:win.bid,rows:it.rb.map(r=>({net:r.net,bid:r.bid})),top:best?best.bid:0,ln:lean(it),war:it.war});
+  });
+  if(!silent){const m=mine(y),k=new Set(m.map(c=>c.key));
+    if(k.has('nfl.nfc')&&k.has('nfl.afc'))award('sweep');
+    if(m.filter(c=>c.fam==='nfl').length>=3)award('shield');
+    const cells=new Set();m.forEach(c=>c.cells.forEach(x=>cells.add(x)));if(cells.size>=14)award('full');}
+}
+
+function standings(){
+  return ORDER.filter(n=>NET[n].big&&(NET[n].from<=S.year)).map(n=>({n,roi:S.adj[n].f>0?S.adj[n].p/S.adj[n].f:null}))
+    .sort((a,b)=>(b.roi==null?-9:b.roi)-(a.roi==null?-9:a.roi));
+}
+function myRank(){return standings().findIndex(s=>s.n===S.net)+1;}
+function careerROI(){const a=S.adj[S.net];return a.f>0?a.p/a.f:null;}
+function grade(r){if(r==null)return['F','Never went on the air'];for(const g of GR)if(r>=g[0])return[g[1],g[2]];return['F','Back to the mailroom'];}
+
+function runSeason(silent){
+  const y=S.year,sh=SHOCK[y]||{},rep={y,rows:[],riv:[],notes:[],exp:[]};
+  const my=mine(y);let wild=null;
+  if(!silent&&my.length&&rnd()<.15){const up=rnd()<.5;wild={c:my[Math.floor(rnd()*my.length)],f:up?1.18:.85,up};}
+  const pm=.94+S.prest/100*.14;let F=0,R=0,struck=false;
+  S.con.forEach(c=>{
+    if(!active(c,y))return;
+    const t=y-c.y0,ramp=c.term>1?.9+.2*t/(c.term-1):1;
+    const s=sh[c.fam]!==undefined?sh[c.fam]:(sh.all!==undefined?sh.all:1);
+    let rev=c.V*ramp*s*U(.92,1.08),tag='';
+    if(c.net===S.net){rev*=pm;if(s<1)tag=sh.t;if(s<.9&&sh[c.fam]!==undefined)struck=true;
+      if(wild&&wild.c===c){rev*=wild.f;tag=wild.up?'A dynasty and a breakout star lift ratings':'Blowouts and small-market finals drag ratings';}}
+    c.rev+=rev;c.paid+=c.fee;
+    const A=S.adj[c.net];A.f+=c.fee/CAP[y];A.p+=(rev-c.fee)/CAP[y];
+    if(c.net===S.net){F+=c.fee;R+=rev;rep.rows.push({n:c.name,fee:c.fee,rev,tag,last:y===c.y0+c.term-1});}
+    else if(!silent)rep.riv.push({n:c.name,net:c.net,p:rev-c.fee,ch:c.chased?1:0});
+    if(y===c.y0+c.term-1&&c.net===S.net&&!silent){
+      const roi=(c.rev-c.paid)/c.paid;S.deals.push({n:c.name,y0:c.y0,y1:y,paid:c.paid,rev:c.rev,roi});
+      rep.exp.push({n:c.name,roi,p:c.rev-c.paid,term:c.term});
+      if(c.term>1){if(roi>=1)award('heist');if(roi<=-.25)award('curse');if(roi>=.5&&S.favors<6){S.favors++;rep.notes.push(['g','A favor earned: '+c.name+' closed at '+pc(roi)+'.']);}}
+    }
+  });
+  if(silent)return;
+  if(struck)award('picket');
+  S.nomF+=F;S.nomP+=R-F;
+  const target=Math.min(100,mine(y).reduce((s,c)=>s+c.pr,0));S.prest+=(target-S.prest)*.5;
+  // board
+  let d=0;const yr=F>0?(R-F)/F:null,grace=y<S.start+3;
+  if(yr==null){if(!grace){d-=12;rep.notes.push(['b','Board: nothing on the air. Affiliates are calling.']);}}
+  else if(yr>=.25)d+=6;else if(yr>=.1)d+=5;else if(yr>=0)d+=2;else if(yr>=-.1){d-=4;rep.notes.push(['b','Board: the sports division lost money this year.']);}
+  else{d-=8;rep.notes.push(['b','Board: heavy losses. The chairman wants to see you.']);}
+  if(!grace&&F>0&&F<.2*CAP[y]){d-=4;rep.notes.push(['b','Board: under 20% of the rights budget is deployed. You were hired to program a network.']);}
+  S.lostBig.forEach(n=>{d-=8;rep.notes.push(['b','Board: you let '+n+' walk.']);});S.lostBig=[];
+  const st=standings(),rk=st.findIndex(s=>s.n===S.net)+1;
+  if(st.length>1&&careerROI()!=null){if(rk===1)d+=2;else if(rk===st.length)d-=2;}
+  S.board=clamp(S.board+d,0,100);
+  if(sh.t&&!rep.rows.some(r=>r.tag===sh.t))rep.notes.push(['','News: '+sh.t+'.']);
+  if(y%10===9){rep.notes.push(['a','Decade review: you sit #'+rk+' of '+st.length+' in career ROI. One favor added.']);if(S.favors<6)S.favors++;if(rk===1)award('top');}
+  rep.riv.sort((a,b)=>b.ch-a.ch||Math.abs(b.p)-Math.abs(a.p));rep.riv=rep.riv.slice(0,4);
+  rep.F=F;rep.R=R;rep.yr=yr;rep.d=d;rep.rk=rk;rep.n=st.length;
+  if(S.board<=0){S.fired=true;rep.notes.push(['b','The board has voted. You are out.']);log('Fired by the board.','b');}
+  else if(S.board<=25)rep.notes.push(['b','Your job is in danger. One more bad year could end it.']);
+  if(y===Y1&&!S.fired)award('gold');
+  S.rep=rep;
+}
+
+/* ---------- flow ---------- */
+function openYear(){
+  S.slate=buildSlate(S.year);S.rev=[];S.phase='market';UI.tab='main';
+  if(!S.slate.length){resolve(false);season();return;}
+  save();render();
+}
+function submit(){
+  if(S.phase!=='market'||bidsTotal()>room()+1e-9)return;
+  resolve(false);S.ri=0;
+  if(S.rev.length){S.phase='reveal';const first=AUC[S.rev[0].ai];render();showReveal();}
+  else season();
+}
+function season(){runSeason(false);S.phase='report';UI.tab='main';save();render();try{window.scrollTo({top:0,behavior:'smooth'});}catch(e){}}
+function next(){
+  if(S.phase!=='report')return;
+  if(S.fired||S.year>=Y1){finale();return;}
+  S.year++;if(NEWS[S.year])log(NEWS[S.year],'');openYear();
+}
+function save(){try{localStorage.setItem('network.save',JSON.stringify(S));}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem('network.save'));if(s&&s.v===2)return s;}catch(e){}return null;}
+
+/* ---------- render ---------- */
+const $=id=>document.getElementById(id);
+function render(){
+  document.body.dataset.era=era(S.year);
+  $('sub').innerHTML=NAME[S.net]+' Sports · rights desk<i>'+S.year+'</i>';
+  const roi=careerROI(),st=standings(),rk=myRank(),cm=commit(S.year),cap=CAP[S.year],g=grade(roi);
+  $('stats').innerHTML=
+    '<div class="st"><span class="k">Career ROI</span><b class="'+(roi==null?'':cls(roi))+'">'+pc(roi)+'</b></div>'+
+    '<div class="st"><span class="k">Big Four rank</span><b>'+(roi==null?'—':'#'+rk+' of '+st.length)+'</b></div>'+
+    '<div class="st"><span class="k">Grade pace</span><b>'+(roi==null?'—':g[0])+'</b></div>'+
+    '<div class="st"><span class="k">Rights budget</span><b>'+fm(cm)+' / '+fm(cap)+'</b><div class="meter"><i style="width:'+clamp(cm/cap*100,0,100)+'%"></i></div></div>'+
+    '<div class="st"><span class="k">Prestige</span><b>'+Math.round(S.prest)+'</b><div class="meter"><i style="width:'+S.prest+'%"></i></div></div>'+
+    '<div class="st"><span class="k">Board</span><b class="'+(S.board<=25?'bad':'')+'">'+Math.round(S.board)+'</b><div class="meter"><i class="'+(S.board<=25?'w':'')+'" style="width:'+S.board+'%"></i></div></div>'+
+    '<div class="st"><span class="k">Favors</span><b>'+'●'.repeat(S.favors)+'○'.repeat(Math.max(0,6-S.favors))+'</b></div>';
+  const tk=S.toast||NEWS[S.year]||(S.log[0]?S.log[0].t:'');$('ttag').textContent=S.toast?'TROPHY':String(S.year);$('tick').textContent=tk;S.toast='';
+  renderGrid();renderRail();renderTabs();renderPanel();renderBar();
+}
+function renderGrid(){
+  const y=S.year,se=UI.season,e=era(y),fillTxt=e==='print'?'Local programming':e==='prevue'?'Paid programming':'Reruns';
+  $('gtitle').textContent=SE[se]+' '+y+' listings';
+  $('stabs').innerHTML=Object.keys(SE).map(k=>'<button data-se="'+k+'" aria-pressed="'+(k===se)+'">'+SE[k]+'</button>').join('');
+  const nets=ORDER.filter(n=>NET[n].from<=y||n===S.net);
+  let h='<thead><tr><th class="ch">CH.</th>'+W.map(w=>'<th>'+w+'</th>').join('')+'</tr></thead><tbody>';
+  nets.forEach(n=>{
+    const cs=S.con.filter(c=>c.net===n&&active(c,y));
+    h+='<tr class="'+(n===S.net?'me':'')+'"><th class="ch"><em>'+NET[n].ch+'</em>'+(n==='STRM'?'STREAM':n)+'</th>';
+    for(let w=0;w<W.length;w++){
+      const hit=cs.filter(c=>c.cells.includes(se+w));
+      const fresh=hit.some(c=>c.y0===y&&n===S.net&&S.phase!=='market');
+      h+='<td class="'+(fresh?'new':'')+'">'+(hit.length?hit.map(c=>'<span class="prog">'+c.name+(c.term>1?' <small>thru ’'+String(c.y0+c.term-1).slice(2)+'</small>':'')+'</span>').join(''):(n===S.net?'<span class="fill">'+fillTxt+'</span>':''))+'</td>';
+    }
+    h+='</tr>';
+  });
+  $('grid').innerHTML=h+'</tbody>';
+}
+function renderRail(){
+  const st=standings();
+  let h='<div class="box"><h4>Big Four standings</h4>'+st.map((s,i)=>'<div class="srow '+(s.n===S.net?'me':'')+'"><span>'+(i+1)+'</span><span>'+NAME[s.n]+(s.n===S.net?' (you)':'')+'</span><span>'+pc(s.roi)+'</span></div>').join('')+
+    '<p>Career ROI on every rights dollar, with each season weighted equally so 1964 counts as much as 2024.</p></div>';
+  h+='<div class="box"><h4>The job</h4><p>Finish 2030 with the best career ROI of the Big Four. Lose money, let a marquee package walk, or leave the budget idle and the board meter drops. At zero you are fired.</p></div>';
+  h+='<div class="box"><h4>Favors</h4><p><b>Scout it</b> tightens the analysts’ revenue range. <b>Call a source</b> leaks the top rival bid within 4%. You earn one each decade and one for any contract that closes at +50% or better.</p></div>';
+  $('rail').innerHTML=h;
+}
+function renderTabs(){
+  const main=S.phase==='report'?'Season report':'Rights market';
+  const t=[['main',main],['deals','My deals'],['wire','Wire'],['ach','Trophies']];
+  $('ptabs').innerHTML=t.map(x=>'<button data-tab="'+x[0]+'" aria-pressed="'+(UI.tab===x[0])+'">'+x[1]+'</button>').join('');
+}
+function cardHTML(it,i){
+  const a=AUC[it.ai],b=bidOf(it),e=est(it),end=a.y+a.term-1,me=it.inc===S.net;
+  let h='<article class="card '+(b>0?'in ':'')+(a.pr>=9?'cu':'')+'" id="c'+i+'">'+
+   '<div class="ctop"><span class="k">'+(a.pr>=9?'Close-up':'Listing')+' '+(i+1)+'</span><span class="k">'+(a.term>1?a.term+' yrs · '+a.y+'–'+String(end).slice(2):'One-time event')+'</span></div>'+
+   '<h3>'+a.name+'</h3>'+
+   '<div class="chips">'+a.cells.map(c=>'<span>'+SE[c[0]]+' '+W[+c[1]]+'</span>').join('')+'<span class="pp">PRESTIGE +'+a.pr+'</span></div>'+
+   '<dl class="facts"><div><dt>Analysts project</dt><dd>'+fm(e[0])+' – '+fm(e[1])+'<small>revenue a year'+(it.scout?', scouted':'')+'</small></dd></div>'+
+   '<div><dt>Street expects</dt><dd>~'+fm(it.street)+'<small>winning bid a year</small></dd></div>'+
+   '<div><dt>Current holder</dt><dd>'+(it.inc?(me?'You':NAME[it.inc]):'New to market')+'</dd></div>'+
+   (it.src?'<div><dt>Your source says</dt><dd>'+fm(it.src*.96)+' – '+fm(it.src*1.04)+'<small>top rival bid</small></dd></div>':'<div><dt>Total commitment</dt><dd id="t'+i+'">'+(b>0?fm(b*a.term):'—')+'</dd></div>')+'</dl>';
+  if(me)h+='<button class="renew" data-a="renew" data-i="'+i+'">'+(it.renew?'Renewal locked at '+fm(it.ask)+' a year':'Renew now at '+fm(it.ask)+' a year')+'<small>'+(it.renew?'Tap to unlock and go to open bidding instead.':'Exclusive window: take the league’s ask and nobody else gets to bid. Or gamble below it in the open auction.')+'</small></button>';
+  h+='<div class="bidrow"><button class="sq" data-a="minus" data-i="'+i+'" aria-label="Lower bid">−</button><input type="range" id="s'+i+'" data-i="'+i+'" min="0" max="220" value="'+(it.renew?0:it.pct)+'" aria-label="Your sealed bid for '+a.name+'" '+(it.renew?'disabled':'')+'><button class="sq" data-a="plus" data-i="'+i+'" aria-label="Raise bid">+</button></div>'+
+   '<div class="read"><output id="o'+i+'">'+(b>0?fm(b)+'/yr':'PASS')+'</output><span id="g'+i+'">'+margin(it)+'</span></div>'+
+   '<div class="qs">'+[[0,'Pass'],[90,'Street −10%'],[100,'Street'],[110,'+10%'],[125,'+25%']].map(q=>'<button data-a="q" data-v="'+q[0]+'" data-i="'+i+'" '+(it.renew?'disabled':'')+'>'+q[1]+'</button>').join('')+
+   '<button data-a="scout" data-i="'+i+'" '+(it.scout||S.favors<1?'disabled':'')+'>Scout it ●</button><button data-a="src" data-i="'+i+'" '+(it.src||S.favors<1?'disabled':'')+'>Call a source ●</button></div></article>';
+  return h;
+}
+function margin(it){const b=bidOf(it);if(!b)return'No bid in the envelope';const e=est(it),mid=(e[0]+e[1])/2,m=(mid-b)/b,l=lean(it);
+  return'Projected margin <b class="'+cls(m)+'">'+pc(m)+'</b>'+(Math.abs(l)>=.01&&!it.renew?'<br>League leans '+pc(l)+' your way':'');}
+function renderPanel(){
+  const p=$('panel');
+  if(UI.tab==='deals'){p.innerHTML=dealsHTML();return;}
+  if(UI.tab==='wire'){p.innerHTML='<ul class="wire">'+S.log.map(l=>'<li><b>'+l.y+'</b><span class="'+(l.k==='g'?'good':l.k==='b'?'bad':'')+'">'+l.t+'</span></li>').join('')+'</ul>';return;}
+  if(UI.tab==='ach'){p.innerHTML='<div class="ach">'+ACH.map(a=>'<div class="'+(S.ach[a[0]]?'on':'')+'"><b>'+a[1]+'</b><span>'+a[2]+(S.ach[a[0]]?' ('+S.ach[a[0]]+')':'')+'</span></div>').join('')+'</div>';return;}
+  if(S.phase==='report'){p.innerHTML=reportHTML();return;}
+  p.innerHTML=S.slate.length?'<div class="cards">'+S.slate.map(cardHTML).join('')+'</div>':'<div class="empty">Nothing on the market this year.</div>';
+}
+function reportHTML(){
+  const r=S.rep;if(!r)return'';
+  let h='<div class="rep"><span class="k">Season report</span><h3>'+r.y+': '+(r.F>0?fm(r.R-r.F)+' on '+fm(r.F)+' in fees ('+pc(r.yr)+')':'Dark all year')+'</h3>';
+  if(r.rows.length){h+='<div class="tw"><table class="rt"><thead><tr><th>Package</th><th>Fee</th><th>Revenue</th><th>Profit</th></tr></thead><tbody>'+
+    r.rows.sort((a,b)=>b.fee-a.fee).map(x=>'<tr><td>'+x.n+(x.tag?'<small>'+x.tag+'</small>':'')+(x.last?'<small>Final year of the contract</small>':'')+'</td><td>'+fm(x.fee)+'</td><td>'+fm(x.rev)+'</td><td class="'+cls(x.rev-x.fee)+'">'+fm(x.rev-x.fee)+'</td></tr>').join('')+
+    '</tbody><tfoot><tr><td>Total</td><td>'+fm(r.F)+'</td><td>'+fm(r.R)+'</td><td class="'+cls(r.R-r.F)+'">'+fm(r.R-r.F)+'</td></tr></tfoot></table></div>';}
+  h+='<ul class="notes">';
+  r.exp.forEach(x=>h+='<li class="'+(x.roi>=0?'g':'b')+'"><b>Contract closed:</b> '+x.n+' finished at '+fm(x.p)+' ('+pc(x.roi)+')'+(x.term>1?' over '+x.term+' years':'')+'.</li>');
+  r.notes.forEach(n=>h+='<li class="'+n[0]+'">'+n[1]+'</li>');
+  h+='<li>Board confidence '+(r.d>=0?'+':'−')+Math.abs(r.d)+' to '+Math.round(S.board)+'. You are #'+r.rk+' of '+r.n+' in career ROI.</li></ul>';
+  if(r.riv.length)h+='<span class="k">Across the dial</span><div class="tw"><table class="rt"><thead><tr><th>Rival deal</th><th>Network</th><th>Profit this year</th></tr></thead><tbody>'+
+    r.riv.map(x=>'<tr><td>'+x.n+(x.ch?'<small>You bid on this and lost</small>':'')+'</td><td>'+NAME[x.net]+'</td><td class="'+cls(x.p)+'">'+fm(x.p)+'</td></tr>').join('')+'</tbody></table></div>';
+  return h+'</div>';
+}
+function dealsHTML(){
+  const y=S.year,m=mine(y).sort((a,b)=>b.fee-a.fee);
+  let h='<span class="k">On the air</span>';
+  h+=m.length?'<div class="tw"><table class="rt"><thead><tr><th>Package</th><th>Fee / yr</th><th>Through</th><th>ROI so far</th></tr></thead><tbody>'+m.map(c=>'<tr><td>'+c.name+'</td><td>'+fm(c.fee)+'</td><td>'+(c.y0+c.term-1)+'</td><td class="'+(c.paid?cls(c.rev-c.paid):'')+'">'+(c.paid?pc((c.rev-c.paid)/c.paid):'new')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">You hold no rights.</div>';
+  const riv=S.con.filter(c=>c.net!==S.net&&active(c,y)&&c.paid>0).sort((a,b)=>b.fee-a.fee).slice(0,10);
+  if(riv.length)h+='<span class="k">Rival books (ten biggest)</span><div class="tw"><table class="rt"><thead><tr><th>Package</th><th>Network</th><th>Fee / yr</th><th>ROI so far</th></tr></thead><tbody>'+riv.map(c=>'<tr><td>'+c.name+(c.chased?'<small>You bid on this and lost</small>':'')+'</td><td>'+NAME[c.net]+'</td><td>'+fm(c.fee)+'</td><td class="'+cls(c.rev-c.paid)+'">'+pc((c.rev-c.paid)/c.paid)+'</td></tr>').join('')+'</tbody></table></div>';
+  if(S.deals.length)h+='<span class="k">Closed contracts</span><div class="tw"><table class="rt"><thead><tr><th>Package</th><th>Years</th><th>Profit</th><th>ROI</th></tr></thead><tbody>'+S.deals.slice().reverse().map(d=>'<tr><td>'+d.n+'</td><td>'+d.y0+(d.y1>d.y0?'–'+String(d.y1).slice(2):'')+'</td><td class="'+cls(d.rev-d.paid)+'">'+fm(d.rev-d.paid)+'</td><td class="'+cls(d.roi)+'">'+pc(d.roi)+'</td></tr>').join('')+'</tbody></table></div>';
+  return h;
+}
+function renderBar(){
+  const go=$('go'),info=$('barinfo');go.disabled=false;
+  if(S.phase==='market'){const n=S.slate.filter(it=>bidOf(it)>0).length,t=bidsTotal(),r=room(),over=t>r+1e-9;
+    info.innerHTML=over?'<span class="bad">Over the rights budget by <b>'+fm(t-r)+'</b>. Lower a bid.</span>':'Bids in: <b>'+n+'</b> of '+S.slate.length+' · <b>'+fm(t)+'</b> of '+fm(Math.max(0,r))+' room';
+    go.textContent=n?'Open the envelopes':'Pass on all';go.disabled=over;}
+  else if(S.phase==='report'){info.textContent=S.fired?'The board has made its decision.':S.year>=Y1?'That was the last season of your contract.':'Next up: the '+(S.year+1)+' rights market.';
+    go.textContent=S.fired?'Clean out your office':S.year>=Y1?'Roll the credits':'On to '+(S.year+1);}
+  else{info.textContent='Envelopes are being opened.';go.textContent='…';go.disabled=true;}
+}
+function touch(i){const it=S.slate[i],a=AUC[it.ai],b=bidOf(it);$('o'+i).textContent=b>0?fm(b)+'/yr':'PASS';$('g'+i).innerHTML=margin(it);
+  const t=$('t'+i);if(t)t.textContent=b>0?fm(b*a.term):'—';$('c'+i).classList.toggle('in',b>0);renderBar();}
+function recard(i){const el=$('c'+i);if(el)el.outerHTML=cardHTML(S.slate[i],i);renderBar();}
+
+/* ---------- modal ---------- */
+let mAct=null,rvT=[];
+function modal(html,act){$('mb').innerHTML=html;$('modal').hidden=false;mAct=act||null;$('modal').scrollTop=0;const b=$('mgo');if(b)b.focus();}
+function closeModal(){$('modal').hidden=true;mAct=null;}
+function showReveal(){
+  const r=S.rev[S.ri],a=AUC[r.ai],won=r.win===S.net,last=S.ri===S.rev.length-1;
+  const rows=r.rows.slice();if(!r.renew)rows.push({net:S.net,bid:r.b,you:1});rows.sort((x,y)=>x.bid-y.bid);
+  const proj=a.y>=2027;
+  let h='<span class="k">Sealed bids · '+a.y+' · envelope '+(S.ri+1)+' of '+S.rev.length+'</span><h2>'+a.name+'</h2><p class="k">'+(a.term>1?a.term+' years, through '+(a.y+a.term-1):'One-time event')+(r.war?' · bidding war':'')+'</p>';
+  if(r.renew)h+='<p>You took the league’s ask in the exclusive window at <b>'+fm(r.b)+' a year</b>. The outside envelopes were opened anyway:</p>';
+  h+='<ol class="bids">'+rows.map(x=>'<li class="hid '+(x.you?'you':'')+'"><span>'+(x.you?'You ('+NAME[S.net]+')':NAME[x.net])+'</span><span>'+fm(x.bid)+'</span></li>').join('')+'</ol>';
+  let verdict;
+  if(r.renew)verdict=r.b<=r.top?'You saved '+fm(r.top-r.b)+' a year against the best outside offer.':'The best outside offer was '+fm(r.top)+'. You paid '+fm(r.b-r.top)+' a year more than you had to.';
+  else if(won)verdict=(r.top?'Cushion over the runner-up: '+fm(r.b-r.top)+' a year.':'Nobody else bid.')+(r.top&&r.b<r.top?' The league took your lower bid.':'');
+  else verdict=r.b>=r.wbid?'Your bid was higher, but the league stayed with '+NAME[r.win]+'.':'You were '+fm(r.wbid-r.b)+' a year short.';
+  h+='<div class="stamp hid" id="stamp">'+(won?'It’s yours':NAME[r.win]+' wins')+'</div><div class="real hid" id="real"><p style="margin:0 0 8px">'+verdict+'</p><b>'+(proj?'Projection':'What really happened')+'</b>'+
+    (proj?'This auction has not happened yet. The numbers are an estimate.':NAME[a.win]+' paid about '+fm(a.fee)+' a year'+(a.term>1?' for '+a.term+' years':'')+'. '+a.note)+'</div>'+
+    '<div class="row"><button class="go" id="mgo">Skip</button></div>';
+  modal(h,()=>{if(!revDone){finishReveal(won,a,last);}else{S.ri++;if(S.ri<S.rev.length)showReveal();else{closeModal();season();}}});
+  revDone=false;rvT.forEach(clearTimeout);rvT=[];
+  const lis=[...document.querySelectorAll('#mb .bids li')];
+  lis.forEach((li,k)=>rvT.push(setTimeout(()=>li.classList.remove('hid'),450+k*520)));
+  rvT.push(setTimeout(()=>finishReveal(won,a,last),450+lis.length*520+250));
+}
+let revDone=false;
+function finishReveal(won,a,last){
+  if(revDone)return;revDone=true;rvT.forEach(clearTimeout);
+  document.querySelectorAll('#mb .hid').forEach(e=>e.classList.remove('hid'));
+  const b=$('mgo');if(b)b.textContent=last?'Air the season':'Next envelope';
+  if(won){const c0=a.cells[0][0];UI.season=c0;renderGrid();if(a.pr>=9)confetti(60);}
+}
+function startScreen(){
+  const sv=load();
+  modal('<span class="k">A rights-bidding career, 1960 to 2030</span><h1>The Network</h1>'+
+   '<p>You run sports for one of the Big Four. Every year real rights packages come up for sealed bids against the real rival networks. Win one and it fills your listings grid. Your score is career ROI on every dollar you bid.</p>'+
+   '<ul class="rules"><li><b>Win the standings.</b> Finish 2030 ranked #1 of the Big Four in career ROI.</li><li><b>Keep the board happy.</b> Overpay, let a marquee package walk, or sit on your budget and they fire you.</li>'+
+   '<li><b>History is a guide, not a script.</b> Values and rival bids are rerolled every career around what really happened.</li></ul>'+
+   '<div class="pick">'+[['CBS','1960','The Tiffany network. Holds the NFL and the Masters in real life.'],['NBC','1960','World Series, the AFL, later the Olympics and the NBA.'],['ABC','1960','Third place and hungry. Built on Monday night and the Games.'],['FOX','1987','The upstart. No prestige, no schedule, 43 seasons. Hard.']]
+     .map((n,i)=>'<button data-net="'+n[0]+'"><span class="k">'+(i+1)+' · starts '+n[1]+'</span><b>'+NAME[n[0]]+'</b><small>'+n[2]+'</small></button>').join('')+'</div>'+
+   (sv?'<div class="row"><button class="ghost" id="cont">Continue '+NAME[sv.net]+' in '+sv.year+'</button></div>':'')+bestHTML());
+}
+function bestHTML(){let b=[];try{b=JSON.parse(localStorage.getItem('network.best'))||[];}catch(e){}
+  return b.length?'<p class="k" style="margin-top:14px">Your best careers</p><ul class="wire">'+b.slice(0,5).map(x=>'<li><b>'+x.g+'</b><span>'+x.net+' · '+pc(x.roi)+' · #'+x.rk+' · '+(x.fired?'fired '+x.y:'retired 2030')+'</span></li>').join('')+'</ul>':'';}
+function finale(){
+  const roi=careerROI(),g=grade(roi),st=standings(),rk=myRank(),d=S.deals.filter(x=>x.y1>x.y0||true).slice().sort((a,b)=>b.roi-a.roi);
+  const best=d[0],worst=d[d.length-1],real=S.adj[S.net].p*CAP[Y1],champ=!S.fired&&rk===1;
+  try{const b=JSON.parse(localStorage.getItem('network.best'))||[];b.push({net:NAME[S.net],roi,g:g[0],rk,fired:S.fired,y:S.year});b.sort((x,y)=>(y.roi||-9)-(x.roi||-9));localStorage.setItem('network.best',JSON.stringify(b.slice(0,10)));localStorage.removeItem('network.save');}catch(e){}
+  const share='THE NETWORK · '+NAME[S.net]+' '+S.start+'–'+S.year+' · Career ROI '+pc(roi)+' · Grade '+g[0]+' · #'+rk+' of the Big Four'+(best?' · Best deal: '+best.n+' '+pc(best.roi):'')+(S.fired?' · Fired in '+S.year:'');
+  modal('<span class="k">'+(S.fired?'Fired in '+S.year:'Sign-off · '+S.start+' to 2030')+'</span><h1>'+(S.fired?'The board has seen enough':champ?'You won the dial':'That’s a wrap')+'</h1>'+
+   '<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><div class="big">'+g[0]+'</div><div><b style="font:700 26px/1.1 var(--disp);text-transform:uppercase">'+g[1]+'</b><p style="margin:4px 0 0">Career ROI <b class="'+(roi==null?'':cls(roi))+'">'+pc(roi)+'</b>, #'+rk+' of '+st.length+' in the Big Four.</p></div></div>'+
+   '<div class="fin"><div><span class="k">Profit, 2030 dollars</span><b class="'+cls(real)+'">'+fm(real)+'</b></div><div><span class="k">Packages won</span><b>'+S.won+'</b></div><div><span class="k">Trophies</span><b>'+Object.keys(S.ach).length+' / '+ACH.length+'</b></div>'+
+   (best?'<div><span class="k">Best deal</span><b>'+best.n+'</b><span class="good num">'+pc(best.roi)+'</span></div>':'')+(worst&&worst!==best?'<div><span class="k">Worst deal</span><b>'+worst.n+'</b><span class="bad num">'+pc(worst.roi)+'</span></div>':'')+'</div>'+
+   '<div class="box"><h4>Final standings</h4>'+st.map((s,i)=>'<div class="srow '+(s.n===S.net?'me':'')+'"><span>'+(i+1)+'</span><span>'+NAME[s.n]+'</span><span>'+pc(s.roi)+'</span></div>').join('')+'</div>'+
+   '<div class="row"><button class="go" id="mgo">New career</button><button class="ghost" id="copy">Copy result</button>'+(CFG.cta.url?'<a class="ghost" href="'+CFG.cta.url+'">'+CFG.cta.label+'</a>':'')+'</div><p id="copied" class="k"></p>',()=>startScreen());
+  const cp=$('copy');if(cp)cp.onclick=()=>{try{navigator.clipboard.writeText(share).then(()=>$('copied').textContent='Copied.',()=>$('copied').textContent=share);}catch(e){$('copied').textContent=share;}};
+  if(!S.fired)confetti(champ?220:90);
+}
+function confetti(n){
+  try{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=$('fx'),x=c.getContext('2d');if(!x)return;c.width=innerWidth;c.height=innerHeight;
+   const cs=getComputedStyle(document.body),col=[cs.getPropertyValue('--acc'),cs.getPropertyValue('--hi'),cs.getPropertyValue('--ink')];
+   const P=[];for(let i=0;i<n;i++)P.push({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,s:5+Math.random()*7,c:col[i%3],r:Math.random()*6});
+   let f=0;(function step(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.fillStyle=p.c;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore();});if(++f<170)requestAnimationFrame(step);else x.clearRect(0,0,c.width,c.height);})();}catch(e){}
+}
+
+/* ---------- events ---------- */
+$('go').onclick=()=>{if(!S)return;if(S.phase==='market')submit();else if(S.phase==='report')next();};
+$('stabs').onclick=e=>{const b=e.target.closest('button');if(b){UI.season=b.dataset.se;renderGrid();}};
+$('ptabs').onclick=e=>{const b=e.target.closest('button');if(b){UI.tab=b.dataset.tab;renderTabs();renderPanel();}};
+$('panel').addEventListener('input',e=>{const t=e.target;if(t.type!=='range')return;const i=+t.dataset.i;S.slate[i].pct=+t.value;touch(i);});
+$('panel').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b||S.phase!=='market')return;const i=+b.dataset.i,it=S.slate[i],a=b.dataset.a;
+  if(a==='minus')it.pct=Math.max(0,it.pct-1);else if(a==='plus')it.pct=Math.min(220,(it.pct||99)+1);
+  else if(a==='q')it.pct=+b.dataset.v;
+  else if(a==='renew'){it.renew=!it.renew;it.pct=0;}
+  else if(a==='scout'&&S.favors>0&&!it.scout){S.favors--;it.scout=true;}
+  else if(a==='src'&&S.favors>0&&!it.src){S.favors--;const t=topRival(it);it.src=t.eff*U(.98,1.02);}
+  recard(i);if(a==='scout'||a==='src')render();
+});
+$('modal').addEventListener('click',e=>{
+  const n=e.target.closest('button[data-net]');if(n){closeModal();newGame(n.dataset.net);return;}
+  if(e.target.id==='cont'){S=load();closeModal();UI.tab='main';render();return;}
+  if(e.target.id==='mgo'&&mAct)mAct();
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(!$('modal').hidden){
+    if(!S||document.querySelector('#mb .pick')){const k=+e.key;if(k>=1&&k<=4){const b=document.querySelectorAll('#mb .pick button')[k-1];if(b)b.click();}return;}
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();if(mAct)mAct();}return;}
+  if(e.key==='Enter'){e.preventDefault();$('go').click();}
+  const s={f:'F',w:'W',p:'P',u:'U'}[e.key.toLowerCase()];if(s&&S){UI.season=s;renderGrid();}
+});
+window.G={S:()=>S,newGame,submit,next,bidOf,est,AUC,CAP,careerROI,myRank,standings,grade,season,room};
+startScreen();
+</script>
+</body>
+</html>

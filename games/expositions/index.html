@@ -318,9 +318,10 @@ body{transition:background-color .4s}
    (works when self-hosted on Netlify / GitHub Pages; the claude.ai preview blocks outside requests),
    or list simple unlock codes in `codes` (honor-system, client-side). */
 const CONFIG = {
-  paywall: false,
+  paywall: true,
+  passHash: "9a3ac44d3fe4edaa28a32810dc117511876f762c2b1c44faeb04dd1ba3d9f7b5",
   freePack: 1893,
-  seasonPassUrl: "",
+  seasonPassUrl: "https://adamniedbalski.substack.com/p/your-cubbiebear-arcade-code",
   packUrls: {},            // e.g. {1876:"https://buy.stripe.com/..."}
   supporterUrl: "",
   gumroad: { productId: "" },
@@ -1229,7 +1230,7 @@ function flushToasts(){if(_tq.length){toast(_tq.slice(-2).join(' · '));_tq=[]}}
 /* unlocks */
 function unlockedList(){try{return JSON.parse(localStorage.getItem('expos_unlocked')||'[]')}catch(e){return[]}}
 function setUnlocked(l){try{localStorage.setItem('expos_unlocked',JSON.stringify(l))}catch(e){}}
-function isUnlocked(yr){if(!CONFIG.paywall||yr===CONFIG.freePack)return true;const l=unlockedList();return l.includes('all')||l.includes(yr)}
+function isUnlocked(yr){if(!CONFIG.paywall||yr===CONFIG.freePack)return true;try{if(localStorage.getItem('cubbiebear.pass')==='1')return true}catch(e){}const l=unlockedList();return l.includes('all')||l.includes(yr)}
 
 function masthead(sub){
   return`<header class="mast paper"><div class="l"><b>${CUR.name}</b>${CUR.city} · ${CUR.programWord||'Official Souvenir Program'}</div>
@@ -1616,12 +1617,12 @@ function showUnlock(yr){
   const v=$('#veil');v.hidden=false;
   v.innerHTML=`<div class="card paper" role="dialog" aria-modal="true"><div class="kick">${all?'Season Pass':p.city+' · '+p.yr}</div>
   <h2>${all?'Every Exposition':p.name}</h2><div class="orn">✦ ❦ ✦</div>
-  <p>${all?'Unlock all seven fairs, and every one added later.':p.cover.tag}</p>
-  <div class="coverbtns">${url?`<a class="go" href="${url}" target="_blank" rel="noopener">Buy · ${all?CONFIG.passPrice:CONFIG.packPrice}</a>`:`<span class="small">Checkout opens soon.</span>`}</div>
-  <form id="lic" class="center" style="margin-top:10px"><label for="lickey" class="small">Already bought it? Enter your license key or code.</label><div class="row" style="justify-content:center;margin-top:6px"><input id="lickey" autocomplete="off" style="font:inherit;padding:8px 10px;border:1px solid var(--ink);background:var(--stock);min-width:0;width:240px"><button class="btn" type="submit">Unlock</button></div><p id="licmsg" class="small" aria-live="polite"></p></form>
+  <p>${all?'Members get all seven fairs, and every one added later.':p.cover.tag}</p>
+  <div class="coverbtns">${url?`<a class="go" href="${url}" target="_blank" rel="noopener">Get the members' code on Substack</a>`:`<span class="small">Checkout opens soon.</span>`}</div>
+  <form id="lic" class="center" style="margin-top:10px"><label for="lickey" class="small">Already a member? Enter your arcade code.</label><div class="row" style="justify-content:center;margin-top:6px"><input id="lickey" autocomplete="off" style="font:inherit;padding:8px 10px;border:1px solid var(--ink);background:var(--stock);min-width:0;width:240px"><button class="btn" type="submit">Unlock</button></div><p id="licmsg" class="small" aria-live="polite"></p></form>
   <div class="center mt"><button class="btn" data-act="closeVeil">Back</button></div></div>`;
   $('#lic').addEventListener('submit',async e=>{e.preventDefault();const k=$('#lickey').value.trim();const msg=$('#licmsg');if(!k){msg.textContent='Enter a key first.';return}
-    let ok=CONFIG.codes.includes(k);
+    let ok=CONFIG.codes.includes(k);if(!ok){try{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(k.toUpperCase()));ok=[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('')===CONFIG.passHash;if(ok)localStorage.setItem('cubbiebear.pass','1')}catch(e){}}
     if(!ok&&CONFIG.gumroad.productId){msg.textContent='Checking…';try{const r=await fetch('https://api.gumroad.com/v2/licenses/verify',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'product_id='+encodeURIComponent(CONFIG.gumroad.productId)+'&license_key='+encodeURIComponent(k)});const j=await r.json();ok=!!j.success}catch(err){msg.textContent='Could not reach the license server. Try again from the hosted site.';return}}
     if(ok){const l=unlockedList();l.push('all');setUnlocked([...new Set(l)]);msg.textContent='Unlocked. Enjoy the fairs.';setTimeout(()=>{ACT.closeVeil();renderTitle()},700)}else msg.textContent='That key did not work.'});
 }

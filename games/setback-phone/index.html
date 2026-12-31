@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setback Phone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: an architect's white massing model on a city plan. The map fills the screen; cards sit left and right; the skyline runs along the bottom. Palette from the Chicago flag. Single light theme by choice. */
+:root{
+  color-scheme: light;
+  --bg:#ece9e1; --card:#ffffff; --ink:#1d1c1a; --mut:#6a655b; --line:#d8d3c7; --soft:#f4f2ec;
+  --red:#e4002b; --blue:#1f7fb8; --sky:#a7d5ee; --good:#0a7a4b; --warn:#b45f06;
+  --disp:'Big Shoulders Display','Big Shoulders','Oswald','Arial Narrow',sans-serif;
+  --body:'Public Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--body);font-variant-numeric:tabular-nums}
+i{font-style:normal}
+h1,h2,h3,h4{font-family:var(--disp);margin:0;letter-spacing:.02em;text-wrap:balance}
+h3{font-size:17px;text-transform:uppercase;letter-spacing:.06em;margin:14px 0 6px;display:flex;justify-content:space-between;align-items:baseline;color:var(--ink)}
+h3:first-child{margin-top:0}
+h3 small{font:600 12px var(--body);color:var(--mut);letter-spacing:0;text-transform:none}
+small,.mut{color:var(--mut)} .sm{font-size:12.5px}
+kbd{font:600 10.5px var(--body);border:1px solid currentColor;border-radius:4px;padding:0 4px;opacity:.6;margin-left:5px}
+button{font:600 15px var(--disp);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:#fff;border:1.5px solid var(--ink);padding:7px 12px;cursor:pointer;border-radius:8px}
+button:hover:not(:disabled){background:var(--ink);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.35;cursor:not-allowed}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}
+button.pri:hover:not(:disabled){background:#b80023;border-color:#b80023}
+button.big{font-size:19px;padding:11px 20px}
+button.lnk{display:block;width:100%;text-align:left;border:0;background:none;font:400 13px var(--body);text-transform:none;letter-spacing:0;padding:3px 0;color:var(--ink);border-radius:0}
+button.lnk:hover:not(:disabled){background:none;color:var(--red)}
+.tg{font:700 10.5px var(--body);padding:2px 7px;border-radius:99px;background:var(--soft);color:var(--mut);letter-spacing:.08em}
+.tg.CODE{background:var(--ink);color:#fff}.tg.PANIC{background:var(--red);color:#fff}.tg.TECH{background:var(--sky);color:#0d3b57}.tg.ARCH{background:#f3d98b;color:#4d3b00}
+input[type=text]{font:600 15px var(--body);color:var(--ink);background:#fff;border:1.5px solid var(--line);padding:8px 10px;width:100%;border-radius:8px}
+input[type=range]{width:100%;accent-color:var(--red)}
+
+#app{height:100%;min-height:680px;display:flex;flex-direction:column}
+#top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;background:#fff;border-bottom:1px solid var(--line);padding:8px 16px}
+.brand{display:flex;align-items:center;gap:10px}
+.flag{width:44px;height:28px;border:1px solid var(--line);background:linear-gradient(#fff 0 18%,var(--sky) 18% 34%,#fff 34% 66%,var(--sky) 66% 82%,#fff 82%);display:grid;place-items:center;color:var(--red);font-size:8px;letter-spacing:1px;line-height:1}
+.brand b{font:800 28px/1 var(--disp);letter-spacing:.08em}
+.year{font:800 42px/1 var(--disp);color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--soft);border-radius:8px;padding:4px 9px}
+.chip i,.money i,.facts i,.stats i,.up i,.ing i,.real i{display:block;font:600 10.5px var(--body);text-transform:uppercase;letter-spacing:.07em;color:var(--mut)}
+.chip b{font:700 14px var(--body)}
+.chip.code{background:var(--ink)}.chip.code i{color:#bdb8ad}.chip.code b{color:#fff}
+.chip.bad b,.bad>b{color:var(--red)}.chip.warn b{color:var(--warn)}.chip.ok b{color:var(--good)}
+.money{display:flex;gap:16px;margin-left:auto;align-items:center}
+.money b{font:700 19px var(--body)}.gold{color:var(--good)}
+.lev span,.cond span{display:block;position:relative;width:110px;height:8px;border-radius:99px;background:var(--soft);margin-top:6px;overflow:visible}
+.lev em,.cond em{display:block;height:100%;border-radius:99px;background:var(--good)}
+.lev.warn em,.cond.warn em{background:var(--warn)}.lev.bad em,.cond.bad em{background:var(--red)}
+.lev u{position:absolute;left:60%;top:-3px;bottom:-3px;border-left:2px solid var(--ink)}
+.go{display:flex;gap:8px}
+
+#body{flex:1;min-height:0;display:grid;grid-template-columns:258px minmax(0,1fr) 330px;gap:12px;padding:12px 16px}
+#lcol,#rcol{display:flex;flex-direction:column;gap:12px;min-height:0}
+#center{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+#right{flex:1;min-height:120px;overflow:auto}
+#mid{overflow:auto;min-height:0}
+#map{flex:1;min-height:0;display:flex;flex-direction:column;padding:0;overflow:hidden}
+.mapw{flex:1;min-height:0;background:#f6f4ee}
+#map svg{display:block;width:100%;height:100%}
+.maph{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.maph b{font:800 21px var(--disp);letter-spacing:.05em;text-transform:uppercase}
+.seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{font-size:13.5px;padding:5px 10px}.seg button.on{background:var(--ink);color:#fff}
+.mapf{padding:7px 12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:3px 16px;font-size:12px;align-items:center}
+.mapf p{flex-basis:100%;margin:2px 0 0;font-size:13px}.mapf p b{color:var(--red)}
+.lg{display:flex;align-items:center;gap:6px;color:var(--mut)}.lg i{width:18px;height:11px;display:inline-block;border-radius:2px}
+.l1{background:var(--red)}.l2{background:#fff;border:1.5px solid #5d5850}.l3{border-top:2.5px dotted #4a4741;height:0!important}.l4{border-top:2.5px dashed #8a5a2b;height:0!important}
+#sky{padding:0;flex:none;max-height:31%;display:flex;flex-direction:column;overflow:hidden}
+.ph{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mut)}
+.ph b{font:800 19px var(--disp);letter-spacing:.05em;text-transform:uppercase;color:var(--ink)}
+.pb{margin-left:auto;display:flex;gap:6px}.pb button,.pt button{font-size:13px;padding:4px 10px}
+.pos{color:var(--good);font-weight:700}.neg{color:var(--red);font-weight:700}
+.pe{padding:12px;margin:0}
+.pt{overflow:auto;min-height:0}
+.pt table{border-collapse:collapse;width:100%;font-size:13px}
+.pt th{position:sticky;top:0;background:#fff;text-align:left;font:700 10.5px var(--body);text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.pt td{padding:5px 9px;border-bottom:1px solid var(--soft);vertical-align:middle;white-space:nowrap}
+.pt td small{display:block;font-size:11px}.pt tr{cursor:pointer}.pt tr:hover td{background:var(--soft)}.pt tr.on td{background:#fff1f3}
+.pid{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font:700 11.5px var(--body);padding:0 4px}
+.cb{display:block;width:84px;height:8px;border-radius:99px;background:var(--soft)}.cb em{display:block;height:100%;border-radius:99px;background:var(--good)}.cb.warn em{background:var(--warn)}.cb.bad em{background:var(--red)}
+.fsl{display:flex;flex-direction:column;gap:2px}
+button.fs{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:6px 8px;border-radius:8px}
+button.fs:hover:not(:disabled),button.fs.on{background:var(--soft);color:var(--ink)}
+button.fs small{display:block;font-size:11.5px}.fs .pr{text-align:right;font-weight:700}
+.fin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;background:var(--soft);border-radius:8px;padding:9px 11px;margin:10px 0}
+.fin i{display:block;font:600 10.5px var(--body);text-transform:uppercase;letter-spacing:.07em;color:var(--mut)}.fin b{font:700 14px var(--body)}
+.warnbox{background:#fff3e0;border-left:4px solid var(--warn);border-radius:0 8px 8px 0;padding:7px 10px;font-size:12.5px;margin:10px 0}
+.lb{display:block;font:700 11px var(--body);text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:10px 0 4px}
+.ck{display:flex!important;gap:8px;align-items:flex-start;text-transform:none!important;letter-spacing:0!important;font:400 13px var(--body)!important;color:var(--ink)!important;margin-top:12px!important}
+svg text{font-family:var(--body)}
+.rul{font-size:10px;fill:#6a655b}.red{font-size:10.5px;fill:#1b3a57;font-weight:700;letter-spacing:.05em;stroke:#fff;stroke-width:4px;paint-order:stroke}
+.bub{font-size:11px;font-weight:700}.st{font-size:10px;fill:#6a655b;letter-spacing:.12em;font-weight:600}
+.hit{cursor:pointer}rect.hit:hover{fill:rgba(0,0,0,.05)}
+.mw{fill:#2f7fa8;letter-spacing:.3em;font-style:italic;font-weight:600}.ms{fill:#7a756a;letter-spacing:.07em;font-weight:600}
+.mr{fill:#4a4741;letter-spacing:.12em;font-weight:600;stroke:#f6f4ee;stroke-width:3px;paint-order:stroke}
+.mg{fill:#4c7a32;letter-spacing:.2em;font-weight:700}.mgs{fill:#4c7a32;font-style:italic}.me{fill:#8a5a2b;letter-spacing:.06em;font-weight:600}
+.mb{fill:#2b2925;letter-spacing:.03em;font-weight:700;stroke:#fff;stroke-width:3px;paint-order:stroke}
+.mn{font-weight:700;fill:#111;stroke:#fff;stroke-width:3.5px;paint-order:stroke}
+g.hit,g.rb{cursor:pointer}g.hit:hover>rect:first-of-type{stroke:#111}
+
+.stand .row{display:grid;grid-template-columns:18px 12px 1fr auto;gap:2px 8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--soft)}
+.stand .row.me{background:#fff5f6;margin:0 -8px;padding:6px 8px;border-radius:8px;border-bottom-color:transparent}
+.rk{font:800 18px var(--disp)}.sw{width:12px;height:12px;display:inline-block;border-radius:3px}
+.nm{font-weight:700;min-width:0}.nm small{display:block;font-weight:400;font-size:11.5px}
+.stand b{font:700 14px var(--body)}
+.bar{grid-column:3/5;height:4px;background:var(--soft);border-radius:99px}.bar em{display:block;height:100%;border-radius:99px}
+.goal{margin:8px 0 0;font-size:12.5px;color:var(--mut)}
+.leg div{font-size:13px;padding:2px 0}.leg b{color:var(--red)}
+.hist{max-height:120px;overflow:auto}
+
+.lhead{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.lhead h2{font-size:25px;line-height:1.05}
+.bubble{width:40px;height:40px;border:3px solid;border-radius:50%;display:grid;place-items:center;font:700 16px var(--body);flex:none}
+.own{font:700 12px var(--body);text-transform:uppercase;letter-spacing:.07em}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:8px 0}
+.facts b{font:700 14.5px var(--body)}
+.bld{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.bld h4{font-size:20px}.bld p{margin:2px 0 6px;font-size:13px}
+.lm{font:700 11px var(--body);color:#9a6b00}.uc{color:var(--warn);font-weight:600}.arch{color:var(--blue);font-style:italic}
+.cond span{width:100%}
+.real{background:var(--soft);border-radius:8px;padding:8px 10px;margin:10px 0;font-size:12.5px}
+.up{border:1.5px dashed #1b3a57;border-radius:8px;padding:8px 10px;margin:10px 0}
+.up b{font:700 15px var(--body);color:#1b3a57;display:block}.up span{font-size:12.5px}
+.acts{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 12px}.acts button{font-size:14px;padding:6px 10px}.acts p{flex-basis:100%;margin:0}
+.codebox{background:var(--ink);color:#fff;border-radius:8px;padding:9px 11px}.codebox b{font:800 19px var(--disp);letter-spacing:.04em}.codebox p{margin:4px 0 0;font-size:12.5px}.codebox .mut{color:#bdb8ad}
+.tech{margin-top:6px}.tech div{display:flex;justify-content:space-between;font-size:12.5px;border-bottom:1px solid var(--soft);padding:3px 0}.tech span{color:var(--mut)}
+.log{font-size:12.5px}
+.log div{display:grid;grid-template-columns:36px 1fr;gap:6px;padding:3px 0}
+.log i{color:var(--mut);font-weight:600}.log span{border-left:3px solid var(--line);padding-left:7px}
+.log .bad span{color:var(--red);font-weight:600}.log .good span{font-weight:600}.log .rumor span{font-style:italic;color:var(--mut)}
+
+#modal{display:none}
+#modal.show{display:flex;position:fixed;inset:0;background:rgba(29,28,26,.55);z-index:9;align-items:flex-start;justify-content:center;overflow:auto;padding:5vh 16px}
+.modal{background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.3);padding:24px 28px;width:100%;max-width:580px;position:relative}
+.modal.wide{max-width:1060px}.modal.end{max-width:660px;overflow:hidden}
+.mh{display:flex;gap:10px;align-items:center;margin-bottom:10px}.mh h2{font-size:28px;flex:1}.mh h2 small{font:600 13px var(--body)}
+.cy{font:800 26px var(--disp);color:var(--red)}
+.modal.card h2{font-size:40px;line-height:1.02;margin-bottom:10px}
+.modal.card{border:0;box-shadow:0 20px 60px rgba(0,0,0,.3);padding:24px 28px}
+.body{font-size:15.5px;max-width:62ch;margin:0 0 14px}
+.ing{background:var(--soft);border-left:4px solid var(--red);border-radius:0 8px 8px 0;padding:8px 12px;margin:0 0 18px}.ing p{margin:2px 0 0;font-size:14.5px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.tt{display:flex;align-items:center;gap:16px}.tt .flag{width:88px;height:56px;font-size:16px;letter-spacing:2px}
+.title h1{font:800 76px/.9 var(--disp);letter-spacing:.08em}
+.title .sub{font:700 12px var(--body);text-transform:uppercase;letter-spacing:.16em;margin:6px 0 14px;color:var(--mut)}
+.lead{font-size:16px;margin:0 0 8px}.lead b{color:var(--red)}
+.title ol{margin:0 0 12px;padding-left:20px}.title li{margin:4px 0}
+.riv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.riv div{background:var(--soft);border-radius:8px;padding:7px 9px}.riv b{margin-left:6px}.riv small{display:block;font-size:12px}
+.firm{display:block;font:700 11px var(--body);text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:12px 0 0;max-width:320px}.firm input{margin-top:4px}
+.packs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;font-size:11.5px}.packs span{border:1px dashed var(--line);border-radius:99px;padding:2px 9px;color:var(--mut)}.packs .free{border-style:solid;color:var(--ink)}
+.bgrid{display:grid;grid-template-columns:290px minmax(0,1fr) 300px;gap:20px;align-items:start}
+.prev{background:#f6f4ee;border-radius:10px;border:1px solid var(--line)}.prev svg{display:block;width:100%}
+.ctl label{display:block;font:700 11px var(--body);text-transform:uppercase;letter-spacing:.07em;margin:12px 0 4px;color:var(--mut)}
+.ctl label:first-child{margin-top:0}.ctl label b{color:var(--red);font-size:15px}.ctl label small{text-transform:none;letter-spacing:0;font-weight:400}
+.note{font-size:12px;color:var(--mut);margin:4px 0 0}.note b{color:var(--ink)}
+.pre{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}.pre button{font-size:13px}
+.stats div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--soft);padding:5px 0;align-items:baseline}
+.stats b{font:700 13px var(--body);text-align:right}.stats .good b{color:var(--good)}
+.out .big{width:100%;margin-top:12px;font-size:16px}
+.gr{display:flex;gap:18px;align-items:center;margin-bottom:10px}.gr h2{font-size:34px;margin-top:6px}
+.g{font:800 110px/1 var(--disp);color:var(--red);min-width:80px;text-align:center}
+.spark{width:100%;margin-top:10px;border-bottom:1px solid var(--line)}
+.confetti i{position:absolute;top:-12px;width:7px;height:12px;animation:fall 2.6s linear 2 both}
+@keyframes fall{to{transform:translateY(720px) rotate(540deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.confetti{display:none}}
+
+.phone,.phone body{height:auto}
+.phone #app{height:auto;min-height:0;padding-bottom:84px}
+.phone #body{display:flex;flex-direction:column;padding:10px 16px}
+.phone #center{order:1}.phone #rcol{order:2}.phone #lcol{order:3}
+.phone #map{flex:none}.phone .mapw{overflow-x:auto}.phone #map svg{min-width:720px;height:auto}
+.phone .year{font-size:36px}.phone .brand b{font-size:22px}
+.phone .money{margin-left:0;flex-wrap:wrap;gap:8px 16px;width:100%}
+.phone .go{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:1px solid var(--line);padding:10px 16px}
+.phone .go button{flex:1;font-size:18px;padding:12px}.phone kbd{display:none}
+.phone .bgrid{grid-template-columns:minmax(0,1fr)}.phone .prev{max-width:240px}
+.phone .riv{grid-template-columns:minmax(0,1fr)}.phone .title h1{font-size:52px}
+.phone .modal{padding:18px}.phone .modal.card h2{font-size:30px}.phone .lhead h2{font-size:24px}
+.phone #right{max-height:320px}
+.phone #sky{max-height:none}.phone .pt{overflow-x:auto}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="top"></header>
+  <div id="body">
+    <aside id="lcol"><div class="card" id="left"></div><div class="card" id="right"></div></aside>
+    <section id="center"><div class="card" id="map"></div><div class="card" id="sky" aria-label="Street elevation"></div></section>
+    <aside id="rcol"><main class="card" id="mid"></main></aside>
+  </div>
+</div>
+<div id="modal"></div>
+<script>
+const FORCE_PHONE = true;
+
+/* ===== SETBACK engine: market tables, building code by era, design math, AI, yearly tick ===== */
+const FH = 12.5; // feet per floor
+const TB = {
+  rent: [[1871,.9],[1873,1.0],[1878,.8],[1885,1.2],[1892,1.6],[1897,1.3],[1910,1.9],[1920,2.6],[1928,3.6],[1933,1.8],[1940,1.9],[1950,3.2],[1960,4.8],[1970,7.5],[1980,17],[1985,26],[1990,32],[1995,25],[2000,31],[2008,37],[2010,33],[2019,42],[2022,38],[2026,40]],
+  cost: [[1871,3.0],[1885,3.2],[1893,3.6],[1910,4.5],[1920,8],[1929,9.5],[1933,6.5],[1945,11],[1955,18],[1965,24],[1975,45],[1985,80],[1995,115],[2005,170],[2015,250],[2026,330]],
+  land: [[1871,12],[1873,18],[1878,12],[1885,40],[1892,120],[1897,80],[1910,130],[1920,170],[1928,260],[1933,90],[1945,90],[1960,140],[1970,220],[1980,450],[1989,900],[1994,500],[2000,650],[2008,900],[2010,650],[2019,1000],[2026,700]],
+  int:  [[1871,7],[1900,5],[1925,5.5],[1935,4.5],[1950,4.5],[1970,8],[1981,14],[1990,10],[2000,7.5],[2010,5],[2020,3.8],[2023,7],[2026,6.5]],
+  resi: [[1962,.8],[1995,.85],[2015,1.3]]
+};
+function interp(t, y){ if (y <= t[0][0]) return t[0][1]; for (let i = 1; i < t.length; i++){ if (y <= t[i][0]){ const a = t[i-1], b = t[i]; return a[1] + (b[1]-a[1])*(y-a[0])/(b[0]-a[0]); } } return t[t.length-1][1]; }
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+const SHOCKS = [
+  {y:1873,d:.20,len:6,peak:1},{y:1893,d:.22,len:5,peak:1},{y:1907,d:.07,len:2,peak:0},{y:1921,d:.05,len:2,peak:0},
+  {y:1930,d:.32,len:12,peak:3},{y:1974,d:.10,len:4,peak:1},{y:1982,d:.05,len:2,peak:0},{y:1990,d:.18,len:6,peak:2},
+  {y:2001,d:.07,len:3,peak:1},{y:2008,d:.11,len:4,peak:1},{y:2020,d:.22,len:14,peak:2,use:'office'},{y:2020,d:.45,len:3,peak:0,use:'hotel'}
+];
+function shockLevel(y, use){
+  let s = 0;
+  for (const k of SHOCKS){
+    if (k.use && k.use !== use) continue;
+    const t = y - k.y; if (t < 0 || t >= k.len) continue;
+    const f = t <= k.peak ? (k.peak === 0 ? 1 : .5 + .5*t/k.peak) : 1 - (t-k.peak)/(k.len-k.peak);
+    s += k.d * f * (!k.use && use === 'hotel' ? 1.6 : 1) * (!k.use && use === 'resi' ? .5 : 1);
+  }
+  return s;
+}
+function occ(y, use, quality, G){ return clamp(.93 - shockLevel(y, use)*(quality === 'trophy' ? .8 : 1) - (G ? G.supply || 0 : 0), .3, .97); }
+const intRate = y => interp(TB.int, y);
+function capRate(y, use){ return (.45*intRate(y) + 3)/100 + shockLevel(y, 'office')*.05 - (use === 'resi' ? .005 : 0); }
+
+/* ---- the code, era by era (simplified for play) ---- */
+function code(y){
+  if (y < 1893) return {id:'none', kind:'none', name:'No height limit', line:'Build as high as your structure allows.'};
+  if (y < 1902) return {id:'c130', kind:'cap', cap:130, name:'Height cap 130 ft', line:'1893 ordinance: 130 ft, about 10 floors.'};
+  if (y < 1911) return {id:'c260', kind:'cap', cap:260, name:'Height cap 260 ft', line:'1902 ordinance: 260 ft, about 20 floors.'};
+  if (y < 1920) return {id:'c200', kind:'cap', cap:200, name:'Height cap 200 ft', line:'1911 ordinance: cut back to 200 ft, 16 floors.'};
+  if (y < 1923) return {id:'c260b', kind:'cap', cap:260, name:'Height cap 260 ft', line:'1920 ordinance: back up to 260 ft.'};
+  if (y < 1942) return {id:'setback', kind:'setback', cap:264, name:'1923 zoning: 264 ft + tower', line:'264 ft at the street line. A tower above may cover 25% of the lot, with volume up to 1/6 of the base.'};
+  if (y < 1957) return {id:'volume', kind:'far', far:11.5, plazaFar:11.5, name:'Volume cap 144x lot', line:'Any shape, but total volume is capped at 144 cu ft per sq ft of lot: about 11.5x the lot in floor area.'};
+  if (y < 2004) return {id:'far57', kind:'far', far:16, plazaFar:26, name:'1957 zoning: FAR 16 + bonuses', line:'Floor area ratio 16. Plaza and setback bonuses lift a tower-in-plaza to about FAR 26.'};
+  if (y < 2016) return {id:'far04', kind:'far', far:16, plazaFar:24, name:'2004 zoning: FAR 16 + bonus menu', line:'Base FAR 16 (DX-16). Revised bonus menu lifts a plaza tower to about FAR 24.'};
+  return {id:'nob', kind:'far', far:16, plazaFar:16, buyTo:36, name:'FAR 16 + purchased bonus', line:'Base FAR 16. Extra floor area up to FAR 36 is bought by paying into the Neighborhood Opportunity Fund.'};
+}
+const STRUCT = {
+  masonry: {name:'Masonry bearing wall', from:1871, to:1905, cost:.85, k:.02,  note:'Cheap. Walls thicken with height and eat floor space above 6 floors.'},
+  steel:   {name:'Steel skeleton',       from:1885, to:9999, cost:1,   k:.012, note:'The frame carries the load. Thin walls, more height.'},
+  curtain: {name:'Steel + glass curtain wall', from:1952, to:9999, cost:.93, k:.011, note:'Lighter and cheaper than stone cladding.'},
+  tube:    {name:'Framed tube',          from:1965, to:9999, cost:1.02, k:.005, note:'Structure in the outer wall. Height gets cheap.'},
+  core:    {name:'Concrete core + outrigger', from:2000, to:9999, cost:.97, k:.006, note:'Best for apartments and hotels (8% cheaper for those).'}
+};
+function techMax(s, y){
+  if (s === 'masonry') return y < 1882 ? 8 : 16;
+  if (s === 'steel') return y < 1900 ? 22 : y < 1923 ? 24 : y < 1950 ? 45 : 60;
+  if (s === 'curtain') return 60;
+  if (s === 'tube') return 110;
+  return 100;
+}
+const structs = y => Object.keys(STRUCT).filter(k => y >= STRUCT[k].from && y <= STRUCT[k].to);
+const FORMS = {
+  block:   {name:'Full block', note:'Covers the whole lot. Before air conditioning (1950) deep floors on big lots rent poorly.'},
+  court:   {name:'Light court', note:'Covers 80% of the lot around a light well. Rents 8% better until 1950.'},
+  setback: {name:'Setback tower', note:'264 ft base with a slender tower on top.'},
+  plaza:   {name:'Tower in plaza', note:'Cover less ground, go higher. Earns the plaza bonus where the code offers one.'}
+};
+function forms(y){ const c = code(y); const f = ['block']; if (y < 1950) f.push('court'); if (c.kind === 'setback') f.push('setback'); if (c.kind === 'far' && y >= 1950) f.push('plaza'); return f; }
+const STYLES = {
+  spec:     {name:'Speculative builder', style:'Plain commercial', from:1871, to:9999, cost:1, rent:1, legacy:0, arch:() => 'a speculative builder', note:'No architect of record. Cheapest way to fill the envelope.'},
+  chicago:  {name:'Burnham & Root', style:'Chicago School', from:1882, to:1915, cost:1.12, rent:1.06, legacy:2, arch:y => y < 1892 ? 'Burnham & Root' : 'Holabird & Roche', note:'Honest frame, wide Chicago windows, light on every desk.'},
+  sullivan: {name:'Louis Sullivan', style:'Sullivanesque', from:1889, to:1904, cost:1.3, rent:1.09, legacy:4, arch:y => y < 1895 ? 'Adler & Sullivan' : 'Louis H. Sullivan', note:'Base, shaft and attic under a deep cornice, with ornament that grows like a plant. Form follows function.'},
+  neo:      {name:'The neoclassicists', style:'Neoclassical', from:1894, to:1934, cost:1.32, rent:1.1, legacy:4, arch:y => y < 1912 ? 'D.H. Burnham & Co.' : 'Graham, Anderson, Probst & White', note:'Columns, entablature and pediment in the manner of the White City. Banks pay for the dignity.'},
+  deco:     {name:'Holabird & Root', style:'Art Deco', from:1926, to:1941, cost:1.25, rent:1.09, legacy:4, arch:() => 'Holabird & Root', note:'Vertical piers and a stepped crown. Made for the setback tower.'},
+  mies:     {name:'Mies van der Rohe', style:'International Style', from:1951, to:1973, cost:1.3, rent:1.12, legacy:5, arch:y => y < 1970 ? 'Ludwig Mies van der Rohe' : 'The Office of Mies van der Rohe', note:'A black steel-and-glass prism lifted over an open lobby. Less is more.'},
+  som:      {name:'Skidmore, Owings & Merrill', style:'Structural modern', from:1958, to:9999, cost:1.15, rent:1.06, legacy:3, arch:() => 'Skidmore, Owings & Merrill', note:'The structure is the architecture. With a framed tube, the bracing shows on the face.'},
+  goldberg: {name:'Bertrand Goldberg', style:'Concrete expressionist', from:1962, to:1990, cost:1.1, rent:1.12, legacy:5, uses:['resi','hotel'], form:'plaza', arch:() => 'Bertrand Goldberg Associates', note:'Round concrete towers with petal balconies, the corncobs. Apartments or hotel only, as a tower in a plaza.'},
+  jahn:     {name:'Helmut Jahn', style:'Postmodern', from:1985, to:2015, cost:1.25, rent:1.09, legacy:4, arch:() => 'Murphy/Jahn', note:'Glass, color and a sliced or curved crown.'}
+};
+const styles = y => Object.keys(STYLES).filter(k => y >= STYLES[k].from && y <= STYLES[k].to);
+function styleOk(o, y){ const S = STYLES[o.style]; if (!S || y < S.from || y > S.to) return false; if (S.uses && !S.uses.includes(o.use)) return false; if (S.form && S.form !== o.form) return false; return true; }
+const USES = {office:'Office', hotel:'Hotel', resi:'Apartments'};
+const uses = y => y >= 1962 ? ['office','hotel','resi'] : ['office','hotel'];
+function useRent(u, y){ if (u === 'hotel') return 1.06 + (y === 1893 ? .3 : 0); if (u === 'resi') return interp(TB.resi, y); return 1; }
+
+/* ---- lots ---- */
+const LOCY = [1871,1900,1950,1980,2026];
+/* Street positions in feet from State & Madison (east and north positive), converted from the real grid. Approximate. */
+const SX = {Wacker:-2466, Franklin:-2033, Wells:-1653, LaSalle:-1247, Clark:-840, Dearborn:-434, State:0, Wabash:434, Michigan:894};
+const SY = {Wacker:1747, Lake:1347, Randolph:910, Washington:437, Madison:0, Monroe:-473, Adams:-946, Jackson:-1383, 'Van Buren':-1856};
+// name, street, area, location curve, corner quadrant, block id (lots on one block can be assembled), what really stands at the intersection
+const LOTS0 = [
+  ['Wacker & Adams','Wacker Dr',36000,[.55,.6,.65,1.15,1.3],'NE','A','Sears Tower (1973), 1,451 ft, fills the block across Adams. Until the 1950s this stretch of Wacker was Market Street.'],
+  ['Wacker & Monroe','Wacker Dr',30000,[.5,.55,.6,1.1,1.25],'SE','A','The Hyatt Center, 71 South Wacker (2005).'],
+  ['LaSalle & Jackson','LaSalle St',24000,[1.2,1.25,1.25,1.2,1.1],'NE','B','The Board of Trade Building (1930, Holabird & Root) closes the LaSalle Street canyon just south of here.'],
+  ['LaSalle & Adams','LaSalle St',20000,[1.25,1.3,1.3,1.25,1.1],'SE','B','The Rookery (1888, Burnham & Root) stands on this corner. Across the street the Home Insurance Building (1885) gave way to the Field Building (1934).'],
+  ['LaSalle & Monroe','LaSalle St',16000,[1.2,1.2,1.2,1.2,1.1],'NE','C','The New York Life Building (1894, Jenney & Mundie).'],
+  ['LaSalle & Madison','LaSalle St',16000,[1.15,1.15,1.15,1.15,1.05],'SE','C','The Hotel La Salle (1909, Holabird & Roche), demolished in 1976.'],
+  ['Clark & Washington','Clark St',18000,[1.05,1.05,1.05,1.1,1.1],'NW','D','City Hall and the County Building (1911, Holabird & Roche). Across Clark: the Daley Center (1965) and its Picasso.'],
+  ['Clark & Randolph','Clark St',14000,[.95,.95,1,1.05,1.1],'SW','D','The Sherman House hotel stood at this intersection, then Helmut Jahn\'s Thompson Center (1985).'],
+  ['Dearborn & Jackson','Dearborn St',20000,[1,1,1,1.1,1.1],'NW','E','The Monadnock Building: Burnham & Root\'s masonry north half (1891) and Holabird & Roche\'s steel south half (1893).'],
+  ['Dearborn & Adams','Dearborn St',16000,[1.1,1.1,1.1,1.15,1.15],'SW','E','The Marquette Building (1895, Holabird & Roche) and, on this block, Mies van der Rohe\'s Federal Center.'],
+  ['Dearborn & Monroe','Dearborn St',14000,[1.15,1.15,1.15,1.2,1.15],'NE','F','The Inland Steel Building (1958, Skidmore, Owings & Merrill).'],
+  ['Dearborn & Madison','Dearborn St',12000,[1.1,1.1,1.1,1.15,1.15],'SE','F','The Chicago Tribune rebuilt at this corner after the fire and stayed until Tribune Tower opened in 1925.'],
+  ['State & Madison','State St',22000,[1.3,1.5,1.4,.9,1],'NE','G','Louis Sullivan\'s Carson Pirie Scott store (1899-1904). Long called the world\'s busiest corner.'],
+  ['State & Washington','State St',18000,[1.2,1.4,1.3,.85,1],'SE','G','Marshall Field & Co. (1902-07, D.H. Burnham & Co.) and the Reliance Building (1895).'],
+  ['State & Randolph','State St',14000,[1.1,1.25,1.15,.85,1],'NE','H','The Masonic Temple (1892, Burnham & Root), 302 ft, demolished in 1939.'],
+  ['Michigan & Randolph','Michigan Ave',28000,[.7,.85,1.15,1.25,1.3],'NW','I','The Public Library of 1897, now the Cultural Center. East of here the Prudential Building (1955) rose over the rail yards.'],
+  ['Franklin & Monroe','Franklin St',18000,[.7,.75,.8,1.05,1.15],'NE','J',''],
+  ['Franklin & Madison','Franklin St',16000,[.7,.75,.8,1.05,1.15],'SE','J',''],
+  ['Franklin & Washington','Franklin St',16000,[.65,.7,.75,1,1.1],'NE','K',''],
+  ['Franklin & Randolph','Franklin St',14000,[.6,.65,.7,1,1.1],'SE','K',''],
+  ['Wells & Madison','Wells St',16000,[.85,.9,.9,1.05,1.1],'NE','L',''],
+  ['Wells & Washington','Wells St',14000,[.85,.9,.9,1.05,1.1],'SE','L',''],
+  ['Wells & Adams','Wells St',18000,[.85,.9,.9,1.05,1.1],'NE','M',''],
+  ['Wells & Monroe','Wells St',16000,[.85,.9,.9,1.05,1.1],'SE','M',''],
+  ['Wacker & Randolph','Wacker Dr',26000,[.5,.55,.6,1.05,1.2],'NE','N',''],
+  ['Wacker & Lake','Wacker Dr',24000,[.45,.5,.6,1.05,1.2],'SE','N',''],
+  ['State & Jackson','State St',18000,[1.05,1.25,1.15,.8,.95],'NW','O',''],
+  ['State & Adams','State St',20000,[1.15,1.35,1.25,.85,.95],'SW','O',''],
+  ['Michigan & Adams','Michigan Ave',20000,[.8,1,1.2,1.2,1.25],'NW','P','The Peoples Gas Building (1911, D.H. Burnham & Co.), facing the Art Institute.'],
+  ['Michigan & Monroe','Michigan Ave',18000,[.8,1,1.2,1.2,1.25],'SW','P','The University Club (1909, Holabird & Roche).'],
+  ['Dearborn & Randolph','Dearborn St',14000,[.9,.95,1,1,1.1],'NW','Q','The Delaware Building (1874), one of the first blocks rebuilt after the fire and still standing.'],
+  ['Dearborn & Lake','Dearborn St',14000,[.85,.9,.95,1,1.1],'SW','Q','']
+];
+// building systems: when one becomes standard, buildings without it rent for less
+const UPG = [
+  {id:'elec', y:1882, name:'Electric light', cost:.05, rent:.05},
+  {id:'elev', y:1900, name:'Electric elevators', cost:.06, rent:.06},
+  {id:'ac',   y:1950, name:'Air conditioning', cost:.14, rent:.14},
+  {id:'sys',  y:1990, name:'Fiber and modern systems', cost:.08, rent:.07},
+  {id:'green',y:2008, name:'Energy retrofit', cost:.07, rent:.05}
+];
+function missing(b, y){ return UPG.filter(u => u.y <= y && !(b.upg && b.upg[u.id])); }
+function loc(lot, y){ return interp(LOCY.map((yy, i) => [yy, lot.lk[i]]), y); }
+const landValue = (lot, y) => lot.area * interp(TB.land, y) * loc(lot, y);
+
+const HOUSES = [
+  {id:'you',    name:'Your firm',     col:'#e4002b'},
+  {id:'brooks', name:'Brooks Estate', col:'#1f7f8f', pref:{uses:['office'], q:['spec']}, blurb:'Boston money. Builds plain and builds to the limit.'},
+  {id:'field',  name:'Field Estate',  col:'#3f8f3a', pref:{uses:['office'], q:['trophy','spec'], fancy:.05}, blurb:'Prime corners and name architects.'},
+  {id:'palmer', name:'Palmer Estate', col:'#8a4fb5', pref:{uses:['hotel','office','resi'], q:['spec','trophy'], fancy:.03}, blurb:'Hotels first, State Street always.'}
+];
+const houseById = id => HOUSES.find(h => h.id === id);
+
+/* ---- design math ---- */
+function covOf(o){ return o.form === 'court' ? .8 : o.form === 'plaza' ? clamp(o.cov || .45, .25, .6) : 1; }
+function limits(lot, y, o){
+  const c = code(y), tech = techMax(o.struct, y), cov = covOf(o);
+  let maxF = tech, maxT = 0;
+  if (c.kind === 'cap') maxF = Math.min(tech, Math.floor(c.cap/FH));
+  else if (c.kind === 'setback'){ maxF = Math.min(tech, Math.floor(c.cap/FH)); if (o.form === 'setback') maxT = Math.max(0, Math.min(30, tech - Math.min(o.floors || maxF, maxF))); }
+  else if (c.kind === 'far'){ const far = Math.max(o.form === 'plaza' ? c.plazaFar : c.far, c.buyTo || 0); maxF = Math.min(tech, Math.floor(far/cov)); }
+  return {maxF: Math.max(1, maxF), maxT};
+}
+function ageF(b, y){
+  const age = y - (b.renoYear || b.doneYear); const floor = b.landmark ? .85 : b.quality === 'trophy' ? .7 : .5;
+  return age < 15 ? 1 : Math.max(floor, 1 - .008*(age-15));
+}
+function formMult(b, y){ if (b.form === 'plaza') return 1.05; if (y < 1950){ if (b.form === 'court') return 1.08; if (b.form === 'block' && b.plate0 > 15000) return .93; } return 1; }
+function bNoi(lot, y, G, stab){
+  const b = lot.b; if (!b || b.doneYear > y) return 0;
+  const r = interp(TB.rent, y) * (b.use === 'hotel' ? Math.max(1.05, loc(lot, y)*.92) : loc(lot, y)) * useRent(b.use, y) * STYLES[b.style || 'spec'].rent * formMult(b, y) * ageF(b, y);
+  let up = 1; for (const u of missing(b, y)) up *= 1 - u.rent;
+  const st = stab ? 0 : (b.stance || 0);
+  const o = stab ? .9 : clamp(occ(y, b.use, b.quality, G) - (st > 0 ? (b.quality === 'trophy' ? .05 : .09) : st < 0 ? -.05 : 0), .2, .98);
+  return b.rentW * r * up * (1 + .1*st) * o * .6;
+}
+function value(lot, y, G){
+  const land = landValue(lot, y), b = lot.b;
+  if (!b) return land;
+  if (b.doneYear > y) return land + b.cost;
+  return Math.max(land, bNoi(lot, y, G) / capRate(y, b.use));
+}
+function design(lot, y, o, G){
+  const c = code(y), S = STRUCT[o.struct], A = lot.area, cov = covOf(o), L = limits(lot, y, o);
+  const sty = styleOk(o, y) ? o.style : 'spec', ST = STYLES[sty], quality = sty === 'spec' ? 'spec' : 'trophy';
+  const F = clamp(Math.round(o.floors), 1, L.maxF);
+  const segs = [{plate: A*cov, floors: F, base: 0}];
+  let T = 0;
+  if (o.form === 'setback' && c.kind === 'setback'){
+    const mt = Math.max(0, Math.min(30, techMax(o.struct, y) - F));
+    T = clamp(Math.round(o.tower || 0), 0, mt);
+    if (T > 0) segs.push({plate: A*Math.min(.25, (F*cov/6)/T), floors: T, base: F});
+  }
+  let gfa = 0, rentable = 0, rentW = 0;
+  for (const s of segs){
+    const top = s.base + s.floors;
+    let eff = clamp(1 - (1300 + 32*top)/s.plate, .3, .85);
+    if (o.struct === 'masonry') eff = Math.max(.3, eff - .02*Math.max(0, top-6));
+    s.eff = eff; const g = s.plate*s.floors; gfa += g; rentable += g*eff;
+    rentW += g*eff*Math.min(1.4, 1 + .004*(s.base + s.floors/2));
+  }
+  const floors = F + T, far = gfa/A;
+  let fee = 0; if (c.buyTo && far > c.far) fee = (far - c.far)*A*.8*interp(TB.land, y)*loc(lot, y)/16;
+  let cpsf = interp(TB.cost, y) * S.cost * (1 + S.k*floors) * ST.cost * (o.use === 'hotel' ? 1.12 : 1);
+  if (o.struct === 'core' && o.use !== 'office') cpsf *= .92;
+  const demo = lot.b ? lot.b.gfa * interp(TB.cost, y) * .05 : 0;
+  const cost = gfa*cpsf + fee + demo;
+  const years = clamp(Math.ceil(floors/14), 1, 5);
+  const b = {form:o.form, struct:o.struct, use:o.use, quality, style:sty, cov, segs, floors, baseFloors:F, tower:T, gfa, rentable, rentW,
+             plate0: segs[0].plate, ft: floors*FH, far, cost, fee, demo, years};
+  const allUp = {}; UPG.forEach(u => allUp[u.id] = true);
+  const tmp = {area: A, lk: lot.lk, b: Object.assign({}, b, {doneYear: y, renoYear: 0, upg: allUp, stance: 0})};
+  b.noi = bNoi(tmp, y, G, true);
+  b.value = Math.max(landValue(lot, y), b.noi / capRate(y, o.use));
+  b.profit = b.value - cost - value(lot, y, G);
+  b.yield = b.noi / cost;
+  b.maxF = L.maxF; b.farMax = c.kind === 'far' ? Math.max(o.form === 'plaza' ? c.plazaFar : c.far, c.buyTo || 0) : null;
+  return b;
+}
+function bestDesign(lot, y, budget, pref, G){
+  let best = null; pref = pref || {};
+  const us = (pref.uses || ['office','hotel','resi']).filter(u => uses(y).includes(u));
+  for (const form of forms(y)) for (const struct of structs(y)) for (const use of us) for (const style of styles(y).filter(s => !pref.q || pref.q.includes('trophy') || s === 'spec')){
+    if (!styleOk({style, use, form}, y)) continue;
+    for (const cv of (form === 'plaza' ? [.3,.45,.6] : [0])){
+      const o = {form, struct, use, style, cov: cv, floors: 999, tower: 0};
+      const L = limits(lot, y, o);
+      for (const fr of [1,.8,.6,.45,.3,.2]){
+        const F = Math.max(1, Math.round(L.maxF*fr));
+        for (const T of (form === 'setback' ? [0,8,13,20,26] : [0])){
+          const d = design(lot, y, Object.assign({}, o, {floors: F, tower: T}), G);
+          if (d.cost > budget) continue;
+          d.score = d.profit + (pref.fancy || 0)*STYLES[d.style].legacy*d.cost;
+          if (!best || d.score > best.score){ best = d; best.o = Object.assign({}, o, {floors: F, tower: T}); }
+        }
+      }
+    }
+  }
+  return best;
+}
+
+/* ---- state ---- */
+function rnd(G){ let t = G.seed += 0x6D2B79F5; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+function newGame(seed){
+  const G = {v:3, year:1871, seed: seed || (Date.now() & 0xffffff), lots: [], houses: {}, log: [], seen: [], pending: [], supply: 0,
+             tallest: {ft:0, name:'', owner:'', y:0}, legacy: [], over: false, finaleSeen: false, hist: []};
+  LOTS0.forEach((l, i) => G.lots.push({id:i+1, name:l[0], street:l[1], area:l[2], lk:l[3].slice(), owner:'small', b:null, loan:0, rate:0, ask:0, listed:0, blk:l[5], real:l[6], parts:[{sx:l[0].split(' & ')[0], sy:l[0].split(' & ')[1], quad:l[4], area:l[2]}]}));
+  const start = {you:11, brooks:4, field:13, palmer:14};
+  for (const h of HOUSES){ G.houses[h.id] = {cash:150000, noi:0, interest:0, bust:0}; G.lots[start[h.id]].owner = h.id; }
+  return G;
+}
+function assets(G, id){ let a = 0; for (const l of G.lots) if (l.owner === id) a += value(l, G.year, G); return a; }
+function loans(G){ let s = 0; for (const l of G.lots) if (l.owner === 'you') s += l.loan || 0; return s; }
+function netWorth(G, id){ return assets(G, id) + G.houses[id].cash - (id === 'you' ? loans(G) : 0); }
+function power(G, id){ return id === 'you' ? Math.max(0, G.houses.you.cash) : .6*assets(G, id) + G.houses[id].cash; }
+function leverage(G, id){ const a = assets(G, id), d = id === 'you' ? loans(G) : Math.max(0, -G.houses[id].cash); return a > 0 ? d/a : (d > 0 ? 9 : 0); }
+const LTV = .65;
+function refi(G, lot){ const nl = LTV*value(lot, G.year, G), fee = .01*nl; return {loan: nl, fee, cash: nl - (lot.loan || 0) - fee}; }
+function addLoan(G, lot, amt){ const r = intRate(G.year); lot.rate = lot.loan + amt > 0 ? ((lot.loan || 0)*(lot.rate || r) + amt*r)/((lot.loan || 0) + amt) : r; lot.loan = (lot.loan || 0) + amt; }
+function modCost(G, lot){ const b = lot.b; if (!b || b.doneYear > G.year) return 0; return missing(b, G.year).reduce((s, u) => s + u.cost, 0) * b.gfa * interp(TB.cost, G.year); }
+function modernize(lot, y){ lot.b.upg = lot.b.upg || {}; UPG.forEach(u => { if (u.y <= y) lot.b.upg[u.id] = true; }); }
+function log(G, text, who, kind){ G.log.unshift({y:G.year, text, who: who || '', kind: kind || ''}); if (G.log.length > 160) G.log.length = 160; }
+function legacy(G, pts, text){ G.legacy.push({y:G.year, pts, text}); }
+const legacyTotal = G => G.legacy.reduce((s, x) => s + x.pts, 0);
+function bName(lot, o){ const s = lot.name.split(' & '); return o.use === 'hotel' ? 'Hotel ' + s[1] : o.use === 'resi' ? s[1] + ' Tower Apartments' : (o.quality === 'trophy' ? s[0] + ' ' + s[1] + ' Building' : s[1] + ' Block'); }
+
+function startBuild(G, lot, d, who){
+  G.houses[who] && (G.houses[who].cash -= d.cost);
+  lot.b = {form:d.form, struct:d.struct, use:d.use, quality:d.quality, style:d.style, arch:STYLES[d.style].arch(G.year), cov:d.cov, segs:d.segs.map(s => ({plate:s.plate, floors:s.floors, base:s.base})),
+           floors:d.floors, baseFloors:d.baseFloors, tower:d.tower, gfa:d.gfa, rentable:d.rentable, rentW:d.rentW, plate0:d.plate0, ft:d.ft, far:d.far,
+           cost:d.cost, startYear:G.year, doneYear:G.year + d.years, builtYear:G.year + d.years, renoYear:0, landmark:false, stance:0, upg:{}, name:d.customName || bName(lot, d)};
+  UPG.forEach(u => { if (u.y <= G.year + d.years) lot.b.upg[u.id] = true; });
+}
+function buyPrice(G, lot){
+  const v = value(lot, G.year, G);
+  if (lot.owner === 'small') return v*(lot.listed === G.year ? lot.ask : 1.3);
+  return v * (shockLevel(G.year, 'office') > .12 || G.houses[lot.owner].cash < -.5*assets(G, lot.owner) ? 1.08 : 1.4);
+}
+function renoCost(G, lot){ return lot.b.gfa * interp(TB.cost, G.year) * .25; }
+function convertCost(G, lot){ return lot.b.gfa * interp(TB.cost, G.year) * .3; }
+function clearCost(G, lot){ return lot.b.gfa * interp(TB.cost, G.year) * .05; }
+
+function forcedSales(G, id){
+  const h = G.houses[id]; let sold = 0;
+  const mine = G.lots.filter(l => l.owner === id);
+  if (mine.length){
+    mine.sort((p, q) => bNoi(p, G.year, G)/value(p, G.year, G) - bNoi(q, G.year, G)/value(q, G.year, G));
+    const l = mine[0]; h.cash += value(l, G.year, G)*.85 - (id === 'you' ? (l.loan || 0) : 0); l.loan = 0; l.owner = 'small'; sold++;
+    log(G, `${houseById(id).name}: the bank forces a sale of ${l.name} at 85 cents on the dollar.`, id, 'bad');
+  }
+  if (h.cash < 0 && (!G.lots.some(l => l.owner === id) || (id === 'you' && netWorth(G, 'you') < 0))){
+    h.bust++; log(G, `${houseById(id).name} is in receivership.`, id, 'bad');
+    if (id === 'you') G.over = true; else h.cash = interp(TB.land, G.year)*4000;
+  }
+  return sold;
+}
+function rivalAct(G, hd){
+  const y = G.year, id = hd.id, h = G.houses[id];
+  if (rnd(G) > .85) return;
+  if (shockLevel(y, 'office') > .1 && rnd(G) < .5) return;
+  const budget = () => .5*assets(G, id) + h.cash;
+  const mine = G.lots.filter(l => l.owner === id);
+  for (const l of mine) if (l.b && l.b.doneYear <= y && missing(l.b, y - 2).length){ const c = modCost(G, l); if (c < budget()*.5){ h.cash -= c; modernize(l, y); } }
+  if (mine.filter(l => l.b && l.b.doneYear > y).length >= 3) return;
+  for (const l of mine){
+    if (!l.b){ const d = bestDesign(l, y, budget(), hd.pref, G); if (d && d.profit > .04*d.cost){ startBuild(G, l, d, id); log(G, `${hd.name} breaks ground at ${l.name}: ${d.floors} floors.`, id); break; } }
+  }
+  for (const l of mine){
+    if (l.b && !l.b.landmark && y - l.b.doneYear > 9){ const d = bestDesign(l, y, budget(), hd.pref, G); if (d && d.profit > .15*d.cost){ startBuild(G, l, d, id); log(G, `${hd.name} tears down ${l.name} for a ${d.floors}-floor replacement.`, id); return; } }
+  }
+  let best = null;
+  for (const l of G.lots){
+    if (l.owner !== 'small' || (l.b && (l.b.landmark || l.b.doneYear > y))) continue;
+    const price = buyPrice(G, l); if (price > budget()*.7) continue;
+    const d = bestDesign(l, y, budget() - price, hd.pref, G); if (!d) continue;
+    const net = d.profit - (price - value(l, y, G));
+    if (net > -.05*price && (!best || net > best.net)) best = {l, price, net};
+  }
+  if (!best && mine.length < 7 && rnd(G) < .5){
+    for (const l of G.lots){
+      if (l.owner !== 'small' || (l.b && l.b.doneYear > y)) continue;
+      const price = buyPrice(G, l); if (price > budget()*.7) continue;
+      const sc = loc(l, y); if (!best || sc > best.net) best = {l, price, net: sc};
+    }
+  }
+  if (best){ h.cash -= best.price; best.l.owner = id; log(G, `${hd.name} buys ${best.l.name}.`, id); }
+}
+function tick(G){
+  G.year++; const y = G.year;
+  for (const l of G.lots){ const b = l.b; if (b && b.doneYear === y){
+    const who = houseById(l.owner);
+    log(G, `${b.name} opens at ${l.name}: ${b.floors} floors, ${Math.round(b.ft)} ft.`, l.owner, l.owner === 'you' ? 'good' : '');
+    if (b.ft > G.tallest.ft){ G.tallest = {ft:b.ft, name:b.name, owner:l.owner, y}; if (y > 1876) log(G, `${b.name} is now the tallest building in Chicago.`, l.owner, 'good'); if (l.owner === 'you' && y > 1876) legacy(G, 5, `Tallest in Chicago: ${b.name}, ${Math.round(b.ft)} ft`); }
+    if (l.owner === 'you'){ if (b.quality === 'trophy') legacy(G, STYLES[b.style].legacy, `${b.name}, ${STYLES[b.style].style}, by ${b.arch}`); if (b.form === 'plaza') legacy(G, 1, `Public plaza at ${l.name}`); if (b.floors >= 100) legacy(G, 3, `100 floors: ${b.name}`); }
+  } }
+  let recent = 0, stock = 0;
+  for (const l of G.lots) if (l.b && l.b.doneYear <= y){ stock += l.b.gfa; if (y - l.b.doneYear < 4) recent += l.b.gfa; }
+  G.supply = y < 1885 || !stock ? 0 : clamp((recent/stock - .12)*.5, 0, .08);
+  for (const l of G.lots) if (l.owner === 'small' && !l.b && rnd(G) < (y <= 1876 ? .45 : .12)){
+    const d = bestDesign(l, y, landValue(l, y)*1.1, {q:['spec'], uses:['office']}, G);
+    if (d && d.profit > 0) startBuild(G, l, d, null);
+  }
+  // small owners keep up, slowly; a few of them put property on the market each year
+  for (const l of G.lots) if (l.owner === 'small' && l.b && l.b.doneYear <= y && missing(l.b, y - 12).length) modernize(l, y - 12);
+  const pool = G.lots.filter(l => l.owner === 'small' && !(l.b && l.b.doneYear > y)), sh = shockLevel(y, 'office');
+  for (let n = 0; n < 4 && pool.length; n++){ const l = pool.splice(Math.floor(rnd(G)*pool.length), 1)[0]; l.listed = y; l.ask = sh > .12 ? .72 + rnd(G)*.3 : .92 + rnd(G)*.3; }
+  for (const hd of HOUSES) if (hd.id !== 'you') rivalAct(G, hd);
+  for (const hd of HOUSES){
+    const h = G.houses[hd.id]; let noi = 0;
+    for (const l of G.lots) if (l.owner === hd.id) noi += bNoi(l, y, G);
+    if (hd.id === 'you'){
+      let interest = 0; for (const l of G.lots) if (l.owner === 'you') interest += (l.loan || 0)*(l.rate || 0)/100;
+      h.noi = noi; h.interest = interest; h.cash += noi - interest;
+      for (let n = 0; n < 6 && h.cash < 0 && !G.over; n++) forcedSales(G, 'you');
+      continue;
+    }
+    const interest = h.cash < 0 ? -h.cash*intRate(y)/100 : 0;
+    h.noi = noi; h.interest = interest; h.cash += noi - interest;
+    const a = assets(G, hd.id), debt = Math.max(0, -h.cash);
+    if (debt > 1.5*a || (debt > .6*a && noi - interest < 0)) forcedSales(G, hd.id);
+  }
+  if (y >= 1968) for (const l of G.lots){ const b = l.b; if (b && !b.landmark && b.doneYear <= y && y - b.builtYear >= 50){
+    if (rnd(G) < (b.quality === 'trophy' ? .12 : b.builtYear < 1900 ? .05 : 0)){ b.landmark = true; log(G, `${b.name} (${b.builtYear}) is designated a Chicago Landmark.`, l.owner, l.owner === 'you' ? 'good' : ''); if (l.owner === 'you') legacy(G, 4, `Landmark: ${b.name} (${b.builtYear})`); }
+  } }
+  for (const c of CARDS){ if (c.y === y) G.pending.push(c.y); if (c.y === y+1 && c.rumor) log(G, c.rumor, '', 'rumor'); }
+  G.hist.push([y, Math.round(netWorth(G, 'you')), Math.round(Math.max(...HOUSES.filter(h => h.id !== 'you').map(h => netWorth(G, h.id))))]);
+}
+function standings(G){
+  return HOUSES.map(h => { let gfa = 0, tall = 0, n = 0; for (const l of G.lots) if (l.owner === h.id){ n++; if (l.b && l.b.doneYear <= G.year){ gfa += l.b.gfa; tall = Math.max(tall, l.b.ft); } }
+    return {id:h.id, name:h.name, col:h.col, nw:netWorth(G, h.id), gfa, tall, n}; }).sort((a, b) => b.nw - a.nw);
+}
+function grade(G){
+  if (G.over) return {g:'F', t:'Receivership'};
+  const s = standings(G), r = s.findIndex(x => x.id === 'you'), L = legacyTotal(G);
+  if (r === 0 && s[0].nw >= 2*s[1].nw && L >= 20) return {g:'S', t:'You own the skyline'};
+  if (r === 0) return {g:'A', t:'First house of the Loop'};
+  return [{g:'B', t:'Second fortune downtown'}, {g:'C', t:'A respectable estate'}, {g:'D', t:'Last of the four'}][r-1];
+}
+
+/* ---- history cards ---- */
+const CARDS = [
+  {y:1871, tag:'CITY', title:'The Great Fire', body:'From the night of October 8 to October 10, 1871, fire levels the business district. Rebuilding begins while the ruins are still warm.', game:'Every lot downtown is empty and land is cheap. You hold one parcel at Dearborn and Madison and $150,000. Build, lease, refinance, buy the next one.'},
+  {y:1872, tag:'CODE', title:'Fire limits', body:'The Council bans wooden buildings inside the downtown fire limits. Brick, stone and iron only.', game:'All construction is masonry. It is already in your costs.'},
+  {y:1873, tag:'PANIC', title:'Panic of 1873', body:'Jay Cooke & Co. fails in September. Banks and railroads follow, and the rebuilding boom stops.', game:'Vacancy climbs for about five years. Values fall, so there is less equity to refinance out, and small owners list buildings cheap.'},
+  {y:1882, tag:'TECH', title:'The Montauk Block', body:'Burnham & Root finish a ten-story office block for the Brooks brothers of Boston. Because Chicago sits on soft clay, John Root floats it on a raft of steel rails set in concrete.', game:'Masonry may now rise to 16 floors. The walls thicken as you climb and eat rentable floor. You can now hire Burnham & Root: the Chicago School costs 12% more, rents 6% better and scores Legacy.'},
+  {y:1885, tag:'TECH', title:'Home Insurance Building', body:'At LaSalle and Adams, William Le Baron Jenney hangs the walls of an office building on a metal frame. The wall no longer holds the building up.', game:'Steel skeleton unlocked: up to 22 floors with thin walls and full floors.'},
+  {y:1889, tag:'ARCH', title:'The Auditorium', body:'Dankmar Adler and Louis Sullivan finish the Auditorium Building on Michigan Avenue: a theater wrapped in a hotel and offices, and for a moment the tallest building in the city. Sullivan will argue that a tall building should be a proud and soaring thing, and that form follows function.', game:'You can now hire Louis Sullivan. His buildings cost 30% more, rent 9% better, age slowly and can become landmarks.'},
+  {y:1892, tag:'CITY', title:'Masonic Temple, 302 feet', body:'Burnham & Root\'s Masonic Temple at State and Randolph is the tallest building in Chicago. Owners of older blocks complain about dark streets and too much new office space.', game:'There is no height limit yet. Anything standing or under construction when a limit arrives keeps its height.', rumor:'Trade papers: a 20-story lodge hall is rising on State Street. Aldermen talk of limiting heights.'},
+  {y:1893, tag:'CODE', title:'130 feet', body:'Worried about overbuilding, the Council caps new buildings at 130 feet, ten or so stories. The Columbian Exposition opens in May, and the Panic of 1893 arrives with it.', game:'New buildings: 130 ft maximum. Hotels have one very good year, then vacancy rises for about four. From 1894 the fair\'s White City makes classical columns the fashion: you can hire the neoclassicists, D.H. Burnham & Co. and later Graham, Anderson, Probst & White.', rumor:'City Hall: a height-limit ordinance is expected to pass next year.'},
+  {y:1902, tag:'CODE', title:'260 feet', body:'With the market recovered, the Council doubles the limit to 260 feet.', game:'New buildings may reach 20 floors. Your 10-floor blocks from the 1890s are now underbuilt.', rumor:'City Hall: builders are lobbying to raise the height limit next year.'},
+  {y:1909, tag:'CITY', title:'The Plan of Chicago', body:'Daniel Burnham and Edward Bennett publish their plan for the Commercial Club: a widened Michigan Avenue, a bridge over the river, a two-level drive along it.', game:'Michigan Avenue gains value steadily over the next decades.'},
+  {y:1911, tag:'CODE', title:'Back to 200 feet', body:'The Council cuts the limit to 200 feet.', game:'New buildings: 16 floors. Twenty-floor buildings already up are grandfathered and worth more for it.', rumor:'City Hall: an ordinance to lower the height limit is in committee.'},
+  {y:1920, tag:'CODE', title:'260 feet again', body:'The limit goes back up to 260 feet as New York\'s 1916 zoning resolution reshapes the debate about tall buildings.', game:'New buildings: 20 floors.', rumor:'City Hall: the height limit is likely to be raised next year.'},
+  {y:1923, tag:'CODE', title:'The zoning ordinance', body:'Chicago adopts its first zoning ordinance. Downtown buildings may rise 264 feet at the street line. Above that a tower is allowed if it covers no more than a quarter of the lot and its volume is no more than one-sixth of the building below.', game:'New form: Setback tower. A bigger base earns more tower, and a small lot gets a thin, inefficient one. Assemble neighbors.', rumor:'City Hall: the zoning commission will report an ordinance next year. Towers may be allowed.'},
+  {y:1926, tag:'ARCH', title:'Art Deco', body:'Holabird & Root, the successor to Holabird & Roche, turn the setback rule into a style. Their Palmolive Building of 1929 and Board of Trade of 1930 rise in limestone piers and step back to a crown.', game:'You can now hire Holabird & Root for Art Deco. It suits the setback tower.'},
+  {y:1929, tag:'PANIC', title:'The Crash', body:'October 1929. Towers financed in the boom open into the Depression and many go into receivership. The Board of Trade Building tops out at 605 feet in 1930 and stays the city\'s tallest for 35 years.', game:'The worst vacancy of the game arrives in 1930 and lasts a decade. Debt is what kills. Every mortgage still wants its interest, and when your cash runs out the bank sells your buildings at 85 cents on the dollar.', rumor:'LaSalle Street: brokers\' loans are at a record. Everyone is building.'},
+  {y:1942, tag:'CODE', title:'The volume cap', body:'A comprehensive amendment drops the setback-tower formula. A downtown building\'s volume is capped at 144 cubic feet for each square foot of lot.', game:'Any shape, up to about 11.5 times your lot area in floor space.', rumor:'City Hall: a rewrite of the 1923 zoning ordinance is expected next year.'},
+  {y:1951, tag:'ARCH', title:'Less is more', body:'Ludwig Mies van der Rohe came to Chicago in 1938 to run the architecture school at the Armour Institute. His apartment towers at 860-880 Lake Shore Drive, finished in 1951, are two black steel frames filled with glass. Every glass box built afterwards owes them something.', game:'You can now hire Mies van der Rohe, until 1973. The best rents of his era, 30% more to build, and the most Legacy of any architect.'},
+  {y:1955, tag:'CITY', title:'Prudential Building', body:'The first big office tower downtown since the Field Building of 1934 opens on air rights over the Illinois Central tracks at Randolph Street.', game:'The market is back. Since 1950 air conditioning and fluorescent light make deep floors rentable, so light courts no longer earn a premium.'},
+  {y:1957, tag:'CODE', title:'Floor area ratio', body:'A new zoning ordinance regulates bulk by floor area ratio. The downtown base is 16 times the lot, with bonuses for plazas, arcades and setbacks.', game:'Full block: FAR 16. Tower in plaza: FAR up to 26. The less ground you cover, the higher you go, and big assembled lots make efficient towers. From 1958 you can hire Skidmore, Owings & Merrill, whose Inland Steel Building is going up on Dearborn Street.', rumor:'City Hall: the new zoning ordinance is headed for a vote next year.'},
+  {y:1962, tag:'CITY', title:'Marina City', body:'Bertrand Goldberg studied under Mies at the Bauhaus and decided the box was wrong. His twin round concrete towers go up on the river with petal balconies over a spiral of parking, shops and a marina. Chicago calls them the corncobs. People will live downtown.', game:'Apartments unlocked as a use, with steady occupancy and lower rent for now. You can hire Bertrand Goldberg for round towers, apartments or hotel only.'},
+  {y:1965, tag:'TECH', title:'The tube', body:'Fazlur Khan of Skidmore, Owings & Merrill moves the structure to the outside wall, a rigid tube. The 100-story John Hancock Center of 1969 is built this way.', game:'Framed tube unlocked: up to 110 floors at less than half the usual height premium.'},
+  {y:1968, tag:'CODE', title:'Landmarks', body:'The Commission on Chicago Landmarks is established. In 1972 Adler & Sullivan\'s Stock Exchange is demolished anyway, and the fight changes the politics of tearing down old buildings.', game:'Trophy buildings over 50 years old may be designated. A landmark cannot be demolished, holds its rent, and scores Legacy.'},
+  {y:1974, tag:'PANIC', title:'Sears Tower and a recession', body:'Sears Tower opens at Wacker and Adams at 1,451 feet, the tallest building in the world. An oil shock and a recession open with it.', game:'A mild downturn. Wacker Drive is now a prime address.'},
+  {y:1985, tag:'ARCH', title:'The Thompson Center', body:'Helmut Jahn\'s State of Illinois Center opens at Clark and Randolph: a sliced glass drum in salmon and blue around a seventeen-story atrium. The city argues about it for decades.', game:'You can now hire Helmut Jahn for postmodern glass, until 2015.'},
+  {y:1990, tag:'PANIC', title:'Overbuilt', body:'A decade of easy money has delivered more office space than downtown can fill.', game:'High vacancy for about five years and a sharp fall in land values.', rumor:'Brokers: a record amount of office space is under construction downtown.'},
+  {y:2004, tag:'CODE', title:'The rewrite', body:'Chicago replaces the 1957 ordinance. The core becomes district DX-16, base FAR 16, with a revised menu of bonuses.', game:'Tower in plaza now tops out near FAR 24.', rumor:'City Hall: the zoning reform commission\'s rewrite goes to the Council next year.'},
+  {y:2008, tag:'PANIC', title:'Financial crisis', body:'Credit markets seize in September 2008. Projects stop mid-plan across downtown.', game:'Four soft years.'},
+  {y:2016, tag:'CODE', title:'Neighborhood Opportunity Bonus', body:'The city scraps the amenity bonuses. Downtown developers now buy extra floor area by paying into funds that invest in neighborhoods outside the Loop.', game:'Any form may exceed FAR 16, up to 36, for a fee on each bonus square foot.', rumor:'City Hall: the mayor proposes replacing plaza bonuses with a cash payment.'},
+  {y:2020, tag:'PANIC', title:'Empty offices', body:'The pandemic sends office workers home. Downtown apartments recover within a year or two, and office vacancy does not. In 2022 the city\'s LaSalle Street Reimagined program backs turning old office buildings into housing.', game:'Office vacancy stays high to the end. Convert older office buildings to apartments.'}
+];
+
+
+/* ===== SETBACK UI ===== */
+const BIZ = { // monetization switches: flip when there is something to sell
+  pro: false, checkoutUrl: '', adSlot: false,
+  packs: [{name:'Chicago 1871', note:'Free scenario', free:true}, {name:'New York 1916', note:'Planned paid pack: the first zoning resolution', free:false}, {name:'Houston', note:'Planned paid pack: a city with no zoning', free:false}]
+};
+const SAVE = 'setback.v3';
+let G = null, sel = 11, MODAL = null, BM = null, SNAPS = [], CONF = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function money(n){ const a = Math.abs(n), s = n < 0 ? '-' : ''; if (a >= 1e9) return s + '$' + (a/1e9).toFixed(2) + 'B'; if (a >= 1e6) return s + '$' + (a/1e6).toFixed(a >= 1e8 ? 0 : 1) + 'M'; if (a >= 1e3) return s + '$' + Math.round(a/1e3) + 'K'; return s + '$' + Math.round(a); }
+function sf(n){ return n >= 1e6 ? (n/1e6).toFixed(2) + 'M sf' : Math.round(n/1e3) + 'K sf'; }
+const pct = x => Math.round(x*100) + '%';
+const col = id => id === 'small' ? '#9b958a' : houseById(id).col;
+const INK = '#1d1c1a', PAPER = '#f6f4ee';
+const ownerName = id => id === 'small' ? 'Small owners' : id === 'you' ? (G && G.firm || 'Your firm') : houseById(id).name;
+function save(){ try { localStorage.setItem(SAVE, JSON.stringify(G)); } catch (e) {} }
+function load(){ try { const s = localStorage.getItem(SAVE); if (s){ const g = JSON.parse(s); if (g && g.v === 3) return g; } } catch (e) {} return null; }
+
+/* ---------- skyline ---------- */
+function drawB(b, area, x, w, gy, ys, c, uc){
+  let s = ''; const st = uc ? 'uc' : (b.style || 'spec'), f1 = v => v.toFixed(1), OL = '#2a2824';
+  let tx = x, tw = w, ty = gy;
+  b.segs.forEach((sg, si) => {
+    const ww = Math.max(5, w*Math.sqrt(sg.plate/area)), xx = x + (w-ww)/2, h = sg.floors*FH*ys, y1 = gy - (sg.base+sg.floors)*FH*ys;
+    tx = xx; tw = ww; ty = y1;
+    if (st === 'goldberg'){
+      const n = Math.max(1, Math.round(h/Math.max(4.5, FH*ys))), lh = h/n, r = lh/2; let p = `M${f1(xx)} ${f1(y1+h)}`;
+      for (let i = 0; i < n; i++) p += `a${f1(r)} ${f1(r)} 0 0 1 0 ${f1(-lh)}`;
+      p += `a${f1(ww/2)} ${f1(Math.min(8, ww/3))} 0 0 1 ${f1(ww)} 0`;
+      for (let i = 0; i < n; i++) p += `a${f1(r)} ${f1(r)} 0 0 1 0 ${f1(lh)}`;
+      s += `<path d="${p}z" fill="${c}" fill-opacity=".9" stroke="${OL}" stroke-width="1.1"/><path d="M${f1(xx+ww*.36)} ${f1(y1)}V${f1(y1+h)}M${f1(xx+ww*.64)} ${f1(y1)}V${f1(y1+h)}" stroke="#fff" stroke-opacity=".6" stroke-width=".7"/>`;
+      return;
+    }
+    s += `<rect x="${f1(xx)}" y="${f1(y1)}" width="${f1(ww)}" height="${f1(h)}" fill="${uc ? '#fff' : st === 'mies' ? '#1f1f22' : c}" fill-opacity="${uc ? .6 : st === 'mies' ? .96 : .9}" stroke="${uc ? c : OL}" stroke-width="1.2"${uc ? ' stroke-dasharray="4 3"' : ''}/>`;
+    if (uc) return;
+    const n = Math.max(1, Math.ceil(3.2/(FH*ys))); let d = '';
+    if (st !== 'deco') for (let f = n; f < sg.floors; f += n){ const yy = f1(gy - (sg.base+f)*FH*ys); d += `M${f1(xx)} ${yy}H${f1(xx+ww)}`; }
+    const pitch = st === 'mies' ? 3.5 : st === 'deco' ? 5 : st === 'chicago' ? 13 : b.struct === 'masonry' ? 11 : (b.struct === 'curtain' || b.struct === 'core') ? 5 : 8, nb = Math.max(1, Math.round(ww/pitch));
+    for (let k = 1; k < nb; k++){ const vx = f1(xx + ww*k/nb); d += `M${vx} ${f1(y1)}V${f1(y1+h)}`; }
+    const heavy = b.struct === 'masonry' || st === 'deco' || st === 'chicago';
+    s += `<path d="${d}" stroke="#fff" stroke-opacity="${heavy ? .7 : .5}" stroke-width="${heavy ? .9 : .6}" fill="none"/>`;
+    if (b.struct === 'tube'){ let t = ''; const step = 18*FH*ys; for (let yy = y1+h; yy - step >= y1 - .5; yy -= step) t += `M${f1(xx)} ${f1(yy)}L${f1(xx+ww)} ${f1(yy-step)}M${f1(xx+ww)} ${f1(yy)}L${f1(xx)} ${f1(yy-step)}`; s += `<path d="${t}" stroke="${OL}" stroke-opacity=".85" stroke-width="1" fill="none"/>`; }
+    if (si === 0){
+      const bh = Math.min(h, Math.max(7, 2.5*FH*ys));
+      if (st === 'neo'){ let k = ''; const nc = Math.max(3, Math.round(ww/7)); for (let i = 0; i <= nc; i++) k += `M${f1(xx + ww*i/nc)} ${f1(gy)}v${f1(-bh)}`; s += `<rect x="${f1(xx)}" y="${f1(gy-bh)}" width="${f1(ww)}" height="${f1(bh)}" fill="#f6f4ee"/><path d="${k}" stroke="${OL}" stroke-width="1.7"/><path d="M${f1(xx-1.5)} ${f1(gy-bh)}h${f1(ww+3)}" stroke="${OL}" stroke-width="2"/>`; }
+      if (st === 'mies'){ let k = ''; const nc = Math.max(2, Math.round(ww/12)); const ph = Math.min(h, Math.max(6, 1.6*FH*ys)); for (let i = 0; i <= nc; i++) k += `M${f1(xx + ww*i/nc)} ${f1(gy)}v${f1(-ph)}`; s += `<rect x="${f1(xx+.7)}" y="${f1(gy-ph)}" width="${f1(ww-1.4)}" height="${f1(ph)}" fill="#f6f4ee"/><path d="${k}" stroke="${OL}" stroke-width="1.3"/>`; }
+      if (st === 'sullivan') s += `<path d="M${f1(xx)} ${f1(gy-bh)}h${f1(ww)}" stroke="${OL}" stroke-width="1.6"/>`;
+    }
+  });
+  const cx = tx + tw/2;
+  if (st === 'uc') s += `<path d="M${cx} ${ty}v-14h16M${cx+16} ${ty-14}v6" stroke="${INK}" stroke-width="1" fill="none"/>`;
+  else if (st === 'spec' && b.struct === 'masonry') s += `<path d="M${f1(tx-2)} ${f1(ty)}H${f1(tx+tw+2)}" stroke="${OL}" stroke-width="2.2"/>`;
+  else if (st === 'chicago') s += `<path d="M${f1(tx-2.5)} ${f1(ty)}H${f1(tx+tw+2.5)}" stroke="${OL}" stroke-width="2.6"/>`;
+  else if (st === 'sullivan'){ let k = ''; const na = Math.max(2, Math.round(tw/8)), r = tw/na/2; for (let i = 0; i < na; i++) k += `M${f1(tx + i*2*r)} ${f1(ty+r+5)}a${f1(r)} ${f1(r)} 0 0 1 ${f1(2*r)} 0`; s += `<path d="${k}" stroke="${OL}" stroke-width="1.1" fill="none"/><path d="M${f1(tx-4)} ${f1(ty)}H${f1(tx+tw+4)}" stroke="${OL}" stroke-width="3.2"/>`; }
+  else if (st === 'neo'){ const ph = Math.min(11, tw*.28); s += `<path d="M${f1(tx-2.5)} ${f1(ty)}H${f1(tx+tw+2.5)}" stroke="${OL}" stroke-width="2.4"/><path d="M${f1(tx+tw*.12)} ${f1(ty-1)}L${f1(cx)} ${f1(ty-ph)}L${f1(tx+tw*.88)} ${f1(ty-1)}z" fill="${c}" stroke="${OL}" stroke-width="1.1"/>`; }
+  else if (st === 'deco') s += `<rect x="${f1(cx-tw*.3)}" y="${f1(ty-6)}" width="${f1(tw*.6)}" height="6" fill="${c}" stroke="${OL}"/><rect x="${f1(cx-tw*.15)}" y="${f1(ty-12)}" width="${f1(tw*.3)}" height="6" fill="${c}" stroke="${OL}"/><path d="M${f1(cx)} ${f1(ty-12)}v-12" stroke="${OL}" stroke-width="1.2"/>`;
+  else if (st === 'mies') s += `<path d="M${f1(tx)} ${f1(ty+3)}H${f1(tx+tw)}" stroke="${OL}" stroke-width="1"/>`;
+  else if (st === 'som' && b.floors >= 40) s += `<path d="M${f1(cx-tw*.2)} ${f1(ty)}v-16M${f1(cx+tw*.2)} ${f1(ty)}v-16" stroke="${OL}" stroke-width="1.1"/>`;
+  else if (st === 'jahn') s += `<path d="M${f1(tx)} ${f1(ty)}L${f1(tx+tw)} ${f1(ty-Math.min(16, tw*.6))}V${f1(ty)}z" fill="${c}" stroke="${OL}" stroke-width="1.2"/>`;
+  if (b.landmark) s += `<text x="${cx}" y="${ty-22}" text-anchor="middle" font-size="13" fill="#b8860b">&#9733;</text>`;
+  return s;
+}
+function myLots(){ return G.lots.map((l, i) => ({l, i})).filter(x => x.l.owner === 'you'); }
+function refiAll(dry){ let t = 0; for (const {l} of myLots()){ if (l.b && l.b.doneYear > G.year) continue; const r = refi(G, l); if (r.cash > 1000){ t += r.cash; if (!dry){ G.houses.you.cash += r.cash; l.loan = r.loan; l.rate = intRate(G.year); } } } return t; }
+function modAll(dry){ let t = 0; for (const {l} of myLots()){ const c = modCost(G, l); if (c > 0 && (dry || G.houses.you.cash >= c)){ t += c; if (!dry){ G.houses.you.cash -= c; modernize(l, G.year); } } } return t; }
+function renderSky(){
+  const y = G.year, mine = myLots(), h = G.houses.you;
+  let noi = 0, int = 0; for (const {l} of mine){ noi += bNoi(l, y, G); int += (l.loan || 0)*(l.rate || 0)/100; }
+  const ra = refiAll(true), ma = modAll(true);
+  let s = `<div class="ph"><b>Your portfolio</b><span>${mine.length} propert${mine.length === 1 ? 'y' : 'ies'}</span><span>Rent ${money(noi)}</span><span>Interest ${money(int)}</span><span class="${noi - int < 0 ? 'neg' : 'pos'}">Cash flow ${money(noi - int)} / yr</span>
+    <span class="pb"><button data-bulk="refi" ${ra > 1000 ? '' : 'disabled'} class="${ra > 1000 ? 'pri' : ''}">Refinance all +${money(ra)} <kbd>A</kbd></button><button data-bulk="mod" ${ma > 0 && h.cash >= 1 ? '' : 'disabled'}>Modernize all ${money(ma)}</button></span></div>`;
+  if (!mine.length) s += `<p class="mut pe">You own nothing. Buy a lot from the For sale list or straight off the map.</p>`;
+  else { s += `<div class="pt"><table><thead><tr><th>#</th><th>Property</th><th>Leased</th><th>Condition</th><th>Rent / yr</th><th>Value</th><th>Mortgage</th><th>Equity</th><th></th></tr></thead><tbody>`;
+    for (const {l, i} of mine){ const b = l.b, uc = b && b.doneYear > y, v = value(l, y, G), cond = b && !uc ? ageF(b, y) : 0, ms = b && !uc ? missing(b, y) : [], r = uc ? {cash:0} : refi(G, l);
+      s += `<tr class="${i === sel ? 'on' : ''}" data-row="${i}"><td><span class="pid">${l.id}</span></td><td><b>${esc(b ? b.name : l.name)}</b><small>${esc(l.name)}${b ? (uc ? ' &middot; <span class="uc">opens ' + b.doneYear + '</span>' : ' &middot; ' + b.floors + ' fl ' + USES[b.use].toLowerCase()) : ' &middot; vacant lot'}</small></td><td>${b && !uc ? pct(clamp(occ(y, b.use, b.quality, G) - ((b.stance || 0) > 0 ? .09 : (b.stance || 0) < 0 ? -.05 : 0), .2, .98)) : '&ndash;'}</td>
+        <td>${b && !uc ? `<span class="cb ${cond < .65 ? 'bad' : cond < .85 ? 'warn' : 'ok'}"><em style="width:${cond*100}%"></em></span>${ms.length ? `<small class="neg">needs ${esc(ms.map(m => m.name.toLowerCase()).join(', '))}</small>` : ''}` : '&ndash;'}</td>
+        <td>${money(bNoi(l, y, G))}</td><td>${money(v)}</td><td>${l.loan ? money(l.loan) + `<small>${(l.rate || 0).toFixed(1)}%, ${pct(l.loan/v)} of value</small>` : '<small>none</small>'}</td><td>${money(v - (l.loan || 0))}</td>
+        <td>${r.cash > 1000 ? `<button data-refi="${i}">Refi +${money(r.cash)}</button>` : ''}</td></tr>`; }
+    s += `</tbody></table></div>`; }
+  $('sky').innerHTML = s;
+  $('sky').querySelectorAll('[data-row]').forEach(r => r.onclick = e => { if (e.target.closest('button')) return; sel = +r.dataset.row; renderMap(); renderSky(); renderLot(); });
+  $('sky').querySelectorAll('[data-refi]').forEach(b => b.onclick = () => { sel = +b.dataset.refi; act('refi'); });
+  $('sky').querySelectorAll('[data-bulk]').forEach(b => b.onclick = () => bulk(b.dataset.bulk));
+}
+function bulk(k){
+  if (!G || G.over || MODAL) return;
+  if (k === 'refi'){ const t = refiAll(false); if (t > 0) log(G, `You refinance the portfolio to ${pct(LTV)} of value and take out ${money(t)} in cash at ${intRate(G.year).toFixed(1)}%.`, 'you', 'good'); }
+  else { const t = modAll(false); if (t > 0) log(G, `You modernize the portfolio for ${money(t)}.`, 'you'); }
+  save(); render();
+}
+
+/* ---------- plan of downtown: real street grid (feet from State & Madison), river, lake, rails, real buildings ---------- */
+let VIEW = null, RBSEL = -1, HEIGHTS = true;
+// approximate heights in feet, same order as RB
+const RBH = [138,535,215,240,60,202,90,150,170,250,200,605,568,555,648,850,1451,308,601,1136,100,60,70,80,50,340,425,462,1388,150,240,200,150];
+const MX = {Clinton:-3604, Canal:-3198, Wacker:-2466, Franklin:-2033, Wells:-1653, LaSalle:-1247, Clark:-840, Dearborn:-434, State:0, Wabash:434, Michigan:894};
+const MY = {Hubbard:2912, Kinzie:2620, Wacker:1747, Lake:1347, Randolph:910, Washington:437, Madison:0, Monroe:-473, Adams:-946, Jackson:-1383, 'Van Buren':-1856, Congress:-2293, Harrison:-2766};
+// label, full name, x1, y1, x2, y2, from, to, note, show label in the wide view
+const RB = [
+  ['HOME INS','Home Insurance Building',-1211,-910,-1040,-740,1885,1931,'William Le Baron Jenney. The first tall building carried on a metal frame. Demolished 1931.',0],
+  ['FIELD BLDG','Field Building',-1211,-910,-1040,-509,1934,9999,'Graham, Anderson, Probst & White. The last tower finished before a 21-year pause.',0],
+  ['MONADNOCK','Monadnock Building',-565,-1820,-470,-1419,1891,9999,'Burnham & Root to the north (1891), Holabird & Roche to the south (1893). Masonry walls six feet thick at the base.',0],
+  ['AUDITORIUM','Auditorium Building',650,-2257,858,-1990,1889,9999,'Adler & Sullivan. Theater, hotel and offices in one block.',1],
+  ['ART INSTITUTE','Art Institute of Chicago',960,-1120,1140,-790,1893,9999,'Shepley, Rutan & Coolidge. Built for the Columbian Exposition year.',1],
+  ['RELIANCE','Reliance Building',-150,300,-36,401,1895,9999,'D.H. Burnham & Co., Charles Atwood. Nearly all glass and white terra cotta.',0],
+  ['FIELD & LEITER','Field, Leiter & Co. store',36,473,210,874,1873,1906,'Marshall Field and Levi Leiter rebuilt at State and Washington after the fire.',0],
+  ['FIELD\'S','Marshall Field & Company',36,473,398,874,1907,9999,'D.H. Burnham & Co. A full block of department store.',0],
+  ['CARSON\'S','Carson Pirie Scott (Schlesinger & Mayer)',36,-230,398,-36,1899,9999,'Louis Sullivan, 1899 to 1904. Cast-iron ornament over the corner entrance.',0],
+  ['PALMER HOUSE','Palmer House',36,-760,398,-509,1875,9999,'Potter Palmer\'s hotel, rebuilt after the fire and again by Holabird & Roche in 1925.',0],
+  ['BD OF TRADE','Board of Trade Building',-1380,-1820,-1114,-1419,1885,1929,'W.W. Boyington\'s first Board of Trade at the foot of LaSalle Street.',0],
+  ['BD OF TRADE','Chicago Board of Trade Building',-1380,-1820,-1114,-1419,1930,9999,'Holabird & Root, 605 ft. The city\'s tallest for 35 years.',0],
+  ['TEMPLE','Chicago Temple Building',-804,250,-640,401,1924,9999,'Holabird & Roche, 568 ft. A church under a skyscraper.',0],
+  ['CIVIC OPERA','Civic Opera House',-2640,36,-2502,401,1929,9999,'Graham, Anderson, Probst & White, for Samuel Insull. It opened days after the Crash.',0],
+  ['CIVIC CENTER','Chicago Civic Center (Daley Center)',-710,600,-500,874,1965,9999,'C.F. Murphy Associates, 648 ft, in rusting Cor-Ten steel. The Picasso stands in its plaza.',0],
+  ['1ST NATIONAL','First National Bank Building (Chase Tower)',-804,-310,-470,-150,1969,9999,'C.F. Murphy and Perkins & Will, 850 ft, with a sunken plaza.',0],
+  ['SEARS','Sears Tower (Willis Tower)',-2430,-1347,-2069,-982,1973,9999,'Skidmore, Owings & Merrill: Bruce Graham and Fazlur Khan. Nine bundled tubes, 1,451 ft.',1],
+  ['THOMPSON CTR','State of Illinois Center (Thompson Center)',-1211,946,-876,1311,1985,9999,'Helmut Jahn.',0],
+  ['PRUDENTIAL','Prudential Building',1000,946,1290,1160,1955,9999,'Naess & Murphy, 601 ft, on air rights over the Illinois Central yards.',1],
+  ['STD OIL','Standard Oil Building (Aon Center)',1600,946,1880,1230,1973,9999,'Edward Durell Stone, 1,136 ft.',1],
+  ['LIBRARY','Chicago Public Library (Cultural Center)',560,473,858,874,1897,9999,'Shepley, Rutan & Coolidge.',0],
+  ['UNION DEPOT','Union Depot',-3160,-900,-2990,-100,1881,1924,'The Pennsylvania, Burlington, Alton and Milwaukee Road shared this depot on Canal Street.',1],
+  ['UNION STATION','Union Station',-3568,-1347,-3234,-982,1925,9999,'Graham, Anderson, Probst & White.',1],
+  ['C&NW TERMINAL','Chicago & North Western Terminal',-3568,36,-3234,401,1911,9999,'Frost & Granger. Replaced the Wells Street Station north of the river.',1],
+  ['WELLS ST STA','Wells Street Station (C&NW)',-1950,2060,-1689,2430,1881,1911,'The North Western\'s terminal until 1911. The Merchandise Mart took the site.',1],
+  ['MERCHANDISE MART','Merchandise Mart',-2060,2060,-1689,2440,1930,9999,'Graham, Anderson, Probst & White, for Marshall Field & Co. The largest building in the world when it opened.',1],
+  ['WRIGLEY','Wrigley Building',690,2450,858,2700,1924,9999,'Graham, Anderson, Probst & White. White terra cotta, floodlit at night.',1],
+  ['TRIBUNE','Tribune Tower',930,2560,1110,2800,1925,9999,'Howells & Hood, winners of the Tribune\'s 1922 competition.',1],
+  ['TRUMP','Trump International Hotel & Tower',290,2340,520,2570,2009,9999,'Skidmore, Owings & Merrill, Adrian Smith. 1,388 ft.',0],
+  ['LASALLE ST STA','LaSalle Street Station',-1211,-2257,-1000,-1892,1872,1981,'Rock Island and New York Central trains. The 1903 headhouse was by Frost & Granger.',1],
+  ['GRAND CENTRAL','Grand Central Station',-1930,-3060,-1689,-2802,1890,1971,'Solon S. Beman, for the Baltimore & Ohio and others. Demolished 1971.',1],
+  ['POST OFFICE','Main Post Office',-3160,-2730,-2900,-1900,1921,9999,'Graham, Anderson, Probst & White. Enlarged in 1932, with a hole left for the Congress Expressway.',1],
+  ['LIBRARY CENTER','Harold Washington Library Center',-200,-2257,-36,-1892,1991,9999,'Hammond, Beeby & Babka.',0]
+];
+const REALTALL = [[1892,302,'Masonic Temple'],[1924,568,'Chicago Temple'],[1930,605,'Board of Trade'],[1965,648,'Civic Center'],[1969,1127,'John Hancock Center'],[1973,1136,'Standard Oil Building'],[1974,1451,'Sears Tower']];
+function partRect(p){ const s = Math.min(180, 110 + p.area/400), h = 36, x0 = SX[p.sx], y0 = SY[p.sy], xs = Object.values(SX), i = xs.indexOf(x0), e = p.quad[1] === 'E', xn = e ? (xs[i+1] != null ? xs[i+1] : x0+430) : (xs[i-1] != null ? xs[i-1] : x0-430), w = Math.abs(xn-x0) - 2*h; return {x: e ? x0+h : x0-h-w, y: p.quad[0] === 'N' ? y0+h : y0-h-s, s, w}; }
+function renderMap(){
+  const y = G.year, phone = document.documentElement.classList.contains('phone');
+  if (!VIEW) VIEW = 'loop';
+  const B = VIEW === 'wide' ? [-4190, -3230, 3330, 3140] : [-3050, -2120, 1500, 2020], X0 = B[0], Y0 = B[1], X1 = B[2], Y1 = B[3];
+  const mw = document.querySelector('#map .mapw'), cw = mw && mw.clientWidth > 50 ? mw.clientWidth : 760, ch = mw && mw.clientHeight > 50 ? mw.clientHeight : 640;
+  const k = phone ? (X1-X0)/720 : Math.max((X1-X0)/cw, (Y1-Y0)/ch), fs = v => (v*k).toFixed(0), f = v => Math.round(v), T2 = y >= 1901;
+  const R = (x1, y1, x2, y2, at) => `<rect x="${f(x1)}" y="${f(-y2)}" width="${f(x2-x1)}" height="${f(y2-y1)}" ${at}/>`;
+  const T = (x, yy, str, cls, an, rot, size) => `<text ${rot ? `transform="translate(${f(x)} ${f(-yy)}) rotate(${rot})"` : `x="${f(x)}" y="${f(-yy)}"`} class="${cls}" font-size="${fs(size || 9.5)}"${an ? ` text-anchor="${an}"` : ''}>${esc(str)}</text>`;
+  const busy = k > 8.2;
+  const rail = d => `<path d="${d}" stroke="#4a4741" stroke-width="${fs(1.2)}" fill="none"/><path d="${d}" stroke="#4a4741" stroke-width="${fs(4.6)}" stroke-dasharray="${fs(1)} ${fs(4)}" fill="none"/>`;
+  const el = d => `<path d="${d}" stroke="#8a5a2b" stroke-width="${fs(2.2)}" stroke-dasharray="${fs(6)} ${fs(3)}" fill="none"/>`;
+  let s = `<svg viewBox="${X0} ${-Y1} ${X1-X0} ${Y1-Y0}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Plan of downtown Chicago in ${y}"><defs><pattern id="hx" width="${fs(5)}" height="${fs(5)}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V${fs(5)}" stroke="#aaa497" stroke-width="${fs(1.1)}"/></pattern><pattern id="wv" width="${fs(26)}" height="${fs(9)}" patternUnits="userSpaceOnUse"><path d="M0 ${fs(5)}q${fs(6.5)} ${-fs(4)} ${fs(13)} 0t${fs(13)} 0" stroke="#6fb4d8" stroke-opacity=".7" stroke-width="${fs(.9)}" fill="none"/></pattern></defs>`;
+  s += R(X0 - 4000, Y0 - 4000, X1 + 4000, Y1 + 4000, 'fill="#f6f4ee"');
+  // lake and lakefront
+  const shoreS = T2 ? 3080 : 1000, shoreN = T2 ? 2880 : 1350;
+  s += R(shoreS, Y0 - 4000, X1 + 4000, 2250, 'fill="#a7d5ee"') + R(shoreN, 2250, X1 + 4000, Y1 + 4000, 'fill="#a7d5ee"') + R(shoreS, Y0 - 4000, X1 + 4000, 2250, 'fill="url(#wv)"') + R(shoreN, 2250, X1 + 4000, Y1 + 4000, 'fill="url(#wv)"');
+  if (X1 > 2600) s += T(T2 ? 3205 : 2300, T2 ? -1900 : -600, 'LAKE MICHIGAN', 'mw', 'middle', T2 ? -90 : 0, 15);
+  if (T2){ s += R(965, Y0 - 4000, 3040, 874, 'fill="#cfe2bd" stroke="#a9c78f" stroke-width="' + fs(.8) + '"') + T(2050, -1500, 'GRANT PARK', 'mg', 'middle', 0, 13) + T(2050, -1500 - 16*k, 'on fill, fire rubble included', 'mgs', 'middle', 0, 8.5);
+    if (y >= 2004) s += R(965, -437, 1890, 874, 'fill="#bcd8a4" stroke="#8fb872" stroke-width="' + fs(1) + '"') + T(1430, 250, 'MILLENNIUM PARK', 'mg', 'middle', 0, 8.5) + T(1430, 250 - 11*k, 'over the tracks, 2004', 'mgs', 'middle', 0, 7.5);
+    if (y >= 1937) s += `<path d="M2981 ${-Y0}V-2250L2800 ${-Y1}" stroke="#fff" stroke-width="${fs(3)}" fill="none"/>` + T(2945, -700, 'LAKE SHORE DRIVE', 'ms', 'middle', -90, 8); }
+  // blocks
+  const xs = Object.values(MX), ys = [Y1 + 4000].concat(Object.values(MY)).concat([Y0 - 4000]);
+  const blk = (xa, xb, ya, yb) => R(xa+36, yb+36, xb-36, ya-36, `fill="#e2ded4" stroke="#cdc7ba" stroke-width="${fs(.6)}"`);
+  for (let i = 0; i < xs.length-1; i++) for (let j = 0; j < ys.length-1; j++) s += blk(xs[i], xs[i+1], ys[j], ys[j+1]);
+  s += blk(-4040, -3604, 0, -473).replace('<rect', '<rect opacity="0"');
+  for (let j = 0; j < ys.length-1; j++) s += blk(-4040, MX.Clinton, ys[j], ys[j+1]);
+  for (let j = 0; j < 3; j++){ s += blk(894, T2 ? 1924 : 1330, ys[j], ys[j+1]); if (T2) s += blk(1924, 2850, ys[j], ys[j+1]); }
+  // Illinois Central yards north of Randolph, later Illinois Center
+  const yx = T2 ? 2860 : 1330;
+  if (y < 1970) s += R(965, 946, yx, 2180, `fill="url(#hx)" stroke="#b9b3a6" stroke-width="${fs(.6)}"`) + T((965+yx)/2, 1720, T2 ? 'I.C. RAIL YARDS' : 'I.C. YARDS', 'ms', 'middle', T2 ? 0 : -90, 8);
+  else s += R(965, 946, 2860, 2180, `fill="#e2ded4" stroke="#cdc7ba" stroke-width="${fs(.6)}"`) + T(2250, 1500, 'ILLINOIS CENTER', 'ms', 'middle', 0, 8) + T(2250, 1500 - 11*k, 'built over the yards', 'mgs', 'middle', 0, 7.5);
+  // river
+  const rv = `M${X1 + 4000} -2440L894 -2330L0 -2110L-1653 -1910L-2520 -1880L-2720 -1500L-2740 600L-2700 ${-Y0 + 4000}M-2520 -1880L-2900 -2500L-3100 ${-Y1}L-3900 ${-Y1 - 2600}`;
+  s += `<path d="${rv}" stroke="#a7d5ee" stroke-width="210" fill="none" stroke-linejoin="round"/><path d="${rv}" stroke="url(#wv)" stroke-width="210" fill="none" stroke-linejoin="round"/>` + T(-800, 2010 - 3.5*k, 'CHICAGO RIVER', 'mw', 'middle', -7, 9) + T(-2730, -500, 'SOUTH BRANCH', 'mw', 'middle', -90, 9);
+  if (Y1 > 2900) s += T(-2985, 2700, 'NORTH BRANCH', 'mw', 'middle', -73, 8);
+  // street names
+  for (const kx in MX){ const nm = kx === 'Wacker' ? (y < 1955 ? 'MARKET' : 'WACKER DR') : kx.toUpperCase(); if (MX[kx] > X0 + 200) s += T(MX[kx] + 3.2*k, Y0 + 8*k, nm, 'ms', 'start', -90, busy ? 7.5 : 9); }
+  for (const ky in MY){ const nm = ky === 'Wacker' ? (y < 1926 ? 'SOUTH WATER' : 'WACKER DR') : ky === 'Congress' && y >= 1956 ? 'EISENHOWER EXPWY' : ky.toUpperCase(); if (MY[ky] > Y0 + 200 && MY[ky] < Y1 - 100) s += T(X0 + 8*k, MY[ky] - 3.2*k, nm, 'ms', 'start', 0, busy ? 7.5 : 9); }
+  if (X1 > 900) s += T(894 + 3.2*k, Y0 + 14*k, '', 'ms');
+  if (y >= 1956) s += `<path d="M-1653 2293H${X0 - 4000}" stroke="#e9b949" stroke-width="${fs(4.2)}" fill="none"/><path d="M-1653 2293H${X0 - 4000}" stroke="#fff" stroke-width="${fs(1.2)}" fill="none"/>`;
+  // railroads
+  s += rail(`M-2905 ${-Y0}V-1500L-3150 -2500L-3330 ${-Y1}`) + (busy ? '' : T(-2905 - 5*k, -2500, 'PENNSYLVANIA, BURLINGTON, ALTON, MILWAUKEE ROAD', 'mr', 'middle', -90, 7));
+  if (y >= 1911) s += rail(`M-3400 -401V${-Y1}`) + (busy ? '' : T(-3400 - 5*k, 1500, 'CHICAGO & NORTH WESTERN', 'mr', 'middle', -90, 7));
+  else if (y >= 1881) s += rail(`M-1820 -2430L-2500 -2560L-3150 -2700`);
+  s += rail(`M1180 ${-Y0}V-946`) + (busy ? '' : T(1180 + 9*k, -2500, 'ILLINOIS CENTRAL', 'mr', 'middle', -90, 7));
+  if (y < 1970) s += rail(`M1180 -946L1130 -2150`) + rail(`M1180 -946L${T2 ? 1700 : 1250} -2150`) + (T2 ? rail(`M1180 -946L2300 -2150`) : '');
+  if (y >= 1872 && y <= 1981) s += rail(`M-1105 2257V${-Y0}`);
+  if (y >= 1890 && y <= 1971) s += rail(`M-1800 3060V${-Y0}`);
+  // elevated, subways
+  if (y >= 1892) s += el(`M434 1856V2500L217 2700V${-Y0}`);
+  if (y >= 1893) s += el(`M-1653 -1347H${X0 - 4000}`);
+  if (y >= 1895) s += el(`M-1653 1856L-2000 1700H${X0 - 4000}`);
+  if (y >= 1897) s += el(`M-1653 -1347H434V1856H-1653z`) + T(-1653 + 6*k, -1856 - 12*k, 'UNION LOOP ELEVATED, 1897', 'me', 'start', 0, 8);
+  if (y >= 1900) s += el(`M-1653 -1347V${-Y1}`);
+  if (y >= 1943) s += `<path d="M0 ${-Y1}V${-Y0}" stroke="#8a5a2b" stroke-width="${fs(1.6)}" stroke-dasharray="${fs(1.5)} ${fs(3)}" fill="none"/>`;
+  if (y >= 1951) s += `<path d="M-434 2293V-1347L-900 -1800L-3000 -2600" stroke="#8a5a2b" stroke-width="${fs(1.6)}" stroke-dasharray="${fs(1.5)} ${fs(3)}" fill="none"/>`;
+  // buildings: plan-oblique. Footprints stay true to the plan; height is drawn up and to the right, one band per few floors.
+  const HS = HEIGHTS ? .45 : 0, OX = .38*HS, OY = .92*HS, every = Math.max(1, Math.ceil(3.2*k/(FH*HS*.92 || 1)));
+  const prism = (x1, y1, x2, y2, h0, h1, c, real, on) => {
+    const ax = h0*OX, ay = h0*OY, bx = h1*OX, by = h1*OY, sw = fs(on ? 2.6 : real ? .8 : 1), st = on ? '#111' : real ? '#6b665c' : '#2a2824';
+    const pt = (x, yy) => `${f(x)} ${f(-yy)}`, wall = (p, base, shade) => `<path d="${p}" fill="${base}" stroke="${st}" stroke-width="${sw}" stroke-linejoin="round"/>` + (shade ? `<path d="${p}" fill="#000" fill-opacity="${shade}"/>` : '');
+    let o = '';
+    if (HS && h1 > h0){
+      o += wall(`M${pt(x1+ax, y1+ay)}L${pt(x1+ax, y2+ay)}L${pt(x1+bx, y2+by)}L${pt(x1+bx, y1+by)}z`, real ? '#b9b4a9' : c, real ? 0 : .42);
+      o += wall(`M${pt(x1+ax, y1+ay)}L${pt(x2+ax, y1+ay)}L${pt(x2+bx, y1+by)}L${pt(x1+bx, y1+by)}z`, real ? '#d6d2c9' : c, real ? 0 : .2);
+      let dd = ''; for (let h = h0 + every*FH; h < h1 - 1; h += every*FH) dd += `M${pt(x1+h*OX, y2+h*OY)}L${pt(x1+h*OX, y1+h*OY)}L${pt(x2+h*OX, y1+h*OY)}`;
+      if (dd) o += `<path d="${dd}" stroke="${real ? '#8f8a7f' : '#fff'}" stroke-opacity="${real ? .55 : .5}" stroke-width="${fs(.5)}" fill="none"/>`;
+    }
+    o += `<rect x="${f(x1+bx)}" y="${f(-(y2+by))}" width="${f(x2-x1)}" height="${f(y2-y1)}" fill="${real ? '#fdfcf9' : c}" stroke="${st}" stroke-width="${sw}"/>`;
+    return o;
+  };
+  const items = [];
+  RB.forEach((r, i) => { if (y < r[6] || y > r[7]) return; const h = RBH[i] || 0;
+    items.push({y: r[3], x: r[2], svg: `<g class="rb" data-r="${i}"><title>${esc(r[1])} (${r[6]}), about ${h} ft</title>` + prism(r[2], r[3], r[4], r[5], 0, h, '#fff', true, i === RBSEL) + ((VIEW === 'loop' || (r[9] && !busy)) ? T((r[2]+r[4])/2 + h*OX, r[3] + h*OY - 9*k, r[0], 'mb', 'middle', 0, 7.5) : '') + '</g>'}); });
+  if (y >= 1964) items.push({y: 2240, x: -390, svg: `<g class="rb" data-r="-2"><title>Marina City (1964), 587 ft</title>` + [[-330, 2300], [-150, 2330]].map(c => `<path d="M${c[0]-62} ${-c[1]}l${f(587*OX)} ${f(-587*OY)}h124l${f(-587*OX)} ${f(587*OY)}z" fill="#c9c5bb" stroke="#6b665c" stroke-width="${fs(.8)}"/><circle cx="${f(c[0]+587*OX)}" cy="${f(-(c[1]+587*OY))}" r="62" fill="#fdfcf9" stroke="${RBSEL === -2 ? '#111' : '#6b665c'}" stroke-width="${fs(RBSEL === -2 ? 2.4 : .8)}"/>`).join('') + T(-240 + 587*OX, 2400 + 587*OY, 'MARINA CITY', 'mb', 'middle', 0, 7.5) + '</g>'});
+  G.lots.forEach((l, i) => {
+    const c = col(l.owner), b = l.b, uc = b && b.doneYear > y, rs = l.parts.map(partRect), on = i === sel;
+    const x1 = Math.min(...rs.map(r => r.x)), x2 = Math.max(...rs.map(r => r.x + r.w)), y1 = Math.min(...rs.map(r => r.y)), y2 = Math.max(...rs.map(r => r.y + r.s)), cx = (x1+x2)/2, cy = (y1+y2)/2;
+    let g = `<g class="hit" data-i="${i}"><title>${esc(l.name)}: ${esc(ownerName(l.owner))}${b ? ', ' + b.floors + ' floors, ' + Math.round(b.ft) + ' ft' : ', vacant'}</title>` + R(x1, y1, x2, y2, `fill="${c}" fill-opacity="${b && !uc ? .3 : .16}" stroke="${on ? '#111' : c}" stroke-width="${fs(on ? 3.2 : 1.6)}"${uc || !b ? ` stroke-dasharray="${fs(4)} ${fs(2.5)}"` : ''}`);
+    let top = 0;
+    if (b && !uc) for (const sg of b.segs){ const q = Math.sqrt(sg.plate/l.area), hw = (x2-x1)*q/2, hh = (y2-y1)*q/2; g += prism(cx-hw, cy-hh, cx+hw, cy+hh, sg.base*FH, (sg.base+sg.floors)*FH, c, false, on); top = (sg.base+sg.floors)*FH; }
+    const lab = VIEW === 'loop' && b ? l.id + (uc ? ' · site' : ' · ' + b.floors + ' fl') : '' + l.id;
+    g += T(cx + top*OX, cy + top*OY - 3.6*k, lab, 'mn', 'middle', 0, VIEW === 'loop' ? 9.5 : 10.5) + '</g>';
+    items.push({y: y1, x: x1, svg: g});
+  });
+  items.sort((p, q) => q.y - p.y || q.x - p.x);
+  for (const it of items) s += it.svg;
+  s += `<path d="M${X0+14*k} ${-Y0-22*k}h1000m-1000 ${-5*k}v${10*k}m1000 ${-10*k}v${10*k}" stroke="#1d1c1a" stroke-width="${fs(1.2)}" fill="none" transform="translate(0 ${-10*k})"/>` + T(X0 + 14*k + 1000 + 6*k, Y0 + 29*k, '1,000 FT', 'ms', 'start', 0, 8) + `<path d="M${X1-22*k} ${-Y1+44*k}v${-28*k}m${-6*k} ${10*k}l${6*k} ${-10*k}l${6*k} ${10*k}" stroke="#1d1c1a" stroke-width="${fs(1.4)}" fill="none"/>` + T(X1 - 22*k, Y1 - 56*k, 'N', 'ms', 'middle', 0, 9);
+  const rb = RBSEL === -2 ? ['', 'Marina City', 0, 0, 0, 0, 1964, 9999, 'Bertrand Goldberg. Two 65-story corncobs on the north bank.'] : RB[RBSEL];
+  $('map').innerHTML = `<div class="maph"><b>Downtown Chicago, ${y}</b><div class="seg"><button data-view="wide" class="${VIEW === 'wide' ? 'on' : ''}">River to lake</button><button data-view="loop" class="${VIEW === 'loop' ? 'on' : ''}">Loop close-up <kbd>M</kbd></button><button data-view="h" class="${HEIGHTS ? 'on' : ''}">Heights <kbd>H</kbd></button></div></div><div class="mapw">${s}</svg></div>
+    <div class="mapf"><span class="lg"><i class="l1"></i>Your buildings</span><span class="lg"><i class="l2"></i>What Chicago really built</span><span class="lg"><i class="l3"></i>Railroads</span><span class="lg"><i class="l4"></i>Elevated and subway</span>
+    <p>${rb && y >= rb[6] && y <= rb[7] ? `<b>${esc(rb[1])}, ${rb[6]}${rb[7] < 9999 ? ' to ' + rb[7] : ''}.</b> ${esc(rb[8])}` : 'White blocks are what Chicago really built; click one for its story. Colored blocks belong to the four houses, and dashed outlines are empty lots.'}</p></div>`;
+  $('map').querySelectorAll('[data-view]').forEach(b => b.onclick = () => { if (b.dataset.view === 'h') HEIGHTS = !HEIGHTS; else VIEW = b.dataset.view; renderMap(); });
+}
+
+/* ---------- panels ---------- */
+function renderTop(){
+  const y = G.year, nw = netWorth(G, 'you'), lv = leverage(G, 'you'), cash = G.houses.you.cash, sh = shockLevel(y, 'office'), debt = loans(G);
+  const mood = sh > .15 ? ['PANIC', 'bad'] : sh > .04 ? ['SOFT', 'warn'] : ['STEADY', 'ok'];
+  $('top').innerHTML = `
+    <div class="brand"><span class="flag">&#10038;&#10038;&#10038;&#10038;</span><b>SETBACK</b></div>
+    <div class="year">${y}</div>
+    <div class="chips">
+      <div class="chip code"><i>Code in force</i><b>${esc(code(y).name)}</b></div>
+      <div class="chip"><i>Vacancy</i><b>${pct(1 - occ(y, 'office', 'spec', G))}</b></div>
+      <div class="chip"><i>Mortgages</i><b>${intRate(y).toFixed(1)}%</b></div>
+      <div class="chip ${mood[1]}"><i>Market</i><b>${mood[0]} &middot; $${interp(TB.rent, y).toFixed(2)}/sf</b></div>
+    </div>
+    <div class="money">
+      <div><i>Cash</i><b class="${cash < 0 ? 'neg' : 'gold'}">${money(cash)}</b></div>
+      <div><i>Net worth</i><b>${money(nw)}</b></div>
+      <div class="lev ${lv > .7 ? 'bad' : lv > .5 ? 'warn' : 'ok'}"><i>Debt ${money(debt)} &middot; ${pct(Math.min(lv, 9.99))}</i><span><em style="width:${Math.min(100, lv*100)}%"></em><u></u></span></div>
+    </div>
+    <div class="go">
+      <button class="pri" id="b1" ${G.over ? 'disabled' : ''}>Next year <kbd>Space</kbd></button>
+      <button id="b5" ${G.over ? 'disabled' : ''}>5 years <kbd>F</kbd></button>
+    </div>`;
+  $('b1').onclick = () => advance(1); $('b5').onclick = () => advance(5);
+}
+function renderStand(){
+  const s = standings(G), top = Math.max(1, s[0].nw);
+  let h = `<h3>Standings <small>net worth</small></h3><div class="stand">`;
+  s.forEach((r, i) => { h += `<div class="row ${r.id === 'you' ? 'me' : ''}"><span class="rk">${i+1}</span><span class="sw" style="background:${r.col}"></span><span class="nm">${esc(ownerName(r.id))}<small>${r.n} lot${r.n === 1 ? '' : 's'} &middot; ${sf(r.gfa)}</small></span><b>${money(r.nw)}</b><span class="bar"><em style="width:${Math.max(2, 100*Math.max(0, r.nw)/top)}%;background:${r.col}"></em></span></div>`; });
+  h += `</div><p class="goal">Goal: the largest net worth of the four houses when 2026 closes.</p>`;
+  const fs = G.lots.map((l, i) => ({l, i})).filter(x => x.l.owner === 'small' && x.l.listed === G.year);
+  h += `<h3>For sale <small>${G.year}</small></h3><div class="fsl">${fs.length ? fs.map(({l, i}) => `<button class="lnk fs ${i === sel ? 'on' : ''}" data-lot="${i}"><span class="pid">${l.id}</span><span><b>${esc(l.name)}</b><small>${l.b ? l.b.floors + ' floors, built ' + l.b.builtYear : 'vacant lot'}</small></span><span class="pr">${money(buyPrice(G, l))}<small class="${l.ask < 1 ? 'pos' : ''}">${l.ask < 1 ? Math.round((1-l.ask)*100) + '% under value' : Math.round((l.ask-1)*100) + '% over'}</small></span></button>`).join('') : '<div class="mut sm">Nothing listed. Anything else costs a 30% premium.</div>'}</div>`;
+  const lt = legacyTotal(G);
+  h += `<h3>Legacy <small>${lt} pts</small></h3><div class="leg">${G.legacy.length ? G.legacy.slice(-5).reverse().map(x => `<div><b>+${x.pts}</b> ${esc(x.text)} <small>${x.y}</small></div>`).join('') : '<div class="mut">Trophy buildings, height records, plazas and landmarks score here.</div>'}</div>`;
+  h += `<h3>History <small>${G.seen.length} of ${CARDS.length}</small></h3><div class="hist">${G.seen.map(yy => { const c = CARDS.find(k => k.y === yy); return `<button class="lnk" data-card="${yy}"><span class="tg ${c.tag}">${c.tag}</span> ${yy} ${esc(c.title)}</button>`; }).reverse().join('')}</div>`;
+  $('left').innerHTML = h;
+  $('left').querySelectorAll('[data-lot]').forEach(b => b.onclick = () => { sel = +b.dataset.lot; renderMap(); renderSky(); renderStand(); renderLot(); });
+  $('left').querySelectorAll('[data-card]').forEach(b => b.onclick = () => { MODAL = {t:'card', q:[+b.dataset.card], review:true}; renderModal(); });
+}
+function locWord(v){ return v >= 1.25 ? 'Prime' : v >= 1.05 ? 'Strong' : v >= .85 ? 'Fair' : 'Fringe'; }
+function renderLot(){
+  const l = G.lots[sel], y = G.year, b = l.b, mine = l.owner === 'you', v = value(l, y, G);
+  let h = `<div class="lhead"><span class="bubble" style="border-color:${col(l.owner)}">${l.id}</span><div><h2>${esc(l.name)}</h2><span class="own" style="color:${col(l.owner)}">${esc(ownerName(l.owner))}</span></div></div><!--I-->`;
+  h += `<div class="facts"><div><i>Lot</i><b>${l.area.toLocaleString()} sf</b></div><div><i>Location</i><b>${locWord(loc(l, y))}</b></div><div><i>Land value</i><b>${money(landValue(l, y))}</b></div><div><i>Property value</i><b>${money(v)}</b></div></div>`;
+  if (b){
+    const uc = b.doneYear > y, cond = ageF(b, y);
+    h += `<div class="bld"><h4>${esc(b.name)}${b.landmark ? ' <span class="lm">&#9733; Landmark</span>' : ''}</h4><p>${b.floors} floors &middot; ${Math.round(b.ft)} ft &middot; ${esc(STRUCT[b.struct].name)} &middot; ${USES[b.use]} &middot; ${esc(FORMS[b.form].name)}</p><p class="arch">${esc(STYLES[b.style || 'spec'].style)}, by ${esc(b.arch || 'a speculative builder')}</p>`;
+    if (uc) h += `<p class="uc">Under construction. Opens ${b.doneYear}.</p>`;
+    else h += `<div class="facts"><div><i>Built</i><b>${b.builtYear}${b.renoYear ? ' / renovated ' + b.renoYear : ''}</b></div><div><i>Occupancy</i><b>${pct(occ(y, b.use, b.quality, G))}</b></div><div><i>Net income / yr</i><b>${money(bNoi(l, y, G))}</b></div><div><i>Floor area</i><b>${sf(b.gfa)}</b></div></div>
+      <div class="cond ${cond < .65 ? 'bad' : cond < .85 ? 'warn' : 'ok'}"><i>Condition ${pct(cond)} of new rent</i><span><em style="width:${cond*100}%"></em></span></div>`;
+    h += `</div>`;
+  } else h += `<div class="bld"><p class="mut">${y <= 1872 ? 'Burned out. Nothing stands here.' : 'Vacant lot.'}</p></div>`;
+  if (l.real) h += `<div class="real"><i>At this intersection in real life</i>${esc(l.real)}</div>`;
+  const up = (!b || (b.doneYear <= y && !b.landmark)) ? bestDesign(l, y, 1e15, {}, G) : null;
+  if (up) h += `<div class="up"><i>What today's code allows here</i><b>${up.floors} floors, ${Math.round(up.ft)} ft</b><span>${up.profit > 0 ? 'Best scheme adds ' + money(up.profit) + ' over what stands now, for ' + money(up.cost) + '.' : 'Nothing pencils out better than what stands now.'}</span></div>`;
+  h += '<!--X-->';
+  const cash = Math.max(0, G.houses.you.cash);
+  const btn = (id, label, key, ok, why, pri) => `<button ${pri ? 'class="pri"' : ''} data-a="${id}" ${ok ? '' : 'disabled'} title="${esc(why || '')}">${label}${key ? ' <kbd>' + key + '</kbd>' : ''}</button>`;
+  if (mine){
+    const uc = b && b.doneYear > y, r = uc ? null : refi(G, l), mc = modCost(G, l);
+    h += `<div class="fin"><div><i>Mortgage</i><b>${l.loan ? money(l.loan) + ' at ' + (l.rate || 0).toFixed(1) + '%' : 'None'}</b></div><div><i>Equity</i><b>${money(v - (l.loan || 0))}</b></div><div><i>Interest / yr</i><b>${money((l.loan || 0)*(l.rate || 0)/100)}</b></div><div><i>Loan to value</i><b>${pct((l.loan || 0)/v)}</b></div></div>`;
+    if (b && !uc){ const ms = missing(b, y);
+      if (ms.length) h += `<div class="warnbox">Tenants now expect ${esc(ms.map(m => m.name.toLowerCase()).join(' and '))}. Without ${ms.length > 1 ? 'them' : 'it'} this building rents for ${Math.round((1 - ms.reduce((p, m) => p*(1 - m.rent), 1))*100)}% less.</div>`;
+      h += `<label class="lb">Asking rent <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></label><div class="seg">${[[-1, 'Discount', '10% cheaper, fills up'], [0, 'Market', ''], [1, 'Premium', '10% dearer, more empty floors']].map(q => `<button data-st="${q[0]}" class="${(b.stance || 0) === q[0] ? 'on' : ''}" title="${q[2]}">${q[1]}</button>`).join('')}</div>`; }
+    h += `<div class="acts">`;
+    if (r) h += btn('refi', r.cash > 0 ? 'Refinance, take out ' + money(r.cash) : 'Refinance', 'R', r.cash > 1000, r.cash > 1000 ? 'New ' + pct(LTV) + ' mortgage at ' + intRate(y).toFixed(1) + '%, 1% fee' : 'No equity to take out at ' + pct(LTV) + ' of today\'s value', r.cash > 1000);
+    h += btn('build', b ? 'Tear down &amp; build' : 'Build', 'B', !uc && !(b && b.landmark), b && b.landmark ? 'Landmarks cannot be demolished' : '', !b);
+    if (b && !uc){
+      if (mc > 0) h += btn('mod', 'Modernize ' + money(mc), 'U', cash >= mc, 'Install the systems tenants now expect');
+      h += btn('reno', 'Renovate ' + money(renoCost(G, l)), 'V', cash >= renoCost(G, l) && ageF(b, y) < 1, 'Resets condition to new');
+      if (y >= 2000 && b.use !== 'resi') h += btn('conv', 'Convert to apartments ' + money(convertCost(G, l)), 'C', cash >= convertCost(G, l));
+      if (!b.landmark) h += btn('clear', 'Clear site ' + money(clearCost(G, l)), 'X', cash >= clearCost(G, l), 'Demolish and leave the lot empty, ready to assemble');
+    }
+    const nb = G.lots.map((q, i) => i).filter(i => i !== sel && G.lots[i].blk === l.blk && G.lots[i].owner === 'you' && !G.lots[i].b && !b);
+    if (nb.length) h += btn('asm', 'Assemble with lot ' + G.lots[nb[0]].id, '', true, 'Merge the two empty lots on this block into one site');
+    if (l.loan) h += btn('pay', 'Pay off ' + money(l.loan), '', cash >= l.loan);
+    h += btn('sell', 'Sell, net ' + money(v*.95 - (l.loan || 0)), 'S', !uc);
+    h += `</div>`;
+  } else {
+    const p = buyPrice(G, l), uc = b && b.doneYear > y, down = p*(1 - LTV);
+    h += `<div class="acts">` + btn('buy', 'Buy with ' + money(down) + ' down', 'B', cash >= down && !uc, uc ? 'Under construction' : cash < down ? 'You need ' + money(down) + ' in cash. Refinance something.' : pct(LTV) + ' mortgage at ' + intRate(y).toFixed(1) + '%', true) + btn('buycash', 'All cash ' + money(p), '', cash >= p && !uc);
+    h += `<p class="mut sm">${l.owner === 'small' ? (l.listed === y ? 'Listed this year at ' + (l.ask < 1 ? Math.round((1-l.ask)*100) + '% under' : Math.round((l.ask-1)*100) + '% over') + ' value.' : 'Not on the market. The owner wants a 30% premium.') : esc(houseById(l.owner).name) + (p < value(l, y, G)*1.2 ? ' is under pressure and will sell near value.' : ' wants a 40% premium. In a panic the price drops.')}</p></div>`;
+  }
+  const p1 = h.split('<!--I-->'), p2 = p1[1].split('<!--X-->');
+  $('mid').innerHTML = p1[0] + p2[1] + p2[0];
+  $('mid').querySelectorAll('[data-a]').forEach(x => x.onclick = () => act(x.dataset.a));
+  $('mid').querySelectorAll('[data-st]').forEach(x => x.onclick = () => stance(+x.dataset.st));
+}
+function stance(v){ const l = G.lots[sel]; if (!G || G.over || MODAL || l.owner !== 'you' || !l.b || l.b.doneYear > G.year) return; l.b.stance = v; save(); render(); }
+function renderRight(){
+  const y = G.year, c = code(y);
+  let h = `<h3>Code book <small>${y}</small></h3><div class="codebox"><b>${esc(c.name)}</b><p>${esc(c.line)}</p><p class="mut">Buildings already standing or under construction keep what they have.</p></div>`;
+  h += `<div class="tech">${structs(y).map(k => `<div><b>${esc(STRUCT[k].name)}</b><span>to ${techMax(k, y)} floors</span></div>`).join('')}</div>`;
+  h += `<h3>Ledger</h3><div class="log">${G.log.slice(0, 40).map(e => `<div class="${e.kind}"><i>${e.y}</i><span ${e.who && e.who !== 'small' ? `style="border-color:${col(e.who)}"` : ''}>${esc(e.text)}</span></div>`).join('') || '<div class="mut">Nothing yet.</div>'}</div>`;
+  $('right').innerHTML = h;
+}
+function render(){ renderTop(); renderMap(); renderSky(); renderStand(); renderLot(); renderRight(); renderModal(); }
+
+/* ---------- actions ---------- */
+function spend(n){ G.houses.you.cash -= n; }
+function act(a){
+  if (!G || G.over || MODAL) return;
+  const l = G.lots[sel], y = G.year, b = l.b, mine = l.owner === 'you', h = G.houses.you, cash = Math.max(0, h.cash), done = b && b.doneYear <= y;
+  if ((a === 'buy' || a === 'buycash') && !mine){ const p = buyPrice(G, l), ln = a === 'buy' ? p*LTV : 0; if (cash < p - ln || (b && !done)) return; h.cash -= p - ln; if (l.owner !== 'small') G.houses[l.owner].cash += p; log(G, `You buy ${l.name} from ${ownerName(l.owner)} for ${money(p)}${ln ? ', ' + money(p - ln) + ' down' : ' in cash'}.`, 'you', 'good'); l.owner = 'you'; l.loan = 0; l.rate = 0; if (ln) addLoan(G, l, ln); if (b) b.stance = 0; }
+  else if (a === 'build' && mine){ if (b && (!done || b.landmark)) return; openBuild(); return; }
+  else if (a === 'refi' && mine && !(b && !done)){ const r = refi(G, l); if (r.cash <= 1000) return; h.cash += r.cash; l.loan = r.loan; l.rate = intRate(y); log(G, `You refinance ${l.name} and take out ${money(r.cash)} at ${l.rate.toFixed(1)}%.`, 'you', 'good'); }
+  else if (a === 'pay' && mine && l.loan && cash >= l.loan){ h.cash -= l.loan; l.loan = 0; log(G, `You pay off the mortgage on ${l.name}.`, 'you'); }
+  else if (a === 'mod' && mine && done){ const c = modCost(G, l); if (!c || cash < c) return; h.cash -= c; modernize(l, y); log(G, `You modernize ${b.name}.`, 'you'); }
+  else if (a === 'reno' && mine && done){ const c = renoCost(G, l); if (cash < c || ageF(b, y) >= 1) return; h.cash -= c; b.renoYear = y; log(G, `You renovate ${b.name}.`, 'you'); }
+  else if (a === 'conv' && mine && done && y >= 2000 && b.use !== 'resi'){ const c = convertCost(G, l); if (cash < c) return; h.cash -= c; b.use = 'resi'; b.renoYear = y; modernize(l, y); b.name = l.name.split(' & ')[1].split('/')[0] + ' Lofts'; log(G, `You convert ${l.name} to apartments.`, 'you', 'good'); }
+  else if (a === 'clear' && mine && done && !b.landmark){ if (cash < clearCost(G, l)) return; confirmBox(`Demolish ${b.name}?`, `You lose ${money(Math.max(0, value(l, y, G) - landValue(l, y)))} of building value and pay ${money(clearCost(G, l))}. The mortgage stays. The empty lot can be assembled with the other lot on its block.`, () => { h.cash -= clearCost(G, l); l.b = null; log(G, `You clear the site at ${l.name}.`, 'you'); }); return; }
+  else if (a === 'sell' && mine && !(b && !done)){ confirmBox(`Sell ${l.name}?`, `You receive ${money(value(l, y, G)*.95 - (l.loan || 0))} after paying off the mortgage.`, () => { h.cash += value(l, y, G)*.95 - (l.loan || 0); l.loan = 0; l.owner = 'small'; log(G, `You sell ${l.name}.`, 'you'); }); return; }
+  else if (a === 'asm' && mine && !b){ const j = G.lots.findIndex((q, i) => i !== sel && q.blk === l.blk && q.owner === 'you' && !q.b); if (j < 0) return; const a0 = Math.min(sel, j), b0 = Math.max(sel, j), A = G.lots[a0], B = G.lots[b0];
+    const tl = (A.loan || 0) + (B.loan || 0); A.rate = tl ? ((A.loan || 0)*(A.rate || 0) + (B.loan || 0)*(B.rate || 0))/tl : 0; A.loan = tl;
+    A.lk = A.lk.map((v, i) => (v*A.area + B.lk[i]*B.area)/(A.area + B.area)); A.area += B.area; A.name = A.name.split(' & ')[0] + ' & ' + A.name.split(' & ')[1].split('/')[0] + '/' + B.name.split(' & ')[1]; A.parts = A.parts.concat(B.parts); A.real = [A.real, B.real].filter(Boolean).join(' '); G.lots.splice(b0, 1); sel = a0; log(G, `You assemble a ${A.area.toLocaleString()} sf site at ${A.name}.`, 'you', 'good'); }
+  else return;
+  save(); render();
+}
+function confirmBox(title, body, yes){ CONF = yes; MODAL = {t:'conf', title, body}; renderModal(); }
+function advance(n){
+  if (!G || G.over || MODAL) return;
+  for (let i = 0; i < n; i++){
+    if (G.year % 5 === 0){ SNAPS.push(JSON.stringify(G)); if (SNAPS.length > 3) SNAPS.shift(); }
+    const before = G.log.length ? G.log[0] : null;
+    tick(G);
+    const hit = G.log.slice(0, 12).some(e => e !== before && e.y === G.year && e.who === 'you' && e.kind === 'bad');
+    if (G.pending.length || G.over || hit || (G.year >= 2026 && !G.finaleSeen)) break;
+  }
+  if (sel >= G.lots.length) sel = G.lots.length - 1;
+  if (G.over) MODAL = {t:'end'};
+  else if (G.pending.length){ MODAL = {t:'card', q:G.pending.slice()}; G.pending = []; }
+  else if (G.year >= 2026 && !G.finaleSeen){ G.finaleSeen = true; MODAL = {t:'end'}; }
+  save(); render();
+}
+
+/* ---------- build modal ---------- */
+const CLOAN = .6;
+function openBuild(){
+  const l = G.lots[sel], y = G.year, pw = Math.max(0, G.houses.you.cash)/(1 - CLOAN);
+  const d = bestDesign(l, y, pw, {}, G);
+  BM = d ? Object.assign({}, d.o) : {form:'block', struct:structs(y)[0], use:'office', style:'spec', floors:1, tower:0, cov:.45};
+  BM.name = ''; BM.fin = true;
+  if (!BM.cov) BM.cov = .45;
+  MODAL = {t:'build'}; renderModal();
+}
+function bmDesign(){ const l = G.lots[sel]; if (!styleOk(BM, G.year)) BM.style = 'spec'; const L = limits(l, G.year, BM); BM.floors = clamp(BM.floors, 1, L.maxF); const d = design(l, G.year, BM, G); BM.tower = d.tower; return d; }
+function previewSvg(l, d){
+  const W = 300, H = 330, gy = H - 22, c = code(G.year), w = 150, x = (W-w)/2;
+  const env = c.cap ? (c.kind === 'setback' ? c.cap + 30*FH : c.cap) : 0, target = Math.max(120, d.ft*1.15, env*1.08), ys = (gy-16)/target;
+  let s = `<svg viewBox="0 0 ${W} ${H}"><path d="M10 ${gy}H${W-10}" stroke="#1d1c1a" stroke-width="1.5"/>`;
+  if (c.cap){ const yy = gy - c.cap*ys; s += `<path d="M${x-22} ${yy}H${x+w+22}" stroke="#1b3a57" stroke-width="1.4" stroke-dasharray="7 4"/><text x="${x+w+22}" y="${yy-5}" text-anchor="end" class="red">${c.cap} FT</text>`;
+    if (c.kind === 'setback'){ const tw = w*.5; s += `<rect x="${x+(w-tw)/2}" y="${gy-env*ys}" width="${tw}" height="${(env-c.cap)*ys}" fill="none" stroke="#1b3a57" stroke-dasharray="3 4" stroke-opacity=".7"/><text x="${W/2}" y="${gy-env*ys-5}" text-anchor="middle" class="red">TOWER ZONE, 25% OF LOT</text>`; } }
+  s += `<rect x="${x}" y="${gy-3}" width="${w}" height="3" fill="#e4002b"/>` + drawB(d, l.area, x, w, gy, ys, '#e4002b', false);
+  s += `<text x="${x+w+8}" y="${gy - d.ft*ys + 4}" class="rul">${Math.round(d.ft)} ft</text></svg>`;
+  return s;
+}
+function buildStats(l, d){
+  const cash = Math.max(0, G.houses.you.cash), need = d.cost*(BM.fin ? 1 - CLOAN : 1), ok = need <= cash;
+  const row = (a, b, cls) => `<div class="${cls || ''}"><i>${a}</i><b>${b}</b></div>`;
+  return `<div class="stats">${row('Height', d.floors + ' floors, ' + Math.round(d.ft) + ' ft')}${row('Floor area', sf(d.gfa) + ' (FAR ' + d.far.toFixed(1) + (d.farMax ? ' of ' + d.farMax : '') + ')')}${row('Rentable', sf(d.rentable) + ' (' + pct(d.rentable/d.gfa) + ' efficient)', d.rentable/d.gfa < .6 ? 'bad' : '')}${row('Construction', d.years + ' year' + (d.years > 1 ? 's' : '') + ', opens ' + (G.year + d.years))}${d.fee ? row('Bonus FAR fee', money(d.fee)) : ''}${d.demo ? row('Demolition', money(d.demo)) : ''}${row('Total cost', money(d.cost))}${row(BM.fin ? 'Your cash in (40%)' : 'Your cash in', money(need), ok ? '' : 'bad')}${BM.fin ? row('Construction loan', money(d.cost*CLOAN) + ' at ' + intRate(G.year).toFixed(1) + '%') : ''}${row('Income at today\'s rents', money(d.noi) + ' / yr (' + (d.yield*100).toFixed(1) + '% on cost)')}${row('Value when leased', money(d.value))}${row('Gain over what stands now', money(d.profit), d.profit > 0 ? 'good' : 'bad')}</div>
+  <button class="pri big" id="bgo" ${ok ? '' : 'disabled'}>${ok ? 'Break ground, ' + money(need) + ' in' : 'Needs ' + money(need) + ' cash. You have ' + money(cash)} <kbd>Enter</kbd></button>`;
+}
+function buildHtml(){
+  const l = G.lots[sel], y = G.year, d = bmDesign(), L = limits(l, y, BM), c = code(y);
+  const seg = (key, opts, names, notes) => `<div class="seg">${opts.map(o => `<button data-k="${key}" data-v="${o}" class="${BM[key] === o ? 'on' : ''}" title="${esc(notes ? notes(o) : '')}">${names(o)}</button>`).join('')}</div>`;
+  const mt = Math.max(0, Math.min(30, techMax(BM.struct, y) - BM.floors));
+  return `<div class="modal wide"><div class="mh"><span class="tg CODE">PERMIT ${y}</span><h2>${esc(l.name)} <small>${l.area.toLocaleString()} sf lot</small></h2><button class="x" data-close>Close <kbd>Esc</kbd></button></div>
+  <div class="bgrid"><div class="prev" id="bprev">${previewSvg(l, d)}</div>
+  <div class="ctl">
+    <label>Form</label>${seg('form', forms(y), o => FORMS[o].name, o => FORMS[o].note)}<p class="note">${esc(FORMS[BM.form].note)}</p>
+    <label>Structure</label>${seg('struct', structs(y), o => STRUCT[o].name, o => STRUCT[o].note)}<p class="note">${esc(STRUCT[BM.struct].note)} Up to ${techMax(BM.struct, y)} floors.</p>
+    <label>Use</label>${seg('use', uses(y), o => USES[o])}<p class="note">${BM.use === 'hotel' ? 'Hotels earn the same on a weak corner as a strong one, and suffer most in a panic.' : BM.use === 'resi' ? 'Apartments stay full through office slumps.' : 'Office rent follows the location.'}</p>
+    <label>Architect</label>${seg('style', styles(y), o => STYLES[o].name, o => STYLES[o].note)}<p class="note"><b>${esc(STYLES[BM.style].style)}.</b> ${esc(STYLES[BM.style].note)}${BM.style === 'spec' ? '' : ` Costs ${Math.round((STYLES[BM.style].cost-1)*100)}% more, rents ${Math.round((STYLES[BM.style].rent-1)*100)}% better, holds its tenants in a panic, ages slowly, scores ${STYLES[BM.style].legacy} Legacy and can become a landmark.`}</p>
+    <label for="bname">Name on the cornerstone</label><input type="text" id="bname" maxlength="34" placeholder="${esc(bName(l, d))}" value="${esc(BM.name || '')}">
+    <label for="sF">${BM.form === 'setback' ? 'Base floors' : 'Floors'} <b id="lF">${BM.floors}</b> <small>legal and structural maximum ${L.maxF}</small></label><input type="range" id="sF" min="1" max="${L.maxF}" value="${BM.floors}">
+    ${BM.form === 'setback' ? `<label for="sT">Tower floors <b id="lT">${BM.tower}</b> <small>maximum ${mt}. Past ${Math.floor(BM.floors/1.5)} the tower gets thinner.</small></label><input type="range" id="sT" min="0" max="${mt}" value="${BM.tower}">` : ''}
+    ${BM.form === 'plaza' ? `<label for="sC">Ground covered <b id="lC">${pct(BM.cov)}</b> <small>less ground, more floors</small></label><input type="range" id="sC" min="25" max="60" step="5" value="${Math.round(BM.cov*100)}">` : ''}
+    <label class="ck"><input type="checkbox" id="bfin" ${BM.fin ? 'checked' : ''}> Finance 60% with a construction loan. Interest runs while you build.</label>
+    <div class="pre"><button data-pre="max">Maximum legal</button><button data-pre="best">Best return I can afford</button></div>
+  </div>
+  <div class="out" id="bout">${buildStats(l, d)}</div></div></div>`;
+}
+function wireBuild(){
+  const l = G.lots[sel];
+  const soft = () => { const d = bmDesign(); $('bprev').innerHTML = previewSvg(l, d); $('bout').innerHTML = buildStats(l, d); $('lF').textContent = BM.floors; if ($('lT')) $('lT').textContent = BM.tower; if ($('lC')) $('lC').textContent = pct(BM.cov); const g = $('bgo'); if (g) g.onclick = commitBuild; };
+  $('bname').oninput = () => { BM.name = $('bname').value; };
+  $('bfin').onchange = () => { BM.fin = $('bfin').checked; renderModal(); };
+  document.querySelectorAll('#modal [data-k]').forEach(b => b.onclick = () => { BM[b.dataset.k] = b.dataset.v; if (b.dataset.k === 'style' && STYLES[BM.style].form && forms(G.year).includes(STYLES[BM.style].form)){ BM.form = STYLES[BM.style].form; if (!STYLES[BM.style].uses.includes(BM.use)) BM.use = STYLES[BM.style].uses[0]; } if (!structs(G.year).includes(BM.struct)) BM.struct = structs(G.year)[0]; BM.floors = Math.min(BM.floors, limits(l, G.year, BM).maxF); renderModal(); });
+  const sF = $('sF'), sT = $('sT'), sC = $('sC');
+  sF.oninput = () => { BM.floors = +sF.value; soft(); }; sF.onchange = () => renderModal();
+  if (sT){ sT.oninput = () => { BM.tower = +sT.value; soft(); }; }
+  if (sC){ sC.oninput = () => { BM.cov = +sC.value/100; soft(); }; sC.onchange = () => { BM.floors = 999; renderModal(); }; }
+  document.querySelectorAll('#modal [data-pre]').forEach(b => b.onclick = () => {
+    if (b.dataset.pre === 'max'){ BM.floors = 999; if (BM.form === 'setback') BM.tower = 30; if (BM.form === 'plaza') BM.cov = .25; }
+    else { const d = bestDesign(l, G.year, Math.max(0, G.houses.you.cash)/(BM.fin ? 1 - CLOAN : 1), {}, G); if (d) BM = Object.assign({}, d.o, {cov: d.o.cov || .45, name: BM.name, fin: BM.fin}); }
+    renderModal(); });
+  $('bgo').onclick = commitBuild;
+}
+function commitBuild(){
+  const l = G.lots[sel], d = bmDesign(), ln = BM.fin ? d.cost*CLOAN : 0; if (d.cost - ln > Math.max(0, G.houses.you.cash)) return; if (BM.name && BM.name.trim()) d.customName = BM.name.trim();
+  const old = l.b; startBuild(G, l, d, 'you'); if (ln){ G.houses.you.cash += ln; addLoan(G, l, ln); }
+  log(G, `You break ground at ${l.name}: ${d.floors} floors, ${Math.round(d.ft)} ft, ${money(d.cost)}, by ${l.b.arch}.${old ? ' ' + old.name + ' comes down.' : ''}`, 'you', 'good');
+  MODAL = null; save(); render();
+}
+
+/* ---------- modals ---------- */
+function spark(){
+  const h = G.hist; if (h.length < 3) return ''; const W = 520, H = 90, mx = Math.log10(Math.max(...h.map(r => Math.max(r[1], r[2], 1)))), mn = Math.log10(1e5);
+  const p = k => h.map((r, i) => `${i ? 'L' : 'M'}${(i/(h.length-1)*W).toFixed(1)} ${(H - 4 - (Math.log10(Math.max(1e5, r[k])) - mn)/(mx - mn || 1)*(H-10)).toFixed(1)}`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" class="spark"><path d="${p(2)}" stroke="#6a655b" fill="none" stroke-dasharray="4 3"/><path d="${p(1)}" stroke="#e4002b" stroke-width="2" fill="none"/></svg><p class="mut sm">Your net worth (red) against the best rival (dashed), 1871 to ${G.year}, log scale.</p>`;
+}
+function renderModal(){
+  const m = $('modal');
+  if (!MODAL){ m.className = ''; m.innerHTML = ''; return; }
+  m.className = 'show';
+  if (MODAL.t === 'title'){
+    const sv = load();
+    m.innerHTML = `<div class="modal title"><div class="tt"><span class="flag">&#10038;&#10038;&#10038;&#10038;</span><div><h1>SETBACK</h1><p class="sub">Build the Loop, 1871 to 2026</p></div></div>
+    <p class="lead">The fire has levelled downtown Chicago. The board is downtown's real street grid, from the west bank to the lake, with the railroads, the elevated and the buildings Chicago really put up appearing in their years. You own one lot at Dearborn and Madison and have $150,000. <b>Finish 2026 with the largest net worth of the four houses.</b></p>
+    <ol><li><b>Buy, build, lease, refinance, repeat.</b> Every property carries its own mortgage. When rents push the value up, refinance to 65% and use the cash for the next deal. A few owners list buildings for sale each year, cheapest in a panic.</li><li><b>Keep them rentable.</b> Electric light, elevators, air conditioning: each new standard costs you rent until you modernize. Set asking rent building by building.</li><li><b>Choose who draws it.</b> Burnham &amp; Root, Sullivan, the neoclassicists, Holabird &amp; Root, Mies van der Rohe, Bertrand Goldberg, SOM and Helmut Jahn each work in their own years, and each leaves a different silhouette on your skyline. Or build plain and keep the money.</li><li><b>The code changes under you.</b> No limit until 1893, then height caps, setback towers in 1923, floor area ratio in 1957. What is already built keeps its height.</li><li><b>Debt is the risk.</b> Interest is due every year, vacant or not. Run out of cash and the bank sells your buildings at 85 cents on the dollar.</li></ol>
+    <div class="riv">${HOUSES.slice(1).map(h => `<div><span class="sw" style="background:${h.col}"></span><b>${esc(h.name)}</b><small>${esc(h.blurb)}</small></div>`).join('')}</div>
+    <label class="firm" for="fname">Name your firm <input type="text" id="fname" maxlength="26" placeholder="Your firm"></label>
+    <div class="btns"><button class="pri big" id="tnew">Start in 1871 <kbd>Enter</kbd></button>${sv ? `<button class="big" id="tcont">Continue in ${sv.year}</button>` : ''}</div>
+    <p class="mut sm">Keys: Space next year, F five years, arrows pick a lot, B buy or build, R refinance, A refinance all, U modernize, 1 2 3 asking rent, S sell. The rivals carry real Chicago names; their deals here are fiction. Rules are simplified from the real ordinances.</p>
+    <p class="packs">${BIZ.packs.map(p => `<span class="${p.free ? 'free' : ''}"><b>${esc(p.name)}</b> ${esc(p.note)}</span>`).join('')}</p></div>`;
+    $('tnew').onclick = () => { const fn = $('fname').value.trim(); G = newGame(); G.firm = fn || 'Your firm'; SNAPS = []; sel = 11; G.seen.push(1871); MODAL = {t:'card', q:[1871]}; save(); render(); };
+    if (sv) $('tcont').onclick = () => { G = sv; sel = Math.max(0, G.lots.findIndex(l => l.owner === 'you')); MODAL = null; render(); };
+  } else if (MODAL.t === 'card'){
+    const c = CARDS.find(k => k.y === MODAL.q[0]); if (!MODAL.review && !G.seen.includes(c.y)) G.seen.push(c.y);
+    m.innerHTML = `<div class="modal card"><div class="mh"><span class="tg ${c.tag}">${c.tag}</span><span class="cy">${c.y}</span></div><h2>${esc(c.title)}</h2><p class="body">${esc(c.body)}</p><div class="ing"><i>In this game</i><p>${esc(c.game)}</p></div><button class="pri big" id="cok">Continue <kbd>Enter</kbd></button></div>`;
+    $('cok').onclick = closeModal;
+  } else if (MODAL.t === 'conf'){
+    m.innerHTML = `<div class="modal card"><h2>${esc(MODAL.title)}</h2><p class="body">${esc(MODAL.body)}</p><div class="btns"><button class="pri big" id="cyes">Confirm <kbd>Enter</kbd></button><button class="big" data-close>Cancel <kbd>Esc</kbd></button></div></div>`;
+    $('cyes').onclick = () => { const f = CONF; CONF = null; MODAL = null; if (f) f(); save(); render(); };
+  } else if (MODAL.t === 'build'){ m.innerHTML = buildHtml(); wireBuild(); }
+  else if (MODAL.t === 'end'){
+    const g = grade(G), s = standings(G), lt = legacyTotal(G); let gfa = 0, tall = 0, lm = 0;
+    for (const l of G.lots) if (l.owner === 'you' && l.b){ gfa += l.b.gfa; tall = Math.max(tall, l.b.ft); if (l.b.landmark) lm++; }
+    m.innerHTML = `<div class="modal end">${G.over ? '' : '<div class="confetti">' + Array.from({length:26}, (_, i) => `<i style="left:${(i*37)%100}%;animation-delay:${(i%9)*.22}s;background:${['#e4002b','#a7d5ee','#8a4fb5','#3f8f3a'][i%4]}"></i>`).join('') + '</div>'}
+    <div class="gr"><span class="g g${g.g}">${g.g}</span><div><span class="tg CITY">${G.over ? 'RECEIVERSHIP ' + G.year : 'DECEMBER 31, 2026'}</span><h2>${esc(g.t)}</h2><p class="body">${G.over ? 'The bank has sold your buildings and you still owe. One hundred and fifty years of Chicago developers would recognize the feeling.' : 'From a burned lot on Dearborn Street to ' + money(netWorth(G, 'you')) + '. ' + (g.g === 'S' ? 'Twice the next fortune, with a legacy to match.' : g.g === 'A' ? 'An S takes double the runner-up and 20 Legacy points.' : 'The top house finished at ' + money(s[0].nw) + '.')}</p></div></div>
+    <div class="stand">${s.map((r, i) => `<div class="row ${r.id === 'you' ? 'me' : ''}"><span class="rk">${i+1}</span><span class="sw" style="background:${r.col}"></span><span class="nm">${esc(ownerName(r.id))}<small>${r.n} lots &middot; ${sf(r.gfa)}</small></span><b>${money(r.nw)}</b></div>`).join('')}</div>
+    ${spark()}
+    <div class="facts"><div><i>Your floor area</i><b>${sf(gfa)}</b></div><div><i>Your tallest</i><b>${Math.round(tall)} ft</b></div><div><i>Landmarks held</i><b>${lm}</b></div><div><i>Legacy</i><b>${lt} pts</b></div></div>
+    <h3>The work of ${esc(ownerName('you'))}</h3><div class="leg">${G.lots.filter(l => l.owner === 'you' && l.b).map(l => `<div><b>${l.b.builtYear}</b> ${esc(l.b.name)}${l.b.landmark ? ' &#9733;' : ''} <small>${Math.round(l.b.ft)} ft, ${esc(STYLES[l.b.style || 'spec'].style)}, ${esc(l.b.arch || '')}</small></div>`).join('') || '<div class="mut">Nothing standing.</div>'}</div>
+    <h3>Legacy</h3><div class="leg">${G.legacy.map(x => `<div><b>+${x.pts}</b> ${esc(x.text)} <small>${x.y}</small></div>`).join('')}</div>
+    <div class="btns">${G.over ? (SNAPS.length ? `<button class="pri big" id="erew">Rewind to ${JSON.parse(SNAPS[0]).year}</button>` : '') : '<button class="pri big" id="ekeep">Keep building</button>'}<button class="big" id="enew">New game</button></div></div>`;
+    if ($('ekeep')) $('ekeep').onclick = closeModal;
+    if ($('erew')) $('erew').onclick = () => { G = JSON.parse(SNAPS[0]); SNAPS = []; MODAL = null; sel = Math.max(0, G.lots.findIndex(l => l.owner === 'you')); save(); render(); };
+    $('enew').onclick = () => { try { localStorage.removeItem(SAVE); } catch (e) {} MODAL = {t:'title'}; renderModal(); };
+  }
+  m.querySelectorAll('[data-close]').forEach(b => b.onclick = closeModal);
+}
+function closeModal(){
+  if (!MODAL) return;
+  if (MODAL.t === 'title' || (MODAL.t === 'end' && G.over)) return;
+  if (MODAL.t === 'card' && MODAL.q.length > 1){ MODAL.q.shift(); renderModal(); return; }
+  const wasCard = MODAL.t === 'card' && !MODAL.review; MODAL = null; CONF = null;
+  if (wasCard && G.year >= 2026 && !G.finaleSeen){ G.finaleSeen = true; MODAL = {t:'end'}; }
+  save(); render();
+}
+
+/* ---------- input ---------- */
+document.addEventListener('click', e => { const r = e.target.closest && e.target.closest('.rb'); if (r && !MODAL){ RBSEL = +r.dataset.r; renderMap(); return; } const h = e.target.closest && e.target.closest('.hit'); if (h && !MODAL){ sel = +h.dataset.i; renderMap(); renderSky(); renderLot(); } });
+document.addEventListener('keydown', e => {
+  if (e.target && e.target.tagName === 'INPUT' && e.key !== 'Enter' && e.key !== 'Escape') return;
+  if (e.target && e.target.id === 'bname' && e.key === 'Enter'){ e.preventDefault(); commitBuild(); return; }
+  const k = e.key;
+  if (MODAL){
+    if (k === 'Enter' || (k === ' ' && MODAL.t === 'card')){ e.preventDefault(); const b = document.querySelector('#modal .pri.big'); if (b && !b.disabled) b.click(); }
+    else if (k === 'Escape' && (MODAL.t === 'build' || MODAL.t === 'conf' || (MODAL.t === 'card' && MODAL.review))) closeModal();
+    return;
+  }
+  if (!G) return;
+  if (k === ' '){ e.preventDefault(); advance(1); }
+  else if (k === 'f' || k === 'F') advance(5);
+  else if (k === 'h' || k === 'H'){ HEIGHTS = !HEIGHTS; renderMap(); }
+  else if (k === 'm' || k === 'M'){ VIEW = VIEW === 'wide' ? 'loop' : 'wide'; renderMap(); }
+  else if (k === 'ArrowRight'){ sel = Math.min(G.lots.length-1, sel+1); renderMap(); renderSky(); renderLot(); }
+  else if (k === 'ArrowLeft'){ sel = Math.max(0, sel-1); renderMap(); renderSky(); renderLot(); }
+  else { const kk = k.toLowerCase(); if (kk === 'a'){ bulk('refi'); return; } if (kk === '1' || kk === '2' || kk === '3'){ stance(+kk - 2); return; } const map = {b: G.lots[sel].owner === 'you' ? 'build' : 'buy', r:'refi', v:'reno', u:'mod', s:'sell', c:'conv', x:'clear'}; const a = map[kk]; if (a) act(a); }
+});
+(function boot(){
+  if (FORCE_PHONE || window.innerWidth < 760) document.documentElement.classList.add('phone');
+  G = newGame(1871); MODAL = {t:'title'}; render();
+  requestAnimationFrame(() => { renderMap(); renderSky(); });
+  let rt = 0; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { renderMap(); renderSky(); }, 120); });
+})();
+
+</script>
+</body>
+</html>

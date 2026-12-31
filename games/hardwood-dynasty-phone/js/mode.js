@@ -1,0 +1,1 @@
+/* phone build */ window.SD_MODE = 'mobile';
