@@ -18,3 +18,7 @@ The member code is checked as a SHA-256 hash (`CONFIG.passHash` in `index.html` 
 The arcade page counts visits and game opens with Abacus (abacus.jasoncameron.dev), a free hit counter that needs no account. Settings are in `CONFIG` in `index.html` (`counter`, `counterNs`, `showVisits`). New games are counted automatically once they are in `GAMES`. To see the totals, open https://cubbiebear1997-sketch.github.io/arcade/#stats. Opening that page also stops counting that browser, so Adam's own visits stay out of the numbers.
 
 The traffic page shows visits today, the last 7 and 14 days, first-time visitors, where visitors came from, how many opened a game or clicked through to Substack, and opens per game. To label where a link was posted, add `?from=<place>` to the arcade address, for example `https://cubbiebear1997-sketch.github.io/arcade/?from=linkedin`. Counting began Dec 30, 2026; daily and source numbers began that evening.
+
+## Email signup
+
+Visitors can join the email list without leaving the arcade. A pop-up shows Substack's own signup form (`CONFIG.embed`). It opens from the "New games by email" strip above the lineup, the button in the game player bar, the list section at the bottom, and a "Liking this one?" box that appears once after `CONFIG.nudgeAfter` seconds of play (180 by default; 0 turns it off). The box never shows again in a browser that opened the form or clicked "No thanks". The traffic page counts how often the form was opened from each place.
