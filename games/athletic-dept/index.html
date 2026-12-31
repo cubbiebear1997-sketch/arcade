@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Athletic Dept. — run a college athletic department</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Graduate&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#d3d5d8;--card:#fafaf7;--ink:#1c2330;--muted:#596070;--rule:#b4b8bf;--soft:#e8e9eb;
+  --gain:#17774c;--loss:#b3251b;--warn:#8a5a00;--h1:rgba(255,255,255,.26);--h2:rgba(30,36,50,.07);
+  --c1:#1c2330;--c2:#fafaf7;
+  --disp:'Graduate','Rockwell','Roboto Slab',Georgia,serif;
+  --body:'Libre Franklin','Franklin Gothic Medium','Helvetica Neue',Arial,sans-serif;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#23262b;--card:#2d3037;--ink:#f1f1ec;--muted:#a4a9b5;--rule:#484c56;--soft:#373b43;
+  --gain:#62c795;--loss:#ff8b7b;--warn:#e6b24c;--h1:rgba(255,255,255,.035);--h2:rgba(0,0,0,.2);}}
+:root[data-theme="dark"]{
+  --bg:#23262b;--card:#2d3037;--ink:#f1f1ec;--muted:#a4a9b5;--rule:#484c56;--soft:#373b43;
+  --gain:#62c795;--loss:#ff8b7b;--warn:#e6b24c;--h1:rgba(255,255,255,.035);--h2:rgba(0,0,0,.2);}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:15px/1.5 var(--body);-webkit-text-size-adjust:100%;
+  background-color:var(--bg);
+  background-image:repeating-linear-gradient(115deg,var(--h1) 0 1px,transparent 1px 3px),repeating-linear-gradient(65deg,var(--h2) 0 1px,transparent 1px 5px)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.wrap{max-width:1140px;margin:0 auto;padding:0 16px}
+h1,h2,h3,h4{font-family:var(--disp);font-weight:400;margin:0;line-height:1.08;letter-spacing:.01em}
+h2{font-size:clamp(22px,3.4vw,30px)}
+h3{font-size:17px}
+p{margin:0 0 10px;max-width:68ch}
+.muted{color:var(--muted)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.gain{color:var(--gain)}.loss{color:var(--loss)}.warnc{color:var(--warn)}
+
+/* home */
+.home{padding:34px 0 60px}
+.intro{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:34px;align-items:center;margin-bottom:34px}
+.lockup{border:3px solid var(--ink);padding:5px;text-align:center}
+.lockup>div{border:1px solid var(--ink);padding:22px 14px 16px;display:grid;gap:8px}
+.lockup .l1{font:400 15px var(--disp);letter-spacing:.2em}
+.lockup .l2{height:44px;border-bottom:3px solid var(--ink);margin:0 14px;display:grid;place-items:end center;font:500 12px var(--body);color:var(--muted);padding-bottom:4px}
+.lockup .l3{font:400 clamp(26px,6.4vw,35px)/1 var(--disp)}
+.lockup .l4{font:400 13px var(--disp);letter-spacing:.3em}
+.intro h1{font-size:clamp(26px,4.4vw,42px);margin-bottom:12px}
+.goal{border-left:5px solid var(--ink);padding:2px 0 2px 14px;margin:14px 0}
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0;padding:0;list-style:none;counter-reset:s}
+.steps3 li{counter-increment:s;border-top:2px solid var(--ink);padding-top:8px;font-size:14px}
+.steps3 li b{display:block;font:400 16px var(--disp);margin-bottom:2px}
+.steps3 li b::before{content:counter(s) ". "}
+.grp{margin:28px 0 4px}
+.grp+p{margin-bottom:12px}
+.schools{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.school{position:relative;text-align:left;background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:0 0 12px;cursor:pointer;overflow:hidden;display:block;width:100%}
+.school .cap{background:var(--k1);color:#fff;padding:12px 14px 14px;position:relative;display:block}
+.school .cap::after{content:'';position:absolute;left:0;right:0;bottom:4px;border-bottom:2px dashed var(--k2)}
+.school .cap b{font:400 21px/1.05 var(--disp);display:block}
+.school .cap i{font-style:normal;font-size:12.5px;opacity:.9}
+.school .bd{display:block;padding:10px 14px 0;font-size:13.5px}
+.school .meta{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.school:hover{border-color:var(--ink)}
+.pro{position:absolute;top:8px;right:8px;background:#fff;color:#111;font:600 11px var(--body);padding:2px 7px;border-radius:99px}
+.fine{font-size:12.5px;color:var(--muted);margin-top:30px;max-width:80ch}
+
+/* game chrome */
+.band{background:var(--c1);color:#fff;position:relative;padding:12px 0 16px}
+.band::after{content:'';position:absolute;left:0;right:0;bottom:5px;border-bottom:2px dashed var(--c2)}
+.bandin{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.sch{font:400 clamp(20px,4.6vw,30px)/1.05 var(--disp)}
+.sub{font-size:13px;opacity:.92;margin-top:3px}
+.bandr{display:flex;align-items:center;gap:14px}
+.phase{display:flex;gap:4px;list-style:none;margin:0;padding:0;font-size:12.5px}
+.phase li{padding:4px 10px;border:1px solid rgba(255,255,255,.4);border-radius:99px;opacity:.6}
+.phase li.on{background:#fff;color:#111;opacity:1;border-color:#fff;font-weight:600}
+.ghost{background:transparent;border:1px solid rgba(255,255,255,.6);color:#fff;border-radius:4px;padding:5px 12px;cursor:pointer;font-size:13px}
+.kpibar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:1px solid var(--rule)}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.kpi{padding:7px 10px 8px;border-left:1px solid var(--rule);min-width:0}
+.kpi:first-child{border-left:0;padding-left:0}
+.kl{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kv{display:block;font:600 17px/1.15 var(--body);font-variant-numeric:tabular-nums}
+.bar{display:block;height:4px;background:var(--soft);border-radius:2px;margin-top:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink)}
+.kv.bad{color:var(--loss)}.kv.bad+.bar i{background:var(--loss)}
+.kv.warn{color:var(--warn)}.kv.warn+.bar i{background:var(--warn)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start;padding-top:16px;padding-bottom:70px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:18px;margin-bottom:16px}
+.card>h2{margin-bottom:6px}
+.card>h3{margin-bottom:8px}
+.lede{color:var(--muted);margin-bottom:14px}
+.btn{background:var(--ink);color:var(--card);border:0;border-radius:4px;padding:13px 22px;font:400 17px/1 var(--disp);cursor:pointer}
+.btn:hover{opacity:.88}
+.btn[disabled]{opacity:.35;cursor:not-allowed}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.small{background:transparent;border:1px solid var(--rule);border-radius:4px;padding:5px 10px;font-size:13px;cursor:pointer}
+.small:hover{border-color:var(--ink)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 16px}
+
+/* budget */
+.line{padding:12px 0;border-top:1px solid var(--soft)}
+.line:first-of-type{border-top:0}
+.lh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.lh b{font-weight:600}
+.amt{font:600 17px var(--body);font-variant-numeric:tabular-nums}
+.ld{font-size:13px;color:var(--muted)}
+.sl{position:relative;padding-top:4px}
+.sl input{width:100%;height:28px;margin:0;accent-color:var(--ink);display:block}
+.mark{position:absolute;top:0;width:2px;height:10px;background:var(--loss);transform:translateX(-1px);pointer-events:none}
+.lf{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted)}
+.tg{font-weight:600;color:var(--ink)}.tg.bad{color:var(--loss)}.tg.good{color:var(--gain)}.tg.warn{color:var(--warn)}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:4px;overflow:hidden}
+.seg button{background:transparent;border:0;border-left:1px solid var(--ink);padding:7px 12px;cursor:pointer;font-size:13.5px}
+.seg button:first-child{border-left:0}
+.seg button.on{background:var(--ink);color:var(--card)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.coach{border:1px solid var(--rule);border-radius:4px;padding:10px 12px;font-size:13.5px}
+.coach b{display:block;font-size:15px}
+table{border-collapse:collapse;width:100%}
+.stmt td,.stmt th{padding:5px 0 5px 10px;text-align:right;font-variant-numeric:tabular-nums;font-size:13.5px;white-space:nowrap}
+.stmt td:first-child,.stmt th:first-child{text-align:left;padding-left:0;white-space:normal}
+.stmt th{font-weight:500;color:var(--muted);font-size:12.5px;border-bottom:1px solid var(--ink)}
+.stmt tr.tot td{border-top:1px solid var(--ink);font-weight:600}
+.stmt tr.net td{border-top:3px double var(--ink);font-weight:700;font-size:16px;padding-top:8px}
+.stmt tr.sec td{font:400 14px var(--disp);padding-top:12px}
+
+/* decisions */
+.ev{border-left:5px solid var(--c1)}
+.ev .kind{font-size:12.5px;color:var(--muted);margin-bottom:2px}
+.choice{display:block;width:100%;text-align:left;background:transparent;border:1px solid var(--rule);border-radius:4px;padding:11px 14px;margin-top:8px;cursor:pointer}
+.choice b{display:block;font-weight:600}
+.choice span{color:var(--muted);font-size:13.5px}
+.choice:hover{border-color:var(--ink);background:var(--soft)}
+.picked{font-weight:600;margin:8px 0 4px}
+.chip{display:inline-block;font-size:12.5px;font-weight:500;padding:2px 9px;border:1px solid var(--rule);border-radius:99px;margin:4px 4px 0 0;font-variant-numeric:tabular-nums}
+.chip.good{color:var(--gain);border-color:currentColor}.chip.bad{color:var(--loss);border-color:currentColor}
+
+/* season board */
+.boardgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px}
+.big{font:400 clamp(40px,8vw,62px)/1 var(--disp)}
+.sched{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:12px 0 16px}
+.g{border:1px solid var(--rule);border-radius:3px;padding:4px 3px;text-align:center;min-width:0;animation:pop .35s both}
+.g b{display:block;font:400 15px var(--disp)}
+.g.w{background:var(--c1);border-color:var(--c1);color:#fff;box-shadow:inset 0 -3px 0 var(--c2)}
+.g small{display:block;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.g{animation:none}}
+.stand td{padding:3px 0;font-size:13.5px;border-bottom:1px solid var(--soft)}
+.stand td:nth-child(1){width:26px;color:var(--muted)}
+.stand td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.stand tr.me td{font-weight:700;border-bottom-color:var(--ink)}
+.stand tr.me td:nth-child(2){box-shadow:inset 4px 0 0 var(--c1);padding-left:10px}
+.tiles{display:grid;gap:10px}
+.tile{border:1px solid var(--rule);border-radius:4px;padding:10px 12px}
+.tile .t{font-size:12.5px;color:var(--muted)}
+.tile .v{font:400 22px/1.15 var(--disp)}
+.tile .s{font-size:13px}
+.delta{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--soft);font-size:13.5px}
+.delta span:last-child{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.note{font-size:13.5px;border-left:3px solid var(--warn);padding-left:10px;margin:8px 0}
+.offer{border:2px solid var(--ink)}
+
+/* side */
+.rt{display:grid;grid-template-columns:96px 1fr 30px;gap:8px;align-items:center;font-size:13.5px;padding:3px 0}
+.rt .bar{margin:0;height:6px}
+.rt span:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.boo{padding:9px 0;border-top:1px solid var(--soft);font-size:13.5px}
+.boo:first-of-type{border-top:0;padding-top:0}
+.boo b{font-size:14.5px}
+.boo .w{color:var(--muted);font-size:13px;display:block}
+.boo .f{display:flex;justify-content:space-between;gap:8px;margin-top:2px}
+.hist td{font-size:12.5px;padding:3px 0;border-bottom:1px solid var(--soft);font-variant-numeric:tabular-nums}
+.hist td:last-child{text-align:right}
+
+/* end + modal */
+.ledgers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.ledger{border:1px solid var(--rule);border-radius:4px;padding:10px 12px}
+.ledger .v{font:400 30px/1 var(--disp)}
+.pennants{display:flex;flex-wrap:wrap;gap:8px 4px;margin:10px 0}
+.pennant{background:var(--c1);color:#fff;clip-path:polygon(0 0,100% 36%,100% 64%,0 100%);padding:12px 30px 12px 12px;font-size:12.5px;font-weight:600;max-width:270px;line-height:1.2;box-shadow:inset 6px 0 0 var(--c2)}
+.pennant span{padding-left:6px;display:block}
+.ov{position:fixed;inset:0;background:rgba(10,12,16,.6);display:grid;place-items:center;padding:16px;z-index:20}
+.modal{background:var(--card);border:1px solid var(--rule);border-radius:6px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:20px}
+.cand{border:1px solid var(--rule);border-radius:4px;padding:11px 14px;margin-top:8px;display:block;width:100%;text-align:left;background:transparent;cursor:pointer}
+.cand:hover{border-color:var(--ink);background:var(--soft)}
+textarea.share{width:100%;height:92px;font:13px var(--body);background:var(--soft);color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:8px}
+.ad{border:1px dashed var(--rule);text-align:center;padding:18px;color:var(--muted);font-size:12.5px;margin-bottom:16px}
+
+@media (max-width:900px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .intro{grid-template-columns:minmax(0,1fr);gap:22px}
+  .lockup{max-width:340px}
+  .boardgrid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:600px){
+  .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .kpi{border-top:1px solid var(--rule);padding:5px 8px 6px}
+  .kpi:nth-child(-n+3){border-top:0}.kpi:nth-child(3n+1){border-left:0;padding-left:0}
+  .kv{font-size:15px}
+  .steps3{grid-template-columns:minmax(0,1fr)}
+  .row2{grid-template-columns:minmax(0,1fr)}
+  .ledgers{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .phase li:not(.on){display:none}
+  .card{padding:14px}
+  .stmt td,.stmt th{font-size:12.5px;padding-left:6px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+/* =====================================================================
+   ATHLETIC DEPT. — single-file college athletics business sim
+   Content lives in data packs (SCHOOLS, LEAGUE, ARCH, EV) so new schools,
+   eras or a fully fictional skin can be swapped in without touching the engine.
+   ===================================================================== */
+const KEY='athdept.v1', TERM=8;
+
+/* ---- Monetization switches. All off = the whole game is free. ----
+   pro:true locks every school not in freeIds behind checkoutUrl.
+   Set localStorage 'athdept.pro'='1' after a purchase to unlock.     */
+const STORE={pro:false,freeIds:['tol','jmu','kan','ore'],checkoutUrl:'',adSlot:false};
+
+const $=(q,el=document)=>el.querySelector(q);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const ri=(a,b)=>Math.floor(rnd(a,b+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const lg=x=>1/(1+Math.exp(-x));
+const r1=x=>Math.round(x*10)/10;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const fm=x=>{const a=Math.abs(x);return (x<-0.049?'−':'')+'$'+(a>=100?Math.round(a).toLocaleString('en-US'):a.toFixed(1))+'M';};
+const sg=x=>{const r=Math.round(x);return (r>0?'+':r<0?'−':'')+Math.abs(r);};
+const season=y=>(2026+y)+'–'+String(27+y);
+
+/* ---------------- data packs ---------------- */
+const CONF={
+  SEC:{n:'SEC',bb:76,peer:20.5,tier:3}, B1G:{n:'Big Ten',bb:75,peer:20.5,tier:3},
+  ACC:{n:'ACC',bb:71,peer:16,tier:2},   B12:{n:'Big 12',bb:76,peer:15,tier:2},
+  P12:{n:'Pac-12',bb:63,peer:4,tier:1}, AAC:{n:'American',bb:61,peer:3,tier:1},
+  SBC:{n:'Sun Belt',bb:55,peer:1.2,tier:1}, MAC:{n:'MAC',bb:53,peer:1,tier:1}
+};
+// football strength ratings, simulated
+const LEAGUE={
+  SEC:'Georgia 92,Alabama 90,Texas 90,LSU 86,Tennessee 85,Ole Miss 85,Texas A&M 84,Oklahoma 82,Florida 81,Missouri 79,South Carolina 79,Auburn 77,Arkansas 72,Kentucky 70,Vanderbilt 68,Mississippi State 64',
+  B1G:'Ohio State 94,Oregon 90,Penn State 89,Michigan 86,Indiana 84,USC 82,Illinois 79,Iowa 78,Washington 78,Nebraska 76,Wisconsin 74,Minnesota 74,UCLA 70,Michigan State 70,Rutgers 69,Maryland 67,Northwestern 62,Purdue 58',
+  ACC:'Miami 85,Clemson 84,SMU 80,Louisville 79,Georgia Tech 78,Florida State 76,Virginia Tech 73,NC State 73,Duke 73,North Carolina 72,Pittsburgh 72,Virginia 72,Syracuse 70,Boston College 68,California 68,Wake Forest 66,Stanford 58',
+  B12:'Texas Tech 84,Arizona State 80,BYU 80,Utah 80,Iowa State 79,Kansas State 78,TCU 77,Baylor 76,Colorado 72,Kansas 72,Cincinnati 72,Houston 72,Arizona 72,UCF 68,West Virginia 68,Oklahoma State 62',
+  P12:'Boise State 78,Washington State 68,Fresno State 68,San Diego State 68,Texas State 66,Colorado State 64,Utah State 63,Oregon State 62',
+  AAC:'Tulane 74,Memphis 74,Navy 73,Army 73,South Florida 72,North Texas 70,UTSA 68,East Carolina 68,FAU 62,Rice 60,UAB 60,Temple 60,Tulsa 58,Charlotte 55',
+  SBC:'James Madison 76,Louisiana 68,App State 66,Georgia Southern 66,Troy 66,Old Dominion 66,Marshall 64,South Alabama 64,Arkansas State 62,Coastal Carolina 62,Southern Miss 58,ULM 55,Georgia State 54',
+  MAC:'Toledo 70,Miami (OH) 68,Ohio 68,Bowling Green 64,Western Michigan 64,Buffalo 62,Central Michigan 58,Eastern Michigan 57,Ball State 55,Akron 52,Kent State 48,UMass 46'
+};
+const parseLeague=k=>LEAGUE[k].split(',').map(x=>{const i=x.lastIndexOf(' ');return {n:x.slice(0,i),r:+x.slice(i+1)};});
+
+// money in $M, simulated starting points
+const SCHOOLS=[
+ {id:'tex',n:'Texas',conf:'SEC',c1:'#BF5700',c2:'#FFFFFF',g:0,diff:2,media:75,tix:75,fund:45,spon:60,sub:0,wealth:60,mbb:72,oly:95,acad:74,fac:92,brand:95,debt:110,b:'The biggest checkbook in the sport. The expectations are sized to match.'},
+ {id:'osu',n:'Ohio State',conf:'B1G',c1:'#BB0000',c2:'#A7B1B7',g:0,diff:2,media:82,tix:72,fund:35,spon:50,sub:0,wealth:45,mbb:64,oly:86,acad:76,fac:88,brand:95,debt:100,b:'Three dozen varsity sports and a fan base that counts playoff wins, not bowl trips.'},
+ {id:'ala',n:'Alabama',conf:'SEC',c1:'#9E1B32',c2:'#FFFFFF',g:0,diff:3,media:75,tix:50,fund:30,spon:35,sub:0,wealth:40,mbb:84,oly:72,acad:62,fac:90,brand:92,debt:80,b:'Football pays for everything, as long as football keeps winning.'},
+ {id:'ore',n:'Oregon',conf:'B1G',c1:'#154733',c2:'#FEE123',g:0,diff:2,media:62,tix:30,fund:18,spon:25,sub:0,wealth:70,mbb:72,oly:80,acad:64,fac:96,brand:85,debt:60,b:'Facilities other schools tour for ideas, and a donor base that is mostly one very large check.'},
+ {id:'cle',n:'Clemson',conf:'ACC',c1:'#522D80',c2:'#F56600',g:1,diff:3,media:48,tix:40,fund:30,spon:18,sub:5,wealth:35,mbb:70,oly:66,acad:68,fac:88,brand:80,debt:55,b:'A donor machine in a league whose media deal trails the big two.'},
+ {id:'duk',n:'Duke',conf:'ACC',c1:'#012169',c2:'#FFFFFF',g:1,diff:3,media:45,tix:16,fund:22,spon:15,sub:18,wealth:35,mbb:95,oly:78,acad:97,fac:75,brand:82,debt:30,b:'A basketball brand with an elite academic bar and a modest football gate.'},
+ {id:'kan',n:'Kansas',conf:'B12',c1:'#0051BA',c2:'#E8000D',g:1,diff:3,media:38,tix:22,fund:18,spon:14,sub:6,wealth:25,mbb:90,oly:55,acad:62,fac:74,brand:74,debt:45,b:'Hoops royalty trying to make football pay its own way.'},
+ {id:'oks',n:'Oklahoma State',conf:'B12',c1:'#1A1A1A',c2:'#FF7300',g:1,diff:4,media:38,tix:22,fund:14,spon:10,sub:5,wealth:35,mbb:60,oly:76,acad:55,fac:80,brand:62,debt:35,b:'Wrestling and golf trophies, a tight budget, and donors with long memories.'},
+ {id:'nw',n:'Northwestern',conf:'B1G',c1:'#4E2A84',c2:'#FFFFFF',g:1,diff:5,media:80,tix:12,fund:14,spon:8,sub:10,wealth:40,mbb:62,oly:72,acad:97,fac:86,brand:55,debt:70,b:'Big Ten media money, small crowds, a new stadium to pay off and a faculty that reads the budget.'},
+ {id:'van',n:'Vanderbilt',conf:'SEC',c1:'#1C1C1C',c2:'#CFAE70',g:1,diff:4,media:75,tix:10,fund:12,spon:8,sub:12,wealth:30,mbb:70,oly:68,acad:96,fac:68,brand:58,debt:30,b:'SEC checks, the league\'s smallest stadium and a president who reads APR reports.'},
+ {id:'sta',n:'Stanford',conf:'ACC',c1:'#8C1515',c2:'#FFFFFF',g:1,diff:5,media:30,tix:12,fund:30,spon:14,sub:35,wealth:60,mbb:58,oly:99,acad:99,fac:80,brand:70,debt:40,b:'The best Olympic-sport department in the country and a football program bleeding relevance.'},
+ {id:'boi',n:'Boise State',conf:'P12',c1:'#0033A0',c2:'#D64309',g:2,diff:3,media:12,tix:12,fund:8,spon:8,sub:22,wealth:10,mbb:66,oly:45,acad:50,fac:62,brand:64,debt:25,b:'The blue-turf brand in a rebuilt Pac-12. Punch up without going broke.'},
+ {id:'mem',n:'Memphis',conf:'AAC',c1:'#003087',c2:'#898D8D',g:2,diff:4,media:9,tix:9,fund:8,spon:8,sub:24,wealth:14,mbb:76,oly:40,acad:48,fac:58,brand:52,debt:20,b:'A basketball town with a football program on the rise and a campaign for a power-league invite.'},
+ {id:'jmu',n:'James Madison',conf:'SBC',c1:'#450084',c2:'#CBB677',g:2,diff:3,media:3,tix:6,fund:5,spon:3,sub:48,wealth:6,mbb:62,oly:55,acad:62,fac:66,brand:44,debt:30,b:'A winner funded mostly by student fees. Every dollar is somebody\'s tuition.'},
+ {id:'tol',n:'Toledo',conf:'MAC',c1:'#15397F',c2:'#FFCE00',g:2,diff:4,media:3,tix:4,fund:3,spon:3,sub:24,wealth:4,mbb:62,oly:42,acad:50,fac:50,brand:32,debt:10,b:'A MAC contender on a budget smaller than a blue blood\'s coaching staff.'}
+];
+const SCH=Object.fromEntries(SCHOOLS.map(s=>[s.id,s]));
+const scaleOf=x=>x.media+x.tix+x.fund+x.spon+x.sub+x.wealth*0.4;
+const GROUPS=[['Blue bloods','Deep pockets, zero patience.'],['Power-conference strivers','Big-league costs, mid-league gates.'],['Group of Five','Do more with less. Win enough and a bigger school will call.']];
+
+const FN=['Hank','Dolores','Whit','Marjorie','Buck','Lorraine','Preston','Gwen','Royce','Camille','Dale','Francine','Tripp','Rosalind','Earl','Simone','Clay','Bettina','Wade','Ines'];
+const LN=['Castellaw','Brannigan','Okafor','Thibodeaux','Vandermeer','Holloway','Marchetti','Sandoval','Whitlock','Abernathy','Delacroix','Yoon','Fairbanks','Prudhomme','Lindqvist','Achterberg','Montague','Raines','Osei','Kowalczyk'];
+const CF=['Ty','Marcus','Bo','Travis','Darnell','Scott','Kellen','Ray','Andre','Mitch','Deon','Luke','Terrence','Greg','Cal','Jalen'];
+const cname=()=>pick(CF)+' '+pick(LN);
+// fictional booster archetypes
+const ARCH=[
+ {a:'Oil and gas wildcatter',pri:'fb',want:'Wins on Saturdays. Nothing else registers.'},
+ {a:'Car dealership magnate',pri:'fb',want:'Ten wins and a seat near the coach.'},
+ {a:'Hedge fund manager',pri:'fb',want:'A playoff berth to fly clients to.'},
+ {a:'Trial attorney',pri:'mbb',want:'A deep run in March.'},
+ {a:'Logistics founder',pri:'mbb',want:'Basketball relevance, every single year.'},
+ {a:'Retired surgeon',pri:'acad',want:'Graduation rates worth bragging about.'},
+ {a:'Franchise restaurateur',pri:'acad',want:'Athletes who leave with degrees.'},
+ {a:'Tech founder, post-exit',pri:'fac',want:'A building with the family name on it.'},
+ {a:'Real estate developer',pri:'fac',want:'Cranes, ribbon cuttings, square footage.'},
+ {a:'Former All-American swimmer',pri:'oly',want:'Olympic sports treated like they matter.'},
+ {a:'Poultry heiress',pri:'oly',want:'Trophies in sports nobody televises.'},
+ {a:'Private equity partner',pri:'fiscal',want:'A department run like a portfolio company.'},
+ {a:'Regional bank chair',pri:'fiscal',want:'Balanced books and no surprises.'},
+ {a:'Insurance brokerage founder',pri:'fiscal',want:'Reserves funded, risk priced, no drama.'}
+];
+const PRI={fb:'Football',mbb:'Basketball',acad:'Academics',fac:'Facilities',oly:'Olympic-sport',fiscal:'Fiscal-hawk'};
+const MN={pres:'President',fans:'Fans',ath:'Athletes'};
+const RN={fb:'Football',mbb:'Men\'s hoops',oly:'Olympic sports',acad:'Academics',fac:'Facilities',brand:'Brand'};
+const LINES=[
+ ['fb','Football operations','Recruiting, support staff, travel. Moves the football rating.'],
+ ['mbb','Men\'s basketball','Moves the basketball rating and your shot at March money.'],
+ ['oly','Olympic and women\'s sports','Everything else. Directors\' Cup rank, Title IX standing, donor pride.'],
+ ['acad','Academic support','Tutors, advisors, study hall. Moves the APR and the president\'s mood.'],
+ ['comp','Athlete revenue sharing','Direct pay to athletes, capped by the House settlement. Moves talent and athlete morale.'],
+ ['fac','Facilities upkeep','Deferred maintenance is still debt. Moves the facilities rating.'],
+ ['fund','Fundraising and marketing','Gift officers and sponsorship sales. Multiplies donations and sponsorship.']
+];
+const TARGET={1:.015,2:.008,3:.004,4:-.005,5:-.015}, FACN={3:85,2:78,1:58}, CBASE={fb:{3:9.5,2:6,1:1.6},mbb:{3:4.5,2:4,1:.9}};
+const market=(sp,tier,skill)=>r1(CBASE[sp][tier]*(0.45+0.9*Math.pow(skill/100,2)));
+const cgrade=k=>k>=88?'A+':k>=82?'A':k>=76?'B+':k>=70?'B':k>=64?'C+':k>=58?'C':'D';
+const letter=x=>x>=90?'A+':x>=85?'A':x>=80?'A−':x>=75?'B+':x>=70?'B':x>=65?'B−':x>=60?'C+':x>=55?'C':x>=50?'C−':x>=42?'D':'F';
+
+/* ---------------- state ---------------- */
+let S=null, UI={modal:null};
+function save(){try{if(S)localStorage.setItem(KEY,JSON.stringify(S));else localStorage.removeItem(KEY);}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.v===1&&SCH[s.sid]?s:null;}catch(e){return null;}}
+function isLocked(id){if(!STORE.pro||STORE.freeIds.includes(id))return false;try{return localStorage.getItem('athdept.pro')!=='1';}catch(e){return true;}}
+
+function initSchool(id){
+  const sc=SCH[id], all=parseLeague(sc.conf), fb=all.find(x=>x.n===sc.n).r, tier=CONF[sc.conf].tier, S0=scaleOf(sc);
+  const used=new Set(), nm=first=>{let l;do{l=pick(LN);}while(used.has(l));used.add(l);return pick(first)+' '+l;};
+  const arch=shuffle(ARCH.slice());
+  const boosters=[.5,.22,.18,.10].map((c,i)=>({name:nm(FN),a:arch[i].a,pri:arch[i].pri,want:arch[i].want,cap:r1(sc.wealth*c),h:ri(54,68)}));
+  const r={fb,mbb:sc.mbb,oly:sc.oly,acad:sc.acad,fac:sc.fac,brand:sc.brand};
+  const mk=(sp,rt)=>{const skill=clamp(Math.round(64+(rt-60)*0.4)+ri(-6,8),50,92);return {name:nm(CF),skill,sal:market(sp,tier,skill),yrs:ri(2,5)};};
+  const coach={fb:mk('fb',fb),mbb:mk('mbb',sc.mbb)},f=x=>0.6+0.8*x/100;
+  // fixed cost base is solved so a stand-still first budget lands on a difficulty-based target result
+  const lines0=S0*(.16*f(r.fb)+.05*f(r.mbb)+.12*f(r.oly)+.03*f(r.acad)+.08)+Math.min(20.5,CONF[sc.conf].peer);
+  const fixed0=S0*1.005-coach.fb.sal-coach.mbb.sal-lines0-sc.debt*0.08-S0*TARGET[sc.diff];
+  return {sid:id,conf:sc.conf,S0,scale:1,fixed0,r,r0:{...r},m:{pres:62,fans:60,ath:58},boosters,
+    coach,riv:all.filter(x=>x.n!==sc.n),
+    cash:r1(S0*0.06),debt:sc.debt,debt0:sc.debt,
+    mod:{media:0,mediaMult:1,tix:0,spon:0,sponMult:1,sub:0,subMult:1,fixed:0},
+    ratio:{fb:1,mbb:1,oly:1,acad:1,comp:1,fac:1,fund:1},price:1,flags:{},lastD:0,
+    prevRank:clamp(Math.round(150-sc.oly*1.5),1,180),last:null,over:null};
+}
+function newGame(id){S={v:1,...initSchool(id),year:0,term:TERM,scores:[],hist:[],stops:[],deck:[],banners:[]};startYear(S);}
+function moveTo(id){
+  const keep={v:1,year:S.year+1,term:S.term,scores:S.scores,hist:S.hist,deck:S.deck,banners:S.banners,stops:[...S.stops,SCH[S.sid].n]};
+  S={...initSchool(id),...keep};startYear(S);
+}
+
+/* ---------------- economics ---------------- */
+const step=s=>s.S0>120?0.5:0.1;
+const infl=s=>Math.pow(1.04,s.year)*s.scale;
+function holds(s){const k=s.S0*infl(s),f=r=>0.6+0.8*r/100;
+  return {fb:k*.16*f(s.r.fb),mbb:k*.05*f(s.r.mbb),oly:k*.12*f(s.r.oly),acad:k*.03*f(s.r.acad),fac:k*.05,fund:k*.03};}
+const cap=s=>20.5*Math.pow(1.04,s.year);
+const peer=s=>Math.min(cap(s),CONF[s.conf].peer*Math.pow(1.04,s.year));
+const baseOf=(s,k,h)=>k==='comp'?peer(s):h[k];
+const maxOf=(s,k,h)=>{const st=step(s);return Math.ceil((k==='comp'?cap(s):h[k]*2)/st)*st;};
+const fundMult=s=>clamp(1+0.3*Math.log(Math.max(s.alloc.fund/holds(s).fund,0.15)),0.6,1.3);
+const gift=(s,b,fM)=>b.cap*Math.pow(clamp((b.h-20)/80,0,1),1.3)*fM*Math.pow(1.03,s.year);
+const boostAvg=s=>s.boosters.reduce((t,b)=>t+b.h*b.cap,0)/s.boosters.reduce((t,b)=>t+b.cap,0);
+const M=(s,x)=>Math.max(0.1,r1(x*s.S0/100));
+const RIV=2, leagueAvg=s=>s.riv.reduce((t,x)=>t+x.r,0)/s.riv.length+RIV;
+const ncOpp=s=>CONF[s.conf].tier===1?62:52;
+const fbStr=s=>s.r.fb+(s.coach.fb.skill-70)/4;
+const bbStr=s=>s.r.mbb+(s.coach.mbb.skill-70)/4;
+const expFb=s=>9*lg((fbStr(s)-leagueAvg(s))/11)+3*lg((fbStr(s)-ncOpp(s))/11);
+const expBb=s=>11*lg((bbStr(s)-60)/11)+20*lg((bbStr(s)-CONF[s.conf].bb)/11);
+
+function revenue(s,ctx){
+  const sc=SCH[s.sid],y=s.year,g2=Math.pow(1.025,y),fM=fundMult(s);
+  const media=(sc.media*Math.pow(1.035,y)+s.mod.media)*s.mod.mediaMult+(ctx.bonus||0);
+  const demand=clamp(0.6+0.4*s.m.fans/60+(ctx.dW||0)*0.015+[.08,0,-.07][s.price],0.45,1.3);
+  const tix=sc.tix*g2*[.88,1,1.15][s.price]*demand+s.mod.tix;
+  const gifts=s.boosters.reduce((t,b)=>t+gift(s,b,fM),0);
+  const don=gifts+sc.fund*g2*(0.5+0.5*s.m.fans/60)*fM;
+  const spon=sc.spon*g2*(0.5+0.5*s.r.brand/s.r0.brand)*s.mod.sponMult*(0.5+0.5*fM)+s.mod.spon;
+  const sub=sc.sub*Math.pow(1.03,y)*s.mod.subMult+s.mod.sub;
+  return {media,tix,don,spon,sub};
+}
+function proj(s,ctx){
+  const r=revenue(s,ctx||{}), one=s.yr.items;
+  const oneRev=one.filter(i=>i.amt>0).reduce((t,i)=>t+i.amt,0), oneExp=one.filter(i=>i.amt<0).reduce((t,i)=>t-i.amt,0);
+  const e={fixed:s.fixed0*Math.pow(1.03,s.year)*s.scale+s.mod.fixed,coaches:s.coach.fb.sal+s.coach.mbb.sal,
+    prog:LINES.reduce((t,l)=>t+s.alloc[l[0]],0),debtSvc:s.debt*0.08};
+  const rt=r.media+r.tix+r.don+r.spon+r.sub+oneRev, et=e.fixed+e.coaches+e.prog+e.debtSvc+oneExp;
+  return {r,e,oneRev,oneExp,rt,et,net:rt-et};
+}
+function startYear(s){
+  const h=holds(s),st=step(s);s.alloc={};
+  for(const [k] of LINES){const base=baseOf(s,k,h);s.alloc[k]=r1(clamp(Math.round(base*s.ratio[k]/st)*st,0,maxOf(s,k,h)));}
+  s.yr={items:[],buy:false,fired:{}};s.evQ=draw(s,3);s.evOut=s.evQ.map(()=>null);s.proj=null;s.phase='budget';
+}
+function draw(s,n){const out=[];let guard=0;
+  while(out.length<n&&guard++<300){
+    if(!s.deck.length)s.deck=shuffle(EV.map(e=>e.id));
+    const id=s.deck.shift(),e=EVM[id];
+    if(out.includes(id)||(e.cond&&!e.cond(s)))continue;out.push(id);}
+  return out;}
+function hire(s,sp,o){s.coach[sp]={name:o.name||cname(),skill:o.skill,sal:o.sal||market(sp,CONF[s.conf].tier,o.skill),yrs:o.yrs||5,unproven:!!o.unproven};}
+
+/* ---------------- decision effects ---------------- */
+let CH=[];
+const chip=(t,k)=>CH.push({t,k});
+const fx={
+  one(s,label,amt){s.yr.items.push({label,amt});chip((amt>0?'+':'−')+fm(Math.abs(amt))+' one-time',amt>0?'good':'bad');},
+  fin(s,amt){s.cash+=amt;chip('+'+fm(amt)+' cash, financing','');},
+  debt(s,amt){s.debt+=amt;chip('Debt +'+fm(amt),'bad');},
+  rec(s,key,amt,label){s.mod[key]+=amt;const good=key==='fixed'?amt<0:amt>0;chip((amt>0?'+':'−')+fm(Math.abs(amt))+' a year, '+label,good?'good':'bad');},
+  mult(s,key,x,label){s.mod[key]*=x;chip(label+' '+(x>1?'+':'−')+Math.abs(Math.round((x-1)*100))+'%',x>1?'good':'bad');},
+  m(s,key,d){s.m[key]=clamp(s.m[key]+d,0,100);chip(MN[key]+' '+sg(d),d>0?'good':'bad');},
+  r(s,key,d){s.r[key]=clamp(s.r[key]+d,15,99);chip(RN[key]+' '+sg(d),d>0?'good':'bad');},
+  b(s,sel,d){const list=s.boosters.filter((b,i)=>sel==='all'||b.pri===sel||i===sel);if(!list.length)return;
+    list.forEach(b=>b.h=clamp(b.h+d,0,100));
+    chip((sel==='all'?'All boosters':typeof sel==='number'?list[0].name:PRI[sel]+' boosters')+' '+sg(d),d>0?'good':'bad');}
+};
+
+const EV=[
+{id:'naming',k:'Sponsorship',t:'A name on the stadium',
+ body:s=>`A regional bank will pay ${fm(M(s,2.2))} a year to put its name on the stadium. The traditionalists are already drafting letters to the editor.`,
+ ch:s=>[
+  {l:'Sign the deal',d:`${fm(M(s,2.2))} a year in new sponsorship. Fans will grumble.`,run:s=>{fx.rec(s,'spon',M(s,2.2),'sponsorship');fx.m(s,'fans',-6);return 'The signage goes up in August. The message boards melt down for a week, then go back to arguing about the depth chart.';}},
+  {l:'Offer the name to your biggest donor instead',d:`A one-time gift, if ${s.boosters[0].name} is in a giving mood.`,run:s=>{const b=s.boosters[0];if(b.h>=52){fx.one(s,'Stadium naming gift',M(s,9));fx.b(s,0,10);fx.m(s,'fans',-2);return `${b.name} loves it. The family name goes on the façade and a very large wire hits the foundation account.`;}fx.b(s,0,-7);return `${b.name} hears a shakedown, not an honor. "Call me when you've earned it."`;}},
+  {l:'Keep the name',d:'No money. Goodwill instead.',run:s=>{fx.m(s,'fans',4);fx.b(s,'all',2);return 'You tell the bank no. The old-timers send thank-you notes, a few with checks inside.';}}]},
+{id:'pe',k:'Private capital',t:'A term sheet arrives',
+ body:s=>`A sports-focused fund offers ${fm(M(s,22))} today in exchange for 8% of your media revenue, in perpetuity. The deck calls it "a partnership".`,
+ ch:s=>[
+  {l:'Take the money',d:`${fm(M(s,22))} into reserves now. Media revenue is 8% lighter forever.`,run:s=>{fx.fin(s,M(s,22));fx.mult(s,'mediaMult',.92,'Media revenue');fx.m(s,'pres',-5);fx.b(s,'fiscal',-10);return 'The wire clears. So does a slice of every future TV check. The trustees ask who approved selling the furniture.';}},
+  {l:'Counter with a plain loan',d:`Borrow ${fm(M(s,12))} at 8% debt service and keep your revenue.`,run:s=>{fx.debt(s,M(s,12));fx.fin(s,M(s,12));return 'The fund would rather own than lend, but takes the paper. You keep the upside and add a payment.';}},
+  {l:'Pass',d:'No cash, no strings.',run:s=>{fx.b(s,'fiscal',5);return 'You send the deck back with a polite note. Your more careful donors hear about it and approve.';}}]},
+{id:'revolt',k:'Booster relations',t:'The coach has to go',cond:s=>s.hist.length>0&&s.lastD<-0.5,
+ body:s=>`${s.boosters[0].name} wants ${s.coach.fb.name} fired after last season, and says the next pledge depends on it.`,
+ ch:s=>[
+  {l:'Back your coach in public',d:'Your largest donor will not forget it.',run:s=>{fx.b(s,0,-14);fx.m(s,'ath',4);return 'You stand at the podium and say the words "full confidence". The locker room appreciates it. The donor suite is quiet.';}},
+  {l:'Let the donor fund the buyout and pick the successor',d:'Free for the department. Expensive in every other way.',run:s=>{hire(s,'fb',{skill:ri(55,84),unproven:true});fx.b(s,0,12);fx.m(s,'pres',-9);return `The buyout is covered by a "gift". The new coach is ${s.coach.fb.name}, a friend of the family. The president notes who is running the search.`;}},
+  {l:'Buy time over dinner',d:'Promise a full review after the season.',run:s=>{fx.one(s,'Donor stewardship',-M(s,0.1));fx.b(s,0,-4);return 'A long dinner, a short leash. You have one more season of patience, at most.';}}]},
+{id:'realign',k:'Realignment',t:'The phone call',cond:s=>!s.flags.re&&CONF[s.conf].tier<=2,
+ body:s=>CONF[s.conf].tier===1?'The Big 12 has an opening and your name is on the short list. The entry terms are steep, the travel is worse and the media check is several times what you get now.':'A richer league is quietly gauging your interest. The exit fee is brutal. The media check is far bigger.',
+ ch:s=>{const t1=CONF[s.conf].tier===1,fee=t1?M(s,28):M(s,40),bump=t1?18:26;return [
+  {l:'Make the jump',d:`Finance a ${fm(fee)} ${t1?'entry':'exit'} fee. Media revenue rises ${fm(bump)} a year. So does every cost, and the schedule gets harder.`,run:s=>{s.flags.re=true;fx.debt(s,fee);fx.rec(s,'media',bump,'media rights');const to=t1?'B12':(s.conf==='ACC'?'B1G':'SEC');s.conf=to;s.riv=parseLeague(to).filter(x=>x.n!==SCH[s.sid].n);s.scale*=t1?1.22:1.08;chip('Operating costs +'+(t1?22:8)+'%','bad');fx.m(s,'fans',7);fx.b(s,'all',7);fx.m(s,'ath',-3);return `Press conference, new patch on the jersey, charter flights. You are now a member of the ${CONF[to].n}, and so is your schedule.`;}},
+  {l:'Leak it for leverage',d:'Your league may pay to keep you. Or your president may read about it first.',run:s=>{if(Math.random()<.55){s.flags.re=true;fx.rec(s,'media',M(s,2.5),'media rights');return 'The commissioner finds money for an "unequal distribution model". You stay, richer.';}fx.m(s,'pres',-8);return 'The story breaks before you brief the president. It is not a pleasant meeting.';}},
+  {l:'Stay put',d:'Stability. Some donors will call it small thinking.',run:s=>{s.flags.re=true;fx.m(s,'pres',3);fx.b(s,'all',-3);fx.m(s,'fans',-2);return 'You issue a statement about tradition and regional rivalries. About half the fan base believes it.';}}];}},
+{id:'titleix',k:'Compliance',t:'The participation numbers',
+ body:s=>'The annual gender-equity report shows participation and scholarships drifting out of proportion. Counsel wants a plan before someone else writes one for you.',
+ ch:s=>[
+  {l:'Add a women\'s sport',d:`${fm(M(s,1.3))} a year, permanently.`,run:s=>{fx.rec(s,'fixed',M(s,1.3),'operating cost');fx.r(s,'oly',3);fx.m(s,'pres',6);fx.m(s,'ath',3);return 'You hire a coach, find a practice window and print new media guides. The president mentions it in three speeches.';}},
+  {l:'Manage the rosters',d:'Pad some, trim others. Cheap, and it looks cheap.',run:s=>{fx.m(s,'ath',-6);if(Math.random()<.35){fx.one(s,'Title IX settlement',-M(s,1.8));fx.m(s,'pres',-10);return 'The numbers work on paper until a complaint is filed. You settle, and the president learns a new phrase: "roster management".';}return 'The spreadsheet balances. Nobody files anything this year.';}},
+  {l:'Cut a men\'s Olympic sport',d:`Saves ${fm(M(s,1))} a year. Somebody loved that team.`,run:s=>{fx.rec(s,'fixed',-M(s,1),'operating cost');fx.r(s,'oly',-5);fx.m(s,'fans',-3);fx.b(s,'oly',-22);fx.m(s,'pres',-2);return 'The announcement goes out on a Friday afternoon. The alumni of that program find it anyway.';}}]},
+{id:'tutor',k:'Academic integrity',t:'The term paper',
+ body:s=>'An academic advisor reports that a tutor wrote two papers for a starting linebacker. Four people know. One of them is you.',
+ ch:s=>[
+  {l:'Self-report it',d:'Lose the player. Keep your name.',run:s=>{fx.r(s,'fb',-2);fx.m(s,'pres',7);fx.r(s,'acad',2);return 'The player sits, the tutor is gone and the NCAA file is two pages long. The president calls to say thank you.';}},
+  {l:'Handle it quietly',d:'A coin flip on whether it stays quiet.',run:s=>{if(Math.random()<.5)return 'The tutor is reassigned, the papers are rewritten and nothing more is said. This time.';fx.m(s,'pres',-18);fx.m(s,'fans',-6);fx.r(s,'brand',-7);fx.one(s,'Investigation and legal fees',-M(s,1.5));return 'The advisor talks to a reporter. The story is not that a tutor cheated. The story is that you knew.';}},
+  {l:'Commission an outside review',d:`${fm(M(s,0.6))} for a law firm and a clean process.`,run:s=>{fx.one(s,'Outside review',-M(s,0.6));fx.m(s,'pres',3);fx.r(s,'acad',1);fx.r(s,'fb',-1);return 'The firm bills by the hour and finds what you already knew. It is the report, not the finding, that protects you.';}}]},
+{id:'bond',k:'Capital project',t:'The stadium overhaul',
+ body:s=>`The architects pitch a ${fm(M(s,45))} stadium overhaul: premium clubs, wider concourses and a video board visible from the interstate.`,
+ ch:s=>[
+  {l:'Bond the whole thing',d:`${fm(M(s,45))} of new debt. Premium seats sell for years.`,run:s=>{fx.debt(s,M(s,45));fx.r(s,'fac',12);fx.rec(s,'tix',M(s,3.2),'premium seating');fx.m(s,'fans',5);fx.b(s,'fiscal',-8);fx.b(s,'fac',10);return 'The cranes arrive in January. The debt service arrives every year after that.';}},
+  {l:'Build phase one with donor money',d:`${fm(M(s,8))} from the department, the rest from gifts.`,run:s=>{fx.one(s,'Stadium phase one',-M(s,8));fx.r(s,'fac',5);fx.rec(s,'tix',M(s,1),'premium seating');fx.b(s,'fac',10);return 'One sideline gets clubs and a donor\'s name. The other sideline gets a rendering.';}},
+  {l:'Defer it',d:'The stadium gets a year older.',run:s=>{fx.r(s,'fac',-2);fx.m(s,'fans',-3);fx.b(s,'fac',-8);return 'The renderings go in a drawer. The restroom lines stay where they are.';}}]},
+{id:'mmr',k:'Sponsorship',t:'Multimedia rights are up',
+ body:s=>'Your sponsorship sales contract expires. Three structures are on the table and each one moves the risk somewhere different.',
+ ch:s=>[
+  {l:'Take the guaranteed check',d:`A flat ${fm(M(s,1.2))} more a year. The agency keeps the upside.`,run:s=>{fx.rec(s,'spon',M(s,1.2),'sponsorship');return 'Predictable, bankable and a little less than you might have made. Your budget office is delighted.';}},
+  {l:'Bring sales in-house',d:`${fm(M(s,0.8))} a year in new staff. Pays off if your brand is strong.`,run:s=>{fx.rec(s,'fixed',M(s,0.8),'operating cost');if(s.r.brand>=70){fx.mult(s,'sponMult',1.18,'Sponsorship');return 'Your own sales staff, your own inventory, your own margin. The brand sells itself.';}fx.mult(s,'sponMult',1.04,'Sponsorship');return 'Your new sales staff works hard in a thin market. The margin is yours, such as it is.';}},
+  {l:'Take a signing bonus',d:`${fm(M(s,5))} up front for a weaker long-term split.`,run:s=>{fx.one(s,'Rights signing bonus',M(s,5));fx.mult(s,'sponMult',.93,'Sponsorship');return 'This year\'s statement looks wonderful. Every year after it looks a little worse.';}}]},
+{id:'qb',k:'Roster retention',t:'The quarterback has an offer',
+ body:s=>`Your starting quarterback has a seven-figure offer from a rival. Keeping him takes ${fm(M(s,1.4))} that is not in the budget.`,
+ ch:s=>[
+  {l:'Pay it from the department',d:'The rest of the locker room will know the number by lunch.',run:s=>{fx.one(s,'Quarterback retention',-M(s,1.4));fx.r(s,'fb',3);fx.m(s,'ath',-3);return 'He stays. So does the number, in every other position group\'s contract talks.';}},
+  {l:'Pass the hat among boosters',d:'They will cover it. They are tired of being asked.',run:s=>{fx.r(s,'fb',3);fx.b(s,'all',-3);return 'Four calls, four yeses and four sighs. He stays.';}},
+  {l:'Let him walk',d:'Next man up.',run:s=>{fx.r(s,'fb',-4);fx.m(s,'fans',-4);return 'He posts a graphic thanking the fans. The comments are not kind to you.';}}]},
+{id:'campus',k:'Campus politics',t:'The provost needs money',
+ body:s=>SCH[s.sid].sub>0?'The academic side has a budget gap, and the provost wants to cut institutional support for athletics by 20% to close it.':`The provost has a budget gap and a suggestion: athletics should send ${fm(M(s,2.5))} a year back to the general fund.`,
+ ch:s=>SCH[s.sid].sub>0?[
+  {l:'Accept the cut',d:'A fifth of your campus support, gone for good.',run:s=>{fx.mult(s,'subMult',.8,'Campus support');fx.m(s,'pres',9);return 'You take it without a fight. The president remembers who did not make it harder.';}},
+  {l:'Offer half',d:'Meet in the middle.',run:s=>{fx.mult(s,'subMult',.9,'Campus support');fx.m(s,'pres',3);return 'A ten percent cut and a handshake. Everyone is slightly unhappy, which means it was fair.';}},
+  {l:'Fight it',d:'Keep the money. Spend the goodwill.',run:s=>{fx.m(s,'pres',-9);return 'You win the meeting. You may have lost the next three.';}}]:[
+  {l:'Agree to the annual transfer',d:`${fm(M(s,2.5))} a year, permanently.`,run:s=>{fx.rec(s,'fixed',M(s,2.5),'transfer to campus');fx.m(s,'pres',10);fx.b(s,'acad',8);return 'Athletics now funds a slice of the library. The faculty senate is briefly speechless.';}},
+  {l:'Write one check',d:`${fm(M(s,3))} this year only.`,run:s=>{fx.one(s,'Gift to general fund',-M(s,3));fx.m(s,'pres',4);return 'A one-time gift, a photo with an oversized check and no precedent set.';}},
+  {l:'Decline',d:'Athletics keeps what athletics earns.',run:s=>{fx.m(s,'pres',-8);return 'You explain that the department is self-sustaining and intends to stay that way. The president writes that down.';}}]},
+{id:'fee',k:'Student fees',t:'The fee increase',cond:s=>SCH[s.sid].sub>=10,
+ body:s=>`A higher student athletic fee would bring in ${fm(M(s,3))} a year. The student newspaper already has the headline written.`,
+ ch:s=>[
+  {l:'Push it through the board',d:'Fast, certain and unpopular.',run:s=>{fx.rec(s,'sub',M(s,3),'student fees');fx.m(s,'fans',-5);fx.m(s,'pres',-5);return 'The trustees approve it in a consent agenda. The students find it on their bills in August.';}},
+  {l:'Put it to a student vote',d:'It might fail. If it passes, it sticks.',run:s=>{if(Math.random()<.45){fx.rec(s,'sub',M(s,3),'student fees');return 'It passes by ninety votes after you promise free student tickets. A mandate, of sorts.';}fx.m(s,'fans',-1);return 'It fails two to one. At least you asked.';}},
+  {l:'Drop it',d:'Find the money somewhere else.',run:s=>{fx.m(s,'fans',2);return 'You tell the student government the fee is off the table. They cheer, briefly.';}}]},
+{id:'sched',k:'Scheduling',t:'The September opener',
+ body:s=>CONF[s.conf].tier===1?'A blue blood needs a home opener and will pay $1.9M for you to fill the visiting sideline.':`A neutral-site kickoff game in an NFL stadium is offering ${fm(M(s,2.5))} if you give up a home date.`,
+ ch:s=>CONF[s.conf].tier===1?[
+  {l:'Take the check',d:'$1.9M for one long afternoon.',run:s=>{s.yr.buy=true;fx.one(s,'Guarantee game payout',1.9);fx.m(s,'ath',-2);return 'It funds two Olympic-sport budgets for a year. Bring ice.';}},
+  {l:'Schedule a peer at home instead',d:'A winnable game your fans can drive to.',run:s=>{fx.m(s,'fans',3);return 'A home-and-home with a regional rival. Smaller check, better Saturday.';}}]:[
+  {l:'Take the neutral-site game',d:'National window, bigger payout, one fewer home Saturday.',run:s=>{fx.one(s,'Kickoff game payout',M(s,2.5));fx.m(s,'fans',-3);fx.r(s,'brand',2);return 'Prime time, a trophy sponsored by a chicken chain and season-ticket holders asking where their seventh game went.';}},
+  {l:'Keep the home date',d:'The local hotels and your season-ticket holders thank you.',run:s=>{fx.m(s,'fans',2);return 'You stay home. The tailgates are undefeated.';}}]},
+{id:'poach',k:'Coaching market',t:'Another school is calling',cond:s=>Math.max(s.coach.fb.skill,s.coach.mbb.skill)>=78,
+ body:s=>{const sp=s.coach.fb.skill>=s.coach.mbb.skill?'fb':'mbb';return `${s.coach[sp].name}, your ${sp==='fb'?'football':'basketball'} coach, has an offer from a bigger brand and an agent who wants you to know about it.`;},
+ ch:s=>{const sp=s.coach.fb.skill>=s.coach.mbb.skill?'fb':'mbb',c=s.coach[sp];return [
+  {l:'Match it',d:`A 30% raise to ${fm(c.sal*1.3)} a year and a six-year deal.`,run:s=>{const c=s.coach[sp];c.sal=r1(c.sal*1.3);c.yrs=6;chip('Salary +30%','bad');fx.b(s,sp,4);return `${c.name} signs the extension at a podium and says he never wanted to leave. The buyout says he had better not.`;}},
+  {l:'Offer a smaller raise and a bigger staff budget',d:`15% and ${fm(M(s,1.2))} for assistants. He might still go.`,run:s=>{const c=s.coach[sp];fx.one(s,'Assistant salary pool',-M(s,1.2));if(Math.random()<.7){c.sal=r1(c.sal*1.15);c.yrs=5;chip('Salary +15%','bad');return `${c.name} takes the deal. His agent sends a fruit basket.`;}const old=c.name;hire(s,sp,{skill:ri(58,80),unproven:true});fx.m(s,'fans',-5);fx.b(s,sp,-6);return `${old} leaves anyway. You promote from within and hope: ${s.coach[sp].name} has the job.`;}},
+  {l:'Wish him well',d:'Hire a replacement at the market rate.',run:s=>{const old=s.coach[sp].name;hire(s,sp,{skill:ri(58,80),unproven:true});fx.m(s,'fans',-5);fx.b(s,sp,-6);return `${old} is introduced somewhere else by Friday. Your new coach is ${s.coach[sp].name}.`;}}];}},
+{id:'wellness',k:'Athlete welfare',t:'The sports medicine request',
+ body:s=>'Your head physician wants full-time mental health staff and a nutrition program for every team, not only the two that pay the bills.',
+ ch:s=>[
+  {l:'Fund all of it',d:`${fm(M(s,0.9))} a year, permanently.`,run:s=>{fx.rec(s,'fixed',M(s,0.9),'operating cost');fx.m(s,'ath',10);fx.r(s,'acad',2);fx.m(s,'pres',2);return 'Two counselors, a dietitian and a fueling station in every facility. Recruits\' parents ask about it on visits.';}},
+  {l:'Run a pilot',d:`${fm(M(s,0.3))} this year for two teams.`,run:s=>{fx.one(s,'Wellness pilot',-M(s,0.3));fx.m(s,'ath',4);return 'A pilot program, a slide deck and a promise to revisit it next year.';}},
+  {l:'Not this year',d:'The budget is the budget.',run:s=>{fx.m(s,'ath',-6);return 'The request goes back with "defer" written on it. The athletes notice which requests do not get deferred.';}}]},
+{id:'apparel',k:'Sponsorship',t:'The apparel contract',
+ body:s=>'Three companies want to outfit your teams. The money and the gear are not ranked in the same order.',
+ ch:s=>[
+  {l:'Highest bidder',d:`${fm(M(s,2.4))} a year. The athletes do not love the shoes.`,run:s=>{fx.rec(s,'spon',M(s,2.4),'apparel deal');fx.m(s,'ath',-4);return 'The check is excellent. The cleats are a topic in the locker room.';}},
+  {l:'Stay with the incumbent',d:`${fm(M(s,1.3))} a year and gear everyone likes.`,run:s=>{fx.rec(s,'spon',M(s,1.3),'apparel deal');fx.m(s,'ath',2);return 'Same logo, slightly better terms. Nobody has to break in new shoes.';}},
+  {l:'Take equity in the upstart',d:'Could be worth a lot. Could be worth a tote bag.',run:s=>{if(Math.random()<.4){fx.rec(s,'spon',M(s,4),'apparel deal');fx.r(s,'brand',2);return 'The upstart becomes the brand every recruit wants. Your stake pays out every year.';}fx.rec(s,'spon',M(s,0.4),'apparel deal');return 'The upstart stays an upstart. The uniforms are interesting, at least.';}}]},
+{id:'access',k:'Booster relations',t:'A seat at the table',
+ body:s=>`${s.boosters[1].name} wants a sideline pass, a chair in recruiting meetings and a say in who starts at left tackle.`,
+ ch:s=>[
+  {l:'Grant it',d:'One happy donor. One nervous compliance office.',run:s=>{fx.b(s,1,14);fx.m(s,'pres',-7);fx.m(s,'ath',-3);return 'The pass is laminated. The coaches learn to nod.';}},
+  {l:'Offer a road-trip weekend instead',d:`${fm(M(s,0.3))} of stewardship: the team plane, the hotel, dinner with the coach.`,run:s=>{fx.one(s,'Donor stewardship trip',-M(s,0.3));fx.b(s,1,5);return 'Access without authority. It is most of what was really wanted.';}},
+  {l:'Say no',d:'Donors give. Coaches coach.',run:s=>{fx.b(s,1,-12);fx.m(s,'pres',2);return 'You draw the line politely. The line is noted, and so is the tone.';}}]},
+{id:'concerts',k:'Facility revenue',t:'The stadium sits empty 358 days a year',
+ body:s=>'A promoter wants to book summer concerts in the stadium. The grounds crew has opinions about the turf.',
+ ch:s=>[
+  {l:'Book the full slate',d:`${fm(M(s,1.6))} a year. The field takes a beating.`,run:s=>{fx.rec(s,'tix',M(s,1.6),'event revenue');fx.r(s,'fac',-2);return 'Three stadium shows a summer. The grounds crew replaces sod in July and sends you the invoice with a note.';}},
+  {l:'Book two shows and re-sod after',d:`${fm(M(s,0.9))} a year, net of the turf.`,run:s=>{fx.rec(s,'tix',M(s,0.9),'event revenue');return 'A smaller check and a field that is ready for fall camp.';}},
+  {l:'Pass',d:'It is a football stadium.',run:s=>{fx.m(s,'fans',1);return 'The stadium stays quiet until September.';}}]},
+{id:'betting',k:'Sponsorship',t:'The sportsbook offer',
+ body:s=>`A sportsbook wants to be your official gaming partner for ${fm(M(s,2.6))} a year, with signage in the student section.`,
+ ch:s=>[
+  {l:'Sign it',d:'Real money. Real discomfort on campus.',run:s=>{fx.rec(s,'spon',M(s,2.6),'sponsorship');fx.m(s,'pres',-10);fx.b(s,'acad',-10);return 'The logo goes on the video board. The faculty senate drafts a resolution before halftime.';}},
+  {l:'Decline',d:'Not with students in the building.',run:s=>{fx.m(s,'pres',4);return 'You pass. The president forwards your email to the board with one word: "Good."';}}]},
+{id:'faculty',k:'Campus politics',t:'The faculty senate resolution',
+ body:s=>'The faculty senate has voted to "express concern" about athletic spending while departments lose teaching lines. It is nonbinding. It is also in the newspaper.',
+ ch:s=>[
+  {l:'Fund an academic center open to every student',d:`${fm(M(s,2))} this year.`,run:s=>{fx.one(s,'Campus academic center',-M(s,2));fx.m(s,'pres',10);fx.r(s,'acad',2);return 'A tutoring center with the department\'s name on it and no athlete-only sign on the door. The resolution is quietly tabled.';}},
+  {l:'Open the books at a town hall',d:'Free, uncomfortable and usually worth it.',run:s=>{fx.m(s,'pres',3);fx.b(s,'all',-2);return 'You walk two hundred faculty through the income statement. They are not persuaded, but they are informed.';}},
+  {l:'Ignore it',d:'It is nonbinding.',run:s=>{fx.m(s,'pres',-7);return 'You say nothing. The president has to say something instead, and resents it.';}}]},
+{id:'weeknight',k:'Media rights',t:'Friday night football',
+ body:s=>`The network wants your rivalry game moved to a Friday night and will pay ${fm(M(s,1.5))} for the trouble.`,
+ ch:s=>[
+  {l:'Move the game',d:'TV money now. An empty student section later.',run:s=>{fx.one(s,'Broadcast window fee',M(s,1.5));fx.m(s,'fans',-6);fx.r(s,'acad',-1);return 'Kickoff is at 9:15 Eastern. High school coaches across the state are furious, and so is your faculty rep.';}},
+  {l:'Keep it on Saturday',d:'Some things are not inventory.',run:s=>{fx.m(s,'fans',4);return 'The game stays where it has been for a hundred years. The network finds another one.';}}]},
+{id:'olygift',k:'Capital project',t:'The matching gift',
+ body:s=>`Your most decorated Olympic-sport coach wants a new training facility. A donor will match the department dollar for dollar up to ${fm(M(s,3))}.`,
+ ch:s=>[
+  {l:'Take the match and build',d:`${fm(M(s,3))} from the department.`,run:s=>{fx.one(s,'Olympic-sport facility',-M(s,3));fx.r(s,'oly',5);fx.b(s,'oly',14);fx.m(s,'ath',3);return 'The ribbon is cut by a coach with more titles than your football program. It is a good day.';}},
+  {l:'Decline',d:'Football needs the money more.',run:s=>{fx.r(s,'oly',-1);fx.b(s,'oly',-10);return 'The match expires. The coach takes a call from a school that would have said yes.';}}]},
+{id:'endow',k:'Advancement',t:'Endowed scholarships',
+ body:s=>'A donor will endow a block of athletic scholarships if you sign a pledge tying staff bonuses to graduation rates.',
+ ch:s=>[
+  {l:'Sign the pledge',d:`Cuts scholarship costs by ${fm(M(s,1.2))} a year. Coaches lose a bonus line.`,run:s=>{fx.rec(s,'fixed',-M(s,1.2),'operating cost');fx.r(s,'acad',2);fx.b(s,'acad',10);fx.m(s,'pres',3);return 'The endowment pays every year from now on. The coaches read the new bonus language twice.';}},
+  {l:'Decline politely',d:'No strings on how you pay coaches.',run:s=>{fx.b(s,'acad',-6);return 'You thank the donor and keep your flexibility. The gift goes to the business school.';}}]},
+{id:'split',k:'Revenue sharing',t:'Who gets the pool',
+ body:s=>'The revenue-sharing pool has to be divided among your teams. There is a formula for every philosophy.',
+ ch:s=>[
+  {l:'Nine-tenths to football and men\'s hoops',d:'Follow the money. Invite the lawsuit.',run:s=>{fx.r(s,'fb',2);fx.r(s,'mbb',1);fx.r(s,'oly',-3);fx.m(s,'ath',-5);if(Math.random()<.25){fx.one(s,'Equity claim settlement',-M(s,2));fx.m(s,'pres',-6);return 'The revenue sports are thrilled. A group of women\'s-sport athletes hires a lawyer, and you settle.';}return 'The revenue sports are thrilled. Everyone else updates their transfer-portal profile.';}},
+  {l:'By revenue, with a floor for every team',d:'The answer nobody loves and nobody sues over.',run:s=>{fx.m(s,'ath',2);return 'A formula with a floor. It takes four meetings to explain and none to defend.';}},
+  {l:'Spread it evenly',d:'Fair on paper. Costly on Saturdays.',run:s=>{fx.r(s,'oly',4);fx.r(s,'fb',-3);fx.r(s,'mbb',-2);fx.m(s,'ath',5);fx.b(s,'fb',-8);return 'The rowing team is very happy. Your football recruiting coordinator is not.';}}]},
+{id:'insure',k:'Risk management',t:'The renewal',
+ body:s=>'Your broker reports that the event-cancellation and catastrophic-injury program is renewing up 30%.',
+ ch:s=>[
+  {l:'Pay the renewal',d:`${fm(M(s,0.5))} more a year.`,run:s=>{fx.rec(s,'fixed',M(s,0.5),'insurance cost');return 'You sign the binder. Nothing happens, which is the product.';}},
+  {l:'Raise the retention',d:'Keep the first layer of loss yourself. Usually fine.',run:s=>{if(Math.random()<.2){fx.one(s,'Uninsured weather cancellation',-M(s,4));fx.b(s,'fiscal',-4);return 'A lightning storm cancels a sold-out home game. The first layer of that loss is now yours.';}fx.b(s,'fiscal',3);return 'A quiet year. The premium you did not pay drops to the bottom line.';}}]}
+];
+const EVM=Object.fromEntries(EV.map(e=>[e.id,e]));
+
+/* ---------------- season engine ---------------- */
+function simulate(s){
+  const sc=SCH[s.sid],c=CONF[s.conf],h=holds(s),pr=peer(s),notes=[];
+  const L=k=>Math.log(Math.max(s.alloc[k]/h[k],0.15)), compL=Math.log(Math.max(s.alloc.comp/pr,0.2));
+  const r0={...s.r},m0={...s.m},b0=s.boosters.map(b=>b.h),ba0=boostAvg(s);
+  const expW=expFb(s),expB=expBb(s),apr0=905+s.r0.acad*0.9;
+  // development from this year's budget
+  const facRel=s.r.fac-FACN[c.tier],facAdj=facRel/25,exo=s.m.ath<35?-3:0;
+  if(exo)notes.push('Athlete morale was low enough that the transfer portal emptied part of both rosters.');
+  const R=(k,d)=>{s.r[k]=clamp(s.r[k]+d,15,99);};
+  R('fb',clamp(7*L('fb'),-10,6)+clamp(5*compL,-6,3)+facAdj+(s.coach.fb.skill-70)/15+exo+rnd(-1.5,1.5));
+  R('mbb',clamp(7*L('mbb'),-10,6)+clamp(3*compL,-4,2)+facAdj*.6+(s.coach.mbb.skill-70)/15+exo*.6+rnd(-1.5,1.5));
+  R('oly',clamp(7*L('oly'),-10,6)+facAdj*.5+rnd(-1,1));
+  R('acad',clamp(7*L('acad'),-10,5)+rnd(-1,1));
+  R('fac',clamp(6*L('fac'),-6,5));
+  // football
+  const st=fbStr(s),avg=leagueAvg(s),nc=ncOpp(s),opps=shuffle(s.riv.slice()),games=[];let w=0;
+  for(let i=0;i<12;i++){let o,or;
+    if(i<3){const buy=i===0&&s.yr.buy;o=buy?'Blue blood, away':'Non-conference';or=buy?90:nc+rnd(-10,10);}
+    else{const t=opps[(i-3)%opps.length];o=t.n;or=t.r+RIV+rnd(-5,5);}
+    const win=Math.random()<lg((st+rnd(-4,4)-or)/11);games.push({o,w:win});if(win)w++;}
+  const table=s.riv.map(t=>{let tw=0;for(let i=0;i<12;i++){const or=i<3?nc+rnd(-10,10):avg+rnd(-14,14);if(Math.random()<lg((t.r+RIV+rnd(-4,4)-or)/11))tw++;}return {n:t.n,w:tw,r:t.r};});
+  table.push({n:sc.n,w,r:st,me:true});table.sort((a,b)=>b.w-a.w||b.r-a.r);
+  const place=table.findIndex(t=>t.me)+1;
+  let post='No bowl',inCfp=false,champ=false,bonus=0;
+  inCfp=c.tier>=2?(w>=11||(w===10&&(place===1||Math.random()<.55))||(w===9&&place===1&&Math.random()<.3)):((place===1&&w>=11)||w===12||(w===11&&Math.random()<.3));
+  if(inCfp){let rd=0;while(rd<4&&Math.random()<lg((st-(86+rd*2.5))/11))rd++;champ=rd===4;
+    post=champ?'National champions':['Playoff, first round','Playoff quarterfinal','Playoff semifinal','National runner-up'][rd];bonus+=(c.tier===3?2:4)+rd*3;}
+  else if(w>=6){post='Bowl game';bonus+=0.6;}
+  // men's basketball
+  const bst=bbStr(s);let bw=0;
+  for(let i=0;i<31;i++){const or=i<11?60+rnd(-12,10):c.bb+rnd(-14,12);if(Math.random()<lg((bst+rnd(-4,4)-or)/11))bw++;}
+  const pct=bw/31;let brd=-1,bchamp=false,bpost='No tournament bid';
+  const bid=c.tier>=2?(pct>=.66||(pct>=.56&&Math.random()<.5)):(pct>=.80||(pct>=.68&&Math.random()<.35));
+  if(bid){brd=0;while(brd<6&&Math.random()<lg((bst-(74+brd*4.5))/10))brd++;bchamp=brd===6;
+    bpost=['NCAA first round','NCAA second round','Sweet 16','Elite Eight','Final Four','National runner-up','National champions'][brd];bonus+=0.4+brd*0.4;}
+  // Olympic sports and the classroom
+  const rank=clamp(Math.round(150-s.r.oly*1.5+rnd(-6,6)),1,180);
+  const apr=Math.round(905+s.r.acad*0.9+rnd(-4,4)),gsr=clamp(Math.round(52+s.r.acad*0.45),40,99);
+  // close the books
+  const P=proj(s,{dW:w-expW,bonus});let over=0;
+  s.debt*=0.975;s.cash+=P.net;
+  if(s.cash<0){over=-s.cash;s.debt+=over;s.cash=0;notes.push(`Reserves ran dry. The university covered ${fm(over)} with an emergency loan, and the president noticed.`);}
+  // stakeholders
+  const top=a=>a.filter(x=>Math.abs(x[1])>=1).sort((x,y)=>Math.abs(y[1])-Math.abs(x[1])).slice(0,2).map(x=>x[0]).join(', ')||'a quiet year';
+  const fW=(w-expW)*3.5+(champ?10:0)+(inCfp?(expW<9.5?5:2):0)+(w<6?-3:0),fB=(bw-expB)*0.6+(bchamp?8:brd>=3?3:0),fP=[3,0,-4][s.price],fF=facRel/20;
+  s.m.fans=clamp(s.m.fans+fW+fB+fP+fF-(s.m.fans-60)*0.2,0,100);
+  const ad=apr-apr0;let aT=ad>=4?4:ad>=-4?1:ad>=-12?-3:-8;
+  if(apr<930){aT-=12;notes.push('The APR fell under 930. The NCAA sent a penalty notice and the president sent for you.');}
+  const nT=clamp(P.net/s.S0*70,-12,3),wT=(w-expW)*0.6+(champ?5:0)+(bchamp?4:0)+(place===1?2:0);
+  const dT=s.debt>0.8*(s.S0+s.debt0)?-5:0,oT=over?-clamp(over/s.S0*50,1,6):0,bT=ba0<25?-6:0,tT=s.alloc.oly/h.oly<0.6?-6:0;
+  if(tT)notes.push('Olympic-sport budgets were cut deep enough that counsel flagged Title IX exposure.');
+  s.m.pres=clamp(s.m.pres+aT+nT+wT+dT+oT+bT+tT-(s.m.pres-60)*0.12,0,100);
+  const cT=clamp(6*compL,-10,5),aS=clamp(3*L('acad'),-4,3),fA=facRel/20;
+  s.m.ath=clamp(s.m.ath+cT+aS+fA+(tT?-4:0)-(s.m.ath-56)*0.1,0,100);
+  const fM=fundMult(s),bres=s.boosters.map((b,i)=>{
+    const g=gift(s,{...b,h:b0[i]},fM);let d=0;
+    if(b.pri==='fb')d=(w-expW)*5+(champ?20:inCfp?8:0)+(w<=4?-6:0);
+    else if(b.pri==='mbb')d=(bw-expB)*1.6+(brd>=0?3+brd*3:(r0.mbb>=75?-8:-2))+(bchamp?12:0);
+    else if(b.pri==='acad')d=clamp(ad*1.2,-10,8)+clamp(8*L('acad'),-8,6);
+    else if(b.pri==='fac')d=clamp(14*L('fac'),-10,10)+(s.r.fac-r0.fac);
+    else if(b.pri==='oly')d=clamp((s.prevRank-rank)*0.5,-8,8)+(rank<=10?6:rank<=25?3:0)+clamp(12*L('oly'),-12,8);
+    else d=(P.net>=0?7:clamp(P.net/s.S0*150,-14,-3))+(over?-6:0);
+    d+=clamp(8*L('fund'),-8,6)-1+(w-expW)-(b.h-58)*0.08;
+    b.h=clamp(b.h+d,0,100);return {name:b.name,gift:g,d:b.h-b0[i]};});
+  R('brand',(w-expW)*0.8+(champ?6:inCfp?3:0)+(bchamp?4:brd>=3?1.5:0)+clamp(2*L('fund'),-2,2));
+  // coaches
+  for(const sp of ['fb','mbb']){const co=s.coach[sp];co.unproven=false;co.skill=clamp(co.skill+rnd(-1.5,1.5),40,95);co.yrs--;
+    if(sp==='fb'?(w-expW>=2.5||inCfp):brd>=3){co.sal=r1(co.sal*1.12);notes.push(`${co.name} earned a retention raise: now ${fm(co.sal)} a year.`);}
+    if(co.yrs<=0){co.yrs=4;co.sal=Math.max(co.sal,r1(market(sp,c.tier,co.skill)*1.05));notes.push(`${co.name}'s contract was up. Renewed for four years at ${fm(co.sal)}.`);}}
+  s.riv.forEach(t=>{t.r=clamp(t.r+rnd(-3,3)-(t.r-(avg-RIV))*0.03,40,97);});
+  // four ledgers
+  const T=clamp(48+(w-expW)*7+(place===1?10:0)+(inCfp?(expW>=9.5?4:12):(expW>=10?-6:0))+(champ?30:0)+(brd>=0?(r0.mbb>=75?0:4)+brd*4:(r0.mbb>=75?-4:0))+(bchamp?20:0)+clamp((s.prevRank-rank)*0.4,-6,6)+(rank<=10?5:rank<=25?3:0),0,100);
+  const D=clamp(20+(apr-930)*0.9+ad*1.5,0,100),B=clamp(50+P.net/s.S0*400-(over?12:0),0,100),N=boostAvg(s);
+  s.scores.push({T,D,B,N});
+  const yr=season(s.year);
+  if(champ)s.banners.push(`${yr} ${sc.n} football national champions`);
+  if(place===1)s.banners.push(`${yr} ${c.n} football champions`);
+  if(bchamp)s.banners.push(`${yr} ${sc.n} basketball national champions`);else if(brd>=4)s.banners.push(`${yr} Final Four`);
+  if(rank===1)s.banners.push(`${yr} Directors' Cup winners`);
+  s.hist.push({y:s.year,n:sc.n,w,l:12-w,post,bw,bl:31-bw,rank,apr,net:P.net});
+  // fired, or wanted elsewhere
+  if(s.m.pres<=15)s.over='The president lost confidence in you. Your access card stopped working on a Tuesday.';
+  else if(s.debt>s.S0+s.debt0)s.over='The trustees looked at the debt schedule and put the department into receivership. You were not asked to stay.';
+  let offer=null;const lg8=legacy(s).total;
+  if(!s.over&&s.year>=2&&s.year+1<s.term&&lg8>=55&&s.m.pres>=50&&Math.random()<.45){
+    const ups=SCHOOLS.filter(x=>scaleOf(x)>scaleOf(sc)*1.2&&!s.stops.includes(x.n)).sort((a,b)=>scaleOf(a)-scaleOf(b)).slice(0,2);
+    if(ups.length)offer=pick(ups).id;}
+  s.last={w,games,table,place,post,inCfp,champ,expW,bw,bpost,expB,rank,prevRank:s.prevRank,apr,gsr,P,over,notes,offer,
+    dm:{boost:boostAvg(s)-ba0,pres:s.m.pres-m0.pres,fans:s.m.fans-m0.fans,ath:s.m.ath-m0.ath},
+    why:{pres:top([['the APR report',aT],['the operating result',nT],['results on the field',wT],['the debt load',dT],['the emergency loan',oT],['donor complaints',bT],['Title IX exposure',tT]]),
+         fans:top([['football',fW],['basketball',fB],['ticket prices',fP],['the facilities',fF]]),
+         ath:top([['revenue sharing',cT],['academic support',aS],['the facilities',fA]])},
+    bres,dr:Object.fromEntries(Object.keys(r0).map(k=>[k,s.r[k]-r0[k]])),sc:{T,D,B,N}};
+  s.lastD=w-expW;s.prevRank=rank;s.phase='results';
+}
+function legacy(s){const n=s.scores.length||1,a=k=>s.scores.reduce((t,x)=>t+x[k],0)/n;
+  const T=a('T'),D=a('D'),B=a('B'),N=a('N');return {T,D,B,N,total:clamp(.35*T+.2*D+.25*B+.2*N-(s.over?8:0),0,100)};}
+const tierName=x=>x>=85?'Hall of Fame':x>=75?'Banner years':x>=62?'Solid steward':x>=50?'Caretaker':'Interim tag';
+const tierLine=x=>x>=85?'They put your name on the building and nobody objected.':x>=75?'The trophy case needed a second room. The search firms still call.':x>=62?'You left it better than you found it, and the audit was clean.':x>=50?'The books closed every year. Few people remember how.':'The interim tag never quite came off.';
+
+/* ---------------- views ---------------- */
+function homeHTML(){
+  const sv=load();
+  const card=x=>{const lock=isLocked(x.id);return `<button class="school" data-act="pick" data-id="${x.id}" style="--k1:${x.c1};--k2:${x.c2}">
+    <span class="cap"><b>${x.n}</b><i>${CONF[x.conf].n}</i></span>${lock?'<span class="pro">Pro</span>':''}
+    <span class="bd"><span class="meta"><span>Budget about ${fm(scaleOf(x))}</span><span>Difficulty ${x.diff} of 5</span></span>${x.b}</span></button>`;};
+  return `<main class="wrap home">
+  <div class="intro">
+    <div class="lockup" aria-hidden="true"><div><span class="l1">Property of</span><span class="l2">pick a school below</span><span class="l3">Athletic Dept.</span><span class="l4">XXL</span></div></div>
+    <div>
+      <h1>You run the department, not the huddle.</h1>
+      <p>You are the new athletic director. You set the budget, sign the deals, manage the donors and answer to the president. The coaches handle the rest.</p>
+      <div class="goal"><p><b>The job:</b> last ${TERM} seasons without getting fired and retire with a legacy score of 85 or better, the Hall of Fame line. You are graded on four ledgers: Trophies, Diplomas, Dollars and Donors. Chasing one usually costs you another.</p></div>
+      <ol class="steps3"><li><b>Set the budget</b>Seven lines, one checkbook. Costs climb every year whether you win or not.</li><li><b>Make three calls</b>Naming rights, private capital, a donor who wants your coach fired.</li><li><b>Read the board</b>The season plays out, then the income statement: budget against actual.</li></ol>
+      ${sv?`<div class="actions" style="margin-top:16px"><button class="btn" data-act="resume">Resume at ${SCH[sv.sid].n}, season ${Math.min(sv.year+1,sv.term)}</button></div>`:''}
+    </div>
+  </div>
+  ${GROUPS.map((g,i)=>`<h2 class="grp">${g[0]}</h2><p class="muted">${g[1]}</p><div class="schools">${SCHOOLS.filter(x=>x.g===i).map(card).join('')}</div>`).join('')}
+  <p class="fine">Unofficial simulation. Not affiliated with or endorsed by any university, conference or the NCAA. School names identify real institutions; every booster and coach is fictional, and every rating and financial figure is simulated.</p>
+  </main>`;
+}
+function meter(label,v){const c=v<30?'bad':v<45?'warn':'';return `<div class="kpi"><span class="kl">${label}</span><span class="kv ${c}">${Math.round(v)}</span><span class="bar"><i style="width:${clamp(v,0,100)}%"></i></span></div>`;}
+function chromeHTML(){const s=S,sc=SCH[s.sid],ph=['budget','events','results'].indexOf(s.phase);
+  return `<header class="band"><div class="wrap bandin"><div><div class="sch">${sc.n} Athletic Dept.</div><div class="sub">${CONF[s.conf].n}, ${season(s.year)}, season ${s.year+1} of ${s.term}</div></div>
+  <div class="bandr"><ol class="phase">${['Budget','Decisions','Season'].map((t,i)=>`<li class="${i===ph?'on':''}">${t}</li>`).join('')}</ol><button class="ghost" data-act="menu">Menu</button></div></div></header>
+  <div class="kpibar"><div class="wrap kpis"><div class="kpi"><span class="kl">Reserve</span><span class="kv">${fm(s.cash)}</span></div><div class="kpi"><span class="kl">Debt</span><span class="kv">${fm(s.debt)}</span></div>${meter('Boosters',boostAvg(s))}${meter('President',s.m.pres)}${meter('Fans',s.m.fans)}${meter('Athletes',s.m.ath)}</div></div>`;}
+function tagFor(k,v,base){const r=v/base;
+  if(k==='comp')return r<.85?['Below market','bad']:r<=1.1?['At market','']:['Above market','good'];
+  return r<.85?['Cutting','bad']:r<.97?['Trimming','warn']:r<=1.05?['Holding','']:r<=1.3?['Investing','good']:['All in','good'];}
+function proformaInner(){const s=S,p=proj(s),row=(l,v)=>`<tr><td>${l}</td><td>${fm(v)}</td></tr>`,pay=Math.min(s.cash,s.debt,M(s,5));
+  return `<h3>Pro forma, ${season(s.year)}</h3>
+  <table class="stmt"><tbody>
+   <tr class="sec"><td colspan="2">Revenue</td></tr>
+   ${row('Media rights and conference',p.r.media)}${row('Tickets and premium seating',p.r.tix)}${row('Donations',p.r.don)}${row('Sponsorship and licensing',p.r.spon)}${p.r.sub>0.05?row('Campus support and student fees',p.r.sub):''}${p.oneRev?row('One-time gains',p.oneRev):''}
+   <tr class="tot"><td>Total revenue</td><td>${fm(p.rt)}</td></tr>
+   <tr class="sec"><td colspan="2">Expenses</td></tr>
+   ${row('Scholarships, staff and operations',p.e.fixed)}${row('Head coach contracts',p.e.coaches)}${row('Your seven budget lines',p.e.prog)}${row('Debt service',p.e.debtSvc)}${p.oneExp?row('One-time costs',p.oneExp):''}
+   <tr class="tot"><td>Total expenses</td><td>${fm(p.et)}</td></tr>
+   <tr class="net"><td>Projected result</td><td class="${p.net<0?'loss':'gain'}">${fm(p.net)}</td></tr>
+   <tr><td>Reserve after closing</td><td class="${s.cash+p.net<0?'loss':''}">${fm(s.cash+p.net)}</td></tr>
+  </tbody></table>
+  <p class="muted" style="font-size:13px;margin-top:8px">Assumes an average season. Postseason money and anything you decide next are not in here. If the reserve goes negative, the university lends you the gap and the president marks you down.</p>
+  ${pay>=0.1?`<button class="small" data-act="paydown">Pay down ${fm(pay)} of debt from the reserve</button>`:''}`;}
+function coachTile(sp){const s=S,c=s.coach[sp];
+  return `<div class="coach"><span class="muted">${sp==='fb'?'Football':'Men\'s basketball'}</span><b>${c.name}</b>Grade ${c.unproven?'unproven':cgrade(c.skill)}, ${fm(c.sal)} a year, ${c.yrs} ${c.yrs===1?'year':'years'} left
+   <div style="margin-top:6px">${s.yr.fired[sp]?'<span class="muted">Hired this offseason</span>':`<button class="small" data-act="coach" data-sp="${sp}">Make a change</button>`}</div></div>`;}
+function budgetHTML(){const s=S,h=holds(s);
+  const rows=LINES.map(([k,name,desc])=>{const base=baseOf(s,k,h),max=maxOf(s,k,h),pct=clamp(base/max*100,0,100),[t,c]=tagFor(k,s.alloc[k],base);
+    return `<div class="line"><div class="lh"><b>${name}</b><span class="amt" id="amt-${k}">${fm(s.alloc[k])}</span></div><div class="ld">${desc}</div>
+    <div class="sl"><span class="mark" style="left:calc(${pct}% + ${((0.5-pct/100)*18).toFixed(1)}px)"></span><input type="range" aria-label="${name}" data-k="${k}" min="0" max="${max.toFixed(1)}" step="${step(s)}" value="${s.alloc[k]}"></div>
+    <div class="lf"><span class="tg ${c}" id="tag-${k}">${t}</span><span>${k==='comp'?'Conference peers pay about':'Costs this much to stand still:'} ${fm(base)}</span></div></div>`;}).join('');
+  return `<div class="card"><h2>Set the ${season(s.year)} budget</h2>
+   <p class="lede">The red tick on each line is the cost of standing still. Spend above it and that program improves. Spend below it and it slips.</p>${rows}
+   <div class="line"><div class="lh"><b>Ticket prices</b></div><div class="ld">Premium pricing earns more per seat, thins the crowd and irritates fans. Value pricing does the reverse.</div>
+    <div class="seg" style="margin-top:8px">${['Value','Standard','Premium'].map((t,i)=>`<button data-act="price" data-i="${i}" class="${s.price===i?'on':''}">${t}</button>`).join('')}</div></div>
+   <div class="line"><div class="lh"><b>Head coaches</b></div><div class="ld">A better coach wins more with the same roster. Firing one means paying out 75% of what is left on the deal.</div>
+    <div class="row2" style="margin-top:8px">${coachTile('fb')}${coachTile('mbb')}</div></div>
+  </div>
+  <div class="card" id="proforma">${proformaInner()}</div>
+  <div class="actions"><button class="btn" data-act="lock">Lock the budget</button></div>`;}
+function eventsHTML(){const s=S,done=s.evOut.every(Boolean);
+  return `<div class="card" style="padding-bottom:10px"><h2>Three calls only you can make</h2><p class="lede" style="margin-bottom:6px">One-time costs and gains post when the books close. Recurring ones stay for as long as you hold the job.</p></div>
+  ${s.evQ.map((id,i)=>{const e=EVM[id],o=s.evOut[i];
+    return `<div class="card ev"><div class="kind">${e.k}</div><h3>${e.t}</h3>${o?`<p class="picked">You chose: ${o.label}</p><p>${o.text}</p><div>${o.chips.map(c=>`<span class="chip ${c.k}">${c.t}</span>`).join('')}</div>`
+      :`<p>${e.body(s)}</p>${e.ch(s).map((c,j)=>`<button class="choice" data-act="choose" data-e="${i}" data-i="${j}"><b>${c.l}</b><span>${c.d}</span></button>`).join('')}`}</div>`;}).join('')}
+  <div class="actions"><button class="btn" data-act="play" ${done?'':'disabled'}>Play the season</button>${done?'':'<span class="muted">Decide all three first.</span>'}</div>`;}
+function stmtHTML(a,b){ // a = actual, b = budget
+  const row=(l,x,y,exp)=>{const v=x-y,good=exp?v<=0:v>=0;return `<tr><td>${l}</td><td>${fm(y)}</td><td>${fm(x)}</td><td class="${Math.abs(v)<0.05?'':good?'gain':'loss'}">${Math.abs(v)<0.05?'0.0':(v>0?'+':'−')+Math.abs(v).toFixed(1)}</td></tr>`;};
+  return `<table class="stmt"><thead><tr><th>$ millions</th><th>Budget</th><th>Actual</th><th>Variance</th></tr></thead><tbody>
+  <tr class="sec"><td colspan="4">Revenue</td></tr>
+  ${row('Media rights and conference',a.r.media,b.r.media)}${row('Tickets and premium seating',a.r.tix,b.r.tix)}${row('Donations',a.r.don,b.r.don)}${row('Sponsorship and licensing',a.r.spon,b.r.spon)}${a.r.sub>0.05||b.r.sub>0.05?row('Campus support and student fees',a.r.sub,b.r.sub):''}${a.oneRev||b.oneRev?row('One-time gains',a.oneRev,b.oneRev):''}
+  <tr class="tot">${row('Total revenue',a.rt,b.rt).slice(4)}
+  <tr class="sec"><td colspan="4">Expenses</td></tr>
+  ${row('Scholarships, staff and operations',a.e.fixed,b.e.fixed,1)}${row('Head coach contracts',a.e.coaches,b.e.coaches,1)}${row('Your seven budget lines',a.e.prog,b.e.prog,1)}${row('Debt service',a.e.debtSvc,b.e.debtSvc,1)}${a.oneExp||b.oneExp?row('One-time costs',a.oneExp,b.oneExp,1):''}
+  <tr class="tot">${row('Total expenses',a.et,b.et,1).slice(4)}
+  <tr class="net">${row('Operating result',a.net,b.net).slice(4)}
+  </tbody></table>`;}
+function resultsHTML(){const s=S,x=s.last,sc=SCH[s.sid],dW=x.w-x.expW,P=x.P;
+  const head=x.champ?'National champions.':x.inCfp?'A playoff season.':dW>=2?'Better than anyone budgeted for.':dW<=-2?'A long autumn.':'About what the market expected.';
+  const dl=(l,v,why)=>`<div class="delta"><span>${l}${why?` <span class="muted">(${why})</span>`:''}</span><span class="${v>=0.5?'gain':v<=-0.5?'loss':''}">${sg(v)||'0'}</span></div>`;
+  const last=!!s.over||s.year+1>=s.term;
+  return `<div class="card">
+   <h2>${season(s.year)} final</h2><p class="lede">${head} The books closed ${P.net>=0?fm(P.net)+' in the black':fm(-P.net)+' in the red'}.</p>
+   <div class="boardgrid"><div>
+     <div class="muted">Football</div><div class="big">${x.w}–${12-x.w}</div>
+     <div>${x.post}. Finished ${ord(x.place)} of ${x.table.length} in the ${CONF[s.conf].n}; the market expected about ${Math.round(x.expW)} wins.</div>
+     <div class="sched">${x.games.map((g,i)=>`<div class="g ${g.w?'w':'l'}" style="animation-delay:${i*55}ms" title="${g.o}"><b>${g.w?'W':'L'}</b><small>${g.o}</small></div>`).join('')}</div>
+     <h3>${CONF[s.conf].n} standings</h3>
+     <table class="stand"><tbody>${x.table.map((t,i)=>`<tr class="${t.me?'me':''}"><td>${i+1}</td><td>${t.n}</td><td>${t.w}–${12-t.w}</td></tr>`).join('')}</tbody></table>
+   </div><div>
+     <div class="tiles">
+      <div class="tile"><div class="t">Men's basketball</div><div class="v">${x.bw}–${31-x.bw}</div><div class="s">${x.bpost}</div></div>
+      <div class="tile"><div class="t">Olympic and women's sports</div><div class="v">${ord(x.rank)}</div><div class="s">in the Directors' Cup, ${x.rank<x.prevRank?'up from':x.rank>x.prevRank?'down from':'level with'} ${ord(x.prevRank)}</div></div>
+      <div class="tile"><div class="t">Classroom</div><div class="v">${x.apr} APR</div><div class="s">${x.gsr}% graduation success rate</div></div>
+     </div>
+     <h3 style="margin-top:16px">Who is happier, who is not</h3>
+     ${dl('Boosters',x.dm.boost)}${dl('President',x.dm.pres,x.why.pres)}${dl('Fans',x.dm.fans,x.why.fans)}${dl('Athletes',x.dm.ath,x.why.ath)}
+     <h3 style="margin-top:16px">Program ratings</h3>
+     ${Object.keys(RN).map(k=>dl(RN[k]+' '+Math.round(s.r[k]),x.dr[k])).join('')}
+     <h3 style="margin-top:16px">This season's grades</h3>
+     ${[['Trophies','T'],['Diplomas','D'],['Dollars','B'],['Donors','N']].map(g=>`<div class="delta"><span>${g[0]}</span><span>${Math.round(x.sc[g[1]])} (${letter(x.sc[g[1]])})</span></div>`).join('')}
+   </div></div></div>
+  <div class="card"><h3>Income statement, budget against actual</h3>${stmtHTML(P,s.proj)}
+   ${s.yr.items.length?`<p class="muted" style="font-size:13px;margin-top:10px">One-time items: ${s.yr.items.map(i=>`${i.label} ${i.amt>0?'+':'−'}${fm(Math.abs(i.amt))}`).join('; ')}.</p>`:''}
+   ${x.notes.map(n=>`<p class="note">${n}</p>`).join('')}</div>
+  <div class="card"><h3>What the boosters gave</h3>${x.bres.map(b=>`<div class="delta"><span>${b.name} gave ${fm(b.gift)}</span><span class="${b.d>=0.5?'gain':b.d<=-0.5?'loss':''}">mood ${sg(b.d)||'0'}</span></div>`).join('')}</div>
+  ${STORE.adSlot?'<div class="ad" id="ad-slot">Ad slot</div>':''}
+  ${s.over?`<div class="card offer"><h3>Relieved of duties</h3><p>${s.over}</p></div>`:''}
+  ${x.offer&&!s.over?`<div class="card offer"><h3>${SCH[x.offer].n} wants to talk</h3><p>Their search firm called this morning. ${SCH[x.offer].n} runs a budget of about ${fm(scaleOf(SCH[x.offer]))}, against your ${fm(s.S0)}. Your legacy score and the seasons left on your clock come with you. Your reserve, your donors and your debt do not.</p>
+    <div class="actions"><button class="btn" data-act="take">Take the ${SCH[x.offer].n} job</button></div></div>`:''}
+  <div class="actions"><button class="btn ${x.offer&&!s.over?'alt':''}" data-act="next">${s.over?'Clean out your office':last?'See your legacy':(x.offer?'Stay and start':'Start')+' the '+season(s.year+1)+' offseason'}</button></div>`;}
+const ord=n=>{const v=n%100,s=['th','st','nd','rd'];return n+(s[(v-20)%10]||s[v]||s[0]);};
+function sideHTML(){const s=S,fM=s.alloc?fundMult(s):1,lg=legacy(s);
+  return `<div class="card"><h3>Legacy so far</h3>
+    ${s.scores.length?`<div class="delta"><span>Score, Hall of Fame line is 85</span><span>${Math.round(lg.total)} (${letter(lg.total)})</span></div>${[['Trophies','T'],['Diplomas','D'],['Dollars','B'],['Donors','N']].map(g=>`<div class="delta"><span>${g[0]}</span><span>${Math.round(lg[g[1]])}</span></div>`).join('')}`:'<p class="muted" style="margin:0">Graded after your first season on Trophies, Diplomas, Dollars and Donors. The Hall of Fame line is 85.</p>'}</div>
+  <div class="card"><h3>Program ratings</h3>${Object.keys(RN).map(k=>`<div class="rt"><span>${RN[k]}</span><span class="bar"><i style="width:${s.r[k]}%"></i></span><span>${Math.round(s.r[k])}</span></div>`).join('')}</div>
+  <div class="card"><h3>Your boosters</h3>${s.boosters.map(b=>`<div class="boo"><b>${b.name}</b><span class="w">${b.a}. ${b.want}</span>
+    <div class="f"><span>${b.h>=75?'Delighted':b.h>=58?'Engaged':b.h>=42?'Lukewarm':b.h>=28?'Irritated':'Checkbook closed'} (${Math.round(b.h)})</span><span class="num">gives about ${fm(gift(s,b,fM))}</span></div></div>`).join('')}</div>
+  ${s.hist.length?`<div class="card"><h3>Past seasons</h3><table class="hist"><tbody>${s.hist.slice().reverse().map(h=>`<tr><td>${season(h.y)}</td><td>${h.n}</td><td>${h.w}–${h.l}</td><td class="${h.net<0?'loss':'gain'}">${fm(h.net)}</td></tr>`).join('')}</tbody></table></div>`:''}`;}
+function shareText(){const s=S,l=legacy(s),w=s.hist.reduce((t,h)=>t+h.w,0),ls=s.hist.reduce((t,h)=>t+h.l,0),net=s.hist.reduce((t,h)=>t+h.net,0);
+  return `Athletic Dept. — ${[...s.stops,SCH[s.sid].n].join(' to ')}, ${s.hist.length} seasons\nLegacy ${Math.round(l.total)} (${letter(l.total)}), ${tierName(l.total)}\nTrophies ${Math.round(l.T)} | Diplomas ${Math.round(l.D)} | Dollars ${Math.round(l.B)} | Donors ${Math.round(l.N)}\nFootball ${w}–${ls}, ${s.banners.length} banners, ${fm(net)} cumulative operating result`;}
+function endHTML(){const s=S,l=legacy(s);
+  return `<div class="card"><p class="muted" style="margin:0">${s.over?'Relieved of duties after':'Retired after'} ${s.hist.length} ${s.hist.length===1?'season':'seasons'}${s.stops.length?', by way of '+s.stops.join(' and '):''}</p>
+   <h2 style="font-size:clamp(30px,6vw,52px);margin:4px 0 6px">${tierName(l.total)}</h2>
+   <p>${s.over?s.over+' ':''}${tierLine(l.total)}</p>
+   <div class="big">${Math.round(l.total)} <span style="font-size:.45em">legacy, grade ${letter(l.total)}</span></div>
+   <div class="ledgers">${[['Trophies','T','Wins against expectations, titles, cups'],['Diplomas','D','APR and graduation'],['Dollars','B','Operating results'],['Donors','N','Booster satisfaction']].map(g=>`<div class="ledger"><div class="muted">${g[0]}</div><div class="v">${Math.round(l[g[1]])}</div><div style="font-size:12.5px" class="muted">${letter(l[g[1]])}. ${g[2]}.</div></div>`).join('')}</div>
+   ${s.banners.length?`<h3>Banners you hung</h3><div class="pennants">${s.banners.map(b=>`<div class="pennant"><span>${b}</span></div>`).join('')}</div>`:'<p class="muted">No banners went up on your watch.</p>'}
+   <h3 style="margin-top:14px">Season by season</h3>
+   <table class="stmt"><thead><tr><th>Season</th><th>Football</th><th>Hoops</th><th>Cup</th><th>APR</th><th>Result</th></tr></thead><tbody>
+   ${s.hist.map(h=>`<tr><td>${season(h.y)} ${h.n}</td><td>${h.w}–${h.l}</td><td>${h.bw}–${h.bl}</td><td>${ord(h.rank)}</td><td>${h.apr}</td><td class="${h.net<0?'loss':'gain'}">${fm(h.net)}</td></tr>`).join('')}</tbody></table>
+   <div class="actions" style="margin-top:16px">${s.over?'':'<button class="btn" data-act="extend">Sign a four-year extension</button>'}<button class="btn alt" data-act="share">Copy your result</button><button class="btn alt" data-act="quit">Start a new career</button></div>
+   <div id="sharebox"></div></div>`;}
+function modalHTML(){const m=UI.modal,s=S;if(!m)return '';
+  if(m.type==='coach'){const c=s.coach[m.sp],buy=r1(c.sal*c.yrs*0.75);
+    return `<div class="ov"><div class="modal" role="dialog" aria-label="Coaching change"><h3>Replace ${c.name}</h3>
+    <p>The buyout is ${fm(buy)}, charged to this year as a one-time cost. Pick the successor.</p>
+    ${m.cands.map((k,i)=>`<button class="cand" data-act="hire" data-i="${i}"><b>${k.name}, ${k.tag.toLowerCase()}</b><br><span class="muted">${k.note} Grade ${k.unproven?'unknown':cgrade(k.skill)}. ${fm(k.sal)} a year for ${k.yrs} years.</span></button>`).join('')}
+    <div class="actions" style="margin-top:14px"><button class="small" data-act="close">Keep ${c.name}</button></div></div></div>`;}
+  if(m.type==='locked')return `<div class="ov"><div class="modal" role="dialog" aria-label="Locked"><h3>${SCH[m.id].n} is a Pro department</h3><p>Unlock every school to play this one.</p><div class="actions">${STORE.checkoutUrl?`<a class="btn" href="${STORE.checkoutUrl}" target="_blank" rel="noopener">Unlock all schools</a>`:''}<button class="small" data-act="close">Close</button></div></div></div>`;
+  return `<div class="ov"><div class="modal" role="dialog" aria-label="Menu"><h3>How you are graded</h3>
+   <p><b>Trophies</b> rewards football and basketball results against expectations, playoff and tournament runs, conference titles and Directors' Cup rank. <b>Diplomas</b> is the APR. <b>Dollars</b> is the operating result each year. <b>Donors</b> is how your boosters feel, weighted by how much they can give.</p>
+   <p>Your legacy score blends the four, 35 / 20 / 25 / 20. The Hall of Fame line is 85. You are fired if the president's confidence drops to 15 or debt outgrows the department.</p>
+   <div class="actions"><button class="btn" data-act="close">Back to work</button><button class="small" data-act="quit">Resign and start over</button></div></div></div>`;}
+function render(top){
+  const app=$('#app'),root=document.documentElement;
+  if(!S){root.style.removeProperty('--c1');root.style.removeProperty('--c2');app.innerHTML=homeHTML()+modalHTML();}
+  else{const sc=SCH[S.sid];root.style.setProperty('--c1',sc.c1);root.style.setProperty('--c2',sc.c2);
+    const main=S.phase==='budget'?budgetHTML():S.phase==='events'?eventsHTML():S.phase==='results'?resultsHTML():endHTML();
+    app.innerHTML=chromeHTML()+`<main class="wrap grid"><section>${main}</section><aside>${sideHTML()}</aside></main>`+modalHTML();}
+  if(top){try{window.scrollTo(0,0);}catch(e){}}
+}
+
+/* ---------------- input ---------------- */
+function candidates(s,sp){const t=CONF[s.conf].tier;return [
+  {tag:'Proven winner',note:'A sitting head coach with rings, priced accordingly.',skill:ri(82,91),mult:1.2,yrs:6},
+  {tag:'Hot coordinator',note:'Everyone wants him. Nobody knows if he can run a program.',skill:ri(56,90),mult:.7,yrs:5,unproven:true},
+  {tag:'Steady hand',note:'Has won eight games at three different places.',skill:ri(68,76),mult:.95,yrs:4}
+ ].map(c=>({...c,name:cname(),sal:r1(market(sp,t,c.unproven?72:c.skill)*c.mult)}));}
+const ACT={
+  pick(d){if(isLocked(d.id)){UI.modal={type:'locked',id:d.id};return render();}newGame(d.id);save();render(true);},
+  resume(){S=load();render(true);},
+  price(d){S.price=+d.i;save();render();},
+  paydown(){const p=Math.min(S.cash,S.debt,M(S,5));S.cash-=p;S.debt-=p;save();render();},
+  lock(){const h=holds(S);for(const [k] of LINES)S.ratio[k]=S.alloc[k]/Math.max(baseOf(S,k,h),0.01);S.proj=proj(S);S.phase='events';save();render(true);},
+  choose(d){const i=+d.e,c=EVM[S.evQ[i]].ch(S)[+d.i];CH=[];const text=c.run(S);S.evOut[i]={label:c.l,text,chips:CH};save();render();},
+  play(){if(!S.evOut.every(Boolean))return;simulate(S);save();render(true);},
+  next(){if(S.over||S.year+1>=S.term){S.phase='end';}else{S.year++;startYear(S);}save();render(true);},
+  take(){moveTo(S.last.offer);save();render(true);},
+  extend(){S.term+=4;S.year++;startYear(S);save();render(true);},
+  coach(d){UI.modal={type:'coach',sp:d.sp,cands:candidates(S,d.sp)};render();},
+  hire(d){const m=UI.modal,k=m.cands[+d.i],c=S.coach[m.sp];
+    S.yr.items.push({label:'Buyout, '+c.name,amt:-r1(c.sal*c.yrs*0.75)});hire(S,m.sp,k);S.yr.fired[m.sp]=true;
+    if(m.sp==='fb'&&S.lastD<-1)S.boosters.forEach(b=>{if(b.pri==='fb')b.h=clamp(b.h+5,0,100);});else S.m.fans=clamp(S.m.fans-3,0,100);
+    UI.modal=null;save();render();},
+  menu(){UI.modal={type:'menu'};render();},
+  close(){UI.modal=null;render();},
+  quit(){S=null;UI.modal=null;save();render(true);},
+  share(){const t=shareText(),box=$('#sharebox');box.innerHTML=`<textarea class="share" readonly aria-label="Your result">${t}</textarea>`;const ta=$('textarea',box);ta.select();
+    try{navigator.clipboard.writeText(t).then(()=>{box.insertAdjacentHTML('beforeend','<p class="muted" style="font-size:13px">Copied to your clipboard.</p>');},()=>{});}catch(e){}}
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled)return;const f=ACT[el.dataset.act];if(f)f(el.dataset);});
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k||!S||S.phase!=='budget')return;
+  S.alloc[k]=parseFloat(e.target.value);const base=baseOf(S,k,holds(S)),[t,c]=tagFor(k,S.alloc[k],base);
+  $('#amt-'+k).textContent=fm(S.alloc[k]);const tg=$('#tag-'+k);tg.textContent=t;tg.className='tg '+c;$('#proforma').innerHTML=proformaInner();});
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.k)save();});
+window.__ad={get S(){return S;},legacy:()=>legacy(S)};
+render();
+</script>
+</body>
+</html>

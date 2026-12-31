@@ -1,0 +1,2236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sports City Tycoon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Pixelify+Sans:wght@500;700&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>:root{
+  --ink:#1e1b2e; --ink2:#2c2842; --paper:#fff7e8; --paper2:#f5e6c8; --paper3:#ecd9b4;
+  --muted:#6e6680; --money:#18a058; --money2:#c9f5d9; --red:#e4572e; --red2:#ffd9cc; --gold:#f5b82e; --gold2:#fff0c2;
+  --blue:#2f6fde; --blue2:#d8e6ff; --purple:#7b4fd6; --c1:#e4572e; --c2:#1f2a44;
+  --r:10px; --sh:4px 4px 0 var(--ink);
+  --f-pix:'Pixelify Sans', 'Rubik', system-ui, sans-serif; --f-ui:'Rubik', system-ui, sans-serif; --f-num:'JetBrains Mono', ui-monospace, monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--ink);font:14px/1.35 var(--f-ui);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#app{display:grid;height:100vh;height:100dvh;grid-template-columns:292px minmax(0,1fr) 384px;grid-template-rows:auto 1fr 32px;grid-template-areas:"hud hud hud" "build map side" "tick tick tick"}
+
+/* ---------- HUD ---------- */
+#hud{grid-area:hud;display:flex;align-items:center;gap:14px;padding:8px 14px;background:
+  repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 2px,transparent 2px 6px),var(--ink);color:#fff;border-bottom:3px solid #000;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.badge{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:700 15px var(--f-pix);color:#fff;background:var(--c1);border:3px solid #fff;box-shadow:0 0 0 3px var(--c2);flex:none;letter-spacing:.02em}
+.brand h1{margin:0;font:700 18px/1 var(--f-pix);letter-spacing:.04em;white-space:nowrap}
+.brand h1 span{color:var(--gold)}
+.brand .sub{font-size:12px;color:#bdb6d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.chips{display:flex;gap:8px;flex:1;justify-content:center;min-width:0;flex-wrap:nowrap}
+.chip{background:#2d2944;border:2px solid #45405f;border-radius:9px;padding:4px 10px 5px;min-width:0;position:relative;cursor:pointer;transition:transform .08s}
+.chip:hover{transform:translateY(-1px);border-color:#6b6590}
+.chip .k{font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:#a49dc2;font-weight:600}
+.chip .v{font:700 17px var(--f-num);white-space:nowrap}
+.chip .d{font:600 11px var(--f-num);margin-left:4px}
+.up{color:#5be08e}.dn{color:#ff8b6b}
+.chip.cash .v{color:#7ef0a6}.chip.nw .v{color:#ffd76a}.chip.debt .v{color:#ffad94}.chip.rank .v{color:#9cc4ff}
+.chip.date .v{color:#fff;font-family:var(--f-pix);letter-spacing:.03em}
+.lvlbar{height:6px;background:#1a1729;border-radius:4px;margin-top:4px;overflow:hidden;min-width:96px}
+.lvlbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#ff7a3d);border-radius:4px;transition:width .4s}
+.controls{display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:700 13px var(--f-ui);padding:8px 12px;border:3px solid var(--ink);border-radius:9px;background:#fff;color:var(--ink);box-shadow:0 3px 0 var(--ink);cursor:pointer;user-select:none;white-space:nowrap;transition:transform .05s, box-shadow .05s, filter .1s}
+.btn:hover{filter:brightness(1.05)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
+.btn.sm{padding:5px 9px;font-size:12px;border-width:2px;box-shadow:0 2px 0 var(--ink)}
+.btn.go{background:var(--gold)}
+.btn.green{background:#43d17a}
+.btn.red{background:#ff8f73}
+.btn.blue{background:#8fb6ff}
+.btn.ghost{background:transparent;color:inherit;border-color:currentColor;box-shadow:none}
+#hud .btn{border-color:#000}
+.play{font:700 16px var(--f-pix);padding:10px 18px;background:linear-gradient(#59e68f,#2fbf67);letter-spacing:.03em}
+.play .kbd{font:600 10px var(--f-num);opacity:.7;margin-left:2px}
+.auto.on{background:#ffd34d;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{filter:brightness(1.15)}}
+.iconbtn{width:38px;height:38px;padding:0;font-size:18px}
+
+/* ---------- PANELS ---------- */
+#build,#side{background:var(--paper);overflow:hidden;display:flex;flex-direction:column;min-height:0}
+#build{grid-area:build;border-right:3px solid var(--ink)}
+#side{grid-area:side;border-left:3px solid var(--ink)}
+.tabs{display:flex;gap:4px;padding:8px 8px 0;background:var(--paper2);border-bottom:3px solid var(--ink);flex:none;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{font:700 12px var(--f-ui);padding:7px 10px 8px;border:3px solid var(--ink);border-bottom:none;border-radius:9px 9px 0 0;background:var(--paper3);cursor:pointer;margin-bottom:-3px;white-space:nowrap;color:var(--muted);position:relative}
+.tab.on{background:var(--paper);color:var(--ink);padding-bottom:11px}
+.tab .dot{position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;border:2px solid var(--ink);border-radius:10px;font:700 10px var(--f-num);padding:0 5px;line-height:14px}
+.scroll{overflow-y:auto;flex:1;padding:12px;min-height:0;scrollbar-width:thin}
+.card{background:#fff;border:3px solid var(--ink);border-radius:var(--r);box-shadow:var(--sh);padding:12px;margin-bottom:14px}
+.card h3{margin:0 0 8px;font:700 15px var(--f-pix);letter-spacing:.03em;display:flex;align-items:center;gap:8px}
+.card h3 .r{margin-left:auto;font:600 11px var(--f-ui);color:var(--muted);letter-spacing:0}
+.muted{color:var(--muted)}.small{font-size:12px}.tiny{font-size:11px}
+.row{display:flex;align-items:center;gap:8px}.row.sp{justify-content:space-between}.wrap{flex-wrap:wrap}
+.kv{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:13px}
+.kv b{font:700 13px var(--f-num);text-align:right}
+.pill{display:inline-flex;align-items:center;gap:4px;font:700 11px var(--f-ui);padding:2px 7px;border-radius:20px;border:2px solid var(--ink);background:#fff;white-space:nowrap}
+.pill.g{background:var(--money2)}.pill.r{background:var(--red2)}.pill.y{background:var(--gold2)}.pill.b{background:var(--blue2)}.pill.k{background:var(--ink);color:#fff}
+.big{font:700 28px var(--f-num);letter-spacing:-.03em}
+.sep{height:2px;background:var(--paper3);margin:10px 0;border-radius:2px}
+
+/* build cards */
+.bcat{font:700 11px var(--f-ui);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:4px 2px 8px}
+.bcard{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;background:#fff;border:3px solid var(--ink);border-radius:10px;padding:8px;margin-bottom:9px;cursor:pointer;box-shadow:0 3px 0 var(--ink);transition:transform .06s;position:relative}
+.bcard:hover{transform:translateY(-2px)}
+.bcard.on{background:var(--gold2);outline:3px solid var(--gold);outline-offset:2px}
+.bcard.lock{opacity:.55;cursor:not-allowed;background:var(--paper3)}
+.bcard.lock:hover{transform:none}
+.bcard .ic{width:44px;height:44px;border-radius:8px;border:2px solid var(--ink);display:grid;place-items:center;font-size:22px;background:var(--paper2)}
+.bcard .nm{font:700 13px var(--f-ui)}
+.bcard .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
+.bcard .meta .num{font-size:11.5px}
+.bcard .desc{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.25}
+.bcard .lk{position:absolute;right:8px;top:8px;font:700 10px var(--f-ui);background:var(--ink);color:#fff;border-radius:6px;padding:2px 6px}
+.bcard .done{position:absolute;right:8px;top:8px}
+
+/* ---------- MAP ---------- */
+#mapwrap{grid-area:map;position:relative;overflow:hidden;background:linear-gradient(#7fc8f8 0%,#bfe6ff 55%,#e9f7ff 100%);touch-action:none}
+#map{position:absolute;inset:0;width:100%;height:100%;cursor:grab;image-rendering:pixelated}
+#map.drag{cursor:grabbing}
+#map.place{cursor:crosshair}
+#goalbar{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:var(--paper);border:3px solid var(--ink);border-radius:12px;box-shadow:var(--sh);padding:7px 12px;display:flex;align-items:center;gap:10px;max-width:calc(100% - 140px);z-index:3;cursor:pointer}
+#goalbar .gl{font:700 10px var(--f-ui);text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+#goalbar .gt{font:700 13px var(--f-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#goalbar .gp{width:120px;height:8px;border:2px solid var(--ink);border-radius:6px;overflow:hidden;background:#fff;flex:none}
+#goalbar .gp i{display:block;height:100%;background:var(--money)}
+#tip{position:absolute;pointer-events:none;z-index:5;background:var(--paper);border:3px solid var(--ink);border-radius:10px;box-shadow:var(--sh);padding:8px 10px;font-size:12px;min-width:180px;max-width:260px;display:none}
+#tip h4{margin:0 0 4px;font:700 13px var(--f-pix)}
+#tip .bad{color:var(--red);font-weight:700}
+#tip .good{color:var(--money);font-weight:700}
+#modechip{position:absolute;left:12px;bottom:12px;z-index:3;display:none;background:var(--ink);color:#fff;border-radius:10px;padding:8px 10px;font-weight:600;gap:10px;align-items:center;border:3px solid #000}
+#modechip .btn{border-color:#000}
+.mapbtns{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px;z-index:3}
+.mapbtns .btn{width:38px;height:38px;padding:0;font-size:18px}
+.legend{position:absolute;left:12px;top:12px;z-index:3;display:flex;gap:6px;flex-direction:column}
+.legend .pill{box-shadow:0 2px 0 var(--ink)}
+#toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
+.toast{background:var(--ink);color:#fff;border:3px solid #000;border-radius:12px;padding:8px 14px;font-weight:600;box-shadow:0 4px 0 #000;animation:tin .25s ease-out;max-width:520px;text-align:center}
+.toast.good{background:#13854a}.toast.big{background:linear-gradient(90deg,#7b4fd6,#e4572e);font-family:var(--f-pix);font-size:16px}.toast.bad{background:#a8341a}
+@keyframes tin{from{transform:translateY(16px);opacity:0}}
+
+/* ---------- TICKER ---------- */
+#ticker{grid-area:tick;background:#000;color:#ffe9a8;display:flex;align-items:center;overflow:hidden;font:600 12px var(--f-ui);border-top:3px solid #000}
+#ticker .lbl{position:relative;z-index:2;box-shadow:6px 0 8px #000;background:var(--red);color:#fff;font:700 12px var(--f-pix);padding:0 12px;height:100%;display:flex;align-items:center;letter-spacing:.06em;flex:none}
+#ticker .run{white-space:nowrap;display:flex;gap:40px;padding-left:20px;animation:tick 60s linear infinite}
+#ticker .run span b{color:#fff}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* ---------- SIDE CONTENT ---------- */
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:var(--ink);color:#fff;border-radius:10px;padding:10px;border:3px solid #000;gap:6px;margin-bottom:10px}
+.score .rec{font:700 30px var(--f-pix);text-align:center;color:#ffd76a;letter-spacing:.04em}
+.score .lab{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#a49dc2;text-align:center}
+.score .sv{font:700 16px var(--f-num);text-align:center}
+.stand{width:100%;border-collapse:collapse;font-size:12px}
+.stand td{padding:3px 4px;border-bottom:1px solid var(--paper3)}
+.stand td.n{font-family:var(--f-num);text-align:right}
+.stand tr.me{background:var(--gold2);font-weight:700}
+.lever{margin:10px 0 14px}
+.lever .lh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.lever .lh b{font:700 13px var(--f-ui)}
+.lever .lh .val{font:700 16px var(--f-num)}
+.lever .hint{font-size:11.5px;color:var(--muted);margin-top:3px}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:14px;background:transparent;margin:4px 0}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border:2px solid var(--ink);border-radius:8px;background:linear-gradient(90deg,var(--money2),#fff)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:6px;background:var(--gold);border:3px solid var(--ink);box-shadow:0 2px 0 var(--ink);cursor:grab}
+input[type=range]::-moz-range-track{height:8px;border:2px solid var(--ink);border-radius:8px;background:var(--money2)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:6px;background:var(--gold);border:3px solid var(--ink)}
+.seg{display:flex;border:3px solid var(--ink);border-radius:9px;overflow:hidden;box-shadow:0 2px 0 var(--ink)}
+.seg button{flex:1;border:none;background:#fff;padding:7px 4px;font:700 12px var(--f-ui);cursor:pointer;border-right:2px solid var(--ink)}
+.seg button:last-child{border-right:none}
+.seg button.on{background:var(--gold)}
+.preview{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.preview>div{background:var(--paper);border:2px solid var(--ink);border-radius:8px;padding:5px 6px;text-align:center}
+.preview .k{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.preview .v{font:700 14px var(--f-num)}
+.meter{height:12px;border:2px solid var(--ink);border-radius:8px;background:#fff;overflow:hidden;position:relative}
+.meter i{display:block;height:100%;background:var(--money)}
+.meter.warn i{background:var(--gold)}.meter.bad i{background:var(--red)}
+.promos{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.promo{border:2px solid var(--ink);border-radius:8px;padding:6px 7px;background:#fff;cursor:pointer;font-size:11.5px;line-height:1.2}
+.promo b{display:block;font-size:12px}
+.promo.on{background:var(--gold2);box-shadow:inset 0 0 0 2px var(--gold)}
+.promo.lock{opacity:.45;cursor:not-allowed}
+.pl{width:100%;border-collapse:collapse;font-size:12.5px}
+.pl td{padding:3px 2px}
+.pl td.n{text-align:right;font-family:var(--f-num);font-weight:700}
+.pl tr.h td{font:700 10px var(--f-ui);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding-top:9px}
+.pl tr.t td{border-top:2px solid var(--ink);font-weight:800}
+.pos{color:var(--money)}.neg{color:var(--red)}
+.nwbar{display:flex;height:22px;border:3px solid var(--ink);border-radius:8px;overflow:hidden;margin:8px 0}
+.nwbar i{display:block;height:100%}
+.lg{border:3px solid var(--ink);border-radius:10px;padding:10px;margin-bottom:10px;background:#fff;position:relative;box-shadow:0 3px 0 var(--ink)}
+.lg.own{background:linear-gradient(135deg,#fff,var(--gold2))}
+.lg.lockd{background:var(--paper2)}
+.lg .lgh{display:flex;align-items:center;gap:8px}
+.lg .crest{width:34px;height:34px;border-radius:8px;border:2px solid var(--ink);display:grid;place-items:center;color:#fff;font:700 11px var(--f-pix);flex:none}
+.lg .lgn{font:700 14px var(--f-ui)}
+.lg .fee{margin-left:auto;text-align:right}
+.lg .fee b{font:700 15px var(--f-num);display:block}
+.gates{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
+.gate{font:700 11px var(--f-ui);padding:2px 7px;border-radius:6px;border:2px solid var(--ink)}
+.gate.ok{background:var(--money2)}.gate.no{background:#fff;color:var(--muted);border-style:dashed}
+.owners{width:100%;border-collapse:collapse}
+.owners td{padding:7px 4px;border-bottom:2px solid var(--paper3);font-size:13px}
+.owners td.n{text-align:right;font:700 13px var(--f-num)}
+.owners tr.me td{background:var(--gold2);font-weight:800}
+.owners .rk{font:700 16px var(--f-pix);width:26px;text-align:center}
+.av{width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);display:inline-grid;place-items:center;color:#fff;font:700 11px var(--f-pix);vertical-align:middle;margin-right:6px}
+.quest{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;border:2px solid var(--ink);border-radius:9px;padding:8px;background:#fff;margin-bottom:8px}
+.quest .qi{font-size:18px;text-align:center}
+.quest .qr{font:700 13px var(--f-num);color:var(--money);text-align:right}
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px}
+.ach{border:2px solid var(--ink);border-radius:8px;padding:6px;text-align:center;font-size:11px;background:var(--paper2);opacity:.5}
+.ach.got{background:var(--gold2);opacity:1}
+.ach .ai{font-size:20px}
+.ach b{display:block;font-size:11.5px}
+.src td{font-size:11.5px;padding:5px 4px;border-bottom:1px solid var(--paper3);vertical-align:top}
+.src td:first-child{font-weight:700;width:38%}
+canvas.chart{width:100%;height:120px;display:block}
+
+/* ---------- MODALS ---------- */
+#modal{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgba(20,16,36,.62);backdrop-filter:blur(3px);padding:16px}
+#modal.on{display:grid}
+.mbox{background:var(--paper);border:4px solid var(--ink);border-radius:16px;box-shadow:8px 8px 0 var(--ink);max-width:760px;width:100%;max-height:calc(100dvh - 32px);overflow:auto;animation:pop .22s cubic-bezier(.2,1.4,.5,1)}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+.mhead{background:var(--ink);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px;border-bottom:4px solid #000}
+.mhead .pill{color:var(--ink)}
+.mhead h2{margin:0;font:700 22px var(--f-pix);letter-spacing:.04em}
+.mhead .x{margin-left:auto}
+.mbody{padding:16px 18px}
+.mfoot{padding:12px 18px 16px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.title-screen{background:radial-gradient(circle at 50% 0%,#3a2f7a,#14102a 70%)}
+.logo-big{font:700 46px/0.95 var(--f-pix);color:#fff;text-align:center;letter-spacing:.03em;text-shadow:4px 4px 0 var(--red),8px 8px 0 #000}
+.logo-big span{color:var(--gold)}
+.cities{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.city{border:3px solid var(--ink);border-radius:12px;padding:12px;background:#fff;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+.city.on{background:var(--gold2);outline:3px solid var(--gold);outline-offset:2px}
+.city h4{margin:0 0 4px;font:700 16px var(--f-pix)}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:44px;height:30px;border-radius:8px;border:3px solid var(--ink);cursor:pointer;display:flex;overflow:hidden}
+.sw i{flex:1}
+.sw.on{outline:3px solid var(--gold);outline-offset:2px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.field label{font:700 11px var(--f-ui);text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.field input{font:600 16px var(--f-ui);padding:9px 11px;border:3px solid var(--ink);border-radius:9px;background:#fff}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:5px}
+.g{border:2px solid var(--ink);border-radius:7px;padding:4px 3px;text-align:center;font:700 11px var(--f-num);background:#fff;position:relative}
+.g.w{background:var(--money2)}.g.l{background:var(--red2)}
+.g.away{opacity:.6;border-style:dashed}
+.g .ab{height:4px;background:#fff;border:1px solid var(--ink);border-radius:3px;margin-top:3px;overflow:hidden}
+.g .ab i{display:block;height:100%;background:var(--blue)}
+.g.so{box-shadow:0 0 0 2px var(--gold)}
+.g .st{position:absolute;top:-8px;right:-6px;font-size:12px}
+.stats3{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.stats3>div{border:3px solid var(--ink);border-radius:10px;padding:8px;background:#fff;text-align:center}
+.stats3 .k{font:700 10px var(--f-ui);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.stats3 .v{font:700 19px var(--f-num)}
+.banner{border:3px solid var(--ink);border-radius:12px;padding:10px 12px;margin:10px 0;font-weight:700;display:flex;gap:10px;align-items:center}
+.banner.lv{background:linear-gradient(90deg,#ffe58a,#ffb36b)}
+.banner.ch{background:linear-gradient(90deg,#c6a8ff,#ff9f87);font:700 18px var(--f-pix)}
+.banner.q{background:var(--money2)}
+.bracket{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px}
+.bracket div{border:2px solid var(--ink);border-radius:8px;padding:6px;background:#fff}
+
+/* ---------- MOBILE ---------- */
+#mtabs{display:none}
+body.mobile #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto auto;grid-template-areas:"hud" "map" "sheet" "mtabs"}
+body.mobile #ticker{display:none}
+body.mobile #build, body.mobile #side{grid-area:sheet;border:none;border-top:3px solid var(--ink);height:46dvh;display:none}
+body.mobile #build.mshow, body.mobile #side.mshow{display:flex}
+body.mobile #mtabs{grid-area:mtabs;display:flex;background:var(--ink);border-top:3px solid #000;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+#mtabs button{flex:1;min-width:0;background:none;border:none;color:#bdb6d6;font:700 11px var(--f-ui);padding:5px 2px;border-radius:8px;display:flex;flex-direction:column;align-items:center;gap:2px}
+#mtabs button span{font-size:19px}
+#mtabs button.on{background:#2d2944;color:#fff}
+body.mobile #hud{flex-wrap:wrap;gap:6px;padding:6px 8px calc(6px);padding-top:calc(6px + env(safe-area-inset-top))}
+body.mobile .brand .sub, body.mobile .brand h1{display:none}
+body.mobile .badge{width:34px;height:34px;font-size:12px}
+body.mobile .chips{order:3;flex:1 1 100%;width:100%;justify-content:flex-start;overflow-x:auto;gap:6px;scrollbar-width:none}
+body.mobile .chips::-webkit-scrollbar{display:none}
+body.mobile .chip{padding:3px 8px;flex:none}
+body.mobile .chip .v{font-size:14px}
+body.mobile .controls{margin-left:auto}
+body.mobile .play{padding:8px 12px;font-size:14px}
+body.mobile #side .tabs .tab[data-tab]{display:none}
+body.mobile #goalbar{top:6px;left:8px;right:8px;transform:none;max-width:none}
+body.mobile #goalbar .gp{width:60px}
+body.mobile .mapbtns{bottom:8px;right:8px}
+body.mobile .legend{display:none}
+body.mobile .cities{grid-template-columns:1fr}
+body.mobile .stats3{grid-template-columns:repeat(2,1fr)}
+body.mobile .logo-big{font-size:34px}
+body.mobile .hide-m{display:none}
+@media (max-width:1180px){ #app{grid-template-columns:250px 1fr 340px} .chip.debt{display:none} }
+
+#app>*{min-width:0}
+body.mobile .scroll{padding:10px}
+body.mobile #goalbar .gt{white-space:normal;font-size:12px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div class="brand"><div class="badge">BC</div><div><h1>SPORTS CITY <span>TYCOON</span></h1><div class="sub"></div></div></div>
+    <div class="chips">
+      <div class="chip date" id="c-date" data-chip="club"><div class="k">Season</div><div class="v">JAN 2027</div></div>
+      <div class="chip cash" id="c-cash" data-chip="money"><div class="k">Cash</div><div class="v">$0</div></div>
+      <div class="chip nw" id="c-nw" data-chip="money"><div class="k">Net worth</div><div class="v">$0</div></div>
+      <div class="chip debt" id="c-debt" data-chip="money"><div class="k">Debt</div><div class="v">$0</div></div>
+      <div class="chip rank" id="c-rank" data-chip="owners"><div class="k">Owners list</div><div class="v">#8</div></div>
+      <div class="chip" id="c-lvl" data-chip="goals"><div class="k">Rookie</div><div class="v" style="color:#fff">Lv 1</div><div class="lvlbar"><i></i></div></div>
+    </div>
+    <div class="controls">
+      <button class="btn hide-m" id="btn-skip" data-act="skip" title="Sim the offseason">⏭ Opening Day</button>
+      <button class="btn auto" id="btn-auto" data-act="toggleauto" title="Auto-play (A)">⏩ Auto</button>
+      <button class="btn sm hide-m" data-act="speed" title="Auto speed">⚡</button>
+      <button class="btn play" id="btn-play" data-act="play" title="Next month (Space)">▶ PLAY</button>
+    </div>
+  </header>
+
+  <aside id="build">
+    <div class="tabs"><div class="tab on" data-act="btab" data-arg="district" data-btab="district">🏗 District</div><div class="tab" data-act="btab" data-arg="ballpark" data-btab="ballpark">⚾ Ballpark</div><div class="tab" data-act="btab" data-arg="land" data-btab="land">🟨 Land</div></div>
+    <div class="scroll"></div>
+  </aside>
+
+  <main id="mapwrap">
+    <canvas id="map"></canvas>
+    <div id="goalbar" data-chip="empire"><div style="min-width:0"><div class="gl">Next</div><div class="gt"></div></div><div class="gp"><i></i></div></div>
+    <div class="legend hide-m"><span class="pill" style="background:#e4cf96">Your empty lots</span><span class="pill" style="background:#ecbd8e">Holt Capital</span></div>
+    <div id="tip"></div>
+    <div id="modechip"></div>
+    <div class="mapbtns"><button class="btn" data-act="zin">＋</button><button class="btn" data-act="zout">－</button><button class="btn" data-act="fit" title="Zoom to fit / back">⌖</button></div>
+    <div id="toast"></div>
+  </main>
+
+  <aside id="side">
+    <div class="tabs">
+      <div class="tab on" data-act="tab" data-arg="club" data-tab="club">⚾ Club</div>
+      <div class="tab" data-act="tab" data-arg="money" data-tab="money">💰 Money</div>
+      <div class="tab" data-act="tab" data-arg="empire" data-tab="empire">🏆 Empire</div>
+      <div class="tab" data-act="tab" data-arg="goals" data-tab="goals">🎯 Goals</div>
+      <div class="tab" data-act="tab" data-arg="info" data-tab="info">📚</div>
+    </div>
+    <div class="scroll"></div>
+  </aside>
+
+  <footer id="ticker"><div class="lbl">CITY WIRE</div><div class="run"></div></footer>
+  <nav id="mtabs">
+    <button data-act="m" data-arg="map" data-m="map"><span>🗺</span>Map</button>
+    <button data-act="m" data-arg="build" data-m="build"><span>🏗</span>Build</button>
+    <button data-act="m" data-arg="club" data-m="club"><span>⚾</span>Club</button>
+    <button data-act="m" data-arg="money" data-m="money"><span>💰</span>Money</button>
+    <button data-act="m" data-arg="empire" data-m="empire"><span>🏆</span>Empire</button>
+    <button data-act="m" data-arg="goals" data-m="goals"><span>🎯</span>Goals</button>
+  </nav>
+</div>
+<div id="modal"></div>
+<script>// ============================================================
+// SPORTS CITY TYCOON — ECONOMY ENGINE (no DOM). Pure state in, state out.
+// All money in whole US dollars (2026 dollars). One tick = one month.
+// ============================================================
+(function (root) {
+'use strict';
+
+const N = 24;                 // map is N x N tiles
+const CAP_RATE = 0.065;       // stabilized real estate valued at NOI / 6.5%
+const LTV_MAX = 0.55;         // max debt as share of non-cash assets
+const BASE_RATE = 0.07;       // commercial loan rate (est.)
+const MILB_MULT = 4.0;        // MiLB club valued at 4x trailing revenue (est.)
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const SEASON = [3,4,5,6,7,8]; // Apr..Sep
+const DAYS = 30.42;
+
+// ---------- SOURCES (shown in the in-game Almanac) ----------
+const SOURCES = [
+  {k:'MiLB 2025 avg attendance', v:'3,847 / game across 120 clubs', src:'Baseball America via Deseret News, Oct 2025'},
+  {k:'MiLB attendance leader 2025', v:'Lehigh Valley 8,242 / game', src:'MiLB.com'},
+  {k:'Home dates by level (2026)', v:'Triple-A 75 · Double-A 69 · Single-A/High-A 66', src:'Dayton Dragons / MiLB.com'},
+  {k:'Season length', v:'Triple-A 150 · Double-A 138 · Single-A 132 games', src:'MiLB schedules'},
+  {k:'MiLB club sale comps', v:'Dayton ~$40M (2014 record) · Worcester ~$70M est. (2025) · Sacramento ~$90M w/ park (2025)', src:'Front Office Sports'},
+  {k:'New MiLB ballpark cost', v:'~$72M avg (AECOM) · Richmond ~$130M (2026)', src:'VPM / Axios'},
+  {k:'Select-service hotel cost', v:'$223,000 per key', src:'HVS Hotel Development Cost Survey 2025'},
+  {k:'Full-service hotel cost', v:'$409,000 per key', src:'HVS Hotel Development Cost Survey 2025'},
+  {k:'US hotel ADR', v:'$159.06 (2024)', src:'CoStar via HVS 2026 survey'},
+  {k:'USL League One / Championship fee', v:'$5M / $20M', src:'Front Office Sports / SBJ'},
+  {k:'NWSL expansion fee', v:'$110M Denver (2025) · $165M Atlanta', src:'Sportico / FOS'},
+  {k:'WNBA expansion fee', v:'$250M (Cleveland, Detroit, Philadelphia, 2025)', src:'Sportico via Yahoo'},
+  {k:'MLS expansion fee', v:'$500M (San Diego)', src:'FOS / SBJ'},
+  {k:'NHL avg team value', v:'$2.1B (2025)', src:'Sportico'},
+  {k:'MLB avg team value', v:'$2.6B (2025)', src:'Forbes'},
+  {k:'NBA expansion price', v:'$7B–$10B reported range (2026)', src:'Bloomberg / The Athletic'},
+  {k:'NFL avg team value', v:'$7.13B (2025)', src:'Sportico'},
+  {k:'Revenue multiples', v:'MLB 6.4x · NHL 8.6x · NFL 10.1x · NBA 11.9x · MLS 9.4x', src:'CNBC 2025 / Sportico'},
+  {k:'EBITDA margins', v:'~20% NFL/NBA/NHL · ~5% MLB', src:'CNBC 2025'},
+  {k:'MLB realignment precedent', v:'2021 PDL reorg moved clubs between levels (licenses reviewed on facilities & market)', src:'MLB / MiLB.com'},
+  {k:'Control-owner minimums', v:'NFL 30% · NBA 15% · MLB 15% (lead owner stake); rest raised from limited partners', src:'League ownership rules (NFL/NBA/MLB)'},
+  {k:'Theme-night lift', v:'Copa de la Diversión games drew ~20% larger crowds', src:'Front Office Sports'},
+];
+
+// ---------- CITIES ----------
+const CITIES = {
+  lakeport:  {id:'lakeport',  name:'Lakeport',    pop:380000,  marketBase:2750, landBase:220000, cash:3500000, debt:9000000,  diff:'Hard',   desc:'Small lake town. Cheap land, loyal fans, tiny market ceiling.'},
+  brookhaven:{id:'brookhaven',name:'Brookhaven',  pop:650000,  marketBase:3100, landBase:380000, cash:3000000, debt:12000000, diff:'Normal', desc:'Mid-size river city. The balanced start.'},
+  harbor:    {id:'harbor',    name:'Harbor City', pop:1050000, marketBase:3500, landBase:700000, cash:2500000, debt:16000000, diff:'Tycoon', desc:'Big market, pricey land, heavy starting debt.'},
+};
+
+// ---------- MiLB CLASSIFICATIONS ----------
+const CLS = {
+  A:  {id:'A',  name:'Single-A', home:[11,11,11,11,11,11], games:132, demand:1.00, ref:12, floor:20e6, fo:180000, spons:900000,  next:'AA',  upCost:12e6, needCap:6000, needAvg:4500},
+  AA: {id:'AA', name:'Double-A', home:[12,11,12,11,12,11], games:138, demand:1.22, ref:14, floor:35e6, fo:240000, spons:1500000, next:'AAA', upCost:22e6, needCap:8000, needAvg:6000},
+  AAA:{id:'AAA',name:'Triple-A', home:[13,12,13,12,13,12], games:150, demand:1.45, ref:16, floor:55e6, fo:320000, spons:2400000, next:null},
+};
+
+// ---------- DISTRICT BUILDINGS ----------
+// noi = annual base net operating income; gd = $ per 1,000 nearby event visitors; vib = vibrancy added
+const B = {
+  lot:       {name:'Surface Lot',          icon:'P',  cost:450000,    months:1,  size:1, noi:20000,    gd:0,    vib:0,  spaces:150, lvl:1, color:'#7d828c', h:3,  desc:'150 spaces. Cars pay $10 on event days.'},
+  trucks:    {name:'Food Truck Park',      icon:'🌮', cost:600000,    months:1,  size:1, noi:45000,    gd:260,  vib:3,  lvl:1, color:'#e8a33d', h:8,  desc:'Cheap, quick, feeds the pregame crowd.'},
+  bar:       {name:'Sports Bar',           icon:'🍺', cost:2500000,   months:3,  size:1, noi:150000,   gd:600,  vib:5,  lvl:1, color:'#b8452f', h:20, desc:'Lives and dies by game nights.'},
+  plaza:     {name:'Plaza & Green',        icon:'🌳', cost:3000000,   months:2,  size:1, noi:-60000,   gd:0,    vib:10, lvl:1, boost:0.08, city:5, color:'#4f9d4a', h:0, desc:'Loses money. Neighbors earn +8%. City loves it.'},
+  brew:      {name:'Brewery & Beer Garden',icon:'🍻', cost:6000000,   months:5,  size:1, noi:380000,   gd:900,  vib:8,  lvl:2, color:'#9b6a3c', h:26, desc:'Destination draw on non-game days too.'},
+  hotel:     {name:'Select-Service Hotel', icon:'🏨', cost:26760000,  months:14, size:1, keys:120, adr:159, margin:0.34, gd:0, vib:6, lvl:2, color:'#4a78b8', h:70, desc:'120 keys at $223K/key (HVS 2025). Needs visitors to pencil.'},
+  training:  {name:'Training Center',      icon:'⚾', cost:12000000,  months:8,  size:1, noi:-150000,  gd:0,    vib:2,  lvl:2, unique:true, str:6, color:'#3d6e5a', h:22, desc:'+6 team strength. Costs $150K/yr to run.'},
+  retail:    {name:'Retail Row',           icon:'🛍', cost:12000000,  months:6,  size:1, noi:820000,   gd:700,  vib:7,  lvl:3, color:'#c56b9b', h:24, desc:'Shops that love foot traffic.'},
+  apts:      {name:'Apartments · 120u',    icon:'🏢', cost:42000000,  months:12, size:1, noi:2900000,  gd:0,    vib:6,  lvl:3, rent:0.6, pop:2500, color:'#d0b48c', h:90, desc:'Rents climb with vibrancy (+60% at max).'},
+  garage:    {name:'Parking Garage',       icon:'🅿', cost:15000000,  months:8,  size:1, noi:300000,   gd:0,    vib:0,  spaces:500, lvl:3, color:'#8b9099', h:40, desc:'500 spaces (~$30K/space est.).'},
+  sportsplex:{name:'Youth Sportsplex',     icon:'🥅', cost:25000000,  months:10, size:1, noi:900000,   gd:0,    vib:8,  lvl:3, city:8, hotelOcc:0.06, visitors:72000, color:'#5fae8e', h:18, desc:'Tournament weekends fill hotel rooms.'},
+  hq:        {name:'Team HQ & Hall of Fame',icon:'🏆',cost:8000000,   months:6,  size:1, noi:120000,   gd:0,    vib:5,  lvl:3, unique:true, merch:1.5, hype:3, color:'#c9a227', h:34, desc:'+$1.50 merch per fan, +3 hype/mo.'},
+  music:     {name:'Music Hall',           icon:'🎸', cost:30000000,  months:12, size:1, noi:2200000,  gd:500,  vib:12, lvl:4, visitors:162000, color:'#6b4fa0', h:36, desc:'90 shows a year bring 160K visitors.'},
+  transit:   {name:'Transit Station',      icon:'🚇', cost:40000000,  months:18, size:1, noi:0,        gd:0,    vib:10, lvl:4, unique:true, cityShare:0.6, demand:0.12, pop:30000, color:'#2f6f9f', h:28, desc:'City pays 60%. +12% attendance demand.'},
+  fieldhouse:{name:'Fieldhouse · 5,000',   icon:'🏀', cost:60000000,  months:14, size:2, noi:700000,   gd:0,    vib:10, lvl:5, venue:'fieldhouse', visitors:150000, color:'#b5651d', h:40, desc:'Mid-size indoor venue. Can host a WNBA club.'},
+  fshotel:   {name:'Full-Service Hotel',   icon:'🏩', cost:102250000, months:20, size:2, keys:250, adr:229, margin:0.30, gd:0, vib:12, lvl:5, color:'#2e5a8f', h:130, desc:'250 keys at $409K/key (HVS 2025).'},
+  office:    {name:'Office Tower',         icon:'🏙', cost:95000000,  months:20, size:2, noi:7200000,  gd:300,  vib:6,  lvl:5, pop:12000, spons:0.08, color:'#6f8fa8', h:160, desc:'Corporate tenants: +8% sponsorship each.'},
+  soccer:    {name:'Soccer Stadium',       icon:'⚽', cost:85000000,  months:18, size:3, noi:600000,   gd:0,    vib:15, lvl:4, venue:'soccer', visitors:60000, color:'#d9d4c7', h:36, desc:'10,000 seats. Home for USL and NWSL.'},
+  arena:     {name:'Arena · 18,000',       icon:'🏟', cost:1.5e9,     months:30, size:3, noi:22000000, gd:0,    vib:30, lvl:7, venue:'arena', visitors:1200000, color:'#c4c9d4', h:70, desc:'Concert machine. Home for NHL, NBA, WNBA.'},
+  dome:      {name:'Domed Stadium',        icon:'🏈', cost:3.0e9,     months:36, size:4, noi:40000000, gd:0,    vib:40, lvl:10, venue:'dome', visitors:900000, color:'#e3e6ec', h:90, desc:'Super Bowls, Final Fours, and the NFL.'},
+  ballpark:  {name:'Ballpark', icon:'⚾', cost:0, months:0, size:4, noi:0, gd:0, vib:0, lvl:99, color:'#2e7d32', h:30, desc:''},
+  holt:      {name:'Holt Capital property',icon:'H',  cost:0, months:0, size:1, noi:0, gd:0, vib:3, lvl:99, color:'#e07a2f', h:46, desc:'Owned by your rival.'},
+};
+const BUILD_ORDER = ['lot','trucks','bar','plaza','brew','hotel','training','retail','apts','garage','sportsplex','hq','music','transit','soccer','fieldhouse','fshotel','office','arena','dome'];
+
+// ---------- BALLPARK UPGRADES ----------
+const BP = {
+  board:  {name:'HD Video Board',            cost:3500000,  lvl:1, amen:8, spons:0.30, desc:'+30% sponsorship, +8 fan experience.'},
+  kids:   {name:'Kids Zone',                 cost:1200000,  lvl:1, amen:5, desc:'Families stay longer. +5 fan experience.'},
+  beer:   {name:'Craft Beer Garden',         cost:2000000,  lvl:1, amen:4, percap:1.5, desc:'+$1.50 concessions per fan.'},
+  lights: {name:'LED Show Lighting',         cost:1500000,  lvl:2, amen:3, promo:0.25, desc:'Promotions hit 25% harder.'},
+  store:  {name:'Flagship Team Store',       cost:1500000,  lvl:2, merch:1.5, desc:'+$1.50 merch per fan.'},
+  berm:   {name:'Berm & Party Deck +1,500',  cost:6000000,  lvl:2, cap:1500, amen:3, desc:'Cheap capacity. Gets you to 6,000 seats.'},
+  suites: {name:'12 Luxury Suites',          cost:8000000,  lvl:2, suites:12, amen:4, desc:'Leased at ~$40K/season each (est.).'},
+  turf:   {name:'All-Weather Turf & Stage',  cost:4000000,  lvl:3, events:true, desc:'Concerts and college games in the offseason.'},
+  club:   {name:'Club Level · 400 seats',    cost:10000000, lvl:3, prem:400, amen:4, desc:'Premium seats priced by your Club lever.'},
+  stands1:{name:'Grandstand I +2,000',       cost:18000000, lvl:3, cap:2000, desc:'~$9K/seat (est.).'},
+  stands2:{name:'Grandstand II +2,000',      cost:20000000, lvl:4, cap:2000, req:'stands1', desc:''},
+  stands3:{name:'Grandstand III +2,500',     cost:26000000, lvl:5, cap:2500, req:'stands2', desc:''},
+  mlb:    {name:'MLB Ballpark Rebuild · 38,000', cost:1.5e9, lvl:8, req:'stands3', mlb:true, desc:'Required for a Major League club.'},
+  mlsx:   {name:'Expand Soccer Stadium to MLS · 22,000', cost:250e6, lvl:6, needB:'soccer', mls:true, desc:'Required for MLS.'},
+};
+
+// ---------- PRO LEAGUES ----------
+// fee in 2026 $; g = long-run annual value growth (game assumption); mult = value/revenue; margin = operating margin
+const LG = {
+  usl1:{name:'USL League One',  sport:'Soccer',     abbr:'USL1', fee:5e6,    g:0.02, mult:1.7,  margin:-0.02, reach:30000,  needReach:0,       lvl:2, venues:['ballpark','soccer'], home:16, months:[2,3,4,5,6,7,8,9], att:4000,  ctrl:0.51, color:'#2b9348', src:'~$5M fee (FOS/SBJ)'},
+  uslc:{name:'USL Championship',sport:'Soccer',     abbr:'USLC', fee:20e6,   g:0.02, mult:2.5,  margin:-0.01, reach:60000,  needReach:450000,  lvl:3, venues:['soccer'], home:17, months:[2,3,4,5,6,7,8,9], att:5500, ctrl:0.51, color:'#1d6fb8', src:'$20M fee (FOS/SBJ)'},
+  nwsl:{name:'NWSL',            sport:'Soccer',     abbr:'NWSL', fee:110e6,  g:0.02, mult:4.4,  margin:0.00,  reach:120000, needReach:750000,  lvl:4, venues:['soccer'], home:13, months:[2,3,4,5,6,7,8,9,10], att:11000, ctrl:0.3, color:'#7b2cbf', src:'$110M Denver 2025 (Sportico)'},
+  wnba:{name:'WNBA',            sport:'Basketball', abbr:'WNBA', fee:250e6,  g:0.02, mult:7.0,  margin:0.05,  reach:150000, needReach:900000,  lvl:5, venues:['fieldhouse','arena'], home:22, months:[4,5,6,7,8], att:9500, ctrl:0.3, color:'#f77f00', src:'$250M 2025 (Sportico)'},
+  mls: {name:'MLS',             sport:'Soccer',     abbr:'MLS',  fee:500e6,  g:0.02, mult:9.4,  margin:0.03,  reach:250000, needReach:1100000, lvl:6, venues:['mls'], home:17, months:[1,2,3,4,5,6,7,8,9], att:21000, ctrl:0.25, color:'#003049', src:'$500M San Diego (FOS)'},
+  nhl: {name:'NHL',             sport:'Hockey',     abbr:'NHL',  fee:2.1e9,  g:0.02, mult:8.6,  margin:0.20,  reach:400000, needReach:1400000, lvl:7, venues:['arena'], home:41, months:[9,10,11,0,1,2,3], att:17500, ctrl:0.2, color:'#5c677d', src:'$2.1B avg value 2025 (Sportico)'},
+  mlb: {name:'MLB',             sport:'Baseball',   abbr:'MLB',  fee:2.6e9,  g:0.02, mult:6.4,  margin:0.05,  reach:600000, needReach:1800000, lvl:8, venues:['mlbpark'], home:81, months:[3,4,5,6,7,8], att:29000, ctrl:0.15, color:'#c1121f', src:'$2.6B avg value 2025 (Forbes)'},
+  nba: {name:'NBA',             sport:'Basketball', abbr:'NBA',  fee:7.0e9,  g:0.02, mult:11.9, margin:0.20,  reach:500000, needReach:2100000, lvl:9, venues:['arena'], home:41, months:[9,10,11,0,1,2,3], att:18000, ctrl:0.15, color:'#e85d04', src:'$7–10B expansion range 2026 (Bloomberg)'},
+  nfl: {name:'NFL',             sport:'Football',   abbr:'NFL',  fee:7.13e9, g:0.02, mult:10.1, margin:0.20,  reach:800000, needReach:2500000, lvl:10, venues:['dome'], home:9, months:[8,9,10,11,0], att:68000, ctrl:0.3, color:'#023e8a', src:'$7.13B avg value 2025 (Sportico)'},
+};
+const LG_ORDER = ['usl1','uslc','nwsl','wnba','mls','nhl','mlb','nba','nfl'];
+const SPEND = {
+  frugal:{name:'Frugal',   str:42, margin:+0.06, vg:-0.010},
+  bal:   {name:'Balanced', str:50, margin:0,     vg:0},
+  allin: {name:'All-in',   str:60, margin:-0.10, vg:+0.012},
+};
+
+const PROMOS = {
+  none:     {name:'No promotion',          cost:0,     demand:0,    hype:0, percap:0},
+  fireworks:{name:'Fireworks Fridays',     cost:40000, demand:0.10, hype:2, percap:0},
+  bobble:   {name:'Bobblehead Night',      cost:55000, demand:0.08, hype:3, percap:0, merch:0.6},
+  dollar:   {name:'$1 Hot Dog Thursdays',  cost:25000, demand:0.07, hype:1, percap:-0.8},
+  theme:    {name:'Theme & Heritage Nights',cost:30000,demand:0.09, hype:2, percap:0},
+  dogs:     {name:'Bark in the Park',      cost:15000, demand:0.05, hype:1, percap:0},
+  celeb:    {name:'Celebrity Appearance',  cost:90000, demand:0.14, hype:6, percap:0.3, lvl:3},
+  rehab:    {name:'MLB Rehab Star Series', cost:120000,demand:0.18, hype:5, percap:0.5, lvl:4},
+};
+const CONC = {
+  value:   {name:'Value',    percap:9,  hype:+1.5},
+  standard:{name:'Standard', percap:12, hype:0},
+  premium: {name:'Premium',  percap:15, hype:-1.5},
+};
+const MANAGERS = [
+  {id:0,name:'Skip Calloway',  str:0, pay:0,     lvl:1, blurb:'Old-school. Free. Fine.'},
+  {id:1,name:'Rosa Medina',    str:3, pay:15000, lvl:1, blurb:'Player whisperer. +3 strength.'},
+  {id:2,name:'Hal "Tank" Brenner',str:6,pay:35000,lvl:2, blurb:'Ex-big leaguer. +6 strength.'},
+  {id:3,name:'Ace Delgado',    str:9, pay:70000, lvl:4, blurb:'Analytics savant. +9 strength.'},
+];
+
+const LEVELS = [0,250,700,1500,3000,5500,9000,14000,21000,30000,42000,60000,85000,120000];
+const TITLES = ['Rookie Owner','Local Owner','Ballpark Boss','District Builder','Developer','Power Broker','Two-Sport Mogul','Big-League Owner','Empire Builder','Titan','Commissioner Material','Legend','Dynasty','Immortal'];
+
+const RIVALS = [
+  {id:'vasquez', name:'Ingrid Vasquez',  co:'Vasquez Media',     nw:6.5e9,  g:0.015, color:'#7b2cbf'},
+  {id:'okafor',  name:'Bud Okafor',      co:'Okafor Energy',     nw:4.8e9,  g:0.02, color:'#2b9348'},
+  {id:'wynn',    name:'Charlotte Wynn',  co:'Wynn Logistics',    nw:2.6e9,  g:0.025, color:'#1d6fb8'},
+  {id:'delacroix',name:'Ray Delacroix',  co:'Delacroix Hotels',  nw:1.2e9,  g:0.035, color:'#c1121f'},
+  {id:'stanwick',name:'The Stanwicks',   co:'Stanwick Family Office', nw:650e6, g:0.045, color:'#5c677d'},
+  {id:'hart',    name:'Mei Lin Hart',    co:'Hart Ventures',     nw:180e6,  g:0.065, color:'#f77f00'},
+  {id:'holt',    name:'Garrison Holt',   co:'Holt Capital',      nw:38e6,   g:0.10,  color:'#e07a2f', nemesis:true},
+];
+
+const LEAGUE_TEAMS = ['Ashby Anvils','Kettle Creek Kingfishers','Granite Falls Goats','Del Rio Drifters','Port Sumner Pelicans','Millhaven Molers','Cedar Bend Comets','Fort Ellis Foxhounds','Silver Lake Sturgeon','Redwater Rail Cats','Union Gap Guardians'];
+
+// ---------- RNG ----------
+function rnd(s){ let t = (s.seed = (s.seed + 0x6D2B79F5) | 0); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+function rr(s,a,b){ return a + (b-a)*rnd(s); }
+function pick(s,arr){ return arr[Math.floor(rnd(s)*arr.length)]; }
+function clamp(v,a,b){ return v<a?a:v>b?b:v; }
+function round(v,step){ return Math.round(v/step)*step; }
+
+// ---------- MAP ----------
+const BALLPARK = {x:10,y:10,size:4};
+const MID = {x:12,y:12};
+// Street grid: avenues every 5 tiles leave 4x4 city blocks (room for any venue)
+function isRoad(x,y){
+  if (x<=1) return false;
+  return x===4 || x===9 || x===14 || x===19 || y===4 || y===9 || y===14 || y===19;
+}
+function isWater(x,y){ return x<=1; }
+
+function newGame(opts){
+  const c = CITIES[opts.city] || CITIES.brookhaven;
+  const s = {
+    v:3, seed:(opts.seed|0) || (Date.now() & 0x7fffffff), year:2027, month:2, tick:0,
+    city:{id:c.id, name:c.name, basePop:c.pop, marketBase:c.marketBase, landBase:c.landBase},
+    team:{name:opts.teamName || (c.name+' Bridge Cats'), short:(opts.short||'BC'), c1:opts.c1||'#e4572e', c2:opts.c2||'#1f2a44'},
+    cash:c.cash, debt:c.debt, rate:BASE_RATE, autoBorrow:true,
+    club:{cls:'A', str:46, luck:0, hype:45, dev:40000, mgr:0, analytics:false,
+      price:{ga:12, club:40}, conc:'standard', promo:'fireworks', own:1,
+      w:0,l:0, seasonGames:0, ttmRev:Array(12).fill(0), titles:0, playoffs:null, sold:false, attTotal:0, homeDatesPlayed:0, sellouts:0,
+      history:[], naming:null},
+    park:{name:'Riverside Field', cap:4500, ups:{}, book:[]},
+    league:[], tiles:[], bld:[], nextId:1,
+    teams:[], windows:{}, xp:0, level:0,
+    cityRel:50, quests:[], doneQuests:0, ach:{}, news:[], hist:[], rivals:[], ledger:{}, ytd:{}, lastYear:null,
+    pendingEvent:null, coupon:0, monthVisitors:{}, stats:{built:0, landBought:0, maxAtt:0, totalWins:0, totalSellouts:0, titles:0, proTitles:0},
+    over:false, won:false,
+  };
+  // map
+  for (let y=0;y<N;y++) for (let x=0;x<N;x++){
+    s.tiles.push({t: isWater(x,y)?'water': isRoad(x,y)?'road':'grass', own:0, b:0});
+  }
+  const bp = {id:s.nextId++, type:'ballpark', x:BALLPARK.x, y:BALLPARK.y, size:4, left:0, cost:0, ttm:[], done:true};
+  s.bld.push(bp);
+  for (let y=BALLPARK.y;y<BALLPARK.y+4;y++) for (let x=BALLPARK.x;x<BALLPARK.x+4;x++){ const t=tile(s,x,y); t.own=1; t.b=bp.id; }
+  // starter lots you own
+  [[8,10],[8,11],[15,11],[15,12],[11,15],[12,15]].forEach(([x,y])=>{ const t=tile(s,x,y); if(t.t==='grass') t.own=1; });
+  // league
+  s.league = LEAGUE_TEAMS.map(n=>({name:n, str:Math.round(rr(s,42,58)), w:0, l:0}));
+  s.rivals = RIVALS.map(r=>({id:r.id, nw:r.nw}));
+  LG_ORDER.forEach(id=>{ s.windows[id] = {open: id==='usl1', left: id==='usl1'?999:0, rival:null}; });
+  s.windows.uslc.open = true; s.windows.uslc.left = 14;
+  for (let i=0;i<3;i++) addQuest(s);
+  news(s,'🎉', `You bought the ${s.team.name}. ${c.name} is yours to build.`);
+  s.hist.push({t:0, nw:netWorth(s).total, cash:s.cash});
+  return s;
+}
+function tile(s,x,y){ return (x<0||y<0||x>=N||y>=N)? null : s.tiles[y*N+x]; }
+function bById(s,id){ return s.bld.find(b=>b.id===id); }
+function news(s,icon,text,kind){ s.news.unshift({t:s.tick, d:`${MONTHS[s.month]} ${s.year}`, icon, text, kind:kind||''}); if (s.news.length>80) s.news.length=80; }
+
+// ---------- LEDGER (every cash movement goes through here) ----------
+function post(s,cat,amt){
+  amt = Math.round(amt);
+  if (!amt) return;
+  s.cash += amt;
+  s.ledger[cat] = (s.ledger[cat]||0) + amt;
+  s.ytd[cat] = (s.ytd[cat]||0) + amt;
+}
+const CAT_LABEL = {
+  tix:'Ticket sales', prem:'Premium & suites', conc:'Concessions (net)', merch:'Merchandise (net)', park:'Parking', spons:'Sponsorship', naming:'Naming rights', events:'Ballpark events',
+  district:'District real estate NOI', venues:'Venue operations', pro:'Pro teams (your share)', reward:'Quest & event rewards',
+  gameday:'Game-day operations', fo:'Front office', rent:'Ballpark lease', dev:'Player development', mgr:'Manager salary', promo:'Promotions', interest:'Interest',
+  capex:'Construction & upgrades', land:'Land purchases', franchise:'Franchise purchases', sale:'Asset & stake sales', borrow:'Loan draws', repay:'Loan repayments', other:'Other',
+};
+const OPS_CATS = ['tix','prem','conc','merch','park','spons','naming','events','district','venues','pro','reward','gameday','fo','rent','dev','mgr','promo','interest','other'];
+
+// ---------- DERIVED STATE ----------
+function owned(s,type){ return s.bld.filter(b=>b.type===type && b.done); }
+function hasB(s,type){ return s.bld.some(b=>b.type===type && b.done); }
+function hasAny(s,type){ return s.bld.some(b=>b.type===type); }
+function up(s,id){ return !!s.park.ups[id]; }
+function center(b){ return {x:b.x + b.size/2, y:b.y + b.size/2}; }
+function dist(a,b){ const dx=a.x-b.x, dy=a.y-b.y; return Math.sqrt(dx*dx+dy*dy); }
+
+function vibrancy(s){
+  let v = 0;
+  for (const b of s.bld){ if (!b.done || b.type==='ballpark') continue; v += (B[b.type].vib||0); }
+  for (const t of s.teams) if (!t.away) v += ({usl1:4,uslc:6,nwsl:8,wnba:10,mls:14,nhl:20,mlb:25,nba:25,nfl:30})[t.lg]||0;
+  v += amenity(s)*0.3;
+  return v;
+}
+function vibEff(s){ return 100*(1-Math.exp(-vibrancy(s)/140)); }
+function amenity(s){ let a=10; for (const k in s.park.ups) a += BP[k].amen||0; return a; }
+function capacity(s){ let c=4500; for (const k in s.park.ups) c += BP[k].cap||0; return c; }
+function spaces(s){ return s.bld.filter(b=>b.done && B[b.type] && B[b.type].spaces).reduce((a,b)=>a+B[b.type].spaces,0); }
+function population(s){
+  const yrs = (s.tick)/12;
+  let p = s.city.basePop * Math.pow(1.01, yrs);
+  for (const b of s.bld) if (b.done && B[b.type] && B[b.type].pop) p += B[b.type].pop;
+  return p;
+}
+function reach(s){
+  let r = population(s) * (1 + 0.6*vibEff(s)/100);
+  for (const t of s.teams) if (!t.away) r += LG[t.lg].reach;
+  if (!s.club.sold) r += 15000*({A:1,AA:2,AAA:3})[s.club.cls];
+  return r;
+}
+function level(s){ let l=0; for (let i=0;i<LEVELS.length;i++) if (s.xp>=LEVELS[i]) l=i; return l; }
+function levelUnlocked(s,lvl){ return level(s)+1 >= lvl; } // level index 0 => "Level 1"
+function strTarget(s){
+  const c=s.club; const dp = 14*(1-Math.exp(-c.dev/110000));
+  return 44 + dp + MANAGERS[c.mgr].str + (hasB(s,'training')?6:0) + (c.analytics?4:0);
+}
+
+function venuesAvailable(s){
+  const v = {ballpark: !s.club.sold || up(s,'mlb')};
+  v.soccer = hasB(s,'soccer'); v.fieldhouse = hasB(s,'fieldhouse'); v.arena = hasB(s,'arena'); v.dome = hasB(s,'dome');
+  v.mls = v.soccer && up(s,'mlsx'); v.mlbpark = up(s,'mlb');
+  return v;
+}
+
+// Expected per-game numbers for the lever preview + the sim (rand=false => expected)
+function gameModel(s, opts){
+  opts = opts||{};
+  const c = s.club, cl = CLS[c.cls];
+  const price = opts.ga ?? c.price.ga, clubP = opts.club ?? c.price.club;
+  const conc = CONC[opts.conc ?? c.conc], promo = PROMOS[opts.promo ?? c.promo];
+  const am = amenity(s), ve = vibEff(s), cap = capacity(s);
+  const ref = cl.ref * (1 + am/150) * (1 + 0.25*ve/100);
+  const hypeF = 0.65 + 0.7*c.hype/100;
+  const priceF = Math.pow(ref/price, 0.85);
+  const vibF = 1 + 0.35*ve/100;
+  const amenF = 1 + am/200;
+  const promoMult = up(s,'lights')?1.25:1;
+  const promoF = 1 + promo.demand*promoMult + (s.boostDemand||0);
+  const transitF = hasB(s,'transit') ? 1.12 : 1;
+  const weather = opts.weather ?? 1;
+  const demand = s.city.marketBase * cl.demand * hypeF * priceF * vibF * amenF * promoF * transitF * weather;
+  const att = Math.min(cap, demand);
+  const prem = (up(s,'club')?400:0);
+  const premOcc = prem ? clamp((0.45 + 0.35*c.hype/100 + 0.2*ve/100) * Math.pow(40*(1+ve/200)/clubP, 0.7), 0.05, 1) : 0;
+  const percap = conc.percap + (up(s,'beer')?1.5:0) + promo.percap;
+  const merchCap = (2.5 + (up(s,'store')?1.5:0) + (hasB(s,'hq')?1.5:0) + (promo.merch||0));
+  const parkCars = Math.min(spaces(s), att/2.6);
+  const tix = att * price * 0.9;               // 10% comps & discounts
+  const premRev = prem * premOcc * clubP;
+  const concNet = att * percap * 0.65;         // ~35% cost of goods
+  const merchNet = att * merchCap * 0.5;
+  const parkRev = parkCars * 10;
+  const opsCost = 8000 + 1.5*att;
+  return {demand, att, cap, sellout: demand>=cap, price, ref, tix, premRev, premOcc, concNet, merchNet, parkRev, opsCost,
+    net: tix+premRev+concNet+merchNet+parkRev-opsCost, percap, merchCap};
+}
+
+// ---------- BUILDING INCOME ----------
+function venueCenters(s){
+  const out = [];
+  const bp = s.bld.find(b=>b.type==='ballpark'); if (bp) out.push({k:'ballpark', c:center(bp)});
+  for (const b of s.bld) if (b.done && ['soccer','fieldhouse','arena','dome','music','sportsplex'].includes(b.type)) out.push({k:b.type+':'+b.id, type:b.type, c:center(b)});
+  return out;
+}
+function prox(d){ return d<=4?1: d<=7?0.5: 0.2; }
+function plazaBoost(s,b){
+  if (b.type==='plaza' || b.type==='ballpark') return 1;
+  let n=0;
+  for (const p of s.bld) if (p.done && p.type==='plaza' && Math.abs(p.x-b.x)<=1+(b.size-1) && Math.abs(p.y-b.y)<=1+(b.size-1)) n++;
+  return 1 + 0.08*Math.min(2,n);
+}
+function hotelOcc(s, visitorsMonth){
+  const ve = vibEff(s);
+  const n = s.bld.filter(b=>b.done && (b.type==='hotel'||b.type==='fshotel')).length;
+  const plex = Math.min(2, owned(s,'sportsplex').length);
+  return clamp(0.50 + 0.18*ve/100 + Math.min(0.20, visitorsMonth/450000) + 0.06*plex - 0.05*Math.max(0,n-1), 0.30, 0.90);
+}
+// Shared pool: each visitor leaves ~$4–$8 of profit in the district outside the venue.
+// If the district has more bars/shops than fans can feed, every claim is scaled down.
+function gdScale(s,visits){
+  let claims=0, pool=0; const vcs = venueCenters(s);
+  for (const v of vcs) pool += (visits[v.k]||0);
+  pool *= (4 + 4*vibEff(s)/100);
+  for (const b of s.bld){ if (!b.done) continue; const d=B[b.type]; if (!d||!d.gd) continue;
+    let near=0; const bc=center(b); for (const v of vcs) near += (visits[v.k]||0)*prox(dist(bc,v.c)); claims += d.gd*near/1000; }
+  return claims>pool && claims>0 ? pool/claims : 1;
+}
+// monthly NOI for a finished building, given this month's visitors at each venue
+function bIncome(s,b,visits){
+  const d = B[b.type]; const ve = vibEff(s);
+  if (b.type==='holt' || b.type==='ballpark') return 0;
+  let m = 0;
+  const vibMult = 1 + 0.6*ve/100;
+  if (d.keys){
+    const totalVis = Object.values(visits).reduce((a,v)=>a+v,0);
+    const occ = hotelOcc(s,totalVis);
+    const adr = d.adr * (1 + 0.5*ve/100);
+    m = d.keys * DAYS * occ * adr * d.margin;
+    b.occ = occ; b.adr = adr;
+  } else if (d.rent){
+    m = d.noi/12 * (1 + d.rent*ve/100) * (hasB(s,'transit')?1.08:1);
+  } else {
+    m = d.noi/12 * (d.noi>0 ? vibMult : 1);
+  }
+  if (d.gd){
+    let near = 0; const bc = center(b);
+    for (const v of venueCenters(s)) near += (visits[v.k]||0) * prox(dist(bc, v.c));
+    m += d.gd * near/1000 * (s._gdScale ?? gdScale(s,visits));
+  }
+  if (d.spaces){
+    const bp = s.bld.find(x=>x.type==='ballpark');
+    const myShare = d.spaces / Math.max(1, spaces(s));
+    m += (s._parkRevMonth||0) * myShare; // parking revenue earned at the gate is attributed to lots
+  }
+  if (m>0) m *= plazaBoost(s,b);
+  return m;
+}
+
+// Average monthly visitors per venue over the trailing year (used for projections)
+function avgVisits(s){
+  const out={}; const arr=s.visitTTM||[]; if (!arr.length){ out.ballpark = 11*3500*6/12; return out; }
+  for (const v of arr) for (const k in v) out[k]=(out[k]||0)+v[k];
+  for (const k in out) out[k]/=12; // months with no events count as zero
+  return out;
+}
+// Projected stabilized annual NOI and yield for a building type at (x,y). Used by the build menu.
+function projectBuilding(s,type,x,y){
+  const d=B[type]; const tmp={id:-1,type,x,y,size:d.size,done:true,ttm:[]};
+  s.bld.push(tmp); const vis=avgVisits(s);
+  // venue being built would add its own visitors
+  if (d.visitors) vis[type+':-1']=(vis[type+':-1']||0)+d.visitors/12;
+  const saved=s._gdScale; s._gdScale=gdScale(s,vis);
+  let noi=0; try { noi = bIncome(s,tmp,vis)*12; } finally { s.bld.pop(); s._gdScale=saved; }
+  let land=0; for (let yy=y;yy<y+d.size;yy++) for (let xx=x;xx<x+d.size;xx++){ const t=tile(s,xx,yy); if (t && t.own!==1) land+=landPrice(s,xx,yy)*(t.own===2?2:1); }
+  const cost=buildCost(s,type);
+  return {noi, cost, land, yield: noi/(cost+land), value: noi>0? noi/capRate(s):0};
+}
+// ---------- NET WORTH ----------
+// Hot districts trade at lower cap rates (higher values): 6.5% cold -> 4.75% at max vibrancy.
+function capRate(s){ return CAP_RATE - 0.0175*vibEff(s)/100; }
+function landPrice(s,x,y){
+  const ve = vibEff(s);
+  const d = dist({x:x+0.5,y:y+0.5},MID);
+  const proxF = Math.max(0.8, 1.6 - 0.08*d);
+  return round(s.city.landBase * (1 + 1.5*ve/100) * proxF * (1 + 0.03*s.tick/12), 5000);
+}
+function clubValue(s){
+  if (s.club.sold) return 0;
+  const ttm = s.club.ttmRev.reduce((a,b)=>a+b,0);
+  return Math.max(CLS[s.club.cls].floor, ttm*MILB_MULT);
+}
+function bValue(s,b){
+  const d = B[b.type];
+  if (b.type==='ballpark' || b.type==='holt') return 0;
+  if (!b.done) return b.cost;
+  if (d.venue || b.type==='training' || b.type==='transit' || b.type==='hq'){
+    const age = (s.tick - b.doneT)/12; // straight-line 30y book value, or NOI-based if higher
+    const book = b.cost * Math.max(0, 1 - age/30);
+    const ttm = b.ttm.reduce((a,v)=>a+v,0);
+    return Math.max(book, b.ttm.length>=12 ? ttm/capRate(s) : 0);
+  }
+  if (b.type==='plaza') return 0;
+  const ttm = b.ttm.reduce((a,v)=>a+v,0);
+  if (b.ttm.length>=12) return Math.max(0, ttm/capRate(s));
+  return b.cost;
+}
+function parkBook(s){
+  let v=0; for (const k in s.park.ups){ const u=s.park.ups[k]; const age=(s.tick-u.t)/12; v += BP[k].cost*Math.max(0,1-age/20); } return v;
+}
+function netWorth(s){
+  let land=0, re=0, venues=0;
+  for (let y=0;y<N;y++) for (let x=0;x<N;x++){ const t=tile(s,x,y); if (t.own===1 && !t.b) land += landPrice(s,x,y)*0.9; }
+  for (const b of s.bld){ const v=bValue(s,b); if (B[b.type] && (B[b.type].venue || b.type==='training'||b.type==='transit'||b.type==='hq')) venues+=v; else re+=v; }
+  const club = clubValue(s)*s.club.own;
+  let teams=0; for (const t of s.teams){ t.value = teamValue(s,t); teams += t.value*t.own; }
+  const park = parkBook(s);
+  const assets = land+re+venues+club+teams+park;
+  return {cash:s.cash, land, re, venues, club, teams, park, assets, debt:s.debt, total: s.cash + assets - s.debt};
+}
+function creditRoom(s){ const nw = netWorth(s); return Math.max(0, nw.assets*LTV_MAX - s.debt); }
+function canAfford(s,cost){
+  if (s.cash >= cost) return {ok:true, borrow:0};
+  const need = cost - Math.max(0,s.cash);
+  if (s.autoBorrow && creditRoom(s) + 0 >= need) return {ok:true, borrow:need};
+  return {ok:false, borrow:need, short: need - (s.autoBorrow?creditRoom(s):0)};
+}
+function spend(s,cost,cat){
+  const a = canAfford(s,cost);
+  if (!a.ok) return false;
+  if (a.borrow>0){ s.debt += a.borrow; post(s,'borrow',a.borrow); }
+  post(s,cat,-cost);
+  return true;
+}
+
+// ---------- ACTIONS ----------
+function buyLand(s,x,y){
+  const t = tile(s,x,y);
+  if (!t || t.t!=='grass' || t.own===1) return {ok:false,msg:'Not for sale'};
+  let price = landPrice(s,x,y);
+  if (t.own===2) price *= 2; // Holt buyout
+  if (!spend(s,price,'land')) return {ok:false,msg:'Not enough cash or credit'};
+  if (t.own===2 && t.b){ s.bld = s.bld.filter(b=>b.id!==t.b); t.b=0; news(s,'🤝',`You bought out Holt Capital's lot for ${fmt(price)}.`); }
+  t.own=1; s.stats.landBought++;
+  return {ok:true, price};
+}
+function canPlace(s,type,x,y){
+  const d=B[type]; if (!d) return {ok:false,msg:'?'};
+  if (!levelUnlocked(s,d.lvl)) return {ok:false,msg:`Unlocks at Level ${d.lvl}`};
+  if (d.unique && hasAny(s,type)) return {ok:false,msg:'You already have one'};
+  for (let yy=y;yy<y+d.size;yy++) for (let xx=x;xx<x+d.size;xx++){
+    const t=tile(s,xx,yy);
+    if (!t) return {ok:false,msg:'Off the map'};
+    if (t.t!=='grass') return {ok:false,msg:'Must build on land, not road or water'};
+    if (t.own!==1) return {ok:false,msg:'Buy this land first'};
+    if (t.b) return {ok:false,msg:'Occupied'};
+  }
+  return {ok:true};
+}
+// Public financing: city covers 50% of a sports venue or 30% of anything else (needs City Relations 55+)
+const PUB_MIN = 55;
+function pubShare(type){ return (B[type] && B[type].venue) ? 0.5 : 0.3; }
+function buildCost(s,type,pub){
+  const d=B[type]; let cost = d.cost;
+  if (d.cityShare) cost *= (1-d.cityShare);
+  if (pub) cost *= (1-pubShare(type));
+  if (s.coupon && cost<200e6) cost *= (1-s.coupon);
+  return Math.round(cost);
+}
+function build(s,type,x,y,pub){
+  const ok = canPlace(s,type,x,y); if (!ok.ok) return ok;
+  if (pub && s.cityRel<PUB_MIN) return {ok:false,msg:`City Relations must be ${PUB_MIN}+ for public financing`};
+  const cost = buildCost(s,type,pub);
+  if (!spend(s,cost,'capex')) return {ok:false,msg:'Not enough cash or credit'};
+  if (s.coupon && B[type].cost<200e6) { s.coupon=0; }
+  if (pub){ s.cityRel -= 25; news(s,'🏛',`City council approved ${Math.round(pubShare(type)*100)}% public financing for your ${B[type].name}.`); }
+  const b = {id:s.nextId++, type, x, y, size:B[type].size, left:B[type].months, total:B[type].months, cost, ttm:[], done:false};
+  s.bld.push(b);
+  for (let yy=y;yy<y+b.size;yy++) for (let xx=x;xx<x+b.size;xx++) tile(s,xx,yy).b=b.id;
+  return {ok:true, cost, b};
+}
+function demolish(s,id){
+  const b = bById(s,id); if (!b || b.type==='ballpark') return {ok:false};
+  // sell at 80% of value
+  const v = bValue(s,b)*0.8;
+  post(s,'sale',v);
+  for (let yy=b.y;yy<b.y+b.size;yy++) for (let xx=b.x;xx<b.x+b.size;xx++) tile(s,xx,yy).b=0;
+  s.bld = s.bld.filter(x=>x.id!==id);
+  return {ok:true, v};
+}
+function canUpgrade(s,id){
+  const u=BP[id]; if (!u) return {ok:false};
+  if (s.park.ups[id]) return {ok:false,msg:'Done'};
+  if (!levelUnlocked(s,u.lvl)) return {ok:false,msg:`Unlocks at Level ${u.lvl}`};
+  if (u.req && !s.park.ups[u.req]) return {ok:false,msg:`Requires ${BP[u.req].name}`};
+  if (u.needB && !hasB(s,u.needB)) return {ok:false,msg:`Requires ${B[u.needB].name}`};
+  return {ok:true};
+}
+function buyUpgrade(s,id,pub){
+  const c=canUpgrade(s,id); if (!c.ok) return c;
+  let cost = BP[id].cost; const big = id==='mlb'||id==='mlsx'; if (pub){ if (s.cityRel<PUB_MIN) return {ok:false,msg:`City Relations must be ${PUB_MIN}+`}; cost*= big?0.5:0.7; }
+  if (!spend(s,cost,'capex')) return {ok:false,msg:'Not enough cash or credit'};
+  if (pub) s.cityRel -= 25;
+  s.park.ups[id] = {t:s.tick, cost};
+  if (id==='mlb'){ s.park.name = s.park.name.replace('Field','Park'); }
+  return {ok:true,cost};
+}
+function borrow(s,amt){ amt=Math.min(amt, creditRoom(s)); if (amt<=0) return {ok:false,msg:'No credit room'}; s.debt+=amt; post(s,'borrow',amt); return {ok:true,amt}; }
+function repay(s,amt){ amt=Math.min(amt, s.debt, Math.max(0,s.cash)); if (amt<=0) return {ok:false}; s.debt-=amt; post(s,'repay',-amt); return {ok:true,amt}; }
+
+function leagueFee(s,id){ return LG[id].fee * Math.pow(1+LG[id].g, s.tick/12); }
+// Your market strength vs. a league-average market. District vibrancy and the number of
+// teams sharing your ecosystem (sponsors, media, premium seating) push it above 1.0.
+function marketFactor(s){ const home=s.teams.filter(t=>!t.away).length; return 0.8 + 0.6*vibEff(s)/100 + 0.1*Math.min(3, Math.max(0,home-1)) + (reach(s)>2e6?0.1:0); }
+function teamValue(s,t){ return leagueFee(s,t.lg) * (t.away ? t.mf : marketFactor(s)) * t.perf; }
+function teamGate(s,id){
+  const L=LG[id]; const v=venuesAvailable(s);
+  const out = {venue: L.venues.some(x=>v[x]), reach: reach(s)>=L.needReach, lvl: levelUnlocked(s,L.lvl), owned: s.teams.some(t=>t.lg===id)};
+  out.ok = out.venue && out.reach && out.lvl && !out.owned;
+  return out;
+}
+function buyTeam(s,id,mode,share){ // home expansion team: only while the league's expansion window is open
+  mode='exp'; share = clamp(share||1, LG[id].ctrl, 1);
+  const g = teamGate(s,id); if (!g.ok) return {ok:false,msg:'Requirements not met'};
+  const w = s.windows[id];
+  if (!w.open) return {ok:false,msg:'No expansion window open'};
+  const full = Math.round(leagueFee(s,id)); const price = Math.round(full*share);
+  if (!spend(s,price,'franchise')) return {ok:false,msg:'Not enough cash or credit'};
+  if (mode==='exp'){ w.open=false; w.left=0; }
+  const L=LG[id];
+  const nm = `${s.city.name} ${({Soccer:['FC','SC','United'],Basketball:['Comets','Current','Summit'],Hockey:['Ironmen','Blizzard','Lakers'],Baseball:['Monarchs','Captains','Pilots'],Football:['Guardians','Admirals','Titans']})[L.sport][s.teams.length%3]}`;
+  const t = {id:s.nextId++, lg:id, name:(id==='mlb'?`${s.city.name} ${s.team.name.split(' ').slice(-1)[0]}`:nm), own:share, perf:1, value:0, cost:price, spend:'bal', w:0,l:0, titles:0, joined:s.year, lastSeason:null};
+  s.teams.push(t); t.value = teamValue(s,t);
+  if (id==='mlb' && !s.club.sold){ // affiliate must move out
+    const v = clubValue(s)*s.club.own; post(s,'sale',v); s.club.sold=true;
+    news(s,'🚚',`Your ${CLS[s.club.cls].name} affiliate was sold for ${fmt(v)} to make room for the big leagues.`);
+  }
+  news(s,'🏆',`You now own a ${L.name} franchise! ${share<1?`Your ${Math.round(share*100)}% control stake: ${fmt(price)} (partners covered the rest of ${fmt(full)}).`:`Paid ${fmt(price)}.`}`,'big');
+  s.xp += Math.round(800 + 300*LG_ORDER.indexOf(id));
+  s.market = (s.market||[]).filter(m=>m.lg!==id);
+  return {ok:true,price};
+}
+// ---------- TEAMS FOR SALE (other cities; you buy them as-is, no relocation) ----------
+const SALE_CITIES = ['Cascadia','Gulf Coast','Twin Rivers','Sierra Vista','Tidewater','Mesa Ridge','Piedmont','Great Plains','Long Harbor','Bluegrass','High Desert','North Shore'];
+const SALE_NICK = {Soccer:['FC','United','SC'],Basketball:['Aces','Flight','Storm'],Hockey:['Wolves','Ice','Frost'],Baseball:['Pioneers','Barons','Rail'],Football:['Stallions','Sentinels','Thunder']};
+function listTeam(s){
+  const owned = new Set(s.teams.map(t=>t.lg)); const listed = new Set((s.market||[]).map(m=>m.lg));
+  const pool = LG_ORDER.filter(id=>!owned.has(id) && !listed.has(id) && level(s)+2 >= LG[id].lvl);
+  if (!pool.length) return;
+  const id = pick(s,pool); const L=LG[id];
+  const mf = Math.round(rr(s,0.8,1.3)*100)/100;
+  const city = pick(s,SALE_CITIES);
+  const seller = pick(s, RIVALS.filter(r=>r.id!=='holt'));
+  const m = {id:s.nextId++, lg:id, city, name:`${city} ${pick(s,SALE_NICK[L.sport])}`, mf, price: Math.round(leagueFee(s,id)*mf), left: 6 + Math.floor(rnd(s)*6), seller: seller.name};
+  (s.market = s.market||[]).push(m);
+  news(s,'🏷',`For sale: the ${m.name} (${L.abbr}) — ${fmt(m.price)}. ${seller.name}'s group is selling.`,'big');
+}
+function saleGate(s,m){ const L=LG[m.lg]; const g={lvl:levelUnlocked(s,L.lvl), owned:s.teams.some(t=>t.lg===m.lg)}; g.ok=g.lvl&&!g.owned; return g; }
+function buyListed(s,mid,share){
+  const m=(s.market||[]).find(x=>x.id===mid); if (!m) return {ok:false,msg:'No longer for sale'};
+  const g=saleGate(s,m); if (!g.ok) return {ok:false,msg: g.owned?'League rules: one team per owner':'Requirements not met'};
+  share = clamp(share||1, LG[m.lg].ctrl, 1); const price=Math.round(m.price*share);
+  if (!spend(s,price,'franchise')) return {ok:false,msg:'Not enough cash or credit'};
+  const t = {id:s.nextId++, lg:m.lg, name:m.name, away:true, mf:m.mf, own:share, perf:1, value:0, cost:m.price, spend:'bal', w:0,l:0, titles:0, joined:s.year, lastSeason:null};
+  s.teams.push(t); t.value=teamValue(s,t); s.market=s.market.filter(x=>x!==m);
+  news(s,'🏆',`You bought ${share<1?Math.round(share*100)+'% of ':''}the ${m.name} (${LG[m.lg].name}) for ${fmt(price)}.`,'big');
+  s.xp += Math.round(600 + 250*LG_ORDER.indexOf(m.lg));
+  return {ok:true,price};
+}
+function sellStake(s,teamId,pct){
+  const t = s.teams.find(x=>x.id===teamId); if (!t) return {ok:false};
+  pct = Math.min(pct, t.own-LG[t.lg].ctrl); if (pct<=0.001) return {ok:false,msg:`League requires you keep ${Math.round(LG[t.lg].ctrl*100)}%`};
+  t.value = teamValue(s,t); const v = t.value*pct*0.95; // 5% minority discount
+  t.own -= pct; post(s,'sale',v);
+  news(s,'💼',`Sold ${(pct*100).toFixed(0)}% of the ${t.name} for ${fmt(v)}.`);
+  return {ok:true,v};
+}
+function buyStake(s,teamId,pct){
+  const t = s.teams.find(x=>x.id===teamId); if (!t) return {ok:false};
+  pct = Math.min(pct, 1-t.own); if (pct<=0.001) return {ok:false,msg:'You own 100%'};
+  t.value = teamValue(s,t); const v = t.value*pct;
+  if (!spend(s,v,'franchise')) return {ok:false,msg:'Not enough cash or credit'};
+  t.own += pct; news(s,'💼',`Bought out partners: +${Math.round(pct*100)}% of the ${t.name} for ${fmt(v)}.`);
+  return {ok:true,v};
+}
+function sellClubStake(s,pct){
+  pct = Math.min(pct, s.club.own-0.51); if (pct<=0.001) return {ok:false,msg:'Must keep 51% control'};
+  const v = clubValue(s)*pct*0.95; s.club.own-=pct; post(s,'sale',v); return {ok:true,v};
+}
+function upgradeClass(s){
+  const c=CLS[s.club.cls]; if (!c.next) return {ok:false,msg:'Already Triple-A'};
+  if (capacity(s) < c.needCap) return {ok:false,msg:`Need ${c.needCap.toLocaleString()} seats`};
+  if (!spend(s,c.upCost,'franchise')) return {ok:false,msg:'Not enough cash or credit'};
+  s.club.cls = c.next; s.club.hype = Math.min(100, s.club.hype+12);
+  news(s,'⬆️',`You traded up to ${CLS[c.next].name}! Bigger crowds, bigger prices.`,'big');
+  s.xp += 600;
+  return {ok:true};
+}
+function hireAnalytics(s){ if (s.club.analytics) return {ok:false}; if (!spend(s,1200000,'capex')) return {ok:false,msg:'Not enough cash or credit'}; s.club.analytics=true; return {ok:true}; }
+function namingOffer(s){
+  const g = gameModel(s);
+  const yrs = 10;
+  const annual = round(150000 * Math.pow(Math.max(1500,g.att)/3000, 1.2) * (up(s,'board')?1.25:1) * (1 + 0.5*vibEff(s)/100), 5000);
+  return {annual, yrs};
+}
+function takeNaming(s, sponsor){
+  if (s.club.naming) return {ok:false};
+  const o=namingOffer(s); s.club.naming={annual:o.annual, left:o.yrs*12, sponsor};
+  s.park.name = `${sponsor} Field`; s.club.hype = Math.max(5, s.club.hype-3);
+  news(s,'✍️',`Naming rights sold: ${sponsor} Field — ${fmt(o.annual)}/yr for ${o.yrs} years.`);
+  return {ok:true};
+}
+
+// ---------- QUESTS ----------
+const QUESTS = [
+  {id:'sell3',   txt:'Sell out 3 games in one month',    ok:(s,r)=>r && r.sellouts>=3,                         min:0},
+  {id:'win14',   txt:'Win 14+ games in one month',       ok:(s,r)=>r && r.mw>=14,                              min:0},
+  {id:'att',     txt:(s)=>`Average ${fmtN(s._qAtt)} fans in a month`, init:(s)=>{s._qAtt = round(Math.max(3200, (s.club.lastAvg||3000)*1.15),100);}, ok:(s,r,q)=>r && r.avgAtt>=q.n, n:(s)=>s._qAtt},
+  {id:'lots',    txt:(s,q)=>`Own ${q.n} land lots`,      n:(s)=>s.tiles.filter(t=>t.own===1).length+5, ok:(s,r,q)=>s.tiles.filter(t=>t.own===1).length>=q.n},
+  {id:'vib',     txt:(s,q)=>`Reach vibrancy ${q.n}`,     n:(s)=>Math.round(vibEff(s))+10, ok:(s,r,q)=>vibEff(s)>=q.n},
+  {id:'nw',      txt:(s,q)=>`Reach ${fmt(q.n)} net worth`, n:(s)=>niceUp(netWorth(s).total*1.35), ok:(s,r,q)=>netWorth(s).total>=q.n},
+  {id:'bld',     txt:(s,q)=>`Open ${q.n} more district buildings`, n:()=>3, init2:(s,q)=>{q.base=s.stats.built;}, ok:(s,r,q)=>s.stats.built-q.base>=q.n},
+  {id:'hotel',   txt:'Open a hotel',                     ok:(s)=>hasB(s,'hotel')||hasB(s,'fshotel'), need:(s)=>!hasAny(s,'hotel') && levelUnlocked(s,2)},
+  {id:'occ',     txt:'Hit 75% hotel occupancy',          ok:(s)=>s.bld.some(b=>b.done&&b.occ>=0.75), need:(s)=>hasB(s,'hotel')},
+  {id:'title',   txt:'Win the league championship',      ok:(s,r)=>r && r.champ, need:(s)=>!s.club.sold},
+  {id:'ups',     txt:'Complete 2 ballpark upgrades',     init2:(s,q)=>{q.base=Object.keys(s.park.ups).length;}, ok:(s,r,q)=>Object.keys(s.park.ups).length-q.base>=2},
+  {id:'pro',     txt:'Own a second sports franchise',    ok:(s)=>s.teams.length>=1, need:(s)=>s.teams.length===0},
+  {id:'pro2',    txt:(s,q)=>`Own ${q.n} franchises`,     n:(s)=>s.teams.length+1, ok:(s,r,q)=>s.teams.length>=q.n, need:(s)=>s.teams.length>=1},
+  {id:'city',    txt:'Raise City Relations to 70',       ok:(s)=>s.cityRel>=70, need:(s)=>s.cityRel<65},
+  {id:'reach',   txt:(s,q)=>`Grow Market Reach to ${fmtN(q.n)}`, n:(s)=>niceUp(reach(s)*1.15), ok:(s,r,q)=>reach(s)>=q.n},
+];
+function niceUp(v){ const p=Math.pow(10,Math.floor(Math.log10(Math.max(1,v)))-1); return Math.ceil(v/p)*p; }
+function addQuest(s){
+  const active = s.quests.map(q=>q.id);
+  const pool = QUESTS.filter(q=>!active.includes(q.id) && (!q.need || q.need(s)) && !(q.id==='title' && s.club.sold));
+  if (!pool.length) return;
+  const q = pick(s,pool);
+  if (q.init) q.init(s);
+  const nw = netWorth(s).total;
+  const quest = {id:q.id, n: q.n? q.n(s): 0, reward: Math.max(200000, round(Math.max(0,nw)*0.03, 10000)), xp: 120 + 20*level(s)};
+  if (q.init2) q.init2(s,quest);
+  quest.txt = typeof q.txt==='function' ? q.txt(s,quest) : q.txt;
+  s.quests.push(quest);
+}
+function checkQuests(s,r){
+  const done=[];
+  for (const q of s.quests.slice()){
+    const def = QUESTS.find(x=>x.id===q.id);
+    if (def && def.ok(s,r,q)){
+      post(s,'reward',q.reward); s.xp += q.xp; s.doneQuests++;
+      done.push(q); s.quests = s.quests.filter(x=>x!==q);
+      news(s,'✅',`Goal complete: ${q.txt} — +${fmt(q.reward)}`,'good');
+    }
+  }
+  while (s.quests.length<3) addQuest(s);
+  return done;
+}
+
+// ---------- ACHIEVEMENTS ----------
+const ACH = [
+  {id:'first',   name:'Shovel in the Dirt', d:'Open your first district building', ok:s=>s.stats.built>=1},
+  {id:'sellout', name:'Standing Room Only', d:'Sell out a game',                    ok:s=>s.stats.totalSellouts>=1},
+  {id:'sell50',  name:'Hottest Ticket in Town', d:'50 career sellouts',             ok:s=>s.stats.totalSellouts>=50},
+  {id:'champ',   name:'Ring Bearer',        d:'Win a league championship',          ok:s=>s.stats.titles>=1},
+  {id:'champ3',  name:'Dynasty',            d:'Win 3 league championships',         ok:s=>s.stats.titles>=3},
+  {id:'hotel',   name:'Heads in Beds',      d:'Open a hotel',                       ok:s=>hasB(s,'hotel')||hasB(s,'fshotel')},
+  {id:'aa',      name:'Moving On Up',       d:'Reach Double-A',                     ok:s=>s.club.cls!=='A' || s.club.sold},
+  {id:'aaa',     name:'One Call Away',      d:'Reach Triple-A',                     ok:s=>s.club.cls==='AAA' || s.club.sold},
+  {id:'2sport',  name:'Two-Sport Town',     d:'Own a second franchise',             ok:s=>s.teams.length>=1},
+  {id:'3sport',  name:'Triple Threat',      d:'Own three franchises',               ok:s=>s.teams.length>=3},
+  {id:'big4',    name:'Big Leagues',        d:'Own an NHL, MLB, NBA or NFL team',   ok:s=>s.teams.some(t=>['nhl','mlb','nba','nfl'].includes(t.lg))},
+  {id:'nfl',     name:'Sunday Money',       d:'Own an NFL team',                    ok:s=>s.teams.some(t=>t.lg==='nfl')},
+  {id:'m100',    name:'Nine Figures',       d:'$100M net worth',                    ok:s=>netWorth(s).total>=100e6},
+  {id:'b1',      name:'Billionaire',        d:'$1B net worth',                      ok:s=>netWorth(s).total>=1e9},
+  {id:'b10',     name:'Decabillionaire',    d:'$10B net worth',                     ok:s=>netWorth(s).total>=10e9},
+  {id:'holt',    name:'Holt Who?',          d:'Pass Garrison Holt on the Owners List', ok:s=>netWorth(s).total > s.rivals.find(r=>r.id==='holt').nw},
+  {id:'vib75',   name:'Place to Be',        d:'Vibrancy 75',                        ok:s=>vibEff(s)>=75},
+  {id:'debtfree',name:'Debt Free',          d:'Pay off all debt',                   ok:s=>s.debt<=0 && s.tick>0},
+  {id:'top1',    name:'Richest in Sports',  d:'#1 on the Owners List',              ok:s=>rank(s)===1},
+];
+function checkAch(s){
+  const got=[];
+  for (const a of ACH) if (!s.ach[a.id] && a.ok(s)){ s.ach[a.id]=s.tick; got.push(a); news(s,'🏅',`Achievement: ${a.name}`,'good'); s.xp+=150; }
+  return got;
+}
+function rank(s){ const me=netWorth(s).total; return 1 + s.rivals.filter(r=>r.nw>me).length; }
+
+// ---------- EVENTS ----------
+const EVENTS = [
+  {id:'callup', when:s=>SEASON.includes(s.month)&&!s.club.sold, w:3, run:s=>{ s.club.luck-=4; return {icon:'📞', text:'Your best prospect got called up. Team strength −4.'}; }},
+  {id:'rehab',  when:s=>SEASON.includes(s.month)&&!s.club.sold, w:2, run:s=>{ s.boostDemand=0.15; return {icon:'⭐', text:'A big-league star is here on rehab assignment. Demand +15% this month!'}; }},
+  {id:'viral',  when:s=>!s.club.sold, w:2, run:s=>{ s.club.hype=Math.min(100,s.club.hype+10); return {icon:'📱', text:'Your mascot went viral. Hype +10.'}; }},
+  {id:'main',   when:s=>true, w:2, run:s=>{ post(s,'other',-80000); return {icon:'🚰', text:'Water main break under the concourse. −$80K.'}; }},
+  {id:'brew',   when:s=>true, w:2, run:s=>{ const v=round(60000+netWorth(s).total*0.002,5000); post(s,'reward',v); return {icon:'🤝', text:`A local company signed a one-off sponsorship: +${fmt(v)}.`}; }},
+  {id:'tif',    when:s=>!s.coupon, w:2, run:s=>{ s.coupon=0.2; return {icon:'🏛', text:'City approved a TIF district: your next building (under $200M) is 20% off.'}; }},
+  {id:'heat',   when:s=>[5,6].includes(s.month)&&!s.club.sold, w:1, run:s=>{ s.boostDemand=-0.08; return {icon:'🥵', text:'Heat wave. Demand −8% this month.'}; }},
+  {id:'luck',   when:s=>SEASON.includes(s.month)&&!s.club.sold, w:2, run:s=>{ s.club.luck+=4; return {icon:'💪', text:'Parent club sent down a loaded roster. Team strength +4.'}; }},
+  // decisions
+  {id:'community', when:s=>true, w:2, choice:true, title:'Community Day', text:'The mayor asks you to host a free community day at the ballpark.',
+    choices:[{label:'Host it (−$60K, City +10)', fx:s=>{post(s,'other',-60000); s.cityRel=Math.min(100,s.cityRel+10);}},{label:'Pass', fx:s=>{s.cityRel=Math.max(0,s.cityRel-3);}}]},
+  {id:'holtoffer', when:s=>!s.club.sold && s.tick>18, w:1, choice:true, title:'Holt Capital calls', text:s=>`Garrison Holt offers ${fmt(clubValue(s)*0.25*1.2)} for a 25% stake in your club (20% over value).`,
+    choices:[{label:'Take the money', fx:s=>{ const v=clubValue(s)*0.25*1.2; if (s.club.own>0.76){ s.club.own-=0.25; post(s,'sale',v); s.rivals.find(r=>r.id==='holt').nw+=v*0.2; } }},{label:'Hang up', fx:s=>{ s.club.hype=Math.min(100,s.club.hype+2);} }]},
+  {id:'star', when:s=>SEASON.includes(s.month)&&!s.club.sold, w:1, choice:true, title:'Free-agent veteran', text:'A 34-year-old ex-big leaguer wants to finish his career here. He needs a $90K bonus.',
+    choices:[{label:'Sign him (+5 strength, +4 hype)', fx:s=>{post(s,'other',-90000); s.club.luck+=5; s.club.hype=Math.min(100,s.club.hype+4);}},{label:'No thanks', fx:s=>{}}]},
+  {id:'rival', when:s=>vibEff(s)>20, w:1, choice:true, title:'Land rush', text:'Holt Capital is circling your district. A broker can lock down 2 lots next to the ballpark at today\'s price.',
+    choices:[{label:'Buy both lots', fx:s=>{ const free=freeLots(s).sort((a,b)=>a.d-b.d).slice(0,2); free.forEach(f=>buyLand(s,f.x,f.y)); }},{label:'Let him have them', fx:s=>{ freeLots(s).sort((a,b)=>a.d-b.d).slice(0,2).forEach(f=>holtTake(s,f.x,f.y)); }}]},
+];
+function freeLots(s){ const out=[]; for (let y=0;y<N;y++) for (let x=0;x<N;x++){ const t=tile(s,x,y); if (t.t==='grass'&&t.own===0) out.push({x,y,d:dist({x,y},MID)}); } return out; }
+function holtTake(s,x,y){ const t=tile(s,x,y); if (!t||t.own!==0||t.t!=='grass') return; t.own=2; const b={id:s.nextId++,type:'holt',x,y,size:1,left:0,cost:0,ttm:[],done:true}; s.bld.push(b); t.b=b.id; const h=s.rivals.find(r=>r.id==='holt'); h.nw += landPrice(s,x,y)*3; }
+function rollEvent(s){
+  if (s.pendingEvent) return null;
+  if (rnd(s) > 0.32) return null;
+  const pool = EVENTS.filter(e=>e.when(s));
+  const tot = pool.reduce((a,e)=>a+e.w,0); let r=rnd(s)*tot;
+  for (const e of pool){ r-=e.w; if (r<=0){
+    if (e.choice){ s.pendingEvent = {id:e.id, title:e.title, text: typeof e.text==='function'?e.text(s):e.text, choices:e.choices.map(c=>c.label)}; return {icon:'❗', text:e.title}; }
+    const out=e.run(s); news(s,out.icon,out.text); return out; } }
+  return null;
+}
+function answerEvent(s,i){
+  const p=s.pendingEvent; if (!p) return;
+  const e=EVENTS.find(x=>x.id===p.id); e.choices[i].fx(s); news(s,'🗳',`${p.title}: ${p.choices[i]}`);
+  s.pendingEvent=null;
+}
+
+// ---------- MONTHLY SIM ----------
+function stepMonth(s){
+  if (s.over) return null;
+  s.ledger = {};
+  const r = {month:s.month, year:s.year, games:[], mw:0, ml:0, sellouts:0, avgAtt:0, champ:false, built:[], events:[], levelUp:null, quests:[], ach:[], pro:[]};
+  const cashStart = s.cash;
+  const lvlStart = level(s);
+  if (s.month===0){ s.ytd = {}; }
+  const c = s.club;
+  const visits = {};
+  s._parkRevMonth = 0;
+
+  // --- random event (may set boostDemand) ---
+  s.boostDemand = 0;
+  const ev = rollEvent(s); if (ev) r.events.push(ev);
+
+  // --- MiLB season ---
+  const si = SEASON.indexOf(s.month);
+  let monthRev = 0;
+  if (!c.sold){
+    if (s.month===3){ c.w=0;c.l=0;c.seasonGames=0;c.attTotal=0;c.homeDatesPlayed=0;c.sellouts=0;c.playoffs=null; s.league.forEach(t=>{t.w=0;t.l=0;t.str=clamp(t.str+Math.round(rr(s,-4,4)),38,64);}); }
+    // strength drift
+    c.luck = clamp(c.luck + rr(s,-1.5,1.5), -8, 8);
+    c.str += (strTarget(s) - c.str)*0.3;
+    const str = c.str + c.luck;
+    if (si>=0){
+      const cl = CLS[c.cls];
+      const homeN = cl.home[si];
+      const total = cl.games/6;
+      const roadN = total - homeN;
+      const wx = [0.82,0.95,1.05,1.10,1.05,0.92][si];
+      let attSum=0;
+      // home games
+      for (let g=0; g<total; g++){
+        const home = g < homeN;
+        const opp = pick(s, s.league);
+        const p = clamp(1/(1+Math.exp(-(str-opp.str)/22)) + (home?0.03:-0.03), 0.05, 0.95);
+        const win = rnd(s) < p;
+        if (win){ c.w++; r.mw++; opp.l++; } else { c.l++; r.ml++; opp.w++; }
+        if (home){
+          const dow = (g%3===2) ? 1.25 : 0.88; // ~1/3 weekend dates
+          const rain = rnd(s) < 0.04;
+          const weather = wx * rr(s,0.9,1.08) * dow * (rain?0.5:1);
+          const gm = gameModel(s,{weather});
+          const att = Math.round(gm.att);
+          const sell = gm.sellout && !rain;
+          if (sell){ r.sellouts++; c.sellouts++; s.stats.totalSellouts++; }
+          attSum += att; c.attTotal += att; c.homeDatesPlayed++;
+          s.stats.maxAtt = Math.max(s.stats.maxAtt, att);
+          post(s,'tix',gm.tix); post(s,'prem',gm.premRev); post(s,'conc',gm.concNet); post(s,'merch',gm.merchNet);
+          s._parkRevMonth += gm.parkRev;
+          post(s,'gameday',-gm.opsCost);
+          monthRev += gm.tix + gm.premRev + gm.concNet/0.65 + gm.merchNet/0.5;
+          r.games.push({home:true, win, opp:opp.name, att, sell, rain, us:win?Math.round(rr(s,3,9)):Math.round(rr(s,0,4)), them:0});
+          if (win) s.xp += 4; if (sell) s.xp += 12;
+        } else {
+          r.games.push({home:false, win, opp:opp.name});
+        }
+        c.seasonGames++;
+      }
+      r.games.forEach(gg=>{ if (gg.home) gg.them = gg.win ? Math.max(0,gg.us-1-Math.round(rr(s,0,3))) : gg.us+1+Math.round(rr(s,0,3)); });
+      // others play each other
+      s.league.forEach(t=>{ const n = Math.round(total - 0); const pp = 1/(1+Math.exp(-(t.str-50)/22)); for (let i=0;i<n-2;i++){ if (rnd(s)<pp) t.w++; else t.l++; } });
+      r.avgAtt = homeN? Math.round(attSum/homeN) : 0;
+      c.lastAvg = r.avgAtt;
+      visits.ballpark = attSum;
+      s.stats.totalWins += r.mw;
+      // promo
+      const pr = PROMOS[c.promo]; post(s,'promo',-pr.cost);
+      // hype
+      const pct = r.mw/Math.max(1,r.mw+r.ml);
+      c.hype = clamp(c.hype + (pct-0.5)*30 + pr.hype + CONC[c.conc].hype + (hasB(s,'hq')?3:0) + r.sellouts*0.3 - (c.price.ga > gameModel(s).ref*1.5 ? 2:0), 5, 100);
+      // playoffs after September
+      if (s.month===8){ r.playoffs = playoffs(s); if (r.playoffs.champ){ r.champ=true; c.titles++; s.stats.titles++; c.hype=Math.min(100,c.hype+20); s.xp+=400; news(s,'🏆',`${s.team.name} win the ${CLS[c.cls].name} championship!`,'big'); }
+        c.history.push({y:s.year, cls:c.cls, w:c.w, l:c.l, avg:Math.round(c.attTotal/Math.max(1,c.homeDatesPlayed)), sellouts:c.sellouts, res:r.playoffs.res}); }
+    } else {
+      c.hype += (50-c.hype)*0.08;
+      // offseason ballpark events
+      if (up(s,'turf') && [9,10,2].includes(s.month)){ const ev2 = 2*Math.round(3500*(1+vibEff(s)/200)); visits.ballpark = ev2; post(s,'events', 2*45000*(1+vibEff(s)/200)); monthRev += 2*90000; }
+    }
+    // USL1 in ballpark adds visitors
+    // monthly fixed
+    const cl = CLS[c.cls];
+    post(s,'fo',-cl.fo); post(s,'rent',-40000); post(s,'dev',-c.dev); post(s,'mgr',-MANAGERS[c.mgr].pay);
+    if (c.analytics) post(s,'other',-25000);
+    // sponsorship & premium
+    const avgAtt = c.lastAvg || 3000;
+    let spons = cl.spons * Math.sqrt(Math.max(1000,avgAtt)/3000) * (up(s,'board')?1.3:1) * (1 + 0.08*owned(s,'office').length) * (1 + 0.3*vibEff(s)/100);
+    post(s,'spons', spons/12); monthRev += spons/12;
+    if (up(s,'suites')){ const sv = 12*40000*(1+0.5*vibEff(s)/100)/12; post(s,'prem',sv); monthRev += sv; }
+    if (c.naming){ post(s,'naming',c.naming.annual/12); monthRev += c.naming.annual/12; c.naming.left--; if (c.naming.left<=0){ news(s,'✍️','Naming-rights deal expired. You can sell it again.'); c.naming=null; } }
+    c.ttmRev.push(monthRev); if (c.ttmRev.length>12) c.ttmRev.shift();
+    post(s,'park', s._parkRevMonth); // gate parking (attributed to lots in building income display, booked here)
+  }
+
+  // --- Pro teams ---
+  for (const t of s.teams){
+    const L = LG[t.lg]; const sp = SPEND[t.spend];
+    const rev = t.value / L.mult;
+    const cf = rev * (L.margin + sp.margin) / 12 * t.own;
+    post(s,'pro',cf);
+    t.perf = clamp(t.perf * Math.pow(1+sp.vg,1/12) + (1-t.perf)*0.01, 0.75, 1.4);
+    t.value = teamValue(s,t);
+    const inSeason = L.months.includes(s.month);
+    if (inSeason){
+      const per = L.home / L.months.length;
+      if (!t.away){
+      const venueKey = venueKeyFor(s,t.lg);
+      visits[venueKey] = (visits[venueKey]||0) + per * L.att * (0.9 + 0.2*vibEff(s)/100); }
+      const str = sp.str + rr(s,-6,6);
+      const p = 1/(1+Math.exp(-(str-50)/12));
+      const g = Math.round(per*2);
+      for (let i=0;i<g;i++){ if (rnd(s)<p) t.w++; else t.l++; }
+    }
+    // season end = last season month
+    if (s.month === L.months[L.months.length-1] && (t.w+t.l)>0){
+      const pct = t.w/(t.w+t.l); let res='Missed playoffs';
+      if (pct>0.55){ res='Playoffs'; t.perf*=1.02; const tp = clamp(0.06 + (sp.str-50)*0.012 + (pct-0.55)*0.6, 0.02, 0.35); if (rnd(s)<tp){ res='CHAMPIONS'; t.titles++; s.stats.proTitles++; t.perf*=1.06; s.xp+=600; news(s,'🏆',`The ${t.name} won the ${L.name} title!`,'big'); } }
+      else if (pct<0.42) t.perf*=0.98;
+      t.lastSeason = {y:s.year, w:t.w, l:t.l, res}; r.pro.push({name:t.name, lg:L.abbr, w:t.w,l:t.l,res});
+      t.w=0; t.l=0;
+    }
+  }
+
+  // --- Venues' own events ---
+  for (const b of s.bld){ if (!b.done) continue; const d=B[b.type]; if (d.visitors) visits[b.type+':'+b.id] = (visits[b.type+':'+b.id]||0) + d.visitors/12; }
+
+  // --- District income ---
+  let distNoi = 0, venueNoi = 0;
+  s._gdScale = gdScale(s,visits);
+  for (const b of s.bld){
+    if (!b.done || b.type==='ballpark' || b.type==='holt') continue;
+    let inc = bIncome(s,b,visits);
+    if (B[b.type].spaces) inc -= (s._parkRevMonth||0) * (B[b.type].spaces/Math.max(1,spaces(s))); // gate parking already booked under 'park'
+    if (B[b.type].venue) venueNoi += inc; else distNoi += inc;
+    const shown = bIncome(s,b,visits); // includes attributed parking for display/valuation
+    b.last = shown; b.ttm.push(shown); if (b.ttm.length>12) b.ttm.shift();
+  }
+  post(s,'district',distNoi); post(s,'venues',venueNoi);
+  r.gdScale = s._gdScale; s.lastGdScale = s._gdScale; s._gdScale = undefined;
+  s.monthVisitors = visits;
+  s.visitTTM = s.visitTTM || []; s.visitTTM.push(visits); if (s.visitTTM.length>12) s.visitTTM.shift();
+
+  // --- Construction ---
+  for (const b of s.bld){
+    if (b.done) continue;
+    b.left--;
+    if (b.left<=0){ b.done=true; b.doneT=s.tick; s.stats.built++; const xp = clamp(Math.round(b.cost/100000),20,600); s.xp+=xp; r.built.push(b); news(s,B[b.type].icon,`${B[b.type].name} opened!`,'good');
+      if (B[b.type].city) s.cityRel = Math.min(100, s.cityRel + B[b.type].city); }
+  }
+
+  // --- Interest ---
+  const lev = netWorth(s); const ltv = lev.assets>0 ? s.debt/lev.assets : 1;
+  s.rate = BASE_RATE + (ltv>0.45 ? (ltv-0.45)*0.2 : 0);
+  post(s,'interest', -s.debt*s.rate/12);
+
+  // --- City relations drift ---
+  if (!c.sold && c.price.ga > CLS[c.cls].ref*1.6) s.cityRel = Math.max(0, s.cityRel-1);
+  s.cityRel += (50 - s.cityRel)*0.01;
+
+  // --- Holt land grabs ---
+  if (vibEff(s) > 15 && rnd(s) < 0.18){
+    const free = freeLots(s).filter(f=>f.d<9); if (free.length){ const f=pick(s,free); holtTake(s,f.x,f.y); news(s,'🟧',`Holt Capital grabbed a lot at (${f.x},${f.y}) near your district.`,'bad'); r.holt=true; }
+  }
+
+  // --- Teams for sale ---
+  s.market = s.market||[];
+  for (const m of s.market.slice()){ m.left--; if (m.left<=0){ s.market=s.market.filter(x=>x!==m); const rv=pick(s,RIVALS); s.rivals.find(r=>r.id===rv.id).nw += m.price*0.1; news(s,'🤝',`${rv.name} bought the ${m.name} for ${fmt(m.price)}.`); } }
+  if (rnd(s) < 0.09) listTeam(s);
+
+  // --- MLB realignment review (every 4 years, after the season) ---
+  if (!c.sold && s.month===9 && (s.year-2026)%4===0){
+    const cl=CLS[c.cls];
+    if (cl.next){
+      const avgSeason = Math.round(c.attTotal/Math.max(1,c.homeDatesPlayed));
+      const okCap = capacity(s) >= cl.needCap, okAtt = avgSeason >= cl.needAvg;
+      if (okCap && okAtt){ c.cls=cl.next; c.hype=Math.min(100,c.hype+12); s.xp+=600; r.realign=cl.next; news(s,'⬆️',`MLB realignment: the ${s.team.name} move up to ${CLS[cl.next].name}!`,'big'); }
+      else { r.realign='no'; news(s,'📋',`MLB realignment passed on ${s.city.name}. Needs ${fmtN(cl.needCap)} seats and ${fmtN(cl.needAvg)} avg crowds (you: ${fmtN(capacity(s))} / ${fmtN(avgSeason)}). Next review ${s.year+4}.`,'bad'); }
+    }
+  }
+
+  // --- Expansion windows ---
+  for (const id of LG_ORDER){
+    const w = s.windows[id]; if (id==='usl1') continue;
+    if (s.teams.some(t=>t.lg===id)) { w.open=false; continue; }
+    if (w.open){ w.left--; if (w.left<=0){ w.open=false; const rv = pick(s, RIVALS); if (level(s)+2 >= LG[id].lvl) news(s,'🚪',`${LG[id].name} expansion slot went to ${rv.name}'s group. Next window: unknown.`,'bad'); } }
+    else if (rnd(s) < 1/30){ w.open=true; w.left = 12; if (level(s)+2 >= LG[id].lvl) news(s,'📣',`${LG[id].name} opened an expansion window! ${fmt(leagueFee(s,id))} fee. 12 months to file.`,'big'); }
+  }
+
+  // --- Cash shortfall ---
+  if (s.cash < 0){
+    const room = creditRoom(s);
+    const need = -s.cash + 250000;
+    if (room >= need){ s.debt += need; post(s,'borrow',need); news(s,'🏦',`Auto-drew ${fmt(need)} on your credit line to cover the month.`); }
+    else {
+      // forced sale of cheapest income building
+      const cands = s.bld.filter(b=>b.done && !['ballpark','holt'].includes(b.type)).sort((a,b)=>bValue(s,a)-bValue(s,b));
+      if (cands.length){ const b=cands[0]; const v=demolish(s,b.id).v; news(s,'⚠️',`Lenders forced the sale of your ${B[b.type].name} for ${fmt(v)}.`,'bad'); }
+      if (s.cash < 0 && netWorth(s).total < 0){ s.over = true; news(s,'💀','Bankrupt. The lenders took the keys.','bad'); }
+    }
+  }
+
+  // --- Rivals ---
+  for (const rv of s.rivals){ const def=RIVALS.find(x=>x.id===rv.id); rv.nw *= Math.pow(1+def.g + rr(s,-0.04,0.04), 1/12); }
+  const holt = s.rivals.find(x=>x.id==='holt'); holt.nw += Math.max(0, vibEff(s)-10)*12000; // he feeds on your district
+
+  // --- Advance clock ---
+  s.tick++; s.month++; if (s.month>11){ s.month=0; s.year++; s.lastYear = Object.assign({}, s.ytd); }
+  const nw = netWorth(s);
+  s.hist.push({t:s.tick, nw:nw.total, cash:s.cash});
+  if (s.hist.length>720) s.hist.shift();
+
+  r.quests = checkQuests(s,r);
+  r.ach = checkAch(s);
+  const lvlEnd = level(s); if (lvlEnd>lvlStart){ r.levelUp = lvlEnd; news(s,'⭐',`Level ${lvlEnd+1}: ${TITLES[lvlEnd]}! New buildings unlocked.`,'big'); }
+  r.ledger = Object.assign({}, s.ledger);
+  r.cashDelta = s.cash - cashStart;
+  r.nw = nw.total;
+  r.rank = rank(s);
+  if (!s.won && r.rank===1){ s.won=true; r.won=true; news(s,'👑','You are the richest owner in sports!','big'); }
+  return r;
+}
+function venueKeyFor(s,lg){
+  const L=LG[lg]; const v=venuesAvailable(s);
+  for (const k of L.venues){
+    if (k==='ballpark' || k==='mlbpark') return 'ballpark';
+    const map = {soccer:'soccer', mls:'soccer', fieldhouse:'fieldhouse', arena:'arena', dome:'dome'};
+    const type = map[k]; const b = s.bld.find(x=>x.done && x.type===type); if (b) return type+':'+b.id;
+  }
+  return 'ballpark';
+}
+function playoffs(s){
+  const c=s.club;
+  const me = {name:s.team.name, w:c.w, l:c.l, str:c.str+c.luck, me:true};
+  const all = [me, ...s.league.map(t=>({name:t.name,w:t.w,l:t.l,str:t.str}))].sort((a,b)=> (b.w/(b.w+b.l||1)) - (a.w/(a.w+a.l||1)));
+  const seeds = all.slice(0,4);
+  const series = (a,b)=>{ let wa=0,wb=0; while(wa<2&&wb<2){ const p=1/(1+Math.exp(-(a.str-b.str)/22)); if (rnd(s)<p) wa++; else wb++; } return {w:wa>wb?a:b, l:wa>wb?b:a, sc:`${Math.max(wa,wb)}-${Math.min(wa,wb)}`}; };
+  const s1 = series(seeds[0],seeds[3]), s2 = series(seeds[1],seeds[2]);
+  const f = series(s1.w, s2.w);
+  const inPO = seeds.some(x=>x.me);
+  const champ = !!f.w.me;
+  let res = !inPO ? 'Missed playoffs' : champ ? 'CHAMPIONS' : (f.l.me ? 'Lost in final' : 'Lost in semis');
+  return {seeds:seeds.map(x=>x.name), semis:[s1,s2].map(x=>({w:x.w.name,l:x.l.name,sc:x.sc})), final:{w:f.w.name,l:f.l.name,sc:f.sc}, champ, inPO, res};
+}
+
+// ---------- FORMAT ----------
+function fmt(v){
+  const a=Math.abs(v), sg = v<0?'−':'';
+  if (a>=1e9) return sg+'$'+(a/1e9).toFixed(a>=1e10?1:2)+'B';
+  if (a>=1e6) return sg+'$'+(a/1e6).toFixed(a>=1e8?0:a>=1e7?1:2)+'M';
+  if (a>=1e3) return sg+'$'+(a/1e3).toFixed(a>=1e5?0:1)+'K';
+  return sg+'$'+Math.round(a);
+}
+function fmtN(v){ return Math.round(v).toLocaleString('en-US'); }
+
+root.SCT = {N, MID, BALLPARK, PUB_MIN, pubShare, CAP_RATE, LTV_MAX, MONTHS, SEASON, SOURCES, CITIES, CLS, B, BUILD_ORDER, BP, LG, LG_ORDER, SPEND, PROMOS, CONC, MANAGERS, LEVELS, TITLES, RIVALS, ACH, CAT_LABEL, OPS_CATS,
+  newGame, tile, bById, stepMonth, gameModel, netWorth, creditRoom, canAfford, buyLand, landPrice, canPlace, build, buildCost, demolish, canUpgrade, buyUpgrade,
+  borrow, repay, leagueFee, teamGate, buyTeam, sellStake, sellClubStake, upgradeClass, hireAnalytics, buyStake, buyListed, saleGate, listTeam, namingOffer, takeNaming, answerEvent, vibrancy, vibEff, amenity, capacity, spaces,
+  population, reach, marketFactor, capRate, avgVisits, projectBuilding, teamValue, gdScale, level, levelUnlocked, strTarget, clubValue, bValue, bIncome, hotelOcc, rank, fmt, fmtN, venuesAvailable, hasB, hasAny, up, clamp, isRoad};
+})(typeof window!=='undefined'?window:globalThis);
+</script>
+<script>// ============================================================
+// SPORTS CITY TYCOON — UI + ISOMETRIC RENDERER
+// ============================================================
+(function(){
+'use strict';
+const E = window.SCT;
+const {fmt, fmtN, B, BP, LG, LG_ORDER, CLS, PROMOS, CONC, MANAGERS, MONTHS, SEASON, N} = E;
+const CONFIG = { PRO_ENABLED:false, PRO_PRICE:'$4.99', SAVE_KEY:'sct-save-v3' }; // monetization hook: flip PRO_ENABLED and wire checkout
+const $ = (q,el=document)=>el.querySelector(q);
+const $$ = (q,el=document)=>[...el.querySelectorAll(q)];
+const TW=64, TH=32, PADTOP=320;
+const OX = N*TW/2 + 30, OY = PADTOP;
+let S = null;
+const UI = {mode:'inspect', type:null, pub:false, hover:null, cam:{x:0,y:0,z:1}, auto:false, speed:1, tab:'club', btab:'district', dirty:true,
+  floaters:[], parts:[], cars:[], people:[], mobile:false, msheet:null, sound:true, lastReport:null, prevNW:null, lastTick:0};
+
+// ---------- helpers ----------
+function iso(x,y){ return {x: OX + (x-y)*TW/2, y: OY + (x+y)*TH/2}; }
+function hash(x,y,k=0){ let h = (x*374761393 + y*668265263 + k*2147483647) | 0; h = (h ^ (h>>>13)) * 1274126177 | 0; return ((h ^ (h>>>16))>>>0)/4294967296; }
+function shade(hex,amt){ let r,g,b;
+  if (hex.startsWith('rgb')){ [r,g,b]=hex.match(/[\d.]+/g).map(Number); }
+  else { let c=hex.replace('#',''); if (c.length===3) c=c.split('').map(x=>x+x).join(''); r=parseInt(c.slice(0,2),16); g=parseInt(c.slice(2,4),16); b=parseInt(c.slice(4,6),16); }
+  if (amt<0){ r*=1+amt; g*=1+amt; b*=1+amt; } else { r+=(255-r)*amt; g+=(255-g)*amt; b+=(255-b)*amt; }
+  return `rgb(${r|0},${g|0},${b|0})`; }
+function lerp(a,b,t){ return {x:a.x+(b.x-a.x)*t, y:a.y+(b.y-a.y)*t}; }
+function poly(ctx,pts,fill,stroke,lw){ ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y); for (let i=1;i<pts.length;i++) ctx.lineTo(pts[i].x,pts[i].y); ctx.closePath(); if (fill){ctx.fillStyle=fill;ctx.fill();} if (stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1;ctx.stroke();} }
+function up(p,h){ return {x:p.x, y:p.y-h}; }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function pct(v,d=0){ return (v*100).toFixed(d)+'%'; }
+
+// ---------- isometric primitives ----------
+function box(ctx,x0,y0,x1,y1,h,col,o={}){
+  const T=iso(x0,y0), R=iso(x1,y0), Bm=iso(x1,y1), L=iso(x0,y1);
+  const lift = o.lift||0;
+  const [t,r,b,l] = [T,R,Bm,L].map(p=>up(p,lift));
+  if (h>0){
+    poly(ctx,[l,b,up(b,h),up(l,h)], o.left||shade(col,-0.16), 'rgba(0,0,0,.35)');
+    poly(ctx,[b,r,up(r,h),up(b,h)], o.right||shade(col,-0.32), 'rgba(0,0,0,.35)');
+  }
+  poly(ctx,[up(t,h),up(r,h),up(b,h),up(l,h)], o.top||shade(col,0.1), 'rgba(0,0,0,.35)');
+  return {T:t,R:r,B:b,L:l,h};
+}
+function facePt(g,face,u,v){ const P0 = face==='L'?g.L:g.B, P1 = face==='L'?g.B:g.R; const p=lerp(P0,P1,u); return {x:p.x, y:p.y - v*g.h}; }
+function windows(ctx,g,face,rows,cols,col,o={}){
+  const mu=o.mu??0.08, mv0=o.v0??0.12, mv1=o.v1??0.9; const gw=o.gw??0.35, gh=o.gh??0.4;
+  ctx.fillStyle=col;
+  for (let j=0;j<rows;j++) for (let i=0;i<cols;i++){
+    const u0 = mu + (1-2*mu)*(i/cols), u1 = mu + (1-2*mu)*((i+1-gw)/cols);
+    const v0 = mv0 + (mv1-mv0)*(j/rows), v1 = mv0 + (mv1-mv0)*((j+1-gh)/rows);
+    if (o.lit && hash(i,j,face==='L'?1:2) < o.lit) ctx.fillStyle='#ffe58a'; else ctx.fillStyle=col;
+    const a=facePt(g,face,u0,v0), b=facePt(g,face,u1,v0), c=facePt(g,face,u1,v1), d=facePt(g,face,u0,v1);
+    ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.lineTo(c.x,c.y); ctx.lineTo(d.x,d.y); ctx.closePath(); ctx.fill();
+  }
+}
+function diamond(ctx,x,y,w,fill,stroke,lift=0){ const T=up(iso(x,y),lift), R=up(iso(x+w,y),lift), Bm=up(iso(x+w,y+w),lift), L=up(iso(x,y+w),lift); poly(ctx,[T,R,Bm,L],fill,stroke); }
+function tree(ctx,x,y,s=1,col='#2f8f3a'){
+  const p=iso(x,y); ctx.fillStyle='#6b4a2b'; ctx.fillRect(p.x-1,p.y-8*s,3,8*s);
+  ctx.fillStyle=shade(col,-0.15); ctx.beginPath(); ctx.arc(p.x,p.y-11*s,7*s,0,7); ctx.fill();
+  ctx.fillStyle=col; ctx.beginPath(); ctx.arc(p.x-1.5,p.y-13*s,5*s,0,7); ctx.fill();
+  ctx.fillStyle=shade(col,0.25); ctx.fillRect(p.x-3,p.y-16*s,2,2);
+}
+function pole(ctx,p,h,lamp){ ctx.strokeStyle='#4b4f5a'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(p.x,p.y-h); ctx.stroke(); ctx.fillStyle=lamp||'#fff7c2'; ctx.fillRect(p.x-5,p.y-h-5,10,5); ctx.strokeStyle='#333'; ctx.lineWidth=1; ctx.strokeRect(p.x-5,p.y-h-5,10,5); }
+function label(ctx,p,text,bg='#1e1b2e',fg='#fff'){
+  ctx.font='700 10px Rubik, sans-serif'; const w=ctx.measureText(text).width+10;
+  ctx.fillStyle=bg; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(p.x-w/2,p.y-8,w,15,4) : ctx.rect(p.x-w/2,p.y-8,w,15); ctx.fill();
+  ctx.fillStyle=fg; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(text,p.x,p.y); ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+}
+
+// ---------- static layer ----------
+const stat = document.createElement('canvas');
+stat.width = N*TW + 60; stat.height = N*TH + PADTOP + 60;
+const sctx = stat.getContext('2d');
+
+function drawTile(ctx,x,y){
+  const t=E.tile(S,x,y); const p=iso(x,y);
+  const pts=[p,{x:p.x+TW/2,y:p.y+TH/2},{x:p.x,y:p.y+TH},{x:p.x-TW/2,y:p.y+TH/2}];
+  if (t.t==='water'){
+    poly(ctx,pts, (x+y)%2? '#3d9ee0':'#4aa8e6');
+    if (hash(x,y)<.5){ ctx.strokeStyle='rgba(255,255,255,.55)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(p.x-10,p.y+TH/2+2); ctx.lineTo(p.x-2,p.y+TH/2-1); ctx.stroke(); }
+    if (x===1){ poly(ctx,[pts[1],pts[2],{x:pts[2].x,y:pts[2].y+6},{x:pts[1].x,y:pts[1].y+6}],'#2b7fbd'); }
+    return;
+  }
+  if (t.t==='road'){
+    poly(ctx,pts,'#5d606b');
+    const ax = [4,9,14,19].includes(x), ay=[4,9,14,19].includes(y);
+    ctx.strokeStyle='#f3d35b'; ctx.lineWidth=1.5; ctx.setLineDash([5,5]);
+    if (ax && !ay){ const a=iso(x+0.5,y), b=iso(x+0.5,y+1); ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); }
+    else if (ay && !ax){ const a=iso(x,y+0.5), b=iso(x+1,y+0.5); ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); }
+    else { ctx.setLineDash([]); ctx.strokeStyle='rgba(255,255,255,.7)'; ctx.lineWidth=1; for (let i=1;i<4;i++){ const a=iso(x+0.1,y+i/4), b=iso(x+0.25,y+i/4); ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); } }
+    ctx.setLineDash([]);
+    // sidewalk curb edges
+    ctx.strokeStyle='#8e919b'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y); ctx.lineTo(pts[1].x,pts[1].y); ctx.lineTo(pts[2].x,pts[2].y); ctx.lineTo(pts[3].x,pts[3].y); ctx.closePath(); ctx.stroke();
+    return;
+  }
+  let col = (x+y)%2 ? '#86c95a' : '#7fc253';
+  if (t.own===1 && !t.b) col = (x+y)%2 ? '#e4cf96':'#dcc58a';
+  if (t.own===1 && t.b) col = '#cfc9bb';
+  if (t.own===2) col = (x+y)%2 ? '#f1c79c':'#ecbd8e';
+  poly(ctx,pts,col);
+  if (t.t==='grass' && !t.own){ ctx.fillStyle='rgba(40,110,40,.35)'; for (let k=0;k<3;k++){ const h1=hash(x,y,k+3), h2=hash(x,y,k+9); ctx.fillRect(p.x-14+h1*28, p.y+6+h2*18, 2, 2); } }
+  if (t.own===1 && !t.b){ ctx.fillStyle='#9a7a43'; [[0.2,0.2],[0.8,0.2],[0.8,0.8],[0.2,0.8]].forEach(([a,b])=>{ const q=iso(x+a,y+b); ctx.fillRect(q.x-1,q.y-4,2,5); }); }
+}
+function ownEdges(ctx){
+  ctx.lineWidth=2.5; ctx.strokeStyle=S.team.c1; ctx.setLineDash([6,3]);
+  for (let y=0;y<N;y++) for (let x=0;x<N;x++){
+    const t=E.tile(S,x,y); if (t.own!==1) continue;
+    const nb=(dx,dy)=>{ const n=E.tile(S,x+dx,y+dy); return n && n.own===1; };
+    const e=[]; if (!nb(0,-1)) e.push([iso(x,y),iso(x+1,y)]); if (!nb(1,0)) e.push([iso(x+1,y),iso(x+1,y+1)]); if (!nb(0,1)) e.push([iso(x+1,y+1),iso(x,y+1)]); if (!nb(-1,0)) e.push([iso(x,y+1),iso(x,y)]);
+    for (const [a,b] of e){ ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); }
+  }
+  ctx.setLineDash([]);
+}
+
+function drawBallpark(ctx,b){
+  const x0=b.x,y0=b.y,x1=b.x+4,y1=b.y+4;
+  const cap=E.capacity(S); const mlb=E.up(S,'mlb');
+  const tier = mlb?6 : cap>=12500?4 : cap>=10000?3 : cap>=8000?2 : cap>=6000?1 : 0;
+  const c1=S.team.c1, c2=S.team.c2;
+  box(ctx,x0,y0,x1,y1,4,'#cfc6b4',{top:'#d9d1c1'});
+  // outfield grass with mow stripes (home plate at back/top corner)
+  const lift=4;
+  diamond(ctx,x0+0.35,y0+0.35,3.4,'#4fae45',null,lift);
+  for (let i=0;i<7;i++){ const a=up(iso(x0+0.35+i*0.485,y0+0.35),lift), bb=up(iso(x0+0.35+i*0.485+0.24,y0+0.35),lift), c=up(iso(x0+0.35+i*0.485+0.24,y0+3.75),lift), d=up(iso(x0+0.35+i*0.485,y0+3.75),lift); poly(ctx,[a,bb,c,d],'rgba(255,255,255,.07)'); }
+  // warning track front
+  ctx.strokeStyle='#b97c43'; ctx.lineWidth=3; const w1=up(iso(x0+3.72,y0+0.4),lift), w2=up(iso(x0+3.72,y0+3.72),lift), w3=up(iso(x0+0.4,y0+3.72),lift); ctx.beginPath(); ctx.moveTo(w1.x,w1.y); ctx.lineTo(w2.x,w2.y); ctx.lineTo(w3.x,w3.y); ctx.stroke();
+  // infield
+  const hx=x0+0.75, hy=y0+0.75, s1=1.25;
+  poly(ctx,[up(iso(hx-0.15,hy-0.15),lift),up(iso(hx+s1+0.35,hy-0.15),lift),up(iso(hx+s1+0.35,hy+s1+0.35),lift),up(iso(hx-0.15,hy+s1+0.35),lift)],'#c98b4a');
+  poly(ctx,[up(iso(hx+0.18,hy+0.18),lift),up(iso(hx+s1-0.05,hy+0.18),lift),up(iso(hx+s1-0.05,hy+s1-0.05),lift),up(iso(hx+0.18,hy+s1-0.05),lift)],'#5cbd50');
+  ctx.fillStyle='#fff'; [[hx,hy],[hx+s1,hy],[hx+s1,hy+s1],[hx,hy+s1]].forEach(([a,c])=>{ const q=up(iso(a,c),lift); ctx.fillRect(q.x-2,q.y-1.5,4,3); });
+  const m=up(iso(hx+s1/2+0.05,hy+s1/2+0.05),lift); ctx.fillStyle='#d79a5a'; ctx.beginPath(); ctx.ellipse(m.x,m.y,4,2,0,0,7); ctx.fill();
+  // foul lines
+  ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.lineWidth=1; const hp=up(iso(hx,hy),lift);
+  [[x0+3.7,hy],[hx,y0+3.7]].forEach(([a,c])=>{ const q=up(iso(a,c),lift); ctx.beginPath(); ctx.moveTo(hp.x,hp.y); ctx.lineTo(q.x,q.y); ctx.stroke(); });
+  // berm (front-left) & party deck (front-right)
+  if (E.up(S,'berm')){ poly(ctx,[up(iso(x0+0.35,y1-0.32),lift),up(iso(x1-0.6,y1-0.32),lift),up(iso(x1-0.6,y1-0.02),lift+3),up(iso(x0+0.35,y1-0.02),lift+3)],'#6ccf5b','rgba(0,0,0,.2)');
+    for (let i=0;i<10;i++){ const q=up(iso(x0+0.5+i*0.28,y1-0.18),lift+1); ctx.fillStyle=['#e4572e','#2f6fde','#f5b82e','#fff'][i%4]; ctx.fillRect(q.x-2,q.y-1,4,2); }
+    box(ctx,x1-0.35,y0+0.6,x1-0.02,y0+1.9,8,'#8a5a3b',{lift:lift}); }
+  // stands along back edges
+  const hS = mlb? 46 : 12 + tier*6;
+  const seat = shade(c1,-0.05);
+  const g1 = box(ctx,x0,y0,x1-(mlb?0:0.25),y0+0.62,hS,seat,{lift:lift, top:shade(c1,0.15)});
+  const g2 = box(ctx,x0,y0+0.62,x0+0.62,y1-(mlb?0:0.25),hS,seat,{lift:lift, top:shade(c1,0.15)});
+  // seat rows
+  ctx.strokeStyle='rgba(255,255,255,.35)'; ctx.lineWidth=1;
+  for (let k=1;k<5;k++){ const v=k/5; let a=facePt(g1,'L',0,v), c=facePt(g1,'L',1,v); ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(c.x,c.y); ctx.stroke(); a=facePt(g2,'R',0,v); c=facePt(g2,'R',1,v); ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(c.x,c.y); ctx.stroke(); }
+  // crowd pixels (fill % from last homestand)
+  const fill = Math.min(1, (S.club.lastAvg||2500)/cap);
+  const fans=['#fff','#ffd76a','#ff8b6b','#9cc4ff',shade(c1,0.4),'#222'];
+  for (let i=0;i<Math.round(160*fill);i++){
+    const gg = i%2? g1:g2; const face = i%2?'L':'R'; const u=hash(i,3), v=0.1+hash(i,7)*0.8; const q=facePt(gg,face,u,v);
+    ctx.fillStyle=fans[i%fans.length]; ctx.fillRect(q.x,q.y,2,2);
+  }
+  if (E.up(S,'suites')||E.up(S,'club')){ box(ctx,x0+0.05,y0+0.05,x1-0.4,y0+0.35,7,'#9fd8ff',{lift:lift+hS, top:'#e7f6ff'}); box(ctx,x0+0.05,y0+0.35,x0+0.35,y1-0.4,7,'#9fd8ff',{lift:lift+hS, top:'#e7f6ff'}); }
+  if (mlb){ // wrap-around stands
+    box(ctx,x1-0.55,y0+0.62,x1,y1-0.6,22,seat,{lift:lift, top:shade(c1,0.15)});
+    box(ctx,x0+0.62,y1-0.55,x1-0.6,y1,22,seat,{lift:lift, top:shade(c1,0.15)});
+  }
+  // video board / scoreboard at front corner
+  const fb = up(iso(x1-0.25,y1-0.25),lift);
+  if (E.up(S,'board')){ ctx.fillStyle='#222'; ctx.fillRect(fb.x-3,fb.y-34,6,34); ctx.fillStyle='#111'; ctx.fillRect(fb.x-26,fb.y-62,52,30); const gr=ctx.createLinearGradient(fb.x-24,0,fb.x+24,0); gr.addColorStop(0,c1); gr.addColorStop(1,'#2f6fde'); ctx.fillStyle=gr; ctx.fillRect(fb.x-23,fb.y-59,46,24); ctx.fillStyle='#fff'; ctx.font='700 9px "Pixelify Sans",monospace'; ctx.textAlign='center'; ctx.fillText(S.team.short,fb.x,fb.y-44); ctx.textAlign='left'; }
+  else { ctx.fillStyle='#333'; ctx.fillRect(fb.x-2,fb.y-22,4,22); ctx.fillStyle='#21462c'; ctx.fillRect(fb.x-15,fb.y-38,30,17); ctx.fillStyle='#ffd76a'; ctx.fillRect(fb.x-11,fb.y-33,4,3); ctx.fillRect(fb.x+5,fb.y-33,4,3); }
+  // light towers
+  const lamp = E.up(S,'lights') ? '#b7f0ff' : '#fff2b0';
+  [[x0+0.1,y0+0.1],[x1-0.1,y0+0.1],[x0+0.1,y1-0.1]].forEach(([a,c])=>pole(ctx,up(iso(a,c),lift),hS+30+tier*2,lamp));
+  // amenities on concourse corners
+  if (E.up(S,'kids')){ const q=up(iso(x0+0.2,y1-0.15),lift); ['#ff5d8f','#ffd23f','#3bceac','#0ead69'].forEach((c,i)=>{ ctx.fillStyle=c; ctx.fillRect(q.x-10+i*5,q.y-6-(i%2)*3,4,6+(i%2)*3); }); }
+  if (E.up(S,'beer')){ const q=up(iso(x1-0.15,y0+2.4),lift); for (let i=0;i<3;i++){ ctx.fillStyle=['#f5b82e','#e4572e','#fff'][i]; ctx.beginPath(); ctx.arc(q.x-6+i*6,q.y-7,4,Math.PI,0); ctx.fill(); ctx.fillStyle='#555'; ctx.fillRect(q.x-6.5+i*6,q.y-7,1,6);} }
+  if (E.up(S,'store')) box(ctx,x1-0.45,y1-1.2,x1-0.05,y1-0.75,10,c2,{lift:lift});
+  if (E.up(S,'turf') && !SEASON.includes(S.month)) box(ctx,x0+2.2,y0+2.2,x0+3.1,y0+2.8,6,'#333',{lift:lift, top:'#555'});
+  label(ctx, up(iso(x0+2,y0+2),lift+hS+38), S.park.name, c2);
+}
+
+function drawStadium(ctx,b,kind){
+  const x0=b.x,y0=b.y,s=b.size,x1=x0+s,y1=y0+s;
+  if (kind==='soccer'){
+    const mls = E.up(S,'mlsx');
+    box(ctx,x0,y0,x1,y1,3,'#bdb7a8');
+    const L=3; diamond(ctx,x0+0.55,y0+0.55,s-1.1,'#4caf50',null,L);
+    for (let i=0;i<6;i++){ const a=up(iso(x0+0.55+i*(s-1.1)/6,y0+0.55),L), c=up(iso(x0+0.55+(i+0.5)*(s-1.1)/6,y0+0.55),L), d=up(iso(x0+0.55+(i+0.5)*(s-1.1)/6,y1-0.55),L), e=up(iso(x0+0.55+i*(s-1.1)/6,y1-0.55),L); poly(ctx,[a,c,d,e],'rgba(255,255,255,.08)'); }
+    ctx.strokeStyle='#fff'; ctx.lineWidth=1.2; poly(ctx,[up(iso(x0+0.7,y0+0.7),L),up(iso(x1-0.7,y0+0.7),L),up(iso(x1-0.7,y1-0.7),L),up(iso(x0+0.7,y1-0.7),L)],null,'#fff',1.2);
+    const mc=up(iso(x0+s/2,y0+0.7),L), md=up(iso(x0+s/2,y1-0.7),L); ctx.beginPath(); ctx.moveTo(mc.x,mc.y); ctx.lineTo(md.x,md.y); ctx.stroke();
+    const cc=up(iso(x0+s/2,y0+s/2),L); ctx.beginPath(); ctx.ellipse(cc.x,cc.y,12,6,0,0,7); ctx.stroke();
+    const h1 = mls? 30:14, h2 = mls? 22:9; const col = S.teams.some(t=>['mls','nwsl','uslc'].includes(t.lg)) ? shade(S.team.c1,0.1) : '#8f97a8';
+    box(ctx,x0,y0,x1,y0+0.5,h1,col,{lift:L}); box(ctx,x0,y0+0.5,x0+0.5,y1,h1,col,{lift:L});
+    box(ctx,x1-0.45,y0+0.5,x1,y1-0.45,h2,col,{lift:L}); box(ctx,x0+0.5,y1-0.45,x1-0.45,y1,h2,col,{lift:L});
+    if (mls){ box(ctx,x0,y0,x1,y0+0.6,4,'#e8eef5',{lift:L+h1+6}); box(ctx,x0,y0+0.6,x0+0.6,y1,4,'#e8eef5',{lift:L+h1+6}); }
+    [[x0,y0],[x1,y0],[x0,y1],[x1,y1]].forEach(([a,c])=>pole(ctx,iso(a,c),h1+34));
+  } else if (kind==='arena' || kind==='fieldhouse'){
+    const h = kind==='arena'?40:28; const col = kind==='arena'?'#c7ccd6':'#c0703a';
+    const g=box(ctx,x0+0.12,y0+0.12,x1-0.12,y1-0.12,h,col);
+    ctx.fillStyle=S.team.c1; [[g,'L'],[g,'R']].forEach(([gg,f])=>{ const a=facePt(gg,f,0,0.78), c=facePt(gg,f,1,0.78), d=facePt(gg,f,1,0.88), e=facePt(gg,f,0,0.88); poly(ctx,[a,c,d,e],S.team.c1); });
+    windows(ctx,g,'L',1,s*3,'#9fd8ff',{v0:0.08,v1:0.45,gw:0.2,gh:0.1}); windows(ctx,g,'R',1,s*3,'#7fbfe6',{v0:0.08,v1:0.45,gw:0.2,gh:0.1});
+    const c=up(iso(x0+s/2,y0+s/2),h); const rx = s*TW/2*0.62, ry = s*TH/2*0.62;
+    ctx.fillStyle = kind==='arena'?'#e6e9ef':'#d98b52'; ctx.beginPath(); ctx.ellipse(c.x,c.y,rx,ry,0,0,7); ctx.fill(); ctx.strokeStyle='rgba(0,0,0,.25)'; ctx.stroke();
+    ctx.fillStyle = kind==='arena'?'#f7f8fb':'#e9a679'; ctx.beginPath(); ctx.ellipse(c.x,c.y-6,rx*0.7,ry*0.7,0,0,7); ctx.fill(); ctx.stroke();
+    label(ctx, up(c,26), kind==='arena'?'ARENA':'FIELDHOUSE', S.team.c2);
+  } else if (kind==='dome'){
+    const g=box(ctx,x0+0.15,y0+0.15,x1-0.15,y1-0.15,24,'#d6dbe4');
+    windows(ctx,g,'L',1,8,'#9fd8ff',{v0:0.1,v1:0.6,gw:0.25}); windows(ctx,g,'R',1,8,'#7fbfe6',{v0:0.1,v1:0.6,gw:0.25});
+    const c=up(iso(x0+s/2,y0+s/2),24); const rx=s*TW/2*0.7, ry=s*TH/2*0.7;
+    const gr=ctx.createRadialGradient(c.x-rx*0.3,c.y-40,10,c.x,c.y,rx); gr.addColorStop(0,'#ffffff'); gr.addColorStop(1,'#b9c1cf');
+    ctx.fillStyle=gr; ctx.beginPath(); ctx.ellipse(c.x,c.y,rx,ry,0,Math.PI,0); ctx.ellipse(c.x,c.y-0.01,rx,ry+44,0,0,Math.PI,true); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(c.x,c.y,rx,ry,0,0,Math.PI); ctx.fill(); ctx.strokeStyle='rgba(0,0,0,.2)';
+    for (let i=1;i<6;i++){ ctx.beginPath(); ctx.ellipse(c.x,c.y,rx*i/6,ry+44,0,Math.PI,0); ctx.stroke(); }
+    label(ctx, up(c,60), 'DOME', S.team.c2);
+  }
+}
+function drawGeneric(ctx,b){
+  const d=B[b.type]; const s=b.size, x0=b.x, y0=b.y, x1=x0+s, y1=y0+s;
+  const m=0.12; const col=d.color; const h=d.h;
+  switch(b.type){
+    case 'lot':{ diamond(ctx,x0+0.05,y0+0.05,0.9,'#6f737c'); ctx.strokeStyle='rgba(255,255,255,.8)'; ctx.lineWidth=1; for (let i=1;i<5;i++){ const a=iso(x0+0.1,y0+i*0.2), c=iso(x0+0.45,y0+i*0.2); ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(c.x,c.y); ctx.stroke(); const a2=iso(x0+0.55,y0+i*0.2), c2=iso(x0+0.9,y0+i*0.2); ctx.beginPath(); ctx.moveTo(a2.x,a2.y); ctx.lineTo(c2.x,c2.y); ctx.stroke(); }
+      for (let i=0;i<6;i++){ if (hash(b.id,i)<0.35) continue; const q=iso(x0+(i<3?0.28:0.72),y0+0.3+(i%3)*0.2); ctx.fillStyle=['#e4572e','#2f6fde','#f5f5f5','#f5b82e','#333'][(b.id+i)%5]; ctx.fillRect(q.x-4,q.y-3,8,4); }
+      break; }
+    case 'trucks':{ diamond(ctx,x0+0.05,y0+0.05,0.9,'#c9b48a'); [[0.25,0.3,'#e4572e'],[0.6,0.25,'#2f6fde'],[0.4,0.65,'#f5b82e']].forEach(([a,c,cc])=>box(ctx,x0+a,y0+c,x0+a+0.3,y0+c+0.15,9,cc)); const q=iso(x0+0.75,y0+0.7); ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(q.x,q.y-9,6,Math.PI,0); ctx.fill(); ctx.fillStyle='#555'; ctx.fillRect(q.x-0.5,q.y-9,1,9); break; }
+    case 'plaza':{ diamond(ctx,x0+0.04,y0+0.04,0.92,'#a8d77a'); diamond(ctx,x0+0.3,y0+0.3,0.4,'#d6d0c0'); const c=iso(x0+0.5,y0+0.5); ctx.fillStyle='#5ab3e8'; ctx.beginPath(); ctx.ellipse(c.x,c.y,8,4,0,0,7); ctx.fill(); ctx.fillStyle='#bfe9ff'; ctx.fillRect(c.x-1,c.y-7,2,6); tree(ctx,x0+0.2,y0+0.2,0.9); tree(ctx,x0+0.8,y0+0.25,0.8,'#3ea34a'); tree(ctx,x0+0.25,y0+0.8,0.85,'#3ea34a'); tree(ctx,x0+0.8,y0+0.8,0.9); break; }
+    case 'sportsplex':{ diamond(ctx,x0+0.04,y0+0.04,0.92,'#5fbf62'); ctx.strokeStyle='#fff'; ctx.lineWidth=1; poly(ctx,[iso(x0+0.12,y0+0.12),iso(x0+0.88,y0+0.12),iso(x0+0.88,y0+0.5),iso(x0+0.12,y0+0.5)],null,'#fff'); poly(ctx,[iso(x0+0.12,y0+0.55),iso(x0+0.6,y0+0.55),iso(x0+0.6,y0+0.9),iso(x0+0.12,y0+0.9)],null,'#fff'); box(ctx,x0+0.65,y0+0.6,x0+0.92,y0+0.92,14,d.color); break; }
+    case 'transit':{ diamond(ctx,x0+0.04,y0+0.04,0.92,'#a7adb8'); box(ctx,x0+0.1,y0+0.35,x0+0.9,y0+0.65,10,'#2f6fde',{top:'#5b8ff0'}); box(ctx,x0+0.05,y0+0.25,x0+0.95,y0+0.75,3,'#bfe6ff',{lift:22, top:'rgba(191,230,255,.8)'}); [[0.1,0.25],[0.9,0.25],[0.1,0.75],[0.9,0.75]].forEach(([a,c])=>{ const q=iso(x0+a,y0+c); ctx.fillStyle='#666'; ctx.fillRect(q.x-1,q.y-22,2,22); }); break; }
+    case 'holt':{ const g=box(ctx,x0+m,y0+m,x1-m,y1-m,h,col); windows(ctx,g,'L',3,3,'#ffe0c4'); windows(ctx,g,'R',3,3,'#f4c9a6'); const q=up(iso(x0+0.5,y0+0.5),h); ctx.fillStyle='#333'; ctx.fillRect(q.x,q.y-16,1.5,16); ctx.fillStyle='#e07a2f'; ctx.fillRect(q.x+1.5,q.y-16,11,7); ctx.fillStyle='#fff'; ctx.font='700 7px Rubik'; ctx.fillText('H',q.x+4.5,q.y-10.5); break; }
+    default:{
+      const hh = h * (s>1? 1:1);
+      const g = box(ctx,x0+m,y0+m,x1-m,y1-m,hh,col);
+      const rows = Math.max(1,Math.round(hh/12)), cols = s*3;
+      const wcol = ['office','fshotel','hotel'].includes(b.type) ? '#bfe6ff' : 'rgba(255,240,200,.9)';
+      if (b.type==='brew'){ windows(ctx,g,'L',1,2,'#ffd27a',{v0:0.2,v1:0.6}); const q=iso(x1-0.25,y0+0.3); for (let i=0;i<2;i++){ ctx.fillStyle='#c9cdd4'; ctx.fillRect(q.x-12+i*10,q.y-36,8,30); ctx.fillStyle='#e3e6ea'; ctx.beginPath(); ctx.ellipse(q.x-8+i*10,q.y-36,4,2,0,0,7); ctx.fill(); } }
+      else if (b.type==='bar'){ windows(ctx,g,'L',1,2,'#ffd27a',{v0:0.15,v1:0.55}); windows(ctx,g,'R',1,2,'#ffc04d',{v0:0.15,v1:0.55}); const a=facePt(g,'L',0,0.62), c=facePt(g,'L',1,0.62), dd=facePt(g,'L',1,0.8), e=facePt(g,'L',0,0.8); poly(ctx,[a,c,dd,e],'#1e1b2e'); }
+      else if (b.type==='retail'){ ['#e4572e','#2f6fde','#f5b82e'].forEach((c,i)=>{ const a=facePt(g,'L',i/3+0.02,0.55), cc=facePt(g,'L',(i+1)/3-0.02,0.55), dd=facePt(g,'L',(i+1)/3-0.02,0.4), e=facePt(g,'L',i/3+0.02,0.4); poly(ctx,[a,cc,dd,e],c); }); windows(ctx,g,'L',1,3,'#bfe6ff',{v0:0.05,v1:0.38}); windows(ctx,g,'R',2,3,'#ffe9c4'); }
+      else if (b.type==='garage'){ ctx.strokeStyle='rgba(0,0,0,.35)'; for (let k=1;k<5;k++){ ['L','R'].forEach(f=>{ const a=facePt(g,f,0,k/5), c=facePt(g,f,1,k/5); ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(c.x,c.y); ctx.stroke(); }); } }
+      else if (b.type==='music'){ windows(ctx,g,'L',1,4,'#ffd27a',{v0:0.08,v1:0.35}); const a=facePt(g,'L',0.05,0.7), c=facePt(g,'L',0.95,0.7), dd=facePt(g,'L',0.95,0.9), e=facePt(g,'L',0.05,0.9); poly(ctx,[a,c,dd,e],'#ffe066'); ctx.fillStyle='#e4572e'; for (let i=0;i<8;i++){ const q=facePt(g,'L',0.1+i*0.11,0.8); ctx.fillRect(q.x-1,q.y-1,2,2);} }
+      else if (b.type==='hq'){ windows(ctx,g,'L',2,3,'#fff5cc'); windows(ctx,g,'R',2,3,'#f2e3a6'); const q=up(iso(x0+0.5,y0+0.5),hh); ctx.fillStyle='#f5b82e'; ctx.fillRect(q.x-4,q.y-12,8,8); ctx.fillRect(q.x-1,q.y-4,2,4); ctx.fillRect(q.x-4,q.y,8,2); }
+      else if (b.type==='training'){ windows(ctx,g,'L',1,3,'#bfe6ff',{v0:0.3,v1:0.8}); const t=g; poly(ctx,[t.T,t.R,t.B,t.L].map(p=>up(p,t.h)),'#5cbd50'); }
+      else if (b.type==='apts'){ windows(ctx,g,'L',rows,cols,'#ffe9c4',{lit:0.25}); windows(ctx,g,'R',rows,cols,'#f2d9b0',{lit:0.2}); ctx.strokeStyle='rgba(0,0,0,.25)'; for (let k=1;k<rows;k++){ const a=facePt(g,'L',0,k/rows), c=facePt(g,'L',1,k/rows); ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(c.x,c.y); ctx.stroke(); } }
+      else { windows(ctx,g,'L',rows,cols,wcol,{lit: b.type.includes('hotel')?0.3:0.1}); windows(ctx,g,'R',rows,cols,shade(wcol.startsWith('#')?wcol:'#ffe9c4',-0.1)); }
+      if (b.type==='hotel'||b.type==='fshotel'){ const q=up(iso(x0+s/2,y0+s/2),hh); label(ctx,{x:q.x,y:q.y-8},'HOTEL','#c1121f'); }
+      if (b.type==='office'){ const q=up(iso(x0+s/2,y0+s/2),hh); ctx.fillStyle='#e4572e'; ctx.fillRect(q.x-0.5,q.y-18,1.5,18); ctx.fillRect(q.x-2,q.y-20,4,3); }
+    }
+  }
+}
+function drawConstruction(ctx,b){
+  const s=b.size, x0=b.x, y0=b.y; const d=B[b.type]; const prog = 1 - b.left/(b.total||d.months||1);
+  diamond(ctx,x0+0.05,y0+0.05,s-0.1,'#b89b6a');
+  const h = Math.max(8,(d.h||30)*Math.min(1,s>2?0.5:1)*Math.max(0.15,prog));
+  const g = box(ctx,x0+0.15,y0+0.15,x0+s-0.15,y0+s-0.15,h,'#d9c08a',{top:'rgba(217,192,138,.6)', left:'rgba(200,170,110,.85)', right:'rgba(170,140,90,.85)'});
+  ctx.strokeStyle='#8a6a2f'; ctx.lineWidth=1; for (let k=0;k<=4;k++){ ['L','R'].forEach(f=>{ const a=facePt(g,f,k/4,0), c=facePt(g,f,k/4,1); ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(c.x,c.y); ctx.stroke(); }); }
+  const q=iso(x0+0.3,y0+0.3); ctx.strokeStyle='#f5b82e'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(q.x,q.y); ctx.lineTo(q.x,q.y-h-40); ctx.lineTo(q.x+38,q.y-h-40); ctx.stroke(); ctx.lineWidth=1; ctx.strokeStyle='#333'; ctx.beginPath(); ctx.moveTo(q.x+30,q.y-h-40); ctx.lineTo(q.x+30,q.y-h-20); ctx.stroke();
+  const c=up(iso(x0+s/2,y0+s/2),h+16); ctx.fillStyle='#1e1b2e'; ctx.fillRect(c.x-20,c.y-4,40,7); ctx.fillStyle='#43d17a'; ctx.fillRect(c.x-19,c.y-3,38*prog,5);
+}
+function drawBuilding(ctx,b){
+  if (b.type==='ballpark') return drawBallpark(ctx,b);
+  if (!b.done) return drawConstruction(ctx,b);
+  const d=B[b.type];
+  if (d.venue) return drawStadium(ctx,b,d.venue);
+  return drawGeneric(ctx,b);
+}
+function drawStatic(){
+  const ctx=sctx; ctx.clearRect(0,0,stat.width,stat.height);
+  // island edge
+  const T=iso(0,0), R=iso(N,0), Bm=iso(N,N), L=iso(0,N);
+  poly(ctx,[L,Bm,up(Bm,-14),up(L,-14)],'#7a5a3a'); poly(ctx,[Bm,R,up(R,-14),up(Bm,-14)],'#5e4430');
+  for (let y=0;y<N;y++) for (let x=0;x<N;x++) drawTile(ctx,x,y);
+  ownEdges(ctx);
+  const objs=[];
+  for (const b of S.bld) objs.push({k:b.x+b.size-1+b.y+b.size-1, b});
+  for (let y=0;y<N;y++) for (let x=0;x<N;x++){ const t=E.tile(S,x,y); if (t.t==='grass' && !t.own && !t.b && hash(x,y,5)<0.28) objs.push({k:x+y-0.1, tree:[x+0.35+hash(x,y,1)*0.3, y+0.35+hash(x,y,2)*0.3]}); if (t.t==='water'&&x===0&&hash(x,y,9)<0.15) objs.push({k:x+y, boat:[x+0.5,y+0.5]}); }
+  objs.sort((a,b)=>a.k-b.k);
+  for (const o of objs){ if (o.b) drawBuilding(ctx,o.b); else if (o.tree) tree(ctx,o.tree[0],o.tree[1],0.9+hash(o.tree[0]*10|0,1)*0.4, hash(o.tree[1]*10|0,3)<.5?'#2f8f3a':'#3e9e48'); else if (o.boat){ const p=iso(o.boat[0],o.boat[1]); ctx.fillStyle='#fff'; ctx.fillRect(p.x-6,p.y-2,12,4); ctx.fillStyle='#e4572e'; ctx.fillRect(p.x-1,p.y-10,2,8); ctx.beginPath(); ctx.moveTo(p.x+1,p.y-10); ctx.lineTo(p.x+7,p.y-4); ctx.lineTo(p.x+1,p.y-4); ctx.fill(); } }
+  UI.dirty=false;
+}
+
+// ---------- main canvas / camera ----------
+const cv = $('#map'); const ctx = cv.getContext('2d');
+let DPR = 1;
+function resize(){ const r=cv.getBoundingClientRect(); DPR=Math.min(2,window.devicePixelRatio||1); cv.width=Math.max(1,r.width*DPR|0); cv.height=Math.max(1,r.height*DPR|0); }
+function fitCam(wide){ const r=cv.getBoundingClientRect(); const c=iso(12,12.5); UI.cam.x=c.x; UI.cam.y=c.y-40;
+  const full=Math.min(r.width/(N*TW*0.95), r.height/(N*TH*1.3)); UI.cam.z = wide? full : Math.max(full, Math.min(1.4, Math.min(r.width/(13*TW), r.height/(12*TH)))); }
+function toWorld(sx,sy){ const r=cv.getBoundingClientRect(); return {x:(sx - r.width/2)/UI.cam.z + UI.cam.x, y:(sy - r.height/2)/UI.cam.z + UI.cam.y}; }
+function toTile(wx,wy){ const a=(wx-OX)/(TW/2), b=(wy-OY)/(TH/2); return {x:Math.floor((a+b)/2), y:Math.floor((b-a)/2)}; }
+
+let tPrev=performance.now();
+function frame(t){
+  const dt=Math.min(0.05,(t-tPrev)/1000); tPrev=t;
+  if (S){
+    if (UI.dirty) drawStatic();
+    const r=cv.getBoundingClientRect();
+    ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height);
+    const z=UI.cam.z*DPR; const ox=(r.width/2 - UI.cam.x*UI.cam.z)*DPR, oy=(r.height/2 - UI.cam.y*UI.cam.z)*DPR;
+    ctx.setTransform(z,0,0,z,ox,oy);
+    ctx.imageSmoothingEnabled = UI.cam.z < 1;
+    ctx.drawImage(stat,0,0);
+    drawDynamic(ctx,dt,t);
+  }
+  requestAnimationFrame(frame);
+}
+function spawnCars(){
+  const want = 10 + Math.round(E.vibEff(S)/4) + S.teams.length*2;
+  while (UI.cars.length < want){ const ax=[4,9,14,19][Math.random()*4|0]; const vert=Math.random()<.5; UI.cars.push({ax, vert, t:Math.random()*N, dir:Math.random()<.5?1:-1, sp:0.9+Math.random()*0.8, c:['#e4572e','#2f6fde','#f5f5f5','#f5b82e','#333','#43d17a','#8b5cf6'][Math.random()*7|0]}); }
+  if (UI.cars.length>want) UI.cars.length=want;
+}
+function drawDynamic(ctx,dt,t){
+  spawnCars();
+  for (const c of UI.cars){
+    c.t += c.dir*c.sp*dt; if (c.t<2.2) c.t=N-0.2; if (c.t>N) c.t=2.2;
+    const lane = c.dir>0?0.33:0.67;
+    const p = c.vert? iso(c.ax+lane, c.t) : iso(c.t, c.ax+lane);
+    ctx.fillStyle='rgba(0,0,0,.25)'; ctx.fillRect(p.x-4,p.y-1,8,3);
+    ctx.fillStyle=c.c; ctx.fillRect(p.x-4,p.y-4,8,4); ctx.fillStyle='rgba(255,255,255,.7)'; ctx.fillRect(p.x-2,p.y-5,4,1.5);
+  }
+  // fans walking to the park during the season
+  if (!S.club.sold && SEASON.includes(S.month)){
+    const want = Math.min(140, Math.round((S.club.lastAvg||3000)/60));
+    while (UI.people.length<want){ const ang=Math.random()*Math.PI*2, r=5+Math.random()*4; UI.people.push({x:12+Math.cos(ang)*r, y:12+Math.sin(ang)*r, c:['#fff','#ffd76a',S.team.c1,'#9cc4ff','#ff8b6b'][Math.random()*5|0]}); }
+    for (const p of UI.people){ const dx=12-p.x, dy=14.2-p.y; const d=Math.hypot(dx,dy); if (d<0.4){ const ang=Math.random()*Math.PI*2, r=5+Math.random()*4; p.x=12+Math.cos(ang)*r; p.y=12+Math.sin(ang)*r; continue; } p.x+=dx/d*dt*0.7; p.y+=dy/d*dt*0.7; const q=iso(p.x,p.y); ctx.fillStyle=p.c; ctx.fillRect(q.x-1,q.y-4,2,4); }
+  } else UI.people.length=0;
+  // fireworks
+  if (!S.club.sold && SEASON.includes(S.month) && Math.random() < dt*(0.15 + S.club.hype/250)) firework(12+Math.random()*2-1, 12+Math.random()*2-1);
+  for (const p of UI.parts){ p.vx*=0.985; p.vy+=40*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.life-=dt; }
+  UI.parts = UI.parts.filter(p=>p.life>0);
+  for (const p of UI.parts){ ctx.globalAlpha=Math.max(0,Math.min(1,p.life*1.5)); ctx.fillStyle=p.c; ctx.fillRect(p.x-1.5,p.y-1.5,3,3); }
+  ctx.globalAlpha=1;
+  // hover / ghost
+  const h=UI.hover;
+  if (h && h.x>=0 && h.y>=0 && h.x<N && h.y<N){
+    if (UI.mode==='build' && UI.type){
+      const d=B[UI.type]; const chk=placeCheck(UI.type,h.x,h.y);
+      for (let yy=h.y;yy<h.y+d.size;yy++) for (let xx=h.x;xx<h.x+d.size;xx++) if (xx<N&&yy<N) diamond(ctx,xx,yy,1,chk.ok?'rgba(67,209,122,.45)':'rgba(228,87,46,.45)','rgba(0,0,0,.4)');
+      if (chk.ok){ ctx.globalAlpha=0.72; drawBuilding(ctx,{id:-1,type:UI.type,x:h.x,y:h.y,size:d.size,done:true,ttm:[]}); ctx.globalAlpha=1; }
+    } else if (UI.mode==='land'){
+      const tt=E.tile(S,h.x,h.y); diamond(ctx,h.x,h.y,1,tt.t==='grass'&&tt.own!==1?'rgba(245,184,46,.55)':'rgba(228,87,46,.35)','#000');
+    } else if (UI.mode==='sell'){
+      diamond(ctx,h.x,h.y,1,'rgba(228,87,46,.45)','#000');
+    } else {
+      const tt=E.tile(S,h.x,h.y); const b=tt.b?E.bById(S,tt.b):null;
+      if (b) diamond(ctx,b.x,b.y,b.size,'rgba(255,255,255,.22)','#fff'); else diamond(ctx,h.x,h.y,1,'rgba(255,255,255,.25)','#fff');
+    }
+  }
+  if (UI.sel){ const b=E.bById(S,UI.sel); if (b){ ctx.setLineDash([5,4]); diamond(ctx,b.x,b.y,b.size,null,S.team.c1); ctx.lineDashOffset=-t/40; diamond(ctx,b.x,b.y,b.size,null,'#fff'); ctx.setLineDash([]); } }
+  // floaters
+  for (const f of UI.floaters){ f.t+=dt; }
+  UI.floaters = UI.floaters.filter(f=>f.t<f.life);
+  ctx.font='700 13px "JetBrains Mono", monospace'; ctx.textAlign='center';
+  for (const f of UI.floaters){ if (f.t<0) continue; const k=f.t/f.life; const p=iso(f.x,f.y); ctx.globalAlpha=1-Math.max(0,k-0.6)/0.4; ctx.lineWidth=3; ctx.strokeStyle='#1e1b2e'; ctx.strokeText(f.text,p.x,p.y-f.h-k*40); ctx.fillStyle=f.c; ctx.fillText(f.text,p.x,p.y-f.h-k*40); }
+  ctx.globalAlpha=1; ctx.textAlign='left';
+}
+function firework(x,y,big){
+  const p=iso(x,y); const cy=p.y-160-Math.random()*60; const cols=[S.team.c1,'#ffd76a','#fff','#9cc4ff','#ff8bd6'];
+  const n=big?70:30; const c=cols[Math.random()*cols.length|0];
+  for (let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, v=40+Math.random()*(big?120:70); UI.parts.push({x:p.x,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:0.9+Math.random()*0.8,c:big?cols[i%cols.length]:c}); }
+}
+function floater(x,y,text,c,h=40,delay=0){ UI.floaters.push({x,y,text,c,h,t:-delay,life:2.2}); }
+
+// ---------- input ----------
+let drag=null, pinch=null;
+cv.addEventListener('pointerdown',e=>{ cv.setPointerCapture(e.pointerId); drag={x:e.clientX,y:e.clientY,cx:UI.cam.x,cy:UI.cam.y,moved:false,id:e.pointerId}; });
+cv.addEventListener('pointermove',e=>{
+  const r=cv.getBoundingClientRect(); const sx=e.clientX-r.left, sy=e.clientY-r.top;
+  if (drag && drag.id===e.pointerId && !pinch){ const dx=e.clientX-drag.x, dy=e.clientY-drag.y; if (Math.abs(dx)+Math.abs(dy)>5) drag.moved=true; if (drag.moved){ cv.classList.add('drag'); UI.cam.x=drag.cx-dx/UI.cam.z; UI.cam.y=drag.cy-dy/UI.cam.z; hideTip(); return; } }
+  const w=toWorld(sx,sy); const tt=toTile(w.x,w.y); UI.hover=tt; showTip(sx,sy,tt);
+});
+cv.addEventListener('pointerup',e=>{ cv.classList.remove('drag'); if (drag && !drag.moved){ const r=cv.getBoundingClientRect(); const w=toWorld(e.clientX-r.left,e.clientY-r.top); clickTile(toTile(w.x,w.y)); } drag=null; });
+cv.addEventListener('pointerleave',()=>{ UI.hover=null; hideTip(); });
+cv.addEventListener('wheel',e=>{ e.preventDefault(); const r=cv.getBoundingClientRect(); const sx=e.clientX-r.left, sy=e.clientY-r.top; const before=toWorld(sx,sy); UI.cam.z=Math.max(0.3,Math.min(2.5,UI.cam.z*(e.deltaY<0?1.12:1/1.12))); const after=toWorld(sx,sy); UI.cam.x+=before.x-after.x; UI.cam.y+=before.y-after.y; },{passive:false});
+cv.addEventListener('touchstart',e=>{ if (e.touches.length===2){ const [a,b]=e.touches; pinch={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY), z:UI.cam.z}; } },{passive:true});
+cv.addEventListener('touchmove',e=>{ if (pinch && e.touches.length===2){ const [a,b]=e.touches; const d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY); UI.cam.z=Math.max(0.3,Math.min(2.5,pinch.z*d/pinch.d)); if (drag) drag.moved=true; } },{passive:true});
+cv.addEventListener('touchend',e=>{ if (e.touches.length<2) pinch=null; });
+window.addEventListener('keydown',e=>{
+  if (e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA'){ if (e.key==='Enter' && e.target.tagName==='INPUT' && $('#modal').classList.contains('on')){ const b=$('#modal [data-default]'); if (b){ e.preventDefault(); b.click(); } } return; }
+  if ($('#modal').classList.contains('on')){ if (e.key==='Enter'||e.key===' '){ const b=$('#modal [data-default]'); if (b){ e.preventDefault(); b.click(); } } if (e.key==='Escape'){ const x=$('#modal .x'); if (x) x.click(); } return; }
+  if (e.key===' '||e.key==='Enter'){ e.preventDefault(); playMonth(true); }
+  if (e.key==='Escape'){ setMode('inspect'); }
+  if (e.key==='a') toggleAuto();
+  if (e.key==='l') setMode(UI.mode==='land'?'inspect':'land');
+});
+
+function placeCheck(type,x,y){
+  const d=B[type]; let land=0, buyout=0; const tiles=[];
+  if (!E.levelUnlocked(S,d.lvl)) return {ok:false,msg:`Unlocks at Level ${d.lvl}`};
+  if (d.unique && E.hasAny(S,type)) return {ok:false,msg:'You already have one'};
+  for (let yy=y;yy<y+d.size;yy++) for (let xx=x;xx<x+d.size;xx++){
+    const t=E.tile(S,xx,yy); if (!t) return {ok:false,msg:'Off the map'};
+    if (t.t!=='grass') return {ok:false,msg:t.t==='road'?'Can’t build on a road':'Can’t build on water'};
+    if (t.b && !(t.own===2)) return {ok:false,msg:'Occupied'};
+    if (t.own!==1){ const p=E.landPrice(S,xx,yy)*(t.own===2?2:1); land+=p; if (t.own===2) buyout++; tiles.push([xx,yy]); }
+  }
+  const cost = E.buildCost(S,type,UI.pub && S.cityRel>=E.PUB_MIN);
+  const total = cost+land;
+  const aff = E.canAfford(S,total);
+  return {ok:aff.ok, msg: aff.ok?'':`Short ${fmt(aff.short||total)}`, land, cost, total, tiles, buyout, borrow:aff.borrow, afford:aff.ok, place:true};
+}
+function clickTile(tt){
+  if (!S || tt.x<0||tt.y<0||tt.x>=N||tt.y>=N) return;
+  const t=E.tile(S,tt.x,tt.y);
+  if (UI.mode==='build' && UI.type){
+    const chk=placeCheck(UI.type,tt.x,tt.y);
+    if (!chk.ok){ toast(chk.msg||'Can’t build there','bad'); sfx('err'); return; }
+    for (const [xx,yy] of chk.tiles){ const r=E.buyLand(S,xx,yy); if (!r.ok){ toast(r.msg,'bad'); return; } }
+    const r=E.build(S,UI.type,tt.x,tt.y,UI.pub && S.cityRel>=E.PUB_MIN);
+    if (!r.ok){ toast(r.msg,'bad'); sfx('err'); render(); return; }
+    sfx('build'); toast(`${B[UI.type].icon} ${B[UI.type].name} under construction · ${B[UI.type].months} mo · ${fmt(chk.total)}${chk.borrow>0?` (${fmt(chk.borrow)} financed)`:''}`,'good');
+    floater(tt.x+B[UI.type].size/2, tt.y+B[UI.type].size/2, '−'+fmt(chk.total), '#ff8b6b', 30);
+    if (!(window.event && window.event.shiftKey) && !UI.keepBuild) setMode('inspect');
+    UI.dirty=true; save(); render(); return;
+  }
+  if (UI.mode==='land'){
+    if (t.t!=='grass' || t.own===1){ return; }
+    const r=E.buyLand(S,tt.x,tt.y); if (r.ok){ sfx('coin'); floater(tt.x+0.5,tt.y+0.5,'−'+fmt(r.price),'#ffd76a',10); UI.dirty=true; save(); render(); } else { toast(r.msg,'bad'); sfx('err'); }
+    return;
+  }
+  if (t.b){ UI.sel=t.b; openInspect(t.b); }
+  else if (t.t==='grass'){ UI.sel=null; openLand(tt.x,tt.y); }
+}
+
+// ---------- tooltip ----------
+function hideTip(){ $('#tip').style.display='none'; }
+function showTip(sx,sy,tt){
+  const tip=$('#tip'); if (!S || tt.x<0||tt.y<0||tt.x>=N||tt.y>=N){ hideTip(); return; }
+  let html='';
+  const t=E.tile(S,tt.x,tt.y);
+  if (UI.mode==='build' && UI.type){
+    const d=B[UI.type]; const chk=placeCheck(UI.type,tt.x,tt.y);
+    if (chk.place){
+      const pr=E.projectBuilding(S,UI.type,tt.x,tt.y);
+      html=`<h4>${d.icon} ${d.name}</h4>
+        <div class="kv"><span>Build</span><b>${fmt(chk.cost)}</b>${chk.land?`<span>Land${chk.buyout?' (Holt buyout ×2)':''}</span><b>${fmt(chk.land)}</b>`:''}<span>Total</span><b>${fmt(chk.total)}</b>
+        <span>Proj. NOI / yr</span><b class="${pr.noi>=0?'good':'bad'}">${fmt(pr.noi)}</b><span>Yield on cost</span><b class="${pr.yield>0.08?'good':pr.yield<0.05?'bad':''}">${pct(pr.yield,1)}</b>
+        ${pr.value?`<span>Stabilized value</span><b>${fmt(pr.value)}</b>`:''}</div>
+        ${chk.borrow>0&&chk.ok?`<div class="tiny muted" style="margin-top:4px">${fmt(chk.borrow)} drawn on your credit line</div>`:''}
+        ${!chk.ok?`<div class="bad" style="margin-top:4px">${esc(chk.msg)}</div>`:'<div class="good" style="margin-top:4px">Click to build</div>'}`;
+    } else html=`<h4>${d.icon} ${d.name}</h4><div class="bad">${esc(chk.msg)}</div>`;
+  } else if (t.b){
+    const b=E.bById(S,t.b);
+    if (b.type==='ballpark'){ const g=E.gameModel(S); html=`<h4>⚾ ${esc(S.park.name)}</h4><div class="kv"><span>Capacity</span><b>${fmtN(E.capacity(S))}</b><span>Last avg crowd</span><b>${fmtN(S.club.lastAvg||0)}</b><span>Fan experience</span><b>${E.amenity(S)}</b><span>Proj. demand</span><b>${fmtN(g.demand)}</b></div><div class="tiny muted" style="margin-top:4px">Click for ballpark levers</div>`; }
+    else { const d=B[b.type]; html=`<h4>${d.icon} ${d.name}</h4>` + (b.type==='holt'?`<div class="small">Garrison Holt owns this. Buy it out at 2× land value with the Land tool.</div>`: !b.done? `<div class="small">Under construction · ${b.left} mo left</div>` : `<div class="kv"><span>Last month NOI</span><b>${fmt(b.last||0)}</b><span>Value</span><b>${fmt(E.bValue(S,b))}</b>${b.occ?`<span>Occupancy</span><b>${pct(b.occ)}</b><span>ADR</span><b>$${b.adr.toFixed(0)}</b>`:''}</div>`); }
+  } else if (t.t==='grass'){
+    const p=E.landPrice(S,tt.x,tt.y);
+    html=`<h4>Lot (${tt.x}, ${tt.y})</h4><div class="kv"><span>${t.own===1?'You own it':'Land price'}</span><b>${t.own===1?'✓':fmt(p*(t.own===2?2:1))}</b></div>${t.own===2?'<div class="small">Holt Capital owns this (2× to buy out)</div>':''}${UI.mode==='land'&&t.own!==1?'<div class="good">Click to buy</div>':''}`;
+  } else if (t.t==='road') html='<h4>Street</h4><div class="small muted">Cars and fans. More traffic as the district grows.</div>';
+  else html='<h4>River</h4><div class="small muted">Pretty. Unbuildable.</div>';
+  tip.innerHTML=html; tip.style.display='block';
+  const r=$('#mapwrap').getBoundingClientRect(); let x=sx+18, y=sy+18; if (x+270>r.width) x=sx-280; if (y+tip.offsetHeight>r.height) y=sy-tip.offsetHeight-12; tip.style.left=x+'px'; tip.style.top=Math.max(4,y)+'px';
+}
+
+// ---------- modes ----------
+function setMode(m,type){
+  UI.mode=m; UI.type=type||null; UI.sel = m==='inspect'?UI.sel:null;
+  const chip=$('#modechip');
+  cv.classList.toggle('place', m!=='inspect');
+  if (m==='inspect'){ chip.style.display='none'; }
+  else { chip.style.display='flex'; chip.innerHTML = m==='build' ? `<span>Placing <b>${B[type].icon} ${B[type].name}</b> — land auto-buys</span><button class="btn sm" data-act="mode" data-arg="inspect">Done</button>` : m==='land' ? `<span>🟨 Land tool — click lots to buy</span><button class="btn sm" data-act="mode" data-arg="inspect">Done</button>` : `<span>Sell tool</span><button class="btn sm" data-act="mode" data-arg="inspect">Done</button>`; }
+  renderBuild();
+  if (UI.mobile && m!=='inspect') showSheet(null);
+}
+
+// ---------- audio ----------
+let AC=null;
+function sfx(kind){
+  if (!UI.sound) return; try{ AC = AC || new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return; }
+  const t=AC.currentTime; const tone=(f,d,type='square',v=0.05,at=0)=>{ const o=AC.createOscillator(), g=AC.createGain(); o.type=type; o.frequency.setValueAtTime(f,t+at); g.gain.setValueAtTime(v,t+at); g.gain.exponentialRampToValueAtTime(0.0001,t+at+d); o.connect(g).connect(AC.destination); o.start(t+at); o.stop(t+at+d); };
+  if (kind==='coin'){ tone(988,0.07); tone(1319,0.18,'square',0.05,0.07); }
+  else if (kind==='build'){ tone(140,0.15,'triangle',0.12); tone(90,0.2,'triangle',0.1,0.08); }
+  else if (kind==='err'){ tone(180,0.15,'sawtooth',0.04); }
+  else if (kind==='level'){ [523,659,784,1047].forEach((f,i)=>tone(f,0.16,'square',0.05,i*0.09)); }
+  else if (kind==='win'){ [392,523,659,784,1047,1319].forEach((f,i)=>tone(f,0.2,'square',0.05,i*0.08)); }
+  else if (kind==='tick'){ tone(660,0.05,'square',0.03); }
+  else if (kind==='cheer'){ const n=AC.sampleRate*0.6, buf=AC.createBuffer(1,n,AC.sampleRate), d=buf.getChannelData(0); for (let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,1.5); const src=AC.createBufferSource(); src.buffer=buf; const f=AC.createBiquadFilter(); f.type='bandpass'; f.frequency.value=1200; const g=AC.createGain(); g.gain.value=0.12; src.connect(f).connect(g).connect(AC.destination); src.start(); }
+}
+
+// ---------- toasts ----------
+function toast(msg,kind=''){ const el=document.createElement('div'); el.className='toast '+kind; el.innerHTML=msg; $('#toast').prepend(el); setTimeout(()=>{ el.style.transition='opacity .4s'; el.style.opacity='0'; setTimeout(()=>el.remove(),400); }, kind==='big'?4200:2600); while ($('#toast').children.length>3) $('#toast').lastChild.remove(); }
+
+// ---------- save ----------
+function save(){ try{ localStorage.setItem(CONFIG.SAVE_KEY, JSON.stringify(S)); }catch(e){} }
+function load(){ try{ const j=localStorage.getItem(CONFIG.SAVE_KEY); if (!j) return null; const s=JSON.parse(j); return s && s.v===3 ? s : null; }catch(e){ return null; } }
+
+// ---------- play ----------
+let autoTimer=null;
+function playMonth(manual){
+  if (!S || S.over) return;
+  if (S.pendingEvent){ showEvent(); return; }
+  if ($('#modal').classList.contains('on') && manual) return;
+  const prevNW = E.netWorth(S).total;
+  const r = E.stepMonth(S);
+  if (!r) return;
+  UI.lastReport = r; UI.dirty=true;
+  effects(r);
+  save(); render();
+  bump('#c-nw', E.netWorth(S).total - prevNW);
+  if (S.over){ stopAuto(); showGameOver(); return; }
+  if (S.pendingEvent){ stopAuto(); showEvent(); return; }
+  if (r.won){ stopAuto(); showWin(); return; }
+  if (manual && !UI.auto) showReport(r);
+  else autoToasts(r);
+}
+function effects(r){
+  // money floaters from every earning building
+  let delay=0;
+  for (const b of S.bld){ if (!b.done || !b.last || b.type==='holt') continue; if (Math.abs(b.last)<1000) continue; floater(b.x+b.size/2, b.y+b.size/2, (b.last>0?'+':'−')+fmt(Math.abs(b.last)), b.last>0?'#7ef0a6':'#ff8b6b', (B[b.type].h||20)+10, delay); delay+=0.06; }
+  const gate = (r.ledger.tix||0)+(r.ledger.conc||0)+(r.ledger.merch||0)+(r.ledger.prem||0);
+  if (gate>0) floater(12,12,'+'+fmt(gate),'#ffd76a',90,0);
+  if (r.mw > r.ml && r.games.length){ for (let i=0;i<3;i++) setTimeout(()=>firework(11+Math.random()*2,11+Math.random()*2),i*250); }
+  if (r.champ || r.pro.some(p=>p.res==='CHAMPIONS')){ for (let i=0;i<12;i++) setTimeout(()=>firework(10+Math.random()*4,10+Math.random()*4,true),i*200); sfx('win'); setTimeout(()=>sfx('cheer'),200); }
+  else if (r.levelUp!=null) sfx('level');
+  else if (r.cashDelta>0) sfx('coin'); else sfx('tick');
+  if (r.built.length) sfx('build');
+}
+function autoToasts(r){
+  if (r.games.length) toast(`${MONTHS[r.month]}: <b>${r.mw}-${r.ml}</b> · avg ${fmtN(r.avgAtt)} fans${r.sellouts?` · ${r.sellouts} sellouts`:''} · cash ${r.cashDelta>=0?'+':'−'}${fmt(Math.abs(r.cashDelta))}`);
+  if (r.levelUp!=null) toast(`⭐ LEVEL ${r.levelUp+1} — ${E.TITLES[r.levelUp]}`,'big');
+  if (r.champ) toast(`🏆 ${esc(S.team.name)} WIN THE CHAMPIONSHIP!`,'big');
+  for (const q of r.quests) toast(`✅ ${esc(q.txt)} +${fmt(q.reward)}`,'good');
+  for (const b of r.built) toast(`${B[b.type].icon} ${B[b.type].name} opened!`,'good');
+  for (const a of r.ach) toast(`🏅 ${a.name}`,'good');
+}
+function toggleAuto(){ UI.auto ? stopAuto() : startAuto(); }
+function startAuto(){ UI.auto=true; closeModal(); tickAuto(); renderHUD(); }
+function stopAuto(){ UI.auto=false; clearTimeout(autoTimer); renderHUD(); }
+function tickAuto(){ if (!UI.auto) return; playMonth(false); autoTimer=setTimeout(tickAuto,[1500,800,350][UI.speed-1]||800); }
+function simToOpening(){ if (!S) return; let n=0; do { playMonth(false); n++; } while (S && !S.over && !S.pendingEvent && S.month!==3 && n<12); }
+
+// ---------- modals ----------
+function modal(html,cls=''){ const m=$('#modal'); m.innerHTML=`<div class="mbox ${cls}">${html}</div>`; m.classList.add('on'); }
+function closeModal(){ $('#modal').classList.remove('on'); $('#modal').innerHTML=''; }
+function showReport(r){
+  const mn = `${MONTHS[r.month].toUpperCase()} ${r.year}`;
+  const L=r.ledger; const gate=(L.tix||0)+(L.prem||0)+(L.conc||0)+(L.merch||0)+(L.park||0);
+  const cap=E.capacity(S);
+  let body='';
+  if (r.games.length){
+    body += `<div class="row sp wrap"><div><div class="tiny muted" style="font-weight:700;letter-spacing:.08em">THIS MONTH</div><div class="big" style="font-family:var(--f-pix)">${r.mw}–${r.ml}</div></div><div class="small muted" style="text-align:right">Season ${S.club.w}–${S.club.l}<br>${placeStr()}</div></div>
+    <div class="games" style="margin-top:8px">${r.games.map(g=>`<div class="g ${g.win?'w':'l'} ${g.home?'':'away'} ${g.sell?'so':''}" title="${g.home?'vs':'@'} ${esc(g.opp)}">${g.sell?'<span class="st">⭐</span>':''}${g.win?'W':'L'}${g.home?` ${g.us}-${g.them}`:''}${g.home?`<div class="ab"><i style="width:${Math.min(100,g.att/cap*100)}%"></i></div>`:'<div class="tiny">away</div>'}</div>`).join('')}</div>
+    <div class="stats3"><div><div class="k">Avg crowd</div><div class="v">${fmtN(r.avgAtt)}</div></div><div><div class="k">Sellouts</div><div class="v">${r.sellouts}</div></div><div><div class="k">Gate (net)</div><div class="v pos">${fmt(gate)}</div></div><div><div class="k">Cash Δ</div><div class="v ${r.cashDelta>=0?'pos':'neg'}">${r.cashDelta>=0?'+':'−'}${fmt(Math.abs(r.cashDelta))}</div></div></div>`;
+  } else {
+    body += `<div class="small muted">${S.club.sold?'Your teams and district keep earning.':'Offseason. The ballpark is quiet — your district and front office are not.'}</div>
+    <div class="stats3"><div><div class="k">District NOI</div><div class="v pos">${fmt((L.district||0)+(L.venues||0))}</div></div><div><div class="k">Pro teams</div><div class="v">${fmt(L.pro||0)}</div></div><div><div class="k">Interest</div><div class="v neg">${fmt(L.interest||0)}</div></div><div><div class="k">Cash Δ</div><div class="v ${r.cashDelta>=0?'pos':'neg'}">${r.cashDelta>=0?'+':'−'}${fmt(Math.abs(r.cashDelta))}</div></div></div>`;
+  }
+  if (r.playoffs){ const p=r.playoffs; body += `<div class="banner ${p.champ?'ch':''}">${p.champ?'🏆 CHAMPIONS!':'Postseason: '+p.res}</div><div class="bracket">${p.semis.map(x=>`<div>Semi: <b>${esc(x.w)}</b> d. ${esc(x.l)} (${x.sc})</div>`).join('')}<div style="grid-column:span 2">Final: <b>${esc(p.final.w)}</b> d. ${esc(p.final.l)} (${p.final.sc})</div></div>`; }
+  for (const p of r.pro) body += `<div class="banner ${p.res==='CHAMPIONS'?'ch':''}">${p.res==='CHAMPIONS'?'🏆':'📋'} ${esc(p.name)} (${p.lg}) finished ${p.w}–${p.l}: ${p.res}</div>`;
+  if (r.levelUp!=null) body += `<div class="banner lv">⭐ LEVEL ${r.levelUp+1}: ${E.TITLES[r.levelUp]} — new buildings & upgrades unlocked!</div>`;
+  for (const q of r.quests) body += `<div class="banner q">✅ ${esc(q.txt)} <span style="margin-left:auto" class="num">+${fmt(q.reward)}</span></div>`;
+  for (const b of r.built) body += `<div class="banner q">${B[b.type].icon} ${B[b.type].name} is open for business</div>`;
+  for (const a of r.ach) body += `<div class="banner lv">🏅 Achievement: ${a.name}</div>`;
+  for (const ev of r.events) if (!S.pendingEvent) body += `<div class="banner">${ev.icon} ${esc(ev.text)}</div>`;
+  if (r.realign && r.realign!=='no') body += `<div class="banner ch">⬆️ MLB realignment: you’re now ${CLS[r.realign].name}!</div>`;
+  if (r.realign==='no') body += `<div class="banner">📋 MLB realignment passed on you this cycle. Check the Ballpark tab for what they want.</div>`;
+  if (r.holt) body += `<div class="banner" style="background:#ffe1c7">🟧 Holt Capital grabbed land near your district.</div>`;
+  const nw=E.netWorth(S).total;
+  modal(`<div class="mhead"><h2>${mn}</h2><span class="pill y">${SEASON.includes(r.month)&&!S.club.sold?'Homestands':'Offseason'}</span><button class="btn sm x" data-act="close">✕</button></div>
+  <div class="mbody">${body}<div class="row sp small" style="margin-top:10px"><span>Net worth <b class="num">${fmt(nw)}</b></span><span>Owners List <b>#${r.rank}</b></span></div></div>
+  <div class="mfoot"><button class="btn" data-act="auto">⏩ Auto-play</button><button class="btn green play" data-act="next" data-default>Next month ▶</button></div>`);
+}
+function showEvent(){
+  const p=S.pendingEvent; if (!p) return;
+  modal(`<div class="mhead"><h2>❗ ${esc(p.title)}</h2></div><div class="mbody"><p style="font-size:15px">${esc(p.text)}</p></div><div class="mfoot">${p.choices.map((c,i)=>`<button class="btn ${i===0?'go':''}" data-act="answer" data-arg="${i}" ${i===0?'data-default':''}>${esc(c)}</button>`).join('')}</div>`);
+}
+function showGameOver(){ modal(`<div class="mhead"><h2>💀 BANKRUPT</h2></div><div class="mbody"><p>The lenders took the keys in ${MONTHS[S.month]} ${S.year}. Peak net worth: <b>${fmt(Math.max(...S.hist.map(h=>h.nw)))}</b>.</p><p class="small muted">Tip: keep debt under ~45% of assets and build things the district can feed.</p></div><div class="mfoot"><button class="btn go" data-act="newgame" data-default>New game</button></div>`); }
+function showWin(){ for (let i=0;i<20;i++) setTimeout(()=>firework(8+Math.random()*8,8+Math.random()*8,true),i*150); sfx('win');
+  modal(`<div class="mhead"><h2>👑 RICHEST OWNER IN SPORTS</h2></div><div class="mbody"><p style="font-size:16px">${MONTHS[S.month]} ${S.year}: you passed Ingrid Vasquez. Net worth <b>${fmt(E.netWorth(S).total)}</b>, ${S.teams.length+(!S.club.sold?1:0)} franchises, ${S.stats.titles+S.stats.proTitles} titles.</p><p>The city is yours. Keep building — there’s no cap.</p></div><div class="mfoot"><button class="btn go" data-act="close" data-default>Keep playing</button></div>`); }
+function placeStr(){ const all=[{n:S.team.name,w:S.club.w,l:S.club.l,me:1},...S.league.map(t=>({n:t.name,w:t.w,l:t.l}))].sort((a,b)=>(b.w/((b.w+b.l)||1))-(a.w/((a.w+a.l)||1))); const i=all.findIndex(x=>x.me); return `${['1st','2nd','3rd'][i]||(i+1)+'th'} of 12${i<4?' · playoff spot':''}`; }
+
+function openInspect(id){
+  const b=E.bById(S,id); if (!b) return;
+  if (b.type==='ballpark'){ setTab('club'); if (UI.mobile) showSheet('side'); return; }
+  const d=B[b.type];
+  if (b.type==='holt'){ modal(`<div class="mhead"><h2>🟧 Holt Capital</h2><button class="btn sm x" data-act="close">✕</button></div><div class="mbody"><p>Garrison Holt bought this lot to ride your district’s coattails. Every month your vibrancy grows, so does he.</p><p>Buy it out for <b>${fmt(E.landPrice(S,b.x,b.y)*2)}</b> (2× land value).</p></div><div class="mfoot"><button class="btn go" data-act="buyout" data-arg="${b.x},${b.y}">Buy it out</button></div>`); return; }
+  const v=E.bValue(S,b); const ttm=b.ttm.reduce((a,x)=>a+x,0);
+  modal(`<div class="mhead"><h2>${d.icon} ${d.name}</h2><button class="btn sm x" data-act="close">✕</button></div><div class="mbody">
+    <p class="small muted">${esc(d.desc||'')}</p>
+    ${!b.done?`<div class="banner">🏗 Under construction · ${b.left} of ${b.total} months left</div>`:''}
+    <div class="kv" style="font-size:14px"><span>Cost</span><b>${fmt(b.cost)}</b><span>Last month NOI</span><b class="${(b.last||0)>=0?'pos':'neg'}">${fmt(b.last||0)}</b><span>Trailing ${b.ttm.length}-mo NOI</span><b>${fmt(ttm)}</b><span>Value ${b.ttm.length>=12?'(NOI ÷ '+pct(E.capRate(S),1)+' cap)':'(at cost until stabilized)'}</span><b>${fmt(v)}</b>
+    ${b.occ?`<span>Occupancy</span><b>${pct(b.occ,0)}</b><span>Avg daily rate</span><b>$${b.adr.toFixed(0)}</b>`:''}
+    ${b.ttm.length>=12?`<span>Yield on cost</span><b>${pct(ttm/b.cost,1)}</b>`:''}</div>
+    ${d.gd?`<p class="tiny muted">Earns more when it’s close to venues with crowds. District saturation right now: ${pct(S.lastGdScale??1,0)} of fan spending reaches each shop.</p>`:''}
+  </div><div class="mfoot">${b.done?`<button class="btn red" data-act="sell" data-arg="${b.id}">Sell for ${fmt(v*0.8)}</button>`:''}<button class="btn" data-act="close" data-default>Close</button></div>`);
+}
+function openLand(x,y){
+  const t=E.tile(S,x,y); if (t.own===1){ toast(`You own lot (${x}, ${y}). Pick a building to place here.`); return; }
+  const p=E.landPrice(S,x,y)*(t.own===2?2:1);
+  modal(`<div class="mhead"><h2>Lot (${x}, ${y})</h2><button class="btn sm x" data-act="close">✕</button></div><div class="mbody"><div class="kv" style="font-size:15px"><span>Price</span><b>${fmt(p)}</b><span>Land value grows with vibrancy</span><b>${pct(E.vibEff(S)/100*1.5,0)} premium</b></div>${t.own===2?'<p class="small">Holt Capital owns this — buyouts cost 2×.</p>':''}</div><div class="mfoot"><button class="btn" data-act="mode" data-arg="land">Land tool</button><button class="btn go" data-act="buyland" data-arg="${x},${y}" data-default>Buy lot</button></div>`);
+}
+
+// ---------- rendering panels ----------
+function bump(sel,d){ const el=$(sel); if (!el || !d) return; const s=document.createElement('span'); s.className='d '+(d>=0?'up':'dn'); s.textContent=(d>=0?'▲':'▼')+fmt(Math.abs(d)); el.querySelector('.d')?.remove(); el.appendChild(s); }
+function renderHUD(){
+  if (!S) return;
+  const nw=E.netWorth(S); const lv=E.level(S); const nx=E.LEVELS[lv+1]; const cur=E.LEVELS[lv];
+  $('#c-date .v').textContent = `${MONTHS[S.month].toUpperCase()} ${S.year}`;
+  $('#c-date .k').textContent = S.club.sold? 'Big leagues' : SEASON.includes(S.month)? `${CLS[S.club.cls].name} season` : 'Offseason';
+  $('#c-cash .v').textContent = fmt(S.cash);
+  const nwv=$('#c-nw .v'); nwv.textContent = fmt(nw.total);
+  $('#c-debt .v').textContent = fmt(S.debt);
+  $('#c-rank .v').textContent = '#'+E.rank(S)+' of 8';
+  $('#c-lvl .v').textContent = `Lv ${lv+1}`; $('#c-lvl .k').textContent = E.TITLES[lv];
+  $('#c-lvl .lvlbar i').style.width = nx? Math.min(100,(S.xp-cur)/(nx-cur)*100)+'%' : '100%';
+  $('.badge').textContent = S.team.short; document.documentElement.style.setProperty('--c1',S.team.c1); document.documentElement.style.setProperty('--c2',S.team.c2);
+  $('.brand .sub').textContent = `${S.team.name} · ${S.city.name}`;
+  const ab=$('#btn-auto'); ab.classList.toggle('on',UI.auto); ab.innerHTML = UI.auto? `⏸ ${['','1×','2×','3×'][UI.speed]}` : '⏩ Auto';
+  $('#btn-skip').style.display = (!S.club.sold && !SEASON.includes(S.month)) ? '' : 'none';
+  // goal bar
+  const g = nextGoal(); $('#goalbar .gl').textContent=g.label; $('#goalbar .gt').innerHTML=g.text; $('#goalbar .gp i').style.width=Math.min(100,g.p*100)+'%';
+  // ticker
+  const items = S.news.slice(0,14).map(n=>`<span>${n.icon} <b>${n.d}</b> ${esc(n.text)}</span>`).join('');
+  $('#ticker .run').innerHTML = items+items;
+  // tab badges
+  const qd = $('.tab[data-tab="empire"] .dot'); const openW = LG_ORDER.filter(id=>S.windows[id].open && E.teamGate(S,id).ok).length; if (qd) qd.remove(); if (openW) $('.tab[data-tab="empire"]').insertAdjacentHTML('beforeend',`<span class="dot">${openW}</span>`);
+}
+function nextGoal(){
+  const nwTot=E.netWorth(S).total;
+  const nxt = LG_ORDER.find(id=>!S.teams.some(t=>t.lg===id));
+  if (nxt){
+    const L=LG[nxt]; const g=E.teamGate(S,nxt); const price=E.leagueFee(S,nxt)*L.ctrl;
+    const venueTxt = !g.venue ? ({usl1:'',uslc:'build a Soccer Stadium',nwsl:'build a Soccer Stadium',wnba:'build a Fieldhouse or Arena',mls:'expand to an MLS stadium',nhl:'build an Arena',mlb:'rebuild for MLB',nba:'build an Arena',nfl:'build a Domed Stadium'})[nxt] : '';
+    const need = [!g.lvl?`reach Lv ${L.lvl}`:'', !g.reach?`grow reach to ${fmtN(L.needReach)}`:'', venueTxt].filter(Boolean);
+    const buying = S.cash+E.creditRoom(S);
+    return {label:`Next franchise · ${S.teams.length+(!S.club.sold?1:0)+1} of 10`, text:`<b>${L.name}</b> ${fmt(price)} <span class="muted small">(your ${pct(L.ctrl)})</span>${S.windows[nxt].open?' <span class="pill g">window open</span>':''} ${need.length?`<span class="muted small">— ${need.join(', ')}</span>`:''}`, p: buying/price};
+  }
+  const r=E.rank(S); if (r>1){ const above=[...S.rivals].sort((a,b)=>a.nw-b.nw).find(x=>x.nw>nwTot); const def=E.RIVALS.find(x=>x.id===above.id); return {label:'Owners List', text:`Pass <b>${def.name}</b> (${fmt(above.nw)}) for #${r-1}`, p:nwTot/above.nw}; }
+  return {label:'Legend', text:'You are the richest owner in sports. Keep stacking.', p:1};
+}
+function nextReview(){ let y=S.year; if (S.month>9) y++; while ((y-2026)%4) y++; return y; }
+function render(){ if (!S) return; renderHUD(); renderBuild(); renderSide(); }
+
+function renderBuild(){
+  const el=$('#build .scroll'); if (!el || !S) return;
+  $$('#build .tab').forEach(t=>t.classList.toggle('on',t.dataset.btab===UI.btab));
+  let h='';
+  if (UI.btab==='district'){
+    h+=`<label class="row small" style="margin:0 2px 10px;gap:6px;cursor:pointer"><input type="checkbox" data-act="pub" ${UI.pub?'checked':''}> Public financing <span class="muted">(City ${Math.round(S.cityRel)}/100 · need ${E.PUB_MIN})</span></label>`;
+    const groups=[['Game-day & food',['lot','trucks','bar','plaza','brew','retail','garage']],['Hospitality & living',['hotel','apts','fshotel','office']],['Destinations',['sportsplex','music','training','hq','transit']],['Venues',['soccer','fieldhouse','arena','dome']]];
+    for (const [g,list] of groups){
+      h+=`<div class="bcat">${g}</div>`;
+      for (const k of list){ const d=B[k]; const lock=!E.levelUnlocked(S,d.lvl); const have = d.unique && E.hasAny(S,k); const cost=E.buildCost(S,k,UI.pub&&S.cityRel>=E.PUB_MIN);
+        const noi = d.keys ? `${d.keys} keys` : d.noi ? `NOI ${fmt(d.noi)}/yr` : d.venue? 'Venue' : '';
+        h+=`<div class="bcard ${UI.type===k?'on':''} ${lock||have?'lock':''}" data-act="pick" data-arg="${k}"><div class="ic">${d.icon}</div><div><div class="nm">${d.name}</div><div class="meta"><span class="pill y num">${fmt(cost)}</span><span class="pill num">${d.months} mo</span>${d.size>1?`<span class="pill">${d.size}×${d.size}</span>`:''}${noi?`<span class="pill g num">${noi}</span>`:''}</div><div class="desc">${esc(d.desc)}</div></div>${lock?`<span class="lk">Lv ${d.lvl}</span>`:have?'<span class="done pill g">Built</span>':''}</div>`; }
+    }
+  } else if (UI.btab==='ballpark'){
+    const cl=CLS[S.club.cls];
+    if (!S.club.sold){
+      h+=`<div class="card"><h3>⚾ ${esc(S.park.name)}<span class="r">${cl.name}</span></h3><div class="kv"><span>Capacity</span><b>${fmtN(E.capacity(S))}</b><span>Fan experience</span><b>${E.amenity(S)}</b><span>Premium seats</span><b>${E.up(S,'club')?400:0}${E.up(S,'suites')?' + 12 suites':''}</b></div>
+      ${cl.next?`<div class="sep"></div><div class="small"><b>MLB realignment review · Oct ${nextReview()}</b><br>MLB reviews every 4 years. Qualify and you move up to <b>${CLS[cl.next].name}</b> for free (bigger crowds, pricier tickets, club value floor ${fmt(CLS[cl.next].floor)}).</div>
+      <div class="row sp tiny" style="margin-top:6px"><span>Seats ${fmtN(E.capacity(S))} / ${fmtN(cl.needCap)}</span><span>${E.capacity(S)>=cl.needCap?'✅':'❌'}</span></div><div class="meter ${E.capacity(S)>=cl.needCap?'':'warn'}"><i style="width:${Math.min(100,E.capacity(S)/cl.needCap*100)}%"></i></div>
+      <div class="row sp tiny" style="margin-top:6px"><span>Season avg crowd ${fmtN(S.club.homeDatesPlayed?S.club.attTotal/S.club.homeDatesPlayed:0)} / ${fmtN(cl.needAvg)}</span><span>${(S.club.homeDatesPlayed?S.club.attTotal/S.club.homeDatesPlayed:0)>=cl.needAvg?'✅':'❌'}</span></div><div class="meter ${(S.club.homeDatesPlayed?S.club.attTotal/S.club.homeDatesPlayed:0)>=cl.needAvg?'':'warn'}"><i style="width:${Math.min(100,(S.club.homeDatesPlayed?S.club.attTotal/S.club.homeDatesPlayed:0)/cl.needAvg*100)}%"></i></div>`:'<div class="pill g" style="margin-top:8px">Top of the minors</div>'}</div>`;
+    }
+    for (const k of Object.keys(BP)){ const u=BP[k]; const c=E.canUpgrade(S,k); const done=!!S.park.ups[k];
+      if (u.mls && !E.hasAny(S,'soccer') && !done) continue;
+      h+=`<div class="bcard ${done?'':(c.ok?'':'lock')}" ${!done&&c.ok?`data-act="upgrade" data-arg="${k}"`:''}><div class="ic">${done?'✅':k==='mlb'?'🏟':k==='mlsx'?'⚽':'🔧'}</div><div><div class="nm">${u.name}</div><div class="meta"><span class="pill y num">${fmt(u.cost*(UI.pub&&S.cityRel>=E.PUB_MIN?((k==='mlb'||k==='mlsx')?0.5:0.7):1))}</span>${u.cap?`<span class="pill b">+${fmtN(u.cap)} seats</span>`:''}${u.amen?`<span class="pill g">+${u.amen} exp.</span>`:''}</div><div class="desc">${esc(u.desc)}${!done&&!c.ok&&c.msg?` <b>${esc(c.msg)}</b>`:''}</div></div>${done?'<span class="done pill g">Done</span>':''}</div>`; }
+  } else {
+    h+=`<div class="card"><h3>🟨 Land</h3><p class="small">Owned lots have a dashed ${'<span style="color:var(--c1)">team-color</span>'} border. Land price rises with vibrancy and proximity to the ballpark — buy early.</p><button class="btn go" data-act="mode" data-arg="land">${UI.mode==='land'?'Land tool on':'Use land tool'}</button> <span class="tiny muted">shortcut: L</span></div>
+    <div class="card"><h3>📍 Price check</h3><div class="kv"><span>Next to the park</span><b>${fmt(E.landPrice(S,12,15))}</b><span>Edge of town</span><b>${fmt(E.landPrice(S,22,22))}</b><span>Lots you own</span><b>${S.tiles.filter(t=>t.own===1).length}</b><span>Holt Capital lots</span><b>${S.tiles.filter(t=>t.own===2).length}</b></div></div>
+    <div class="card"><h3>💡 How land works</h3><p class="small muted">Placing a building auto-buys the land under it. Empty lots count toward net worth at 90% of market price. Holt Capital buys lots near your district once it heats up — and charges 2× to sell them back.</p></div>`;
+  }
+  el.innerHTML=h;
+}
+
+function setTab(t){ UI.tab=t; $$('#side .tab').forEach(x=>x.classList.toggle('on',x.dataset.tab===t)); renderSide(); if (UI.mobile){ $$('#mtabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===t)); } }
+function renderSide(){
+  const el=$('#side .scroll'); if (!el||!S) return;
+  const fn={club:sideClub, money:sideMoney, empire:sideEmpire, owners:sideOwners, goals:sideGoals, info:sideInfo}[UI.tab]||sideClub;
+  const st=el.scrollTop; el.innerHTML=fn(); el.scrollTop=st;
+  if (UI.tab==='money') drawChart();
+}
+function standings(){
+  const all=[{n:S.team.name,w:S.club.w,l:S.club.l,me:1},...S.league.map(t=>({n:t.name,w:t.w,l:t.l}))].sort((a,b)=>(b.w/((b.w+b.l)||1))-(a.w/((a.w+a.l)||1)));
+  const lead=all[0]; return `<table class="stand">${all.map((t,i)=>`<tr class="${t.me?'me':''}"><td>${i+1}${i===3?' ✂︎':''}</td><td>${esc(t.n)}</td><td class="n">${t.w}-${t.l}</td><td class="n">${((t.w/((t.w+t.l)||1))).toFixed(3).replace(/^0/,'')}</td><td class="n muted">${i===0?'—':(((lead.w-t.w)+(t.l-lead.l))/2).toFixed(1)}</td></tr>`).join('')}</table>`;
+}
+function leverPreview(){
+  const g=E.gameModel(S);
+  return `<div class="preview"><div><div class="k">Demand</div><div class="v">${fmtN(g.demand)}</div></div><div><div class="k">Crowd</div><div class="v ${g.sellout?'pos':''}">${fmtN(g.att)}${g.sellout?' 🔥':''}</div></div><div><div class="k">Net / game</div><div class="v">${fmt(g.net)}</div></div></div>
+  <div class="tiny muted" style="margin-top:5px">${g.sellout?`<b style="color:var(--money)">Selling out</b> — ${fmtN(g.demand-g.cap)} fans turned away. Raise prices or add seats.`:`${pct(g.att/g.cap,0)} full. Fair price for this park: ~$${g.ref.toFixed(0)}.`}</div>`;
+}
+function sideClub(){
+  if (S.club.sold) return `<div class="card"><h3>⚾ The minors are behind you</h3><p class="small">Your affiliate moved on when the big-league club arrived. Run your franchises from the Empire tab.</p></div>`+teamCards();
+  const c=S.club; const cl=CLS[c.cls]; const str=c.str+c.luck;
+  let h=`<div class="score"><div><div class="lab">Strength</div><div class="sv">${str.toFixed(0)}</div></div><div><div class="lab">${S.year} record</div><div class="rec">${c.w}-${c.l}</div></div><div><div class="lab">Hype</div><div class="sv">${c.hype.toFixed(0)}</div></div></div>`;
+  h+=`<div class="card"><h3>🎟 Gate levers<span class="r">${cl.name}</span></h3>
+    <div class="lever"><div class="lh"><b>General admission</b><span class="val num" id="v-ga">$${c.price.ga}</span></div><input type="range" min="5" max="60" step="1" value="${c.price.ga}" data-lever="ga"><div class="hint">Elasticity ~0.85: every 10% above the fair price costs ~8.5% of demand.</div></div>
+    ${E.up(S,'club')?`<div class="lever"><div class="lh"><b>Club seats</b><span class="val num" id="v-club">$${c.price.club}</span></div><input type="range" min="15" max="150" step="5" value="${c.price.club}" data-lever="club"></div>`:''}
+    <div class="lever"><div class="lh"><b>Concessions</b></div><div class="seg">${Object.entries(CONC).map(([k,v])=>`<button class="${c.conc===k?'on':''}" data-act="conc" data-arg="${k}">${v.name} $${v.percap}</button>`).join('')}</div><div class="hint">Value builds hype (+1.5/mo). Premium squeezes fans (−1.5/mo).</div></div>
+    <div id="lever-preview">${leverPreview()}</div></div>`;
+  h+=`<div class="card"><h3>🎆 Promotion this month</h3><div class="promos">${Object.entries(PROMOS).map(([k,p])=>{ const lock=p.lvl && !E.levelUnlocked(S,p.lvl); return `<div class="promo ${c.promo===k?'on':''} ${lock?'lock':''}" ${lock?'':`data-act="promo" data-arg="${k}"`}><b>${p.name}</b>${p.cost?`${fmt(p.cost)}/mo · `:''}${p.demand?`+${pct(p.demand*(E.up(S,'lights')?1.25:1))} crowd`:'—'}${p.hype?` · +${p.hype} hype`:''}${lock?` · Lv ${p.lvl}`:''}</div>`; }).join('')}</div><div class="tiny muted" style="margin-top:6px">Promotions run in-season only. Theme nights are real: Copa de la Diversión games drew ~20% bigger crowds.</div></div>`;
+  h+=`<div class="card"><h3>🧢 Baseball ops<span class="r">target ${E.strTarget(S).toFixed(0)}</span></h3>
+    <div class="lever"><div class="lh"><b>Player development</b><span class="val num" id="v-dev">${fmt(c.dev)}/mo</span></div><input type="range" min="0" max="300000" step="10000" value="${c.dev}" data-lever="dev"><div class="hint">Diminishing returns: +${(14*(1-Math.exp(-c.dev/110000))).toFixed(1)} strength of a possible +14.</div></div>
+    <div class="lever"><div class="lh"><b>Manager</b></div>${MANAGERS.map(m=>{ const lock=!E.levelUnlocked(S,m.lvl); return `<div class="promo ${c.mgr===m.id?'on':''} ${lock?'lock':''}" style="margin-bottom:5px" ${lock?'':`data-act="mgr" data-arg="${m.id}"`}><b>${m.name} ${m.str?`<span class="pill g">+${m.str}</span>`:''}</b>${m.pay?fmt(m.pay)+'/mo':'Free'} · ${m.blurb}${lock?` · Lv ${m.lvl}`:''}</div>`; }).join('')}</div>
+    <div class="row sp"><span class="small">Analytics department <span class="muted">(+4, ${fmt(25000)}/mo)</span></span>${c.analytics?'<span class="pill g">Hired</span>':`<button class="btn sm" data-act="analytics">Hire · ${fmt(1200000)}</button>`}</div></div>`;
+  h+=`<div class="card"><h3>📊 Standings<span class="r">top 4 make playoffs</span></h3>${standings()}</div>`;
+  const no=E.namingOffer(S);
+  h+=`<div class="card"><h3>✍️ Naming rights</h3>${c.naming?`<div class="small"><b>${esc(S.park.name)}</b> pays ${fmt(c.naming.annual)}/yr · ${Math.ceil(c.naming.left/12)} yrs left</div>`:`<div class="small">Current offer: <b>${fmt(no.annual)}/yr for ${no.yrs} years</b>. Fans grumble (−3 hype). Offers rise with crowds, video board and vibrancy.</div><div class="row wrap" style="margin-top:8px">${['Lakeshore Credit Union','Corrigan Auto Group','Bluestem Health','PrairieTel'].map(n=>`<button class="btn sm" data-act="naming" data-arg="${n}">${n.split(' ')[0]}</button>`).join('')}</div>`}</div>`;
+  if (c.history.length) h+=`<div class="card"><h3>📜 Season history</h3><table class="stand">${c.history.slice().reverse().map(x=>`<tr><td>${x.y}</td><td>${CLS[x.cls].name}</td><td class="n">${x.w}-${x.l}</td><td class="n">${fmtN(x.avg)}</td><td>${x.res==='CHAMPIONS'?'🏆':esc(x.res)}</td></tr>`).join('')}</table></div>`;
+  return h;
+}
+function sideMoney(){
+  const nw=E.netWorth(S); const L=S.lastReport?.ledger||UI.lastReport?.ledger||S.ledger; const Y=S.ytd;
+  const parts=[['Cash',Math.max(0,nw.cash),'#43d17a'],['Real estate',nw.re,'#f5b82e'],['Land',nw.land,'#d8b26a'],['Venues',nw.venues+nw.park,'#8fb6ff'],['MiLB club',nw.club,'#e4572e'],['Pro teams',nw.teams,'#7b4fd6']];
+  const tot=parts.reduce((a,p)=>a+p[1],0)||1;
+  const ltv = nw.assets? S.debt/nw.assets:0;
+  let h=`<div class="card"><h3>💰 Net worth</h3><div class="big">${fmt(nw.total)}</div><div class="nwbar">${parts.map(p=>`<i style="width:${p[1]/tot*100}%;background:${p[2]}" title="${p[0]} ${fmt(p[1])}"></i>`).join('')}</div>
+  <div class="kv">${parts.map(p=>`<span><span style="display:inline-block;width:10px;height:10px;background:${p[2]};border:1px solid #000;border-radius:3px;margin-right:6px"></span>${p[0]}</span><b>${fmt(p[1])}</b>`).join('')}<span>Debt</span><b class="neg">−${fmt(S.debt)}</b></div>
+  <canvas class="chart" id="nwchart" style="margin-top:10px"></canvas></div>`;
+  h+=`<div class="card"><h3>🏦 Credit line<span class="r">${pct(S.rate,2)} rate</span></h3><div class="row sp small"><span>Loan-to-value</span><b class="num">${pct(ltv,0)} / ${pct(E.LTV_MAX,0)}</b></div><div class="meter ${ltv>0.45?'bad':ltv>0.35?'warn':''}" style="margin:5px 0 8px"><i style="width:${Math.min(100,ltv/E.LTV_MAX*100)}%"></i></div>
+  <div class="small muted">Rate is 7% (est. commercial) and climbs past 45% LTV. Room to borrow: <b>${fmt(E.creditRoom(S))}</b>.</div>
+  <div class="row wrap" style="margin-top:8px"><button class="btn sm" data-act="borrow" data-arg="1000000">Borrow $1M</button><button class="btn sm" data-act="borrow" data-arg="${Math.max(1e6,Math.round(E.creditRoom(S)/2/1e6)*1e6)}">Borrow ${fmt(Math.max(1e6,Math.round(E.creditRoom(S)/2/1e6)*1e6))}</button><button class="btn sm" data-act="repay" data-arg="${Math.min(S.debt,Math.max(0,S.cash-250000))}">Repay ${fmt(Math.max(0,Math.min(S.debt,S.cash-250000)))}</button></div>
+  <label class="row small" style="margin-top:8px;gap:6px"><input type="checkbox" data-act="autoborrow" ${S.autoBorrow?'checked':''}> Auto-finance purchases from the credit line</label></div>`;
+  const row=(k,v)=>`<tr><td>${E.CAT_LABEL[k]}</td><td class="n ${v>=0?'pos':'neg'}">${v>=0?'':'−'}${fmt(Math.abs(v))}</td></tr>`;
+  const opsK=E.OPS_CATS; const invK=['capex','land','franchise','sale','borrow','repay'];
+  const block=(src,title)=>{ const ops=opsK.filter(k=>src[k]).map(k=>row(k,src[k])).join(''); const opT=opsK.reduce((a,k)=>a+(src[k]||0),0); const inv=invK.filter(k=>src[k]).map(k=>row(k,src[k])).join(''); const invT=invK.reduce((a,k)=>a+(src[k]||0),0);
+    return `<table class="pl"><tr class="h"><td>${title} · operations</td><td></td></tr>${ops||'<tr><td class="muted">—</td><td></td></tr>'}<tr class="t"><td>Operating cash flow</td><td class="n ${opT>=0?'pos':'neg'}">${opT>=0?'':'−'}${fmt(Math.abs(opT))}</td></tr><tr class="h"><td>Investing & financing</td><td></td></tr>${inv||'<tr><td class="muted">—</td><td></td></tr>'}<tr class="t"><td>Net cash change</td><td class="n">${(opT+invT)>=0?'':'−'}${fmt(Math.abs(opT+invT))}</td></tr></table>`; };
+  h+=`<div class="card"><h3>📒 Last month</h3>${block(UI.lastReport?.ledger||{},'Month')}</div>`;
+  h+=`<div class="card"><h3>📅 Year to date · ${S.year}</h3>${block(Y,'YTD')}</div>`;
+  if (S.lastYear) h+=`<div class="card"><h3>🗂 Last full year</h3>${block(S.lastYear,String(S.year-1))}</div>`;
+  return h;
+}
+function drawChart(){
+  const c=$('#nwchart'); if (!c) return; const r=c.getBoundingClientRect(); const d=Math.min(2,devicePixelRatio||1); c.width=r.width*d; c.height=r.height*d; const g=c.getContext('2d'); g.scale(d,d);
+  const hs=S.hist; if (hs.length<2) return; const max=Math.max(...hs.map(h=>h.nw)), min=Math.min(0,...hs.map(h=>h.nw));
+  const X=i=>6+i/(hs.length-1)*(r.width-12), Y=v=>r.height-14-(v-min)/((max-min)||1)*(r.height-24);
+  g.strokeStyle='#ecd9b4'; g.lineWidth=1; for (let i=0;i<4;i++){ const y=10+i*(r.height-24)/3; g.beginPath(); g.moveTo(0,y); g.lineTo(r.width,y); g.stroke(); }
+  g.beginPath(); hs.forEach((h,i)=>{ i?g.lineTo(X(i),Y(h.nw)):g.moveTo(X(i),Y(h.nw)); }); g.lineTo(X(hs.length-1),Y(min)); g.lineTo(X(0),Y(min)); g.closePath(); g.fillStyle='rgba(24,160,88,.15)'; g.fill();
+  g.beginPath(); hs.forEach((h,i)=>{ i?g.lineTo(X(i),Y(h.nw)):g.moveTo(X(i),Y(h.nw)); }); g.strokeStyle='#18a058'; g.lineWidth=2.5; g.stroke();
+  g.fillStyle='#6e6680'; g.font='600 10px Rubik'; g.fillText(fmt(max),6,10); g.fillText(`${MONTHS[0]} ${S.year-Math.floor(hs.length/12)}`,6,r.height-2); g.textAlign='right'; g.fillText('now',r.width-6,r.height-2);
+}
+function teamCards(){
+  return S.teams.map(t=>{ const L=LG[t.lg]; const rev=t.value/L.mult; return `<div class="lg own"><div class="lgh"><div class="crest" style="background:${L.color}">${L.abbr}</div><div><div class="lgn">${esc(t.name)}</div><div class="tiny muted">${L.name}${t.away?' · plays in '+esc(t.name.split(' ').slice(0,-1).join(' ')):' · home'} · since ${t.joined} · ${t.titles?('🏆'.repeat(Math.min(5,t.titles))):''}</div></div><div class="fee"><b>${fmt(t.value)}</b><span class="tiny muted">you own ${pct(t.own,0)}</span></div></div>
+    <div class="kv small" style="margin-top:6px"><span>Revenue (value ÷ ${L.mult}×)</span><b>${fmt(rev)}</b><span>Your cash flow / yr</span><b class="${(L.margin+E.SPEND[t.spend].margin)>=0?'pos':'neg'}">${fmt(rev*(L.margin+E.SPEND[t.spend].margin)*t.own)}</b><span>${t.w+t.l?'This season':'Last season'}</span><b>${t.w+t.l?`${t.w}-${t.l}`:t.lastSeason?`${t.lastSeason.w}-${t.lastSeason.l} · ${t.lastSeason.res}`:'—'}</b></div>
+    <div class="seg" style="margin-top:8px">${Object.entries(E.SPEND).map(([k,v])=>`<button class="${t.spend===k?'on':''}" data-act="spend" data-arg="${t.id}:${k}">${v.name}</button>`).join('')}</div>
+    <div class="tiny muted" style="margin-top:4px">${t.spend==='allin'?'All-in: −10pts margin, more wins & titles, value grows faster.':t.spend==='frugal'?'Frugal: +6pts margin, fewer wins, value lags.':'Balanced payroll.'}</div>
+    <div class="row wrap" style="margin-top:8px">${t.own<0.999?`<button class="btn sm" data-act="buystake" data-arg="${t.id}">Buy out 10% · ${fmt(t.value*Math.min(0.1,1-t.own))}</button>`:''}${t.own>L.ctrl+0.001?`<button class="btn sm" data-act="stake" data-arg="${t.id}">Sell 10% · ${fmt(t.value*Math.min(0.1,t.own-L.ctrl)*0.95)}</button>`:''}</div>
+    <div class="tiny muted" style="margin-top:4px">League minimum for the control owner: ${pct(L.ctrl)}.</div></div>`; }).join('');
+}
+function sideEmpire(){
+  let h=`<div class="card"><h3>🏙 Your market</h3><div class="kv"><span>Market reach</span><b>${fmtN(E.reach(S))}</b><span>Metro population</span><b>${fmtN(E.population(S))}</b><span>Vibrancy</span><b>${E.vibEff(S).toFixed(0)} / 100</b><span>Market factor (team values)</span><b>×${E.marketFactor(S).toFixed(2)}</b><span>City relations</span><b>${Math.round(S.cityRel)}</b></div><div class="tiny muted" style="margin-top:6px">Team values = league index × your market factor. Every bar, hotel and plaza you build makes every franchise you own worth more.</div></div>`;
+  if (!S.club.sold) h+=`<div class="lg own"><div class="lgh"><div class="crest" style="background:${S.team.c1}">${S.team.short}</div><div><div class="lgn">${esc(S.team.name)}</div><div class="tiny muted">${CLS[S.club.cls].name} · MLB affiliate</div></div><div class="fee"><b>${fmt(E.clubValue(S))}</b><span class="tiny muted">4× trailing revenue · own ${pct(S.club.own,0)}</span></div></div>${S.club.own>0.52?`<button class="btn sm" style="margin-top:8px" data-act="clubstake">Sell 10% stake · ${fmt(E.clubValue(S)*0.1*0.95)}</button>`:''}</div>`;
+  h+=teamCards();
+  const mk=(S.market||[]);
+  h+=`<div class="bcat" style="margin-top:12px">For sale · other cities</div>`;
+  h+= mk.length? mk.map(m=>{ const L=LG[m.lg]; const g=E.saleGate(S,m); return `<div class="lg ${g.ok?'':'lockd'}"><div class="lgh"><div class="crest" style="background:${L.color}">${L.abbr}</div><div><div class="lgn">${esc(m.name)}</div><div class="tiny muted">${L.name} · seller: ${esc(m.seller)} · ${m.left} mo left</div></div><div class="fee"><b>${fmt(m.price)}</b><span class="tiny muted">${m.mf>=1?pct(m.mf-1,0)+' over':pct(1-m.mf,0)+' under'} league avg</span></div></div>
+    <div class="row wrap" style="margin-top:8px"><button class="btn go sm" data-act="buylisted" data-arg="${m.id}:1" ${g.ok?'':'disabled'}>Buy 100% · ${fmt(m.price)}</button><button class="btn sm" data-act="buylisted" data-arg="${m.id}:${L.ctrl}" ${g.ok?'':'disabled'}>With partners · ${pct(L.ctrl)} · ${fmt(m.price*L.ctrl)}</button>${!g.lvl?`<span class="tiny muted">Needs Lv ${L.lvl}</span>`:g.owned?'<span class="tiny muted">You already own a team in this league</span>':''}</div>
+    <div class="tiny muted" style="margin-top:4px">Stays in its city. Earns cash flow and appreciates, but doesn't bring fans to your district.</div></div>`; }).join('') : `<div class="small muted" style="margin:0 2px 12px">Nothing on the market. Owners list teams a few times a year — watch the City Wire.</div>`;
+  h+=`<div class="bcat" style="margin-top:12px">Expansion ladder · your city</div>`;
+  for (const id of LG_ORDER){
+    const L=LG[id]; if (S.teams.some(t=>t.lg===id)) continue;
+    const g=E.teamGate(S,id); const w=S.windows[id]; const fee=E.leagueFee(S,id);
+    const venueName = ({ballpark:'Ballpark',soccer:'Soccer Stadium',fieldhouse:'Fieldhouse',arena:'Arena',mls:'MLS stadium',mlbpark:'MLB ballpark',dome:'Domed Stadium'});
+    h+=`<div class="lg ${g.ok?'':'lockd'}"><div class="lgh"><div class="crest" style="background:${L.color}">${L.abbr}</div><div><div class="lgn">${L.name}</div><div class="tiny muted">${L.sport} · ${L.home} home dates · ~${fmtN(L.att)} fans</div></div><div class="fee"><b>${fmt(fee)}</b><span class="tiny muted">${esc(L.src)}</span></div></div>
+    <div class="gates"><span class="gate ${g.lvl?'ok':'no'}">Lv ${L.lvl}</span><span class="gate ${g.reach?'ok':'no'}">Reach ${fmtN(L.needReach/1000)}K</span><span class="gate ${g.venue?'ok':'no'}">${L.venues.map(v=>venueName[v]).join(' or ')}</span>${w.open?`<span class="gate ok">Window: ${w.left>100?'always':w.left+' mo'}</span>`:''}</div>
+    <div class="row wrap">${w.open?`<button class="btn go sm" data-act="buyteam" data-arg="${id}:1" ${g.ok?'':'disabled'}>Bid · 100% · ${fmt(fee)}</button><button class="btn sm" data-act="buyteam" data-arg="${id}:${L.ctrl}" ${g.ok?'':'disabled'}>With partners · your ${pct(L.ctrl)} · ${fmt(fee*L.ctrl)}</button>`:`<span class="tiny muted">No expansion window right now. Leagues open them every few years, 12 months to file.</span>`}</div>
+    <div class="tiny muted" style="margin-top:5px">Value on day one ≈ ${fmt(fee*E.marketFactor(S))} at your market factor. Fees grow ~${pct(L.g,1)}/yr.</div></div>`;
+  }
+  return h;
+}
+function sideOwners(){
+  const me={me:true,name:'You',co:S.team.name,nw:E.netWorth(S).total,color:S.team.c1};
+  const list=[...S.rivals.map(r=>Object.assign({},E.RIVALS.find(x=>x.id===r.id),{nw:r.nw})), me].sort((a,b)=>b.nw-a.nw);
+  return `<div class="card"><h3>👑 Owners List<span class="r">sports net worth</span></h3><table class="owners">${list.map((o,i)=>`<tr class="${o.me?'me':''}"><td class="rk">${i+1}</td><td><span class="av" style="background:${o.color}">${o.name.split(' ').map(x=>x[0]).join('').slice(0,2)}</span>${esc(o.name)}<div class="tiny muted" style="margin-left:34px">${esc(o.co)}${o.nemesis?' · your rival':''}</div></td><td class="n">${fmt(o.nw)}</td></tr>`).join('')}</table>
+  <div class="tiny muted" style="margin-top:8px">Rivals are fictional. They grow 1.5–10% a year; Garrison Holt grows faster when your district heats up.</div></div>`;
+}
+function sideGoals(){
+  const lv=E.level(S);
+  let h=`<div class="card"><h3>🎯 Goals<span class="r">${S.doneQuests} done</span></h3>${S.quests.map(q=>`<div class="quest"><div class="qi">🎯</div><div class="small"><b>${esc(q.txt)}</b><div class="tiny muted">+${q.xp} XP</div></div><div class="qr">+${fmt(q.reward)}</div></div>`).join('')}</div>`;
+  const nextUnlocks = Object.entries(B).filter(([k,d])=>d.lvl===lv+2).map(([k,d])=>d.icon+' '+d.name).concat(Object.entries(BP).filter(([k,u])=>u.lvl===lv+2).map(([k,u])=>'🔧 '+u.name)).concat(LG_ORDER.filter(id=>LG[id].lvl===lv+2).map(id=>'🏆 '+LG[id].name));
+  h+=`<div class="card"><h3>⭐ Level ${lv+1} · ${E.TITLES[lv]}</h3><div class="meter" style="margin:4px 0 6px"><i style="width:${E.LEVELS[lv+1]?Math.min(100,(S.xp-E.LEVELS[lv])/(E.LEVELS[lv+1]-E.LEVELS[lv])*100):100}%;background:var(--gold)"></i></div><div class="small">${fmtN(S.xp)} XP${E.LEVELS[lv+1]?` · ${fmtN(E.LEVELS[lv+1]-S.xp)} to Level ${lv+2}`:''}</div>${nextUnlocks.length?`<div class="small" style="margin-top:6px"><b>Unlocks next:</b> ${nextUnlocks.join(' · ')}</div>`:''}<div class="tiny muted" style="margin-top:6px">XP: home wins, sellouts, openings, goals, titles, franchises.</div></div>`;
+  h+=`<div class="card"><h3>🏅 Trophy case<span class="r">${Object.keys(S.ach).length}/${E.ACH.length}</span></h3><div class="achs">${E.ACH.map(a=>`<div class="ach ${S.ach[a.id]!==undefined?'got':''}"><div class="ai">${S.ach[a.id]!==undefined?'🏅':'🔒'}</div><b>${a.name}</b>${a.d}</div>`).join('')}</div></div>`;
+  return h+sideOwners();
+}
+function sideInfo(){
+  return `<div class="card"><h3>📚 Almanac · real numbers</h3><p class="small muted">Anchors used by the economy. Costs and fees are 2025–26 dollars from the sources below; anything marked est. is a game assumption.</p><table class="src">${E.SOURCES.map(s=>`<tr><td>${esc(s.k)}</td><td>${esc(s.v)}<div class="tiny muted">${esc(s.src)}</div></td></tr>`).join('')}</table></div>
+  <div class="card"><h3>⚙️ How the model works</h3><div class="small">
+  <p><b>Crowds</b> = market base × level × hype × (fair price ÷ your price)<sup>0.85</sup> × vibrancy × fan experience × promo × weather, capped by seats. 10% of tickets are comps.</p>
+  <p><b>Per fan</b>: concessions $9/$12/$15 at 35% cost of goods, merch $2.50+ at 50% margin, parking $10/car (2.6 fans/car).</p>
+  <p><b>District</b>: bars and shops split a shared pool of ~$4–$8 profit per nearby visitor; base NOI rises up to 60% with vibrancy — overbuild and everyone earns less. Hotels run on keys × occupancy × ADR × margin.</p>
+  <p><b>Values</b>: buildings at trailing NOI ÷ cap rate (6.5% → 5.0% as the district heats up). MiLB club at 4× revenue. Pro teams at league index × market factor.</p>
+  <p><b>Debt</b>: 55% max loan-to-value; rate rises past 45%.</p></div></div>
+  <div class="card"><h3>🛠 Game</h3><div class="row wrap"><button class="btn sm" data-act="help">How to play</button><button class="btn sm" data-act="export">Copy save code</button><button class="btn sm" data-act="import">Load save code</button><button class="btn sm" data-act="sound">${UI.sound?'🔊 Sound on':'🔇 Sound off'}</button><button class="btn sm" data-act="layout">${UI.mobile?'🖥 Desktop layout':'📱 Mobile layout'}</button><button class="btn sm red" data-act="newgame">New game</button></div>
+  ${CONFIG.PRO_ENABLED?`<div class="sep"></div><button class="btn go" data-act="pro">Go Pro · ${CONFIG.PRO_PRICE}</button>`:''}</div>`;
+}
+
+// ---------- title / new game ----------
+const COLORS=[['#e4572e','#1f2a44'],['#2f6fde','#f5b82e'],['#18a058','#1e1b2e'],['#7b4fd6','#f2f2f2'],['#c1121f','#003049'],['#f77f00','#14213d'],['#0f9b8e','#ff6b6b'],['#222222','#f5b82e']];
+let NG={city:'brookhaven', name:'', short:'', col:0};
+function titleScreen(){
+  const saved=load();
+  modal(`<div class="mbody title-screen" style="padding:30px 22px;border-radius:12px 12px 0 0"><div class="logo-big">SPORTS<br>CITY <span>TYCOON</span></div><p style="color:#d8d2f0;text-align:center;margin:16px 0 0;font-size:15px">Start with a Single-A ballpark. Build the district around it. Own teams in every sport.</p></div>
+  <div class="mbody"><div class="row" style="justify-content:center;gap:12px;flex-wrap:wrap">${saved?`<button class="btn go play" data-act="continue" data-default>▶ Continue · ${esc(saved.team.name)} · ${MONTHS[saved.month]} ${saved.year}</button>`:''}<button class="btn ${saved?'':'go play'}" data-act="newgame" ${saved?'':'data-default'}>New game</button><button class="btn" data-act="help">How to play</button></div></div>`);
+}
+function newGameModal(){
+  const c=E.CITIES[NG.city];
+  modal(`<div class="mhead"><h2>New franchise</h2></div><div class="mbody">
+  <div class="field"><label>Pick your city</label><div class="cities">${Object.values(E.CITIES).map(ci=>`<div class="city ${NG.city===ci.id?'on':''}" data-act="ngcity" data-arg="${ci.id}"><h4>${ci.name}</h4><div class="small"><span class="pill ${ci.diff==='Hard'?'r':ci.diff==='Normal'?'g':'y'}">${ci.diff}</span></div><div class="small" style="margin-top:6px">${ci.desc}</div><div class="kv tiny" style="margin-top:6px"><span>Metro</span><b>${fmtN(ci.pop)}</b><span>Cash / debt</span><b>${fmt(ci.cash)} / ${fmt(ci.debt)}</b><span>Land / lot</span><b>~${fmt(ci.landBase)}</b></div></div>`).join('')}</div></div>
+  <div class="row wrap" style="gap:12px"><div class="field" style="flex:2;min-width:200px"><label>Team name</label><input id="ng-name" maxlength="32" value="${esc(NG.name||c.name+' Bridge Cats')}"></div><div class="field" style="flex:1;min-width:90px"><label>Short (2–3)</label><input id="ng-short" maxlength="3" value="${esc(NG.short||'BC')}"></div></div>
+  <div class="field"><label>Colors</label><div class="swatches">${COLORS.map((cc,i)=>`<div class="sw ${NG.col===i?'on':''}" data-act="ngcol" data-arg="${i}"><i style="background:${cc[0]}"></i><i style="background:${cc[1]}"></i></div>`).join('')}</div></div>
+  <p class="small muted">You own a ${'Single-A'} club in a ${fmtN(4500)}-seat ballpark, a few empty lots, and a loan. Goal: own a team in every league — USL → NWSL → WNBA → MLS → NHL → MLB → NBA → NFL — and top the Owners List.</p></div>
+  <div class="mfoot"><button class="btn" data-act="title">Back</button><button class="btn go play" data-act="start" data-default>Play ball ▶</button></div>`);
+}
+function helpModal(){
+  modal(`<div class="mhead"><h2>How to play</h2><button class="btn sm x" data-act="close">✕</button></div><div class="mbody small">
+  <p><b>1 · Fill the ballpark.</b> Set ticket price, concessions and a monthly promotion on the Club tab. The preview shows crowd and net per game live. Sellouts mean you’re under-priced or under-seated.</p>
+  <p><b>2 · Build the district.</b> Pick a building on the left, then click the map. Land under it auto-buys. Hover first: the tooltip projects NOI and yield. Bars and shops share fan spending, so mix in hotels, apartments and destinations.</p>
+  <p><b>3 · Climb the minors.</b> MLB reviews affiliations every 4 years (like the real 2021 realignment). Hit the seat and crowd targets on the Ballpark tab and you move up to Double-A, then Triple-A.</p>
+  <p><b>4 · Collect franchises.</b> Empire tab. Home teams come through expansion bids: each league needs a level, market reach and a venue, and windows open every few years. Teams in other cities also come up for sale at market prices — buy them as investments (one team per league). Like real owners, you can buy just the league-minimum control stake (NFL 30%, NBA/MLB 15%) and let limited partners fund the rest, then buy them out later.</p>
+  <p><b>5 · Use leverage, carefully.</b> You can borrow up to 55% of your assets. Past 45% the rate climbs. If cash goes negative and credit is maxed, lenders force-sell buildings.</p>
+  <p><b>Controls:</b> Space = next month · A = auto-play · L = land tool · Esc = cancel · drag to pan · scroll or pinch to zoom.</p></div><div class="mfoot"><button class="btn go" data-act="close" data-default>Got it</button></div>`);
+}
+
+// ---------- actions ----------
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]'); if (!el) return;
+  const a=el.dataset.act, arg=el.dataset.arg;
+  if (el.tagName==='INPUT') return; // checkboxes handled on change
+  switch(a){
+    case 'close': closeModal(); break;
+    case 'next': closeModal(); playMonth(true); break;
+    case 'auto': closeModal(); startAuto(); break;
+    case 'mode': closeModal(); setMode(arg); break;
+    case 'pick': { const d=B[arg]; if (!E.levelUnlocked(S,d.lvl)){ toast(`Unlocks at Level ${d.lvl}`,'bad'); return; } if (d.unique&&E.hasAny(S,arg)){ toast('You already have one'); return; } UI.type===arg && UI.mode==='build' ? setMode('inspect') : setMode('build',arg); break; }
+    case 'btab': UI.btab=arg; renderBuild(); break;
+    case 'tab': setTab(arg); break;
+    case 'upgrade': { const r=E.buyUpgrade(S,arg,UI.pub&&S.cityRel>=E.PUB_MIN); if (r.ok){ sfx('build'); toast(`🔧 ${BP[arg].name} done · ${fmt(r.cost)}`,'good'); UI.dirty=true; save(); render(); } else { toast(r.msg||'Not available','bad'); sfx('err'); } break; }
+    case 'classup': { const r=E.upgradeClass(S); if (r.ok){ sfx('level'); for (let i=0;i<8;i++) setTimeout(()=>firework(11+Math.random()*2,11+Math.random()*2,true),i*200); toast(`⬆️ Welcome to ${CLS[S.club.cls].name}!`,'big'); UI.dirty=true; save(); render(); } else toast(r.msg,'bad'); break; }
+    case 'conc': S.club.conc=arg; save(); renderSide(); break;
+    case 'promo': S.club.promo=arg; save(); renderSide(); break;
+    case 'mgr': S.club.mgr=+arg; save(); renderSide(); break;
+    case 'analytics': { const r=E.hireAnalytics(S); if (r.ok){ sfx('build'); toast('📈 Analytics department hired','good'); save(); render(); } else toast(r.msg||'Not available','bad'); break; }
+    case 'naming': { E.takeNaming(S,arg); sfx('coin'); UI.dirty=true; save(); render(); break; }
+    case 'borrow': { const r=E.borrow(S,+arg); if (r.ok){ sfx('coin'); toast(`Borrowed ${fmt(r.amt)}`); save(); render(); } else toast(r.msg||'No credit room','bad'); break; }
+    case 'repay': { const r=E.repay(S,+arg); if (r.ok){ sfx('coin'); toast(`Repaid ${fmt(r.amt)}`); save(); render(); } break; }
+    case 'buyteam': { const [id,sh]=arg.split(':'); const r=E.buyTeam(S,id,'exp',+sh); if (r.ok){ sfx('win'); setTimeout(()=>sfx('cheer'),300); for (let i=0;i<14;i++) setTimeout(()=>firework(9+Math.random()*6,9+Math.random()*6,true),i*160); toast(`🏆 You own a ${LG[id].name} team!`,'big'); UI.dirty=true; save(); render(); } else { toast(r.msg,'bad'); sfx('err'); } break; }
+    case 'buylisted': { const [mid,sh]=arg.split(':'); const r=E.buyListed(S,+mid,+sh); if (r.ok){ sfx('win'); setTimeout(()=>sfx('cheer'),300); toast(`🏆 Deal closed · ${fmt(r.price)}`,'big'); save(); render(); } else { toast(r.msg,'bad'); sfx('err'); } break; }
+    case 'spend': { const [id,k]=arg.split(':'); const t=S.teams.find(x=>x.id===+id); if (t){ t.spend=k; save(); renderSide(); } break; }
+    case 'buystake': { const r=E.buyStake(S,+arg,0.1); if (r.ok){ sfx('coin'); toast(`Bought out partners · ${fmt(r.v)}`,'good'); save(); render(); } else toast(r.msg||'Can’t buy','bad'); break; }
+    case 'stake': { const r=E.sellStake(S,+arg,0.1); if (r.ok){ sfx('coin'); toast(`Sold 10% for ${fmt(r.v)}`,'good'); save(); render(); } else toast(r.msg||'Can’t sell','bad'); break; }
+    case 'clubstake': { const r=E.sellClubStake(S,0.1); if (r.ok){ sfx('coin'); toast(`Sold 10% of the club for ${fmt(r.v)}`,'good'); save(); render(); } else toast(r.msg||'Can’t sell','bad'); break; }
+    case 'answer': { E.answerEvent(S,+arg); closeModal(); UI.dirty=true; save(); render(); break; }
+    case 'sell': { const r=E.demolish(S,+arg); if (r.ok){ sfx('coin'); toast(`Sold for ${fmt(r.v)}`); closeModal(); UI.sel=null; UI.dirty=true; save(); render(); } break; }
+    case 'buyland': { const [x,y]=arg.split(',').map(Number); const r=E.buyLand(S,x,y); if (r.ok){ sfx('coin'); closeModal(); UI.dirty=true; save(); render(); } else toast(r.msg,'bad'); break; }
+    case 'buyout': { const [x,y]=arg.split(',').map(Number); const r=E.buyLand(S,x,y); if (r.ok){ sfx('coin'); closeModal(); UI.dirty=true; save(); render(); } else toast(r.msg,'bad'); break; }
+    case 'play': playMonth(true); break;
+    case 'toggleauto': toggleAuto(); break;
+    case 'speed': UI.speed = UI.speed%3+1; renderHUD(); break;
+    case 'skip': simToOpening(); break;
+    case 'fit': UI._wide=!UI._wide; fitCam(UI._wide); break;
+    case 'zin': UI.cam.z=Math.min(2.5,UI.cam.z*1.2); break;
+    case 'zout': UI.cam.z=Math.max(0.3,UI.cam.z/1.2); break;
+    case 'title': titleScreen(); break;
+    case 'continue': S=load(); closeModal(); boot(); break;
+    case 'newgame': stopAuto(); newGameModal(); break;
+    case 'ngcity': { const cur=$('#ng-name').value; const isDefault=Object.values(E.CITIES).some(ci=>cur===ci.name+' Bridge Cats'); NG.name = isDefault?'':cur; NG.short=$('#ng-short').value; NG.city=arg; newGameModal(); break; }
+    case 'ngcol': NG.name=$('#ng-name').value; NG.short=$('#ng-short').value; NG.col=+arg; newGameModal(); break;
+    case 'start': { const name=$('#ng-name').value.trim()||'Bridge Cats'; const short=($('#ng-short').value.trim()||name.split(' ').map(w=>w[0]).join('').slice(0,3)).toUpperCase(); const [c1,c2]=COLORS[NG.col]; S=E.newGame({city:NG.city, teamName:name, short, c1, c2}); closeModal(); boot(); save(); setTimeout(()=>{ toast(`⚾ Welcome to ${S.city.name}. Opening Day is next month.`,'big'); },300); setTimeout(helpModal,900); break; }
+    case 'help': helpModal(); break;
+    case 'export': { const code=btoa(unescape(encodeURIComponent(JSON.stringify(S)))); modal(`<div class="mhead"><h2>Save code</h2><button class="btn sm x" data-act="close">✕</button></div><div class="mbody"><textarea style="width:100%;height:160px;font:11px var(--f-num)" readonly>${code}</textarea></div><div class="mfoot"><button class="btn go" data-act="copysave" data-default>Copy</button></div>`); break; }
+    case 'copysave': { const ta=$('#modal textarea'); navigator.clipboard?.writeText(ta.value).then(()=>toast('Copied','good')).catch(()=>{ ta.select(); toast('Select + copy the code'); }); break; }
+    case 'import': modal(`<div class="mhead"><h2>Load save code</h2><button class="btn sm x" data-act="close">✕</button></div><div class="mbody"><textarea id="imp" style="width:100%;height:160px;font:11px var(--f-num)"></textarea></div><div class="mfoot"><button class="btn go" data-act="doimport" data-default>Load</button></div>`); break;
+    case 'doimport': { try{ const s=JSON.parse(decodeURIComponent(escape(atob($('#imp').value.trim())))); if (s.v!==3) throw 0; S=s; closeModal(); boot(); save(); toast('Loaded','good'); }catch(err){ toast('That code didn’t work','bad'); } break; }
+    case 'sound': UI.sound=!UI.sound; try{localStorage.setItem('sct-sound',UI.sound?'1':'0');}catch(e){} renderSide(); break;
+    case 'layout': setLayout(!UI.mobile); renderSide(); break;
+    case 'm': mobileTab(arg); break;
+    case 'pro': toast('Pro checkout goes here','big'); break;
+  }
+});
+document.addEventListener('change',e=>{
+  const el=e.target; const a=el.dataset.act;
+  if (a==='pub'){ UI.pub=el.checked; renderBuild(); }
+  if (a==='autoborrow'){ S.autoBorrow=el.checked; save(); }
+});
+document.addEventListener('input',e=>{
+  const el=e.target; const k=el.dataset.lever; if (!k||!S) return;
+  const v=+el.value;
+  if (k==='ga'){ S.club.price.ga=v; $('#v-ga').textContent='$'+v; }
+  if (k==='club'){ S.club.price.club=v; $('#v-club').textContent='$'+v; }
+  if (k==='dev'){ S.club.dev=v; $('#v-dev').textContent=fmt(v)+'/mo'; }
+  const p=$('#lever-preview'); if (p) p.innerHTML=leverPreview();
+  clearTimeout(UI._sv); UI._sv=setTimeout(save,400);
+});
+$$('[data-chip]').forEach(c=>c.addEventListener('click',()=>{ const t=c.dataset.chip; if (UI.mobile){ mobileTab(t); } else setTab(t); }));
+
+// ---------- layout ----------
+function setLayout(mobile){ UI.mobile=mobile; document.body.classList.toggle('mobile',mobile); if (mobile) mobileTab(null); else { $('#build').classList.remove('mshow'); $('#side').classList.remove('mshow'); } setTimeout(()=>{ resize(); fitCam(); },50); }
+function showSheet(which){ $('#build').classList.toggle('mshow',which==='build'); $('#side').classList.toggle('mshow',which==='side'); setTimeout(resize,30); }
+function mobileTab(t){
+  $$('#mtabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===t));
+  if (!t || t==='map'){ showSheet(null); return; }
+  if (t==='build'){ showSheet('build'); renderBuild(); return; }
+  UI.tab=t; showSheet('side'); setTab(t);
+}
+
+// ---------- boot ----------
+function boot(){
+  if (!S) return;
+  UI.dirty=true; UI.cars=[]; UI.people=[]; UI.lastReport=null;
+  resize(); fitCam(); render();
+}
+window.addEventListener('resize',()=>{ resize(); });
+try{ UI.sound = localStorage.getItem('sct-sound')!=='0'; }catch(e){}
+const wantMobile = location.hash==='#mobile' || (location.hash!=='#desktop' && window.innerWidth<820);
+setLayout(wantMobile);
+window.addEventListener('hashchange',()=>{ if (location.hash==='#mobile') setLayout(true); if (location.hash==='#desktop') setLayout(false); });
+resize();
+requestAnimationFrame(frame);
+titleScreen();
+window.__SCT_UI = {get S(){return S;}, UI, playMonth, render}; // for testing
+})();
+</script>
+</body>
+</html>

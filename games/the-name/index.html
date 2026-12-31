@@ -1,0 +1,1007 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Name</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Special+Elite&family=Pinyon+Script&display=swap">
+<style>
+/* Layout: an open loss book on a calf-leather desk. The left page is the Box (the slips you sign),
+   the right page is the Estate (the house you build). Loose papers below carry the Roll and Lloyd's List.
+   One committed look: azure-laid ledger paper, buff slips, violet rubber-stamp ink. */
+:root{
+  --desk:#211714; --desk-2:#32231e; --gilt:#c6a662; --gilt-dim:#8d7645;
+  --paper:#dbe5e6; --paper-hi:#eef4f3; --paper-lo:#c8d6da; --feint:#a9c0d2; --margin:#b9483f;
+  --ink:#182233; --ink-2:#465467; --ink-3:#76849a;
+  --slip:#efe5cb; --slip-lo:#d9cba8; --news:#e8e5da;
+  --loss:#a52d27; --gain:#1d5c49; --stamp:#553a93;
+  --c-marine:#28507f; --c-nonmarine:#8a3f22; --c-aviation:#2f6d6a; --c-motor:#6a5d1f; --c-casualty:#553a93; --c-lmx:#8c2a5c; --c-catre:#9a5a12; --c-cyber:#1f6f8f;
+  --wash-roof:#a3b4c4; --wash-glass:#bccbd8; --wash-leaf:#c3d3cc; --wash-water:#b4c9d9; --wash-hill:#cfdcd8;
+  --f-display:"IM Fell English SC","IM Fell English",Georgia,serif;
+  --f-body:"Libre Caslon Text",Georgia,"Times New Roman",serif;
+  --f-type:"Special Elite","Courier New",Courier,monospace;
+  --f-hand:"Pinyon Script","Snell Roundhand","Apple Chancery",cursive;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:auto}
+body{margin:0;background:var(--desk);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;
+  background-image:radial-gradient(ellipse at 20% 0%,var(--desk-2),transparent 60%),radial-gradient(ellipse at 90% 100%,var(--desk-2),transparent 55%)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--gilt);outline-offset:2px}
+#app{max-width:1320px;margin:0 auto;padding-inline:16px;padding-block:10px 120px}
+.num{font-family:var(--f-type);font-variant-numeric:tabular-nums}
+.neg{color:var(--loss)} .pos{color:var(--gain)}
+
+/* masthead, tooled in gilt on the leather */
+.mast{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:8px 4px 12px;color:var(--gilt);border-bottom:1px solid var(--gilt-dim)}
+.brand{display:flex;flex-direction:column;line-height:1}
+.brand .t{font-family:var(--f-display);font-size:30px;letter-spacing:.06em}
+.brand .s{font-family:var(--f-body);font-style:italic;font-size:12px;color:var(--gilt-dim);margin-top:3px}
+.yr{font-family:var(--f-type);font-size:40px;line-height:1;color:var(--paper-hi);letter-spacing:.04em}
+.who{flex:1 1 240px;min-width:0;color:var(--paper-lo);font-size:14px}
+.who b{color:var(--paper-hi);font-weight:400;font-family:var(--f-display);font-size:18px;letter-spacing:.03em}
+.who .tr{display:inline-block;border:1px solid var(--gilt-dim);color:var(--gilt);padding:0 6px;border-radius:2px;font-size:12px;margin-left:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{border:1px solid var(--gilt-dim);padding:3px 9px;border-radius:2px;font-size:13px;color:var(--paper-lo);background:none}
+.chip b{font-family:var(--f-type);color:var(--paper-hi);font-weight:400;font-size:15px}
+button.chip:hover{border-color:var(--gilt);color:var(--gilt)}
+
+.tabs{display:none;gap:6px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--desk);padding:8px 0}
+.tabs button{flex:1;background:none;border:1px solid var(--gilt-dim);color:var(--paper-lo);padding:8px 4px;border-radius:2px;font-family:var(--f-display);letter-spacing:.05em;font-size:14px}
+.tabs button[aria-selected="true"]{background:var(--gilt);color:var(--desk);border-color:var(--gilt)}
+
+/* the open book */
+.book{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);margin-top:14px;box-shadow:0 14px 40px rgba(0,0,0,.55);border-radius:3px}
+.page{min-width:0;background-color:var(--paper);padding:20px 22px 26px;position:relative;
+  background-image:repeating-linear-gradient(to bottom,transparent 0 27px,var(--feint) 27px 28px);background-position:0 12px}
+.page.left{border-radius:3px 0 0 3px;box-shadow:inset -18px 0 22px -16px rgba(24,34,51,.35)}
+.page.right{border-radius:0 3px 3px 0;box-shadow:inset 18px 0 22px -16px rgba(24,34,51,.35)}
+.page.left::before{content:"";position:absolute;top:0;bottom:0;left:9px;width:3px;border-left:1px solid var(--margin);border-right:1px solid var(--margin);opacity:.7}
+h2{font-family:var(--f-display);font-weight:400;font-size:24px;letter-spacing:.05em;margin:0;text-wrap:balance}
+.sub{font-style:italic;color:var(--ink-2);font-size:13.5px;margin:0 0 10px}
+.eyebrow{font-family:var(--f-type);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+.block{background:var(--paper-hi);padding:12px 14px;border:1px solid var(--paper-lo);margin-top:14px}
+
+/* premium limit strip */
+.limit{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:6px 0 8px}
+.limit .big{font-family:var(--f-type);font-size:22px}
+.tenths{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-bottom:14px}
+.tenths i{height:22px;border:1px dashed var(--ink-3);font:normal 10.5px var(--f-type);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--paper-hi)}
+.tenths i.f{border-style:solid;border-color:transparent}
+.bg-marine{background:var(--c-marine)}.bg-nonmarine{background:var(--c-nonmarine)}.bg-aviation{background:var(--c-aviation)}.bg-motor{background:var(--c-motor)}.bg-casualty{background:var(--c-casualty)}.bg-lmx{background:var(--c-lmx)}.bg-catre{background:var(--c-catre)}.bg-cyber{background:var(--c-cyber)}
+.fg-marine{color:var(--c-marine)}.fg-nonmarine{color:var(--c-nonmarine)}.fg-aviation{color:var(--c-aviation)}.fg-motor{color:var(--c-motor)}.fg-casualty{color:var(--c-casualty)}.fg-lmx{color:var(--c-lmx)}.fg-catre{color:var(--c-catre)}.fg-cyber{color:var(--c-cyber)}
+
+/* slips */
+.slips{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:12px}
+.slip{background:var(--slip);border:1px solid var(--slip-lo);padding:9px 10px 10px;position:relative;box-shadow:1px 2px 0 rgba(24,34,51,.18);font-family:var(--f-type);min-width:0;display:flex;flex-direction:column;gap:4px}
+.slip:nth-child(3n+1){transform:rotate(-.35deg)}.slip:nth-child(3n){transform:rotate(.3deg)}
+.slip.off{opacity:.78;box-shadow:none}
+.slip header{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
+.slip .sn{font-size:17px;letter-spacing:.02em}
+.stamp{border:2px double currentColor;padding:1px 6px 0;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;transform:rotate(-4deg);opacity:.88;white-space:nowrap}
+.stamp.red{color:var(--loss);transform:rotate(3deg)}
+.slip .uw{font-family:var(--f-body);font-style:italic;font-size:13px;color:var(--ink-2)}
+.slip svg{display:block;width:100%;height:34px}
+.slip .meta{font-size:11.5px;color:var(--ink-2);line-height:1.35}
+.slip .talk{font-family:var(--f-body);font-style:italic;font-size:12px;color:var(--stamp);line-height:1.3}
+.slip .ln{display:flex;align-items:center;gap:6px;margin-top:auto;padding-top:4px;border-top:1px dashed var(--slip-lo)}
+.slip .ln button{width:30px;height:30px;border:1px solid var(--ink);background:var(--paper-hi);font-family:var(--f-type);font-size:18px;line-height:1;border-radius:2px;padding:0}
+.slip .ln button:disabled{opacity:.3;cursor:default}
+.slip .ln button:not(:disabled):hover{background:var(--ink);color:var(--paper-hi)}
+.slip .ln .q{font-size:22px;min-width:20px;text-align:center}
+.slip .ln small{font-size:11px;color:var(--ink-2)}
+.slip .ln .pr{margin-left:auto;font-size:13px}
+
+/* ledger tables */
+table.led{width:100%;border-collapse:collapse;font-size:13.5px}
+table.led td{padding:3px 4px;vertical-align:baseline;border-bottom:1px solid var(--paper-lo)}
+table.led td.r{text-align:right;font-family:var(--f-type);white-space:nowrap}
+table.led tr.tot td{border-top:2px solid var(--ink);border-bottom:3px double var(--ink);font-family:var(--f-display);font-size:16px}
+table.led tr.tot td.r{font-family:var(--f-type)}
+table.led tr.hd td{font-family:var(--f-type);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.scroll{overflow-x:auto}
+
+/* house drawing */
+.hs{width:100%;height:auto;display:block;background:var(--paper-hi);border:1px solid var(--ink)}
+.hs *{stroke:var(--ink);stroke-width:1.1;fill:var(--paper-hi);stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.hs .roof{fill:var(--wash-roof)}.hs .w{fill:var(--wash-glass)}.hs .g{fill:none;stroke-width:.7}.hs .tr{fill:var(--wash-leaf)}
+.hs .water{fill:var(--wash-water)}.hs .hill{fill:var(--wash-hill)}.hs .door{fill:var(--ink-2)}.hs .gr{fill:none;stroke-width:1.4}
+.hs .u *{fill:none;stroke:var(--ink-3);stroke-dasharray:2 3;stroke-width:.7;opacity:.55}
+.hs text{stroke:none;fill:var(--ink);font:7px var(--f-type)}
+.plate{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:var(--f-type);font-size:11px;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--ink);border-top:0;padding:4px 8px;background:var(--paper-hi)}
+.works{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px 14px;margin-top:8px}
+.work{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--paper-lo);min-width:0}
+.work .nm{flex:1;min-width:0;font-size:14px;line-height:1.2}
+.work .nm small{display:block;font-family:var(--f-type);font-size:11px;color:var(--ink-2)}
+.work.have .nm{color:var(--ink-2)}
+.btn{border:1px solid var(--ink);background:var(--paper-hi);padding:4px 10px;border-radius:2px;font-family:var(--f-type);font-size:12.5px;white-space:nowrap}
+.btn:not(:disabled):hover{background:var(--ink);color:var(--paper-hi)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.q{border-color:var(--ink-3);color:var(--ink-2);padding:2px 7px;font-size:11px}
+.btn.red{border-color:var(--loss);color:var(--loss)}
+.tog{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin-top:8px}
+.tog input{margin-top:4px;accent-color:var(--stamp)}
+
+/* loose papers */
+.loose{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.22fr);gap:18px;margin-top:20px;align-items:start}
+.paper{min-width:0;padding:16px 18px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.paper.roll{background:var(--slip);transform:rotate(-.25deg)}
+.paper.list{background:var(--news)}
+.list .cols{column-width:260px;column-gap:22px;column-rule:1px solid var(--ink-3);font-size:13.5px}
+.list p{margin:0 0 7px;break-inside:avoid}
+.list p b{font-family:var(--f-type);font-weight:400;margin-right:5px}
+.list p.warn{border-left:3px solid var(--margin);padding-left:7px}
+.list p.estate{font-style:italic}
+.nameplate{font-family:var(--f-display);font-size:26px;letter-spacing:.06em;text-align:center;border-top:3px double var(--ink);border-bottom:1px solid var(--ink);padding:2px 0;margin-bottom:10px}
+.ad{border:1px solid var(--ink);padding:8px 10px;margin:0 0 10px;font-size:13px;break-inside:avoid;background:var(--paper-hi)}
+.ad .eyebrow{display:block;margin-bottom:2px}
+.ad a{color:var(--c-marine)}
+.rollt td.fam{font-family:var(--f-display);font-size:16px}
+.rollt td.fam small{display:block;font-family:var(--f-body);font-style:italic;font-size:12px;color:var(--ink-2)}
+.rollt tr.me td{background:var(--paper-hi)}
+.rollt tr.dead td{color:var(--ink-3);text-decoration:line-through}
+.rollt tr.dead td.fam small{text-decoration:none;color:var(--loss)}
+.rollt .barc{width:38%}
+.rollt .sb{display:block;height:9px;background:var(--ink);min-width:1px}
+.rollt tr.me .sb{background:var(--stamp)}
+
+/* action bar */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--desk);border-top:1px solid var(--gilt-dim);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+.bar-in{max-width:1288px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:flex-end}
+.bar .hint{flex:1 1 200px;min-width:0;color:var(--paper-lo);font-size:13px;font-style:italic}
+.go{background:var(--gilt);border:1px solid var(--gilt);color:var(--desk);font-family:var(--f-display);font-size:19px;letter-spacing:.05em;padding:8px 20px;border-radius:2px}
+.go:hover{background:var(--paper-hi);border-color:var(--paper-hi)}
+.go:disabled{opacity:.4;cursor:default}
+.go.alt{background:none;color:var(--gilt);font-size:15px;padding:8px 14px}
+.go.alt:hover{background:none;color:var(--paper-hi);border-color:var(--paper-hi)}
+
+/* modals */
+.veil{position:fixed;inset:0;z-index:20;background:rgba(15,10,8,.78);display:flex;align-items:flex-start;justify-content:center;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 18px;overflow-y:auto}
+.modal{background-color:var(--paper);max-width:640px;width:100%;padding:24px 26px 22px 34px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.6);
+  background-image:repeating-linear-gradient(to bottom,transparent 0 27px,var(--feint) 27px 28px);margin:auto 0}
+.modal::before{content:"";position:absolute;top:0;bottom:0;left:14px;width:3px;border-left:1px solid var(--margin);border-right:1px solid var(--margin)}
+.modal h3{font-family:var(--f-display);font-weight:400;font-size:28px;letter-spacing:.05em;margin:0 0 4px;text-wrap:balance}
+.modal p{margin:0 0 10px;max-width:62ch}
+.modal .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.act{border:1px solid var(--ink);background:var(--ink);color:var(--paper-hi);padding:9px 18px;border-radius:2px;font-family:var(--f-display);font-size:17px;letter-spacing:.04em}
+.act:hover{background:var(--stamp);border-color:var(--stamp)}
+.act.alt{background:var(--paper-hi);color:var(--ink)}
+.act.alt:hover{background:var(--paper-lo);border-color:var(--ink)}
+.act:disabled{opacity:.35;cursor:default}
+.entry{margin:12px 0 14px}
+.entry .hand{font-family:var(--f-hand);font-size:38px;line-height:1.05;color:var(--ink)}
+.entry .hand small{font-size:24px;color:var(--ink-2);margin-right:8px}
+.entry .tx{font-family:"IM Fell English",Georgia,serif;font-style:italic;font-size:17px;line-height:1.4;margin-top:2px;max-width:60ch}
+.bellline{font-family:var(--f-type);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--loss)}
+.bellline.good{color:var(--gain)}
+.choice{border:1px solid var(--ink);background:var(--paper-hi);padding:10px 12px;margin-top:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.choice div{flex:1 1 240px;min-width:0;font-size:14px}
+.choice b{font-family:var(--f-display);font-weight:400;font-size:18px;display:block}
+.cands{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}
+.cand{background:var(--slip);border:1px solid var(--slip-lo);padding:10px;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.cand b{font-family:var(--f-display);font-weight:400;font-size:19px}
+.cand .act{margin-top:auto;font-size:15px;padding:6px 10px}
+.grade{float:right;margin:0 0 8px 14px;width:104px;height:104px;border:4px double var(--stamp);color:var(--stamp);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-9deg);font-family:var(--f-type);animation:stampin .5s cubic-bezier(.2,1.6,.4,1) both}
+.grade b{font-size:52px;line-height:.9;font-weight:400}.grade span{font-size:9px;letter-spacing:.14em;text-transform:uppercase}
+@keyframes stampin{from{transform:rotate(-9deg) scale(2.2);opacity:0}to{transform:rotate(-9deg) scale(1);opacity:1}}
+.title-big{font-family:var(--f-display);font-size:clamp(44px,11vw,76px);letter-spacing:.07em;line-height:.95;margin:0}
+.lede{font-family:"IM Fell English",Georgia,serif;font-style:italic;font-size:19px;line-height:1.35}
+.goal{border:1px solid var(--stamp);color:var(--stamp);padding:8px 12px;margin:12px 0;background:var(--paper-hi)}
+.goal b{font-family:var(--f-type);font-weight:400;letter-spacing:.12em;text-transform:uppercase;font-size:11.5px;display:block}
+.fld{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.fld label{flex:1 1 180px;min-width:0;font-family:var(--f-type);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.fld input{display:block;width:100%;margin-top:3px;border:0;border-bottom:1px solid var(--ink);background:var(--paper-hi);padding:6px 8px;font-family:"IM Fell English",Georgia,serif;font-size:19px;color:var(--ink)}
+.scens{display:grid;gap:8px;margin-top:8px}
+.scen{text-align:left;border:1px solid var(--ink);background:var(--slip);padding:9px 12px;border-radius:2px;display:block;width:100%}
+.scen b{font-family:var(--f-display);font-weight:400;font-size:18px;display:block}
+.scen span{font-size:13.5px;color:var(--ink-2)}
+.scen[aria-pressed="true"]{background:var(--ink);color:var(--paper-hi)}.scen[aria-pressed="true"] span{color:var(--paper-lo)}
+.scen .lock{float:right;font-family:var(--f-type);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--loss)}
+.share{font-family:var(--f-type);font-size:12.5px;background:var(--paper-hi);border:1px dashed var(--ink-3);padding:8px 10px;white-space:pre-wrap;user-select:all;margin:10px 0}
+.salerow{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid var(--paper-lo);font-size:14px}
+.salerow input{accent-color:var(--loss);width:17px;height:17px}
+.salerow .nm{flex:1;min-width:0}
+.vault{font-size:13px;color:var(--ink-2);margin-top:12px}
+.vault span{font-family:var(--f-type)}
+
+@media (max-width:900px){
+  .tabs{display:flex}
+  .book,.loose{grid-template-columns:minmax(0,1fr);gap:0;margin-top:8px;box-shadow:none}
+  .page.left,.page.right{border-radius:3px;box-shadow:none}
+  .page{padding:16px 14px 20px 22px}.page.right{padding-left:14px}
+  .paper{transform:none!important}
+  body[data-tab="box"] [data-t]:not([data-t="box"]),body[data-tab="estate"] [data-t]:not([data-t="estate"]),
+  body[data-tab="roll"] [data-t]:not([data-t="roll"]),body[data-tab="list"] [data-t]:not([data-t="list"]){display:none}
+  .yr{font-size:30px}.brand .t{font-size:24px}
+  .slips{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
+  .slip{transform:none!important}
+  .go{font-size:17px;padding:9px 14px;flex:1 1 auto}.bar .hint{display:none}
+  .modal{padding:20px 16px 18px 28px}.entry .hand{font-size:31px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div id="app">
+  <header class="mast" id="mast"></header>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Sections"></nav>
+  <main class="book">
+    <section class="page left" data-t="box"><div id="box"></div><div id="acct"></div></section>
+    <section class="page right" data-t="estate" id="estate"></section>
+  </main>
+  <div class="loose">
+    <section class="paper roll" data-t="roll" id="roll"></section>
+    <section class="paper list" data-t="list" id="list"></section>
+  </div>
+</div>
+<footer class="bar"><div class="bar-in" id="bar"></div></footer>
+<div class="veil" id="veil" hidden><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+
+<script>
+'use strict';
+/* ================= MONETIZATION SWITCHES =================
+   Everything below is a flippable surface. Nothing charges anyone until you set it. */
+const CONFIG={
+  PAYWALL:false,                 // true locks the two later starts behind the Members' Edition
+  PRICE_LABEL:'£4',
+  CHECKOUT_URL:'',               // Stripe Payment Link, Gumroad or Lemon Squeezy URL
+  UNLOCK_CODES:['LUTINE-1799'],  // codes you send buyers; replace before selling
+  ADS:false,                     // true swaps the classified box for AD_HTML
+  AD_HTML:'',                    // sponsor markup (text + link). Ad-network scripts need your own hosting.
+  NEWSLETTER_URL:'',             // shown on the end screen when set
+  HOUSE_ADS:[{h:'Treaty Wars',t:'A reinsurance career in capital and cycles. Free to play.',u:'https://cubbiebear1997-sketch.github.io/treaty-wars/'}]
+};
+
+/* ================= DATA ================= */
+const CLS={marine:'Marine',nonmarine:'Non-Marine',aviation:'Aviation',motor:'Motor',casualty:'American Casualty',lmx:'LMX Excess',catre:'Property Cat Re',cyber:'Cyber'};
+const SIG={marine:5,nonmarine:6,aviation:9,motor:3,casualty:2.5,lmx:4,catre:7,cyber:7};
+const SYN=[
+ {id:'m1',num:41,uw:'T. R. Garnett',cls:'marine',from:1900},
+ {id:'m2',num:77,uw:'H. Whitlow',cls:'marine',from:1900},
+ {id:'n1',num:112,uw:'C. E. Pym',cls:'nonmarine',from:1900},
+ {id:'mo',num:203,uw:'J. Dace',cls:'motor',from:1904},
+ {id:'n2',num:156,uw:'A. Lorrimer',cls:'nonmarine',from:1910},
+ {id:'a1',num:301,uw:'R. Brackenbury',cls:'aviation',from:1919},
+ {id:'m3',num:228,uw:'G. Inchbald',cls:'marine',from:1930},
+ {id:'a2',num:344,uw:'P. Fenwick-Hale',cls:'aviation',from:1936},
+ {id:'c1',num:426,uw:'D. Rudge',cls:'casualty',from:1950},
+ {id:'c2',num:509,uw:'M. Tolland',cls:'casualty',from:1958},
+ {id:'n3',num:533,uw:'S. Varley',cls:'nonmarine',from:1962},
+ {id:'x1',num:702,uw:'K. Merriden',cls:'lmx',from:1978,to:1996},
+ {id:'x2',num:758,uw:'N. Sloane-Pratt',cls:'lmx',from:1980,to:1996},
+ {id:'x3',num:813,uw:'B. Gadd',cls:'lmx',from:1983,to:1996},
+ {id:'r1',num:1208,uw:'Harbledown Re',cls:'catre',from:2002},
+ {id:'cy',num:2740,uw:'Quill Cyber',cls:'cyber',from:2014}
+];
+SYN.forEach((d,i)=>d.i=i);
+const SX=Object.fromEntries(SYN.map(d=>[d.id,d]));
+const ORDER=['marine','nonmarine','motor','aviation','casualty','lmx','catre','cyber'];
+
+/* Real casualties, in the year they fell. sev = points of premium lost by an average syndicate in that class. */
+const EVT={
+1906:{sev:{nonmarine:46},book:[['April 18th','San Francisco','Earthquake at 5.12 in the morning, and the city burned for three days. The Room holds the fire policies. Most of them exclude earthquake.']]},
+1912:{sev:{marine:45},book:[['April 15th','Titanic','White Star Line, Southampton for New York. Struck ice off Newfoundland and sank in under three hours. Hull insured in the Room for £1,000,000 and paid in full inside thirty days.']]},
+1915:{sev:{marine:15},book:[['May 7th','Lusitania','Cunard, New York for Liverpool. Torpedoed off the Old Head of Kinsale and gone in eighteen minutes.']]},
+1917:{sev:{marine:28},book:[['February','Unrestricted submarine warfare','Tonnage is being sunk faster than the yards can build it. The State scheme carries most of the hulls. The Room carries the cargo.']]},
+1921:{sev:{marine:15}},
+1923:{sev:{nonmarine:8},levy:.015,book:[['October','A syndicate fails','An underwriter has guaranteed motor-car credit bills that prove worthless, and his Names cannot pay. The Chairman asks every member to subscribe his share so that no Lloyd\'s policy goes unpaid. Every member does.']]},
+1926:{sev:{nonmarine:24},book:[['September 18th','Miami','Hurricane across the Florida land boom. The boom is over and so are the buildings.']]},
+1931:{sev:{},mark:.07},
+1934:{sev:{marine:18},book:[['September 8th','Morro Castle','Ward Line, Havana for New York. Afire off the New Jersey shore and driven aground at Asbury Park.']]},
+1937:{sev:{aviation:40},book:[['May 6th','Hindenburg','Zeppelin, Frankfurt for Lakehurst. Burned at her mooring mast in thirty-four seconds. Insured in part in the Room.']]},
+1938:{sev:{nonmarine:28},book:[['September 21st','New England','Hurricane ashore on Long Island with no warning given, then up the Connecticut valley.']]},
+1940:{sev:{marine:20},book:[['September','The Blitz','The Room trades on in the basement. Convoy losses in the Western Approaches. War damage to property on land is the Government\'s risk, not ours.']]},
+1942:{sev:{marine:24},book:[['November','The Atlantic','The worst year of the U-boat war. Over a thousand Allied merchant ships lost.']]},
+1947:{sev:{nonmarine:28,marine:10},book:[['April 16th','Texas City','The steamer Grandcamp, loading ammonium nitrate, exploded at the quay and took the waterfront and the chemical works with her.']]},
+1953:{sev:{nonmarine:22},book:[['January 31st','North Sea flood','Storm surge down the east coast and into Holland. In August the transmission works at Livonia, Michigan burned: the largest industrial fire loss on record.']]},
+1956:{sev:{marine:24,aviation:26},book:[['June 30th','Grand Canyon','Two airliners in collision in clear air over Arizona.'],['July 25th','Andrea Doria','Italian Line, Genoa for New York. In collision with the Stockholm in fog off Nantucket.']]},
+1961:{sev:{nonmarine:13}},
+1965:{sev:{nonmarine:58,marine:22},book:[['September 9th','Hurricane Betsy','New Orleans flooded, rigs and barges adrift across the Gulf. The first hurricane to cost a billion dollars. The Room as a whole will lose money for three years running, which no living member has seen.']]},
+1967:{sev:{marine:20},book:[['March 18th','Torrey Canyon','Tanker, Kuwait for Milford Haven. On the Seven Stones reef with 119,000 tons of crude.']]},
+1972:{sev:{nonmarine:11}},
+1974:{sev:{nonmarine:26,aviation:28},mark:.12,book:[['March 3rd','Ermenonville','Turkish Airlines DC-10 lost outside Paris. The cargo door.'],['December 25th','Darwin','Cyclone Tracy flattened the town on Christmas morning.']]},
+1977:{sev:{aviation:55},book:[['March 27th','Tenerife','Two 747s in collision on the runway at Los Rodeos in fog. 583 dead. The worst accident in aviation.']]},
+1979:{sev:{nonmarine:28},book:[['All year','Computer leases','IBM has brought out a new machine. Lessees are handing back the old ones, and the Room insured the leases against exactly that.']]},
+1982:{sev:{marine:9}},
+1983:{sev:{nonmarine:16,lmx:8}},
+1984:{sev:{aviation:22},book:[['February','Two satellites','Westar VI and Palapa B2 left in useless orbits by the same failed motor. The Room pays, then hires the Space Shuttle to fetch them back.']]},
+1985:{sev:{aviation:48},book:[['August 12th','Japan Air Lines 123','747 lost on Mount Osutaka. With Air India, Delta at Dallas and Manchester, the worst year aviation underwriters have known.']]},
+1987:{sev:{nonmarine:24,marine:11,lmx:18},mark:.06,book:[['October 16th','The Great Storm','Fifteen million trees down across the south of England in one night. On the Monday the stock market followed them.']]},
+1988:{sev:{marine:35,aviation:25,lmx:90},book:[['July 6th','Piper Alpha','Occidental\'s North Sea platform exploded and burned. 167 dead. The largest single loss the Room has ever known, and it will be claimed many times over as each reinsurer passes it to the next.'],['December 21st','Lockerbie','Pan Am 103, London for New York.']]},
+1989:{sev:{marine:20,nonmarine:40,lmx:220},book:[['March 24th','Exxon Valdez','On Bligh Reef, Prince William Sound.'],['September 21st','Hurricane Hugo','Ashore at Charleston.'],['October','San Francisco again','Then, six days later, the Phillips plant at Pasadena, Texas.']]},
+1990:{sev:{nonmarine:25,marine:10,aviation:22,lmx:200},book:[['January 25th','Daria','Windstorm across England and the Low Countries, then Vivian, then Wiebke. In August an airline\'s whole fleet was seized on the ground at Kuwait.']]},
+1991:{sev:{nonmarine:12,lmx:120},book:[['June','The 1988 account','Lloyd\'s declares a loss of £510 million, its first in twenty-one years. Typhoon Mireille crosses Japan in September.']]},
+1992:{sev:{nonmarine:38,lmx:70},book:[['August 24th','Hurricane Andrew','Across Homestead, Florida. In June Lloyd\'s declared a loss of £2,060 million on the 1989 account.']]},
+1993:{sev:{},good:1,book:[['January','The market turns','Rates have doubled and trebled. From next January the Room will admit companies whose liability is limited. Nobody will ever again be asked to join on the old terms.']]},
+1994:{sev:{nonmarine:18}},
+1998:{sev:{nonmarine:10,casualty:12}},
+1999:{sev:{nonmarine:18,casualty:18},book:[['December 26th','Lothar and Martin','Two windstorms across France and Germany inside three days. It is the third year of falling rates, and American liability written cheap in 1997 is already going wrong.']]},
+2000:{sev:{casualty:16}},
+2001:{sev:{nonmarine:70,aviation:60,casualty:14},mark:.08,book:[['September 11th','The World Trade Center','Two airliners into the towers in New York, a third into the Pentagon, a fourth down in Pennsylvania. The largest loss in the history of the Room, and it falls on aviation, property and liability at once.']]},
+2002:{sev:{marine:10}},
+2004:{sev:{nonmarine:28},book:[['August and September','Charley, Frances, Ivan, Jeanne','Four hurricanes across Florida in six weeks.']]},
+2005:{sev:{nonmarine:60,marine:30},book:[['August 29th','Hurricane Katrina','The levees failed and New Orleans flooded. Rita and Wilma followed her into the Gulf and took the offshore platforms with them.']]},
+2008:{sev:{nonmarine:22,marine:15},mark:.15,book:[['September 13th','Hurricane Ike','Ashore at Galveston. Two days later Lehman Brothers failed, and the funds that back every line in the Room fell with the markets.']]},
+2010:{sev:{nonmarine:14,marine:22,motor:12},book:[['April 20th','Deepwater Horizon','Drilling rig, exploded and sank in the Gulf of Mexico. Eleven dead. The well ran for eighty-seven days.']]},
+2011:{sev:{nonmarine:45,motor:8},book:[['March 11th','Tohoku','Earthquake and tsunami off the coast of Japan. Christchurch three weeks before, and the Thai floods in the autumn. The costliest year for natural catastrophe yet recorded.']]},
+2012:{sev:{nonmarine:24,marine:22},book:[['January 13th','Costa Concordia','Cruise ship, aground off the island of Giglio.'],['October 29th','Sandy','Ashore in New Jersey. Lower Manhattan under water.']]},
+2014:{sev:{aviation:26},book:[['March to July','Malaysia Airlines','MH370 lost over the Indian Ocean. MH17 shot down over Ukraine. In the same month an airport full of aircraft was shelled at Tripoli.']]},
+2017:{sev:{nonmarine:50,cyber:30,motor:14},book:[['August and September','Harvey, Irma, Maria','Houston, Florida, Puerto Rico. Three major hurricanes in four weeks, then California burned. In June a wiper called NotPetya went round the world in an afternoon.']]},
+2018:{sev:{nonmarine:28},book:[['September to November','Jebi, Michael, Camp Fire','Osaka, the Florida panhandle, and the town of Paradise, California.']]},
+2019:{sev:{casualty:10}},
+2020:{sev:{nonmarine:26,casualty:8},mark:.05,book:[['March','The pandemic','Event cancellation, business interruption, trade credit. For the first time in its history the Room closed its underwriting floor.']]},
+2021:{sev:{nonmarine:16,marine:8,cyber:35},book:[['All year','Ransomware','Pipelines, hospitals, meat packers, school boards. Every cyber book in the market is paying ransoms it never priced for.']]},
+2022:{sev:{nonmarine:26,aviation:40},mark:.08,book:[['February 24th','Ukraine','Several hundred leased airliners are stranded in Russia and will not be coming back. The lessors claim on their war policies.'],['September 28th','Hurricane Ian','Ashore at Fort Myers.']]},
+2023:{sev:{},good:1,book:[['December','The best year on record','The market declares a profit of more than ten billion pounds. Rates are the highest anyone in the Room has seen.']]},
+2024:{sev:{marine:18,nonmarine:14,cyber:12},book:[['March 26th','Dali','Container ship, lost power leaving Baltimore and brought down the Francis Scott Key Bridge.']]},
+2025:{sev:{nonmarine:20},book:[['January 7th','Los Angeles','The Palisades and Eaton fires. Whole neighbourhoods gone in a night.']]}
+};
+const ERA=[[1997,-7],[2001,-5],[2002,8],[2007,4],[2008,1],[2011,0],[2012,3],[2014,-3],[2018,-2],[2020,2],[2022,5],[2023,9],[2026,0]];
+const STORMS=['Agatha','Bertram','Clementine','Digby','Eunice','Fergus','Greta','Horatio','Imelda','Jasper','Kitty','Lorcan'];
+const FUTURE={
+ nonmarine:[['Hurricane #','Ashore on the Gulf coast as a major hurricane. The models had it as one year in forty.'],['Windstorm #','Across the Low Countries and the south of England in a single night.'],['An earthquake','Under a city that had not felt one in a century.'],['Wildfire','The fire season no longer ends, and the suburbs are built into the hills.']],
+ marine:[['The #','Container ship, aground and broken in two with twenty thousand boxes aboard.'],['A battery fire','Car carrier abandoned in mid-Atlantic with six thousand vehicles in her.']],
+ aviation:[['A launch failure','Sixty satellites on one rocket, and one insurer after another on the slip.'],['A grounding','A whole type withdrawn from service, and every operator claims.']],
+ cyber:[['A cloud provider','Down for four days, and half the world\'s businesses down with it.']],
+ casualty:[['American juries','Verdicts nobody reserved for. The old years are reopened.']]
+};
+const LIST={
+1901:[['w','Signor Marconi sends a wireless signal across the Atlantic. Overdue ships will soon report themselves.']],
+1904:[['w','Baltimore burns for thirty hours.'],['r','A marine underwriter writes the Room\'s first motor-car policy. The story goes that he described the car as a ship navigating on land.']],
+1909:[['e','The People\'s Budget raises estate duty and adds a supertax.']],
+1911:[['r','The Room writes its first aviation policy. The underwriters lose money and withdraw within the year.']],
+1914:[['w','War. The Government and the Room share the war risk on British hulls. Rates are whatever an underwriter cares to ask.']],
+1919:[['e','Estate duty on great estates rises to 40 per cent. A quarter of England is said to be for sale.']],
+1921:[['r','Freight rates have collapsed. Old steamers are worth more sunk than afloat, and a surprising number sink in fine weather.']],
+1927:[['r','A Central Fund is established, so that no policyholder is left unpaid by a member who fails.']],
+1928:[['r','The King opens the new Room in Leadenhall Street.']],
+1929:[['w','Wall Street breaks. Premium income will be thin for years.']],
+1939:[['r','Dollar premiums are to be held in trust in New York, so that American policyholders are paid whatever happens to London.']],
+1948:[['e','Estate duty reaches 75 per cent at the top. Country houses are coming down at the rate of one a week.']],
+1949:[['e','Longleat opens to visitors at half a crown a head. You may now open your own house to the public.']],
+1950:[['r','American brokers are bringing liability business to London: employers, manufacturers, hospitals. The premiums are paid today and the claims, if any, arrive years later.']],
+1958:[['r','The Room moves across the road to a new building in Lime Street.']],
+1964:[['a','A New York physician publishes a study of insulation workers. They are dying of asbestos dust twenty and thirty years after they breathed it.']],
+1966:[['e','Lions at Longleat. The neighbours object. The public come in their thousands.']],
+1969:[['r','Lord Cromer reports that the Room needs more capital. Outsiders and foreigners are to be admitted and the means test eased. Every Name may now write more premium on the same funds.']],
+1970:[['r','Women are admitted as underwriting members. Daughters may now take the lines.']],
+1973:[['a','Borel v. Fibreboard. A Texas appeal court holds asbestos manufacturers strictly liable to an insulation worker. Their liability policies run back to the 1940s, and many were placed in London.']],
+1975:[['e','Banks will now guarantee a Name\'s line against the deeds of his house. You may pledge the estate to write more.']],
+1978:[['r','Brokers describe a new market: London syndicates reinsuring each other\'s catastrophe losses, layer upon layer. They call it LMX.']],
+1980:[['r','Sir Henry Fisher reports on how Lloyd\'s should govern itself.']],
+1982:[['a','Johns-Manville, the largest asbestos manufacturer in America, files for bankruptcy protection with 16,500 suits against it.'],['r','The Lloyd\'s Act 1982 receives Royal Assent. Membership passes 20,000.']],
+1983:[['r','Members\' agents are holding recruiting dinners in the shires. A house and a pension are means enough.']],
+1986:[['r','The Queen opens the new building at One Lime Street. The pipes are on the outside.']],
+1988:[['r','Membership reaches 32,433, the most there has ever been.']],
+1990:[['r','Names form action groups and begin issuing writs against their agents.']],
+1994:[['w','Earthquake at Northridge, California.']],
+1995:[['r','The Council publishes Reconstruction and Renewal. A new company, Equitas, will take over every liability from 1992 and before. Each Name will be sent a final bill.']],
+1997:[['r','The old market is gone. Most of the capital in the Room is now corporate, and capacity on a good syndicate changes hands at auction.'],['e','Funds at Lloyd\'s count as business property and pass free of inheritance tax. Estate duty will bite far less than it did.'],['e','There is money now in restoring what the century wore out: the state rooms, the Italian garden.']],
+1998:[['e','The licensed wedding has become the country house\'s best crop.']],
+2000:[['r','Rates have fallen for three years. Nobody in the Room is making money and nobody will be the first to stop writing.']],
+2002:[['r','Rates have doubled since September. New syndicates are formed to write property catastrophe reinsurance while the price is right.']],
+2003:[['r','No new member may now join with unlimited liability. Those who remain are the last of their kind.']],
+2005:[['e','Farm shops. People will drive forty miles for a sausage with a postcode.']],
+2007:[['r','Equitas reinsures its whole book with Berkshire Hathaway. For the Names of the old years the last door is closing.']],
+2009:[['r','June. The High Court approves the transfer of every liability from 1992 and before. The old Names are released for good.']],
+2012:[['e','A solar park pays more per acre than barley. The view from the terrace is another matter.']],
+2014:[['r','Every company is now a computer company. A syndicate opens to insure them against their own networks.']],
+2017:[['r','The Room will open a company in Brussels to keep its European business after Britain leaves the Union.']],
+2026:[['w','From here the book is unwritten. Nothing that follows is history.']]
+};
+const FEATS=[
+ {id:'hall',n:'The Hall',cost:9000,st:20,d:'Five bays. Everything else hangs on it.'},
+ {id:'portico',n:'Portico',cost:3300,st:5},
+ {id:'east',n:'East Wing',cost:8200,st:8},
+ {id:'west',n:'West Wing',cost:8200,st:8},
+ {id:'library',n:'Library',cost:2700,st:4},
+ {id:'cupola',n:'Cupola',cost:3900,st:5},
+ {id:'stables',n:'Stable Block and Clock',cost:4500,st:5},
+ {id:'orangery',n:'Orangery',cost:3600,st:5},
+ {id:'walled',n:'Walled Garden',cost:2100,st:3},
+ {id:'lodges',n:'Gate Lodges',cost:2200,st:3},
+ {id:'lake',n:'The Lake',cost:6300,st:7},
+ {id:'park',n:'Deer Park and Avenue',cost:5400,st:6},
+ {id:'folly',n:'Temple on the Hill',cost:1600,st:3},
+ {id:'ballroom',n:'Ballroom',cost:11000,st:10,req:'west'},
+ {id:'chapel',n:'Chapel',cost:4800,st:5,req:'east'},
+ {id:'pictures',n:'Picture Gallery',cost:13500,st:10,up:.003,sale:.9,d:'Two Canalettos and a doubtful Rubens'},
+ {id:'town',n:'House in Chester Square',cost:10500,st:7,up:.02,sale:.85},
+ {id:'moor',n:'Grouse Moor in Perthshire',cost:9000,st:6,up:.025,sale:.8},
+ {id:'helipad',n:'Helipad',cost:1800,st:2,from:1975},
+ {id:'state',n:'State Rooms Restored',cost:14000,st:8,from:1997,d:'Silk re-woven, gilding re-laid'},
+ {id:'garden',n:'Italian Garden Replanted',cost:6000,st:5,from:1997},
+ {id:'public',n:'Open to the Public',cost:700,st:-3,from:1949,nov:1,d:'Visitors pay toward the upkeep'},
+ {id:'safari',n:'Safari Park',cost:7500,st:-4,from:1966,req:'park',nov:1,d:'Lions. More visitors.'},
+ {id:'weddings',n:'Wedding Licence and Marquee',cost:1500,st:-1,from:1998,nov:1,inc:900,d:'Forty Saturdays a year'},
+ {id:'shop',n:'Farm Shop and Café',cost:3000,st:-1,from:2005,nov:1,inc:1100,d:'Steady money'},
+ {id:'solar',n:'Solar Park on the Home Farm',cost:6000,st:-3,from:2012,nov:1,inc:1700,d:'Pays better than barley'}
+];
+const FX=Object.fromEntries(FEATS.map(f=>[f.id,f]));
+const TRAITS={
+ under:{n:'Underwriter',d:'Works at the box. Two extra points on every line, and hears what the Room says about each syndicate.'},
+ prudent:{n:'Prudent',d:'Household costs down a quarter. Stop-loss cover at half price.'},
+ plunger:{n:'Plunger',d:'Agents let them overwrite. Premium limit up a quarter and one extra tenth on any syndicate.'},
+ farmer:{n:'Farmer',d:'Rents up by half.'},
+ barrister:{n:'Barrister',d:'Sues the agents. Calls on open years cut by a quarter, estate duty by a fifth.'},
+ conn:{n:'Connoisseur',d:'Pictures count half as much again toward Standing. Lives a tenth dearer.'}
+};
+const NAMES_M=['Edmund','Arthur','Hugh','Reginald','Cecil','Lionel','Gerald','Rupert','Aubrey','Wilfred','Nigel','Anthony','Roderick','Jeremy','Giles','Julian','Hugo','Piers','Simon','Crispin','Freddie','Archie','Barnaby'];
+const NAMES_F=['Camilla','Henrietta','Arabella','Davina','Lucinda','Cressida','Venetia','Rosalind'];
+const SCEN=[
+ {id:'1900',year:1900,t:'1900 · The Founding Line',d:'Ninety-seven accounts and four generations. San Francisco, Titanic, two wars, death duties, then the reckoning.',cash:7500,land:300},
+ {id:'1968',year:1968,t:'1968 · The Outside Name',d:'Lord Cromer has opened the doors. You have a legacy, a house, and a members\' agent who is very good at lunch.',cash:60000,land:100,pro:1},
+ {id:'1982',year:1982,t:'1982 · Fourteen Years',d:'Join at the top of the market, when everything is making money. Short and savage.',cash:240000,land:100,pro:1}
+];
+const RIV=[
+ {fam:'Tolverne',seat:'Tolverne Court',S:24,W:8000,g:.85,th:1.1,d0:1911,w:[[1900,{marine:1}],[1904,{marine:.7,motor:.3}]]},
+ {fam:'Mossop',seat:'Mossop Hall',S:20,W:7000,g:1,th:1,d0:1922,w:[[1900,{nonmarine:.7,marine:.3}]]},
+ {fam:'Strang-Bellew',seat:'Bellew Priory',S:22,W:7000,g:1,th:1.1,d0:1903,w:[[1900,{marine:.6,nonmarine:.4}],[1919,{aviation:.5,motor:.5}]]},
+ {fam:'Calloway',seat:'Calloway Towers',S:18,W:7500,g:1.4,th:.6,d0:1917,w:[[1900,{marine:.5,nonmarine:.5}],[1950,{casualty:.6,nonmarine:.4}],[1980,{casualty:.3,lmx:.7}],[1997,{casualty:.5,nonmarine:.5}]]},
+ {fam:'Derwent-Hythe',seat:'Hythe Grange',S:22,W:9000,g:1.2,th:.7,d0:1960,joins:1969,w:[[1969,{nonmarine:.5,casualty:.5}],[1978,{lmx:.7,casualty:.3}],[1997,{nonmarine:.6,marine:.4}]]}
+];
+const PXT=[[1900,1],[1914,1.1],[1920,2.7],[1923,1.9],[1934,1.55],[1939,1.7],[1945,2.5],[1950,3],[1960,4.3],[1970,6.4],[1975,11.5],[1980,22],[1985,31],[1990,42],[1997,52],[2000,57],[2010,75],[2020,98],[2025,133]];
+const HVT=[[1900,1],[1914,1],[1925,.75],[1935,.5],[1955,.42],[1965,.6],[1975,.8],[1985,1.3],[1989,1.7],[1993,1.2],[1997,1.45],[2007,2.5],[2009,2.0],[2015,2.5],[2025,2.3]];
+const TAXT=[[1900,.05],[1909,.08],[1915,.22],[1919,.26],[1939,.38],[1946,.40],[1979,.36],[1988,.32],[1997,.30]];
+const DUTYT=[[1900,.05],[1909,.09],[1919,.16],[1939,.26],[1949,.32],[1975,.24],[1986,.18],[1997,.10]];
+
+/* ================= HELPERS ================= */
+let S=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function U(a,b,c){let x=Math.imul(S.seed^Math.imul(a+1,0x9E3779B1),0x85EBCA6B);x^=Math.imul(b+7,0xC2B2AE35);x=Math.imul(x^(x>>>15),0x27D4EB2F);x^=Math.imul(c+13,0x165667B1);x=Math.imul(x^(x>>>13),0x9E3779B1);return((x^(x>>>16))>>>0)/4294967296}
+function G(a,b,c){return(U(a,b,c)+U(a,b,c+101)+U(a,b,c+202)+U(a,b,c+303)-2)*1.732}
+function interp(T,y){if(y<=T[0][0])return T[0][1];for(let i=1;i<T.length;i++){if(y<=T[i][0]){const[a,va]=T[i-1],[b,vb]=T[i];return va+(vb-va)*(y-a)/(b-a)}}return T[T.length-1][1]}
+function stepT(T,y){let v=T[0][1];for(const[a,b]of T)if(y>=a)v=b;return v}
+const px=y=>y>2025?133*Math.pow(1.025,y-2025):interp(PXT,y), HV=y=>interp(HVT,y), taxRate=y=>stepT(TAXT,y);
+const rate=y=>y>=2009&&y<=2021?.012:Math.min(.11,Math.max(.02,.03+.5*(px(y+1)/px(y)-1)));
+function dutyRate(y){let r=stepT(DUTYT,y);if(S.name.trait==='barrister')r*=.8;return r}
+function money(n){const a=Math.abs(Math.round(n));const s=a>=1e6?'£'+(a/1e6).toFixed(a>=1e7?1:2)+'m':'£'+a.toLocaleString('en-GB');return n<-0.5?'('+s+')':s}
+const mh=n=>`<span class="${n<-0.5?'neg':''}">${money(n)}</span>`;
+const pc=n=>(n>=0?'+':'−')+Math.abs(n).toFixed(0)+'%';
+const ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:(n%10<4?n%10:0)]);
+function log(k,t,y){S.log.unshift({y:y||S.year,k,t});if(S.log.length>90)S.log.pop()}
+
+/* ================= ENGINE ================= */
+const FUT={};
+function evt(y){
+  if(y<=2025)return EVT[y];
+  const k=S.seed+':'+y;if(k in FUT)return FUT[k];
+  let e=null;
+  if(U(y,800,0)<.34){const cs=['nonmarine','nonmarine','nonmarine','marine','aviation','cyber','casualty'],c=cs[Math.floor(U(y,801,0)*cs.length)],opts=FUTURE[c],o=opts[Math.floor(U(y,802,0)*opts.length)];
+    const sev={};sev[c]=Math.round(16+38*U(y,803,0));
+    e={sev,fut:1,book:[[['January','March','June','August','September','October','December'][Math.floor(U(y,804,0)*7)],o[0].replace('#',STORMS[Math.floor(U(y,805,0)*STORMS.length)]),o[1]]]}}
+  return FUT[k]=e;
+}
+function sevOf(c,y){const e=evt(y);return e&&e.sev[c]||0}
+function cyc(c,y){
+  let b={marine:7,nonmarine:8.5,aviation:9.5,motor:4.5,casualty:13,lmx:17,catre:15,cyber:14}[c];
+  if(y>=1930&&y<=1934)b-=3;
+  if(c==='marine'){if(y>=1914&&y<=1918)b+=6;if(y>=1939&&y<=1945)b+=5}
+  if(c==='nonmarine'){if(y>=1907&&y<=1921)b+=S.flags.sf===2?-1.5:3.5;if(y===1966)b-=7;if(y===1967)b-=4}
+  if(c==='motor'){if(y>=1939&&y<=1945)b+=3;if(y>=1974&&y<=1977)b-=4}
+  if(c==='casualty'){if(y>=1985&&y<=1987)b+=6;if(y>=1988)b-=5}
+  if(c==='lmx'){if(y<1983)b-=4;else if(y<=1987)b+=2;else if(y<=1992)b-=4}
+  if(y>=1975&&y<=1978&&c!=='casualty')b-=1.5;
+  if(y>=1985&&y<=1987&&c!=='casualty'&&c!=='lmx')b+=3;
+  if(y>=1993&&y<=1996)b+=9;else if(y>=1997)b+=stepT(ERA,y)+(y>2025?4*Math.sin((y-2026)/1.7):0);
+  if(sevOf(c,y-1)>=20)b+=4; if(sevOf(c,y-2)>=20)b+=2;
+  return b;
+}
+function synResult(id,y){
+  const d=SX[id],h=S.syn[id],c=d.cls,i=d.i,e=evt(y);
+  let base=cyc(c,y)+h.skill+G(i,y,1)*SIG[c],ev=0;
+  if(c==='lmx'){ev=(e&&e.sev.lmx||0)*h.spiral;if(h.spiral>1&&y>=1983&&y<=1987)base+=3}
+  else if(c==='catre'){if(e&&e.sev.nonmarine)ev=e.sev.nonmarine*1.5*(.6+.9*U(i,y,2))}
+  else{
+    if(e&&e.sev[c])ev+=e.sev[c]*(.6+.9*U(i,y,2));
+    if(y===1906&&c==='nonmarine')ev*=S.flags.sf===2?.7:1.3;
+    if(y>=1983&&e&&e.sev.lmx)ev+=e.sev.lmx*h.share;
+  }
+  if(c==='casualty'){
+    if(y<h.lock){const k=y-(h.lock-6);if(k>0)base-=[0,2,4,7,11,16][k]}
+    else if(y===h.lock)base=-19+G(i,y,1)*2;
+    else base-=1;
+  }
+  if(h.taint){if(y===1981)base+=3;if(y===1982)base+=11}
+  if(h.scandal&&y===1982)ev+=24;
+  return{base,ev};
+}
+const gear=()=>{let g=S.year<1969?2:S.year<1982?2.5:3;if(S.name.trait==='plunger')g*=1.25;return g};
+function featValue(id,y){const f=FX[id];if(f.nov)return 0;const P=px(y);if(id==='pictures')return f.cost*P*Math.max(1,HV(y));if(id==='town')return f.cost*P*(1+Math.max(0,y-1955)*.03);return f.cost*P*HV(y)}
+const landValue=()=>S.land*25*px(S.year);
+function estateValue(){let v=landValue();for(const id in S.feats)v+=featValue(id,S.year);return v}
+const means=()=>Math.max(0,S.cash)+(S.pledge?.6:.3)*estateValue();
+const capReal=y=>y<1946?30000:y<1969?40000:y<1982?50000:60000;
+const nameCap=()=>capReal(S.year)*px(S.year)*(S.name.trait==='plunger'?1.25:1);
+function capacity(){return Math.min(means()*gear(),nameCap())}
+function standing(){let s=0;for(const id in S.feats){let v=FX[id].st;if(id==='pictures'&&S.name.trait==='conn')v*=1.5;s+=v}
+  s+=Math.min(20,Math.floor(S.land/100))+S.bonus;return Math.max(0,Math.round(s))}
+const buildCost=id=>Math.round(FX[id].cost*px(S.year)/10)*10;
+function houseCost(){let v=0;const P=px(S.year);for(const id in S.feats)if(!FX[id].nov)v+=FX[id].cost*P;return v}
+function upkeep(){let v=0;const P=px(S.year);for(const id in S.feats)v+=FX[id].cost*P*(FX[id].up||.014);if(S.name.trait==='prudent')v*=.8;if(S.flags.req)v*=.2;return v}
+function keep(){let v=420*px(S.year)*(1+standing()/150);if(S.name.trait==='prudent')v*=.75;if(S.name.trait==='conn')v*=1.1;if(S.flags.req)v*=.7;return v}
+function bonus(id){let b=Math.min(2.5,(S.ten[id]||0)*.125)+Math.min(2,(S.year-S.name.since)*.1);if(S.name.trait==='under')b+=2;if(S.flags.unl)b+=1;return b}
+const capOf=id=>Math.min(6,2+Math.floor((S.ten[id]||0)/4))+(S.name.trait==='plunger'?1:0);
+const written=()=>Object.values(S.lines).reduce((a,b)=>a+b,0);
+const pslRate=y=>(y<1989?.02:y<1994?.06:.03)*(S.name.trait==='prudent'?.5:1);
+const netWorth=()=>S.cash+estateValue();
+
+function classAvg(c,y){let b=cyc(c,y),ev=sevOf(c,y);if(c==='casualty'&&y>=1985)b=-14;return b-ev}
+function rivalStep(r,y,quiet){
+  if(r.dead||y<(r.joins||0)){r.h.push(r.dead?0:r.S);return}
+  if(y===r.joins)r.W*=px(y);
+  const P=px(y),cap=Math.min(2.2*r.g*Math.max(0,r.W)+r.S*1000*P*.3,capReal(y)*P*r.g);let w=r.w[0][1];for(const[a,b]of r.w)if(y>=a)w=b;
+  let ret=0;for(const c in w)ret+=w[c]*(classAvg(c,y)+3.5+G(r.i+50,y,3)*2)/100;
+  const inc=cap*ret+Math.max(0,r.W)*rate(y)+r.S*P*9,t=inc>0?inc*taxRate(y):0;
+  r.W+=inc-t-420*P*(1+r.S/150)-r.S*1000*P*.014;
+  if(y>r.d0&&(y-r.d0)%31===0)r.W-=stepT(DUTYT,y)*.5*(Math.max(0,r.W)+r.S*1000*P*.5);
+  const pp=1000*P;
+  if(r.W<0){const per=pp*.7*HV(y),sold=Math.min(r.S,Math.ceil(-r.W/per));r.S-=sold;r.W+=sold*per;
+    if(r.W<-1||r.S<15){r.dead=y;r.S=0;if(!quiet)log('a',`${r.seat} is sold by order of the Committee. The contents go under the hammer in the spring. The ${r.fam}s are finished.`,y)}}
+  else{let n=0;const before=r.S;while(r.S<140&&r.W-pp*5>r.th*cap*.3+pp*5&&n<2){r.S+=5;r.W-=pp*5;n++}
+    if(!quiet&&n&&Math.floor(r.S/25)>Math.floor(before/25))log('e',`The ${r.fam}s have been building again at ${r.seat}.`,y)}
+  r.h.push(r.S);
+}
+function estateEvent(y,P){
+  const u=U(y,970,0);let cost=0,harvest=1,msg=null;const hc=houseCost();
+  if(S.flags.req)return{cost,harvest};
+  if(u<.035){cost=hc*.04;msg=`Dry rot in the roof timbers. The builders are in for ${money(cost)}.`}
+  else if(u<.06){harvest=0;msg='A wet summer and foot-and-mouth. The tenants cannot pay their rents.'}
+  else if(u<.09){harvest=1.6;msg='A fine harvest. The tenants pay in full and early.'}
+  else if(u<.115&&standing()>=60&&S.royal<3){cost=800*P;S.bonus+=2;S.royal++;msg=`A royal shooting party at ${S.seat}. It costs ${money(cost)} and the county talks of nothing else. Standing +2 for good.`}
+  else if(u<.135&&S.feats.pictures){if(U(y,971,0)<.5){S.bonus+=2;msg='A visiting scholar gives the doubtful Rubens to Rubens. Standing +2.'}else{S.bonus-=2;msg='A visiting scholar gives the Rubens to "a follower of". Standing −2.'}}
+  else if(u<.155){cost=hc*.015;msg=`A chimney fire in the kitchen wing. Insured in the Room, naturally, but the excess is ${money(cost)}.`}
+  else if(u<.2&&y>=1995&&(S.film||0)<4){const fee=1400*P;cost=-fee;S.film=(S.film||0)+1;S.bonus+=1;msg=`A film company takes ${S.seat} for a costume drama. They pay ${money(fee)} and the house is on every screen at Christmas. Standing +1.`}
+  if(msg)log('e',msg,y);return{cost,harvest};
+}
+function yearNews(y){
+  (LIST[y]||[]).forEach(([k,t])=>log(k,t,y));
+  SYN.forEach(d=>{const h=S.syn[d.id];
+    if(d.from===y&&y>S.start)log('r',`Syndicate ${d.num}, ${d.uw}${y<1997?' and Others':''}, opens for ${CLS[d.cls]} business and will take new ${y<1997?'Names':'capital'}.`,y);
+    if(d.cls==='casualty'&&y===h.lock-3)log('a',`Syndicate ${d.num} adds to the reserves on its old American years for the third audit running.`,y);
+    if(d.cls==='casualty'&&y===h.lock-1)log('a',`It is said in the Room that Syndicate ${d.num} may not be able to close its next account.`,y);
+    if(h.taint&&y===1981)log('a',`Syndicate ${d.num} is quoting single premiums to take over the old American liability years of other syndicates. The premiums are handsome and are paid at once.`,y);
+    if(d.cls==='lmx'&&h.spiral>1&&y===1986)log('a',`Syndicate ${d.num} has trebled its premium income in three years with a staff of four.`,y);
+    if(d.cls==='lmx'&&h.spiral>1&&y===1987)log('a',`Brokers say most of Syndicate ${d.num}'s reinsurance is placed with the same syndicates it reinsures. A risk placed in the morning is back on the same box by the afternoon.`,y);
+  });
+}
+function closeYear(){
+  const y=S.year,P=px(y),cap=capacity(),e=evt(y)||{sev:{}};
+  const A={y,rows:[],items:[],cap};let uw=0,wr=0,old=0;const book=[],hits=[];
+  if(e.book)e.book.forEach(b=>book.push({d:b[0],h:b[1],t:b[2],good:e.good,fut:e.fut}));
+  for(const d of SYN){if(d.from>y||(d.to&&y>d.to))continue;const h=S.syn[d.id],r=synResult(d.id,y);
+    const now=d.cls==='lmx'?r.ev*.4:r.ev,decl=r.base-now;
+    h.track.push(Math.round(decl));if(h.track.length>12)h.track.shift();
+    if(d.cls==='casualty'&&y===h.lock)book.push({d:'At the audit',h:'Syndicate '+d.num,t:`cannot close its ${y} account. Asbestos claims on policies written thirty years ago are arriving faster than anyone can reserve for them. The year is left open, and every Name on it stays liable until it closes.`});
+    if(h.scandal&&y===1982)book.push({d:'November',h:'Syndicate '+d.num,t:'The auditors find that reinsurance premiums have been paid for years to a company in Gibraltar owned by the underwriter. The money is gone and the reinsurance is worthless.'});
+    const L=S.lines[d.id]||0;if(!L){S.ten[d.id]=0;continue}
+    const prem=cap*L/10,b=bonus(d.id),pct=decl+b,pl=prem*pct/100;wr+=prem;uw+=pl;A.rows.push({id:d.id,L,prem,pct,pl});
+    if(now>0&&prem>0&&(e.book||(h.scandal&&y===1982)))hits.push({id:d.id,amt:-prem*now/100});
+    if(d.cls==='lmx'&&r.ev>0)S.deferred.push({y:y+1,amt:prem*r.ev*.35/100,l:`${y} account of Syn. ${d.num} deteriorates`},{y:y+2,amt:prem*r.ev*.25/100,l:`${y} account of Syn. ${d.num} deteriorates again`});
+    if(y===1982)S.prem82[d.id]=prem;
+    if(d.cls==='casualty'&&y===h.lock)S.open.push({id:d.id,y0:y,base:prem});
+    S.ten[d.id]=(S.ten[d.id]||0)+1;
+  }
+  if(S.limited&&uw<-Math.max(0,S.cash))uw=-Math.max(0,S.cash);
+  A.uw=uw;A.written=wr;
+  S.deferred=S.deferred.filter(q=>{if(q.y===y){old+=q.amt;A.items.push(['Call: '+q.l,-q.amt]);return false}return true});
+  if(y===1985){const t=SYN.find(d=>S.syn[d.id].taint);if(t){book.push({d:'At the audit',h:'Syndicate '+t.num,t:'cannot close its 1982 account. That was the year it took single premiums to reinsure the old American years of other syndicates. The asbestos came with them.'});if(S.prem82[t.id])S.open.push({id:t.id,y0:1982,base:S.prem82[t.id]})}}
+  const bar=S.name.trait==='barrister'?.75:1;
+  for(const o of S.open){if(y<=o.y0)continue;const g=Math.pow(1.07,y-o.y0),n=SX[o.id].num;
+    const amt=y>=1996?o.base*.45*g*bar:o.base*(6+10*U(900+SX[o.id].i,y,5))/100*g*bar;old+=amt;
+    A.items.push([y>=1996?`Equitas premium to close the ${o.y0} year, Syn. ${n}`:`Call on the open ${o.y0} year, Syn. ${n}`,-amt])}
+  if(e.levy){const l=cap*e.levy;old+=l;A.items.push(['Subscription to pay the failed syndicate\'s policyholders',-l])}
+  if(y>=1990&&y<=1995&&wr>0){const l=wr*.012;old+=l;A.items.push(['Central Fund special levy',-l])}
+  if(y===1996){let s=0;for(let k=1985;k<=1992;k++)s+=S.capHist[k]||0;const l=s/8*.05;if(l>0){old+=l;A.items.push(['Equitas premium, all 1992 and prior years',-l])}}
+  S.capHist[y]=wr;
+  let pslCost=0,rec=0;
+  if(S.psl&&y>=1950&&wr>0){pslCost=wr*pslRate(y);rec=Math.min(Math.max(0,-uw-.1*wr),(y<1989?.4:.25)*wr);A.items.push(['Stop-loss premium',-pslCost]);if(rec>0)A.items.push(['Stop-loss recovery',rec])}
+  const ee=estateEvent(y,P);
+  const int=Math.max(0,S.cash)*rate(y),rents=S.land*25*P*.035*(S.name.trait==='farmer'?1.5:1)*ee.harvest;
+  let vis=S.feats.public?P*(standing()*5+(S.feats.safari?700:0)):0,side=0;for(const id in S.feats)if(FX[id].inc)side+=FX[id].inc*P;
+  A.items.push(['Interest on funds',int],['Farm rents, '+S.land+' acres',rents]);if(vis)A.items.push(['Visitors at the gate',vis]);if(side)A.items.push(['Weddings, shop and feed-in',side]);
+  const taxable=uw-old+int+rents+vis+side+rec-pslCost;let tax=0,relief=0;const tr=taxRate(y);
+  if(taxable>0){tax=taxable*tr;S.taxPool=S.taxPool*.6+tax;A.items.push([`Income tax and surtax at ${Math.round(tr*100)}%`,-tax])}
+  else{relief=Math.min(-taxable*tr,S.taxPool);S.taxPool-=relief;if(relief>0)A.items.push(['Tax recovered on the loss',relief])}
+  let extra=ee.cost,mk=0;
+  if(e.mark){mk=Math.max(0,S.cash)*e.mark;A.items.push(['Gilts and shares marked down',-mk])}
+  if(y===1940){S.flags.req=1;log('e',`The War Office requisitions ${S.seat} for the duration. The Army pays the upkeep and parks lorries on the lawn. No building until it is handed back.`,y)}
+  const kp=keep(),up=upkeep();A.items.push(['The household',-kp],['Upkeep of the house and estate',-up]);
+  if(y===1945){S.flags.req=0;const b=houseCost()*.05;extra+=b;log('e',`${S.seat} is handed back. Dilapidations come to ${money(b)} beyond what the Army will pay.`,y)}
+  if(y===1987&&S.feats.park){const b=buildCost('park')*.5;extra+=b;log('e',`The avenue is down. Replanting the park will cost ${money(b)}.`,y)}
+  if(y===1916&&y-S.name.born>=44){S.flags.heirLost=S.gen;book.push({d:'July 1st',h:'The Somme',t:`Your eldest son, a lieutenant of infantry, is killed leading his platoon on the first morning. He was to have had the lines.`})}
+  if(extra>0)A.items.push(['Repairs and other outgoings',-extra]);else if(extra<0)A.items.push(['Location fees',-extra]);
+  const net=taxable-tax+relief-kp-up-mk-extra;A.net=net;S.cash+=net;A.hits=hits;
+  if(S.cash<0)S.need=-S.cash;
+  S.rivals.forEach(r=>rivalStep(r,y));
+  S.peak=Math.max(S.peak,standing());S.acct=A;
+  const age=y-S.name.born;
+  if(!(S.end<9999&&y>=S.end-2)&&!S.need){const p=age<60?.004:age>=90?1:.015+.012*(age-60);if(U(y,950,S.gen)<p)beginSuccession('death')}
+  if(y>=S.end)S.final=true;else{S.year=y+1;yearNews(S.year)}
+  return{book,hits,A};
+}
+function makeCands(){
+  const y=S.year,n=S.flags.heirLost===S.gen?2:3,tk=Object.keys(TRAITS),used={},out=[];
+  for(let k=0;k<n;k++){let ti=Math.floor(U(y,960+k,S.gen)*tk.length);while(used[ti])ti=(ti+1)%tk.length;used[ti]=1;
+    const fem=y>=1970&&U(y,965+k,S.gen)<.45,pool=fem?NAMES_F:NAMES_M;let first=pool[Math.floor(U(y,968+k,S.gen)*pool.length)];
+    if(first===S.name.first||out.some(c=>c.first===first))first=pool[(pool.indexOf(first)+3+k)%pool.length];
+    out.push({first,age:24+Math.floor(U(y,975+k,S.gen)*15),trait:tk[ti],fem,rel:fem?'daughter':(k===2?'nephew':'son')})}
+  return out;
+}
+function beginSuccession(cause){
+  const y=S.year,r=dutyRate(y)*(cause==='handed'?.5:1);
+  const duty=r*(Math.max(0,S.cash)+.5*estateValue());
+  S.succ={cause,duty,rate:r,old:{...S.name},cands:makeCands()};
+}
+function finishSuccession(i){
+  const s=S.succ,c=s.cands[i],y=S.year;
+  S.line.push({first:s.old.first,from:s.old.since,to:y,cause:s.cause});
+  S.cash-=s.duty;
+  if(s.cause==='death')for(const id in S.ten)S.ten[id]=Math.max(0,S.ten[id]-4);
+  S.gen++;S.name={first:c.first,born:y-c.age,since:y,trait:c.trait,fem:c.fem};
+  for(const id in S.lines)S.lines[id]=Math.min(S.lines[id],capOf(id));
+  log('e',`${s.old.first} ${S.fam} ${s.cause==='death'?'is dead':'hands on the lines'}. ${c.first} is elected an underwriting member in ${c.fem?'her':'his'} place. Estate duty of ${money(s.duty)} is paid.`,y);
+  S.succ=null;if(S.cash<0)S.need=-S.cash;
+}
+function saleItems(){
+  const out=[];for(const id in S.feats){if(id==='hall'||FX[id].nov)continue;out.push({id,n:FX[id].n,val:featValue(id,S.year)*(FX[id].sale||.7),st:FX[id].st})}
+  out.sort((a,b)=>a.st/a.val-b.st/b.val);return out;
+}
+const acreForced=()=>25*px(S.year)*.9*100;
+const hallForced=()=>featValue('hall',S.year)*.7;
+function applySale(ids,parcels,hall){
+  let got=0;ids.forEach(id=>{got+=featValue(id,S.year)*(FX[id].sale||.7);delete S.feats[id];if(id==='park')delete S.feats.safari});
+  got+=parcels*acreForced();S.land-=parcels*100;
+  if(ids.length||parcels)log('a',`Sold to meet Lloyd's: ${ids.map(i=>FX[i].n).concat(parcels?[parcels*100+' acres']:[]).join(', ')}. Raised ${money(got)}.`);
+  if(hall){got+=hallForced();delete S.feats.hall;delete S.feats.public;delete S.feats.safari}
+  S.cash+=got;S.need=S.cash<0?-S.cash:0;
+  if(hall)endGame(S.need>0?'bankrupt':'soldup');
+}
+function agentPick(){
+  const need=S.need,its=saleItems(),ids=[];let got=0,parcels=0;const maxP=Math.floor(S.land/100);
+  while(got<need&&parcels<Math.max(0,maxP-3)){parcels++;got+=acreForced()}
+  for(const it of its){if(got>=need)break;ids.push(it.id);got+=it.val}
+  while(got<need&&parcels<maxP){parcels++;got+=acreForced()}
+  return{ids,parcels,hall:got<need};
+}
+function endGame(kind){
+  const st=standing();let g,t,b;
+  if(kind==='bankrupt'){g='F';t='The Last Cufflink';b=`Everything is sold and Lloyd's is still owed ${money(S.need)}. ${S.seat} goes to a conference company. The Hardship Committee allows ${S.name.first} a cottage and a modest income for life.`}
+  else if(kind==='soldup'){g='E';t='Sold Up';b=`${S.seat} is sold to pay Lloyd's. The debts are met in full, which is more than many managed. The ${esc(S.fam)}s take a flat in Pimlico.`}
+  else{
+    if(S.end===1996){
+    g=st>=135?'S':st>=115?'A':st>=90?'B':st>=60?'C':'D';
+    t={S:'The House Stands Entire',A:'The House Stands',B:'Diminished, Not Sold',C:'A Wing and a Prayer',D:'The Hall and Little Else'}[g];
+    b=`Equitas has closed the old years. The final bill is paid and no one can ever call on ${S.seat} again. On 3 September 1996 the ${esc(S.fam)}s are still in residence.`;
+    }else{
+    g=st>=160?'S':st>=135?'A':st>=110?'B':st>=75?'C':'D';
+    t={S:'A Great House Still',A:'In Good Heart',B:'Holding',C:'Open Wednesdays',D:'The Roof Appeal'}[g];
+    b=`It is the end of 2025. Almost nobody underwrites without limit any more${S.limited?'':', though the '+esc(S.fam)+'s, against all advice, still do'}. ${S.seat} has seen ${S.gen} generations of Names, and the bell has rung for every one of them.`;
+    }
+  }
+  const alive=S.rivals.filter(r=>!r.dead&&S.year>=(r.joins||0));const rank=kind==='finality'?1+alive.filter(r=>r.S>st).length:null;
+  S.over={kind,g,t,b,st,rank,of:1+S.rivals.length,ruined:S.rivals.filter(r=>r.dead).length};
+  S.line.push({first:S.name.first,from:S.name.since,to:S.year,cause:'end'});
+  try{const v=JSON.parse(localStorage.getItem('thename.vault')||'[]').filter(x=>x.id!==S.seed);v.unshift({id:S.seed,fam:S.fam,seat:S.seat,g,st:kind==='finality'?st:0,from:S.start,to:S.year});localStorage.setItem('thename.vault',JSON.stringify(v.slice(0,8)))}catch(e){}
+}
+function continueGame(){
+  const o=S.over;if(!o||o.kind!=='finality'||S.end>=9999)return;
+  (S.mile=S.mile||[]).push({y:S.year,g:o.g,st:o.st});S.line.pop();S.over=null;S.final=false;S.open=[];S.deferred=[];
+  if(S.end===1996){S.end=2025;SYN.forEach(d=>{if(d.to&&d.to<=1996){delete S.lines[d.id];S.ten[d.id]=0}});log('r','The LMX syndicates have ceased underwriting. What is left of them runs off inside Equitas.',1997)}
+  else S.end=9999;
+  S.year++;yearNews(S.year);
+}
+function newGame(sc,fam,seat){
+  S={v:3,seed:(Math.random()*2147483647)|0,sc:sc.id,start:sc.year,year:sc.year,end:1996,fam,seat,gen:1,name:null,line:[],cash:sc.cash,land:sc.land,
+    feats:{hall:1},bonus:0,royal:0,lines:{},ten:{},syn:{},open:[],deferred:[],prem82:{},capHist:{},taxPool:0,psl:false,pledge:false,limited:false,
+    flags:{sf:sc.year>1906?1:0},rivals:[],log:[],acct:null,peak:0,over:null,need:0,succ:null,final:false};
+  S.name={first:NAMES_M[Math.floor(U(1,2,3)*10)],born:sc.year-34,since:sc.year,trait:null};
+  const lm=SYN.filter(d=>d.cls==='lmx').map((d,k)=>[U(d.i,3,0),d.id]).sort((a,b)=>a[0]-b[0]);
+  const sp={};[1.4,.6,.22].forEach((v,k)=>sp[lm[k][1]]=v);
+  const pool=SYN.filter(d=>(d.cls==='marine'||d.cls==='nonmarine')&&d.from<=1962),ti=Math.floor(U(5,5,5)*pool.length);
+  SYN.forEach(d=>{S.syn[d.id]={skill:-2.5+6*U(d.i,1,0),share:d.cls==='motor'?0:.02+.1*U(d.i,2,0),spiral:sp[d.id]||0,lock:d.cls==='casualty'?1978+Math.floor(U(d.i,4,0)*7):0,
+    taint:d.id===pool[ti].id,scandal:d.id===pool[(ti+2)%pool.length].id,track:[]};S.ten[d.id]=0});
+  SYN.forEach(d=>{for(let y=Math.max(d.from,sc.year-10);y<sc.year;y++){const r=synResult(d.id,y);S.syn[d.id].track.push(Math.round(r.base-(d.cls==='lmx'?r.ev*.4:r.ev)))}});
+  if(sc.year===1900){S.ten.m1=12;S.ten.n1=4;S.lines={m1:5,n1:3,m2:2}}
+  S.rivals=RIV.map((r,i)=>({...r,i,h:[],dead:null}));
+  for(let y=1900;y<sc.year;y++)S.rivals.forEach(r=>rivalStep(r,y,true));
+  S.rivals.forEach(r=>r.h=r.h.slice(-1));
+  log('r',`${S.name.first} ${fam} of ${seat} is elected an underwriting member of Lloyd's. His liability is several, not joint, and it is without limit.`);
+  yearNews(S.year);S.peak=standing();
+}
+
+/* ================= SOUND ================= */
+let AC=null,mute=false;
+function bell(n){if(mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t0=AC.currentTime+.05;
+  for(let k=0;k<n;k++){const t=t0+k*1.15;[[392,1],[790,.5],[1180,.32],[1575,.18],[2100,.1]].forEach(([f,a],i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.15*a,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+2.7-i*.35);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+2.9)})}}catch(e){}}
+
+/* ================= VIEW ================= */
+let auto=false,pendingBook=null,askSell=null,sale=null,scPick='1900',tab='box';
+function isPro(){if(!CONFIG.PAYWALL)return true;try{return localStorage.getItem('thename.pro')==='1'}catch(e){return false}}
+function save(){try{localStorage.setItem('thename.save',JSON.stringify(S))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem('thename.save')||'null');return s&&s.v===3?s:null}catch(e){return null}}
+function spark(tr){
+  const n=12,w=120/n;let s='<svg viewBox="0 0 120 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 17H120" stroke="currentColor" stroke-width=".5" opacity=".5"/>';
+  tr.forEach((v,i)=>{const x=(n-tr.length+i)*w,hh=Math.min(16,Math.abs(v)*.5);s+=`<rect x="${x+1}" y="${v>=0?17-hh:17}" width="${w-2}" height="${Math.max(.8,hh)}" fill="${v>=0?'var(--ink-2)':'var(--loss)'}"/>`});
+  return s+'</svg>';
+}
+function talk(d){
+  const h=S.syn[d.id],y=S.year,o=[];
+  if(d.cls==='casualty'&&y>=h.lock-7&&y<h.lock)o.push('The old American years are thin. Senior men are quietly getting their own families off.');
+  if(d.cls==='lmx')o.push(h.spiral>1?'Writes a great deal of other syndicates\' excess, and they write his.':h.spiral>.5?'Some spiral business on the book.':'Keeps clear of the spiral.');
+  if(h.taint&&y>=1981&&y<=1984)o.push('Has taken on other people\'s old years for cash down.');
+  if(h.scandal&&y>=1978&&y<=1982)o.push('The underwriter keeps a yacht and a company in Gibraltar.');
+  if(d.cls!=='lmx'&&h.share>.085&&y>=1984&&y<=1990)o.push('Writes more LMX on the side than its Names know.');
+  if(!o.length)o.push(h.skill>1.8?'Thought the best box in its market.':h.skill<-.8?'Not well regarded at the box.':'Sound enough.');
+  return o[0];
+}
+function renderMast(){
+  const st=standing(),alive=S.rivals.filter(r=>!r.dead&&S.year>=(r.joins||0)),rank=1+alive.filter(r=>r.S>st).length;
+  $('#mast').innerHTML=`<div class="brand"><span class="t">The Name</span><span class="s">Lloyd's, ${S.start} to ${S.end>=9999?'the unwritten years':S.end}</span></div>
+  <div class="yr" aria-label="Year">${S.year}</div>
+  <div class="who"><b>${esc(S.name.first)} ${esc(S.fam)}</b> · ${ord(S.gen)} of the line · aged ${S.year-S.name.born}${S.name.trait?`<span class="tr" title="${esc(TRAITS[S.name.trait].d)}">${TRAITS[S.name.trait].n}</span>`:''}${S.limited?'<span class="tr">Limited</span>':''}</div>
+  <div class="chips"><span class="chip">Standing <b>${st}</b></span><span class="chip">Roll <b>${ord(rank)}</b> of ${alive.length+1}</span>
+  <button class="chip" data-a="mute" aria-pressed="${mute}">${mute?'Bell off':'Bell on'}</button><button class="chip" data-a="help">Rules</button><button class="chip" data-a="menu">New game</button></div>`;
+  $('#tabs').innerHTML=[['box','The Box'],['estate','Estate'],['roll','Roll'],['list','List']].map(([k,n])=>`<button role="tab" aria-selected="${tab===k}" data-a="tab:${k}">${n}</button>`).join('');
+  document.body.dataset.tab=tab;
+}
+function renderBox(){
+  const cap=capacity(),w=written(),act=SYN.filter(d=>d.from<=S.year&&!(d.to&&S.year>d.to)).sort((a,b)=>ORDER.indexOf(a.cls)-ORDER.indexOf(b.cls)||a.num-b.num);
+  let cells='';act.forEach(d=>{for(let k=0;k<(S.lines[d.id]||0);k++)cells+=`<i class="f bg-${d.cls}">${d.num}</i>`});for(let k=w;k<10;k++)cells+='<i></i>';
+  let h=`<h2>The Box</h2><p class="sub">Your lines for the ${S.year} account. Each tenth is a tenth of your premium limit.</p>
+  <div class="limit"><span><span class="eyebrow">Premium limit</span> <span class="big">${money(cap)}</span></span><span><span class="eyebrow">Written</span> <span class="big">${w}/10</span></span>
+  <span class="num" style="font-size:12px;color:var(--ink-2)">${+gear().toFixed(2)} × means of ${money(means())}${means()*gear()>nameCap()?' · the ceiling for any one Name':''}</span></div>
+  <div class="tenths" aria-hidden="true">${cells}</div><div class="slips">`;
+  act.forEach(d=>{const hh=S.syn[d.id],L=S.lines[d.id]||0,t=S.ten[d.id]||0,mx=capOf(d.id),last=hh.track.length?hh.track[hh.track.length-1]:null,op=S.open.filter(o=>o.id===d.id);
+    h+=`<article class="slip ${L?'':'off'}"><header><span class="sn">Syn. ${d.num}</span><span class="stamp fg-${d.cls}">${CLS[d.cls]}</span></header>
+    <div class="uw">${d.uw}${d.from<1997?' &amp; Others':' Ltd'}</div>${spark(hh.track)}
+    <div class="meta">${last===null?'No account yet':'Last account <span class="'+(last<0?'neg':'')+'">'+pc(last)+'</span>'}${L?` · yours ${pc(bonus(d.id))} better`:''}<br>${t?`On ${t} yr${t>1?'s':''}`:'Not on it'} · may write ${mx}</div>
+    ${op.map(o=>`<span class="stamp red">${o.y0} year open</span>`).join('')}
+    ${S.name.trait==='under'?`<div class="talk">${talk(d)}</div>`:''}
+    <div class="ln"><button data-a="dec:${d.id}" ${L?'':'disabled'} aria-label="Write less on syndicate ${d.num}">−</button><span class="q">${L}</span><button data-a="inc:${d.id}" ${L<mx&&w<10?'':'disabled'} aria-label="Write more on syndicate ${d.num}">+</button><span class="pr">${L?money(cap*L/10):''}</span></div></article>`});
+  $('#box').innerHTML=h+'</div>';
+}
+function renderAcct(){
+  const A=S.acct;if(!A){$('#acct').innerHTML=`<div class="block"><span class="eyebrow">How a year goes</span><p style="margin:4px 0 0">Set your lines, build if you can afford to, then sign. The year's casualties fall where they fell in history, and the account is struck. Losses beyond your funds are met from the estate.</p></div>`;return}
+  let h=`<div class="block"><h2 style="font-size:20px">Account for ${A.y}</h2><div class="scroll"><table class="led"><tr class="hd"><td>Syndicate</td><td class="r">Line</td><td class="r">Result</td><td class="r">£</td></tr>`;
+  A.rows.forEach(r=>{const d=SX[r.id];h+=`<tr><td><span class="fg-${d.cls}">■</span> ${d.num} ${CLS[d.cls]}</td><td class="r">${money(r.prem)}</td><td class="r ${r.pct<0?'neg':''}">${pc(r.pct)}</td><td class="r">${mh(r.pl)}</td></tr>`});
+  if(!A.rows.length)h+='<tr><td colspan="4"><i>Nothing written.</i></td></tr>';
+  h+=`<tr><td colspan="3"><b>Underwriting result</b></td><td class="r">${mh(A.uw)}</td></tr>`;
+  A.items.forEach(([l,v])=>h+=`<tr><td colspan="3">${esc(l)}</td><td class="r">${mh(v)}</td></tr>`);
+  h+=`<tr class="tot"><td colspan="3">${A.net<0?'Drawn from funds':'Carried to funds'}</td><td class="r">${mh(A.net)}</td></tr></table></div></div>`;
+  $('#acct').innerHTML=h;
+}
+function houseSVG(){
+  const has=k=>!!S.feats[k],o=[];
+  const win=(x,y,w,h)=>`<rect class="w" x="${x}" y="${y}" width="${w}" height="${h}"/><path class="g" d="M${x+w/2} ${y}v${h}M${x} ${y+h/2}h${w}"/>`;
+  const arch=(x,y,w,h)=>`<path class="w" d="M${x} ${y+h}V${y+w/2}a${w/2} ${w/2} 0 0 1 ${w} 0V${y+h}z"/>`;
+  const tree=(x,y,r)=>`<path class="g" d="M${x} ${y}v${-r}"/><circle class="tr" cx="${x}" cy="${y-r*1.7}" r="${r}"/>`;
+  const Gp=(k,s)=>o.push(`<g class="${has(k)?'b':'u'}">${s}</g>`);
+  let s='';[16,52,92,140,176,250,470,520,596,664,706].forEach((x,i)=>s+=tree(x,230-(i%3)*3,12+(i%4)*2));
+  s+='<path class="g" d="M566 250q4-7 8 0m-7 0v5m6-5v5M586 254q4-7 8 0m-7 0v5m6-5v5"/>';Gp('park',s);
+  Gp('folly','<path class="hill" d="M470 232q110-130 250-70V232z"/><path d="M578 150h24M580 150v-12M587 150v-12M594 150v-12M600 150v-12M577 138h26L590 129z"/>');
+  o.push('<path class="gr" d="M0 232H720"/>');
+  let w='';for(const x0 of[190,430]){w+=`<rect class="wall" x="${x0}" y="160" width="100" height="72"/><path class="g" d="M${x0} 155h100v5"/>`;for(let i=0;i<4;i++){const x=x0+11+i*23;w+=win(x,168,12,20)+win(x,198,12,26)}
+    Gp(x0===190?'west':'east',w);w=''}
+  Gp('ballroom','<path class="roof" d="M120 152L134 132H178L192 152z"/><rect class="wall" x="122" y="152" width="68" height="80"/>'+[0,1,2].map(i=>arch(131+i*20,170,12,56)).join(''));
+  Gp('chapel','<rect class="wall" x="530" y="150" width="54" height="82"/><path class="roof" d="M526 150L557 122L588 150z"/><path class="w" d="M550 222v-40q7-14 14 0v40z"/><path class="g" d="M557 122v-14M553 112h8"/>');
+  Gp('orangery','<rect class="wall" x="28" y="188" width="84" height="44"/><path class="g" d="M26 188h88M26 184h88v4"/>'+[0,1,2,3,4].map(i=>arch(35+i*15,198,10,34)).join(''));
+  Gp('stables','<rect class="wall" x="604" y="190" width="96" height="42"/><path class="roof" d="M600 190L610 178H694L704 190z"/><rect class="wall" x="642" y="156" width="20" height="26"/><circle cx="652" cy="168" r="5"/><path class="g" d="M652 168v-3M652 168h2"/><path class="roof" d="M640 156a12 9 0 0 1 24 0z"/><path class="g" d="M652 147v-7"/><path class="door" d="M642 232v-24a10 10 0 0 1 20 0v24z"/>'+win(614,204,10,14)+win(680,204,10,14));
+  let hl='<path class="roof" d="M286 134L302 106H418L434 134z"/><rect class="roof" x="312" y="94" width="10" height="14"/><rect class="roof" x="398" y="94" width="10" height="14"/><rect class="wall" x="290" y="134" width="140" height="98"/><path class="g" d="M290 182h140"/>';
+  for(let i=0;i<5;i++){const x=301+i*26;hl+=win(x,146,14,24);if(i!==2)hl+=win(x,192,14,30)}
+  hl+='<path class="door" d="M352 232v-34a8 8 0 0 1 16 0v34z"/>';o.push(`<g class="${has('hall')?'b':'u'}">${hl}</g>`);
+  Gp('portico','<path d="M318 134L360 108L402 134z"/><rect x="318" y="134" width="84" height="6"/>'+[324,345,370,391].map(x=>`<rect x="${x}" y="140" width="5" height="88"/>`).join('')+'<rect x="314" y="228" width="92" height="4"/>');
+  Gp('cupola','<rect x="350" y="86" width="20" height="20"/><path class="roof" d="M346 86a14 13 0 0 1 28 0z"/><path class="g" d="M360 73v-10"/>'+win(356,91,8,11));
+  Gp('lake','<ellipse class="water" cx="360" cy="270" rx="190" ry="15"/><path class="g" d="M250 268q10-4 20 0t20 0M400 274q10-4 20 0t20 0M330 277q8-3 16 0"/>');
+  Gp('walled','<rect x="44" y="250" width="86" height="20"/><path class="g" d="M82 270v-8h10v8"/>'+[56,70,104,118].map(x=>`<circle class="tr" cx="${x}" cy="260" r="4"/>`).join(''));
+  Gp('lodges',[10,694].map(x=>`<rect x="${x}" y="276" width="16" height="13"/><path class="roof" d="M${x-2} 276l10-8 10 8z"/>`).join('')+'<path class="g" d="M28 290Q360 302 692 290" stroke-dasharray="1 4"/>');
+  if(S.year>=1975||has('helipad'))Gp('helipad','<circle cx="636" cy="268" r="10"/><text x="632.5" y="271">H</text>');
+  if(S.year>=1997||has('garden'))Gp('garden','<rect x="300" y="237" width="120" height="13"/><path class="g" d="M330 237v13M360 237v13M390 237v13M300 243.5h120"/>'+[315,345,375,405].map(x=>`<circle class="tr" cx="${x}" cy="243.5" r="2.6"/>`).join(''));
+  if(has('weddings'))o.push('<g class="b"><path d="M466 258l9-13h34l9 13z"/><path class="g" d="M475 245l-2 13M509 245l2 13M492 245v-6"/></g>');
+  if(has('solar'))o.push('<g class="b">'+[0,1,2,3,4,5].map(i=>`<path class="w" d="M${152+i*15} 292l4-7h9l-4 7z"/>`).join('')+'</g>');
+  if(has('shop'))o.push('<g class="b"><rect x="34" y="278" width="26" height="10"/><text x="37.5" y="285.5">SHOP</text></g>');
+  if(has('public'))o.push('<g class="b"><rect x="150" y="254" width="26" height="10"/><path class="g" d="M163 264v8"/><text x="153" y="261.5">OPEN</text></g>');
+  if(has('safari'))o.push('<g class="b"><rect x="562" y="266" width="30" height="10"/><path class="g" d="M577 276v8"/><text x="565" y="273.5">LIONS</text></g>');
+  if(S.flags.req)o.push('<g class="b">'+[440,474,508].map(x=>`<path class="roof" d="M${x} 252a14 11 0 0 1 28 0z"/>`).join('')+'</g>');
+  if(has('hall'))o.push(`<g class="b"><path class="g" d="M${has('cupola')?360:306} ${has('cupola')?63:106}v-16"/><path class="roof" d="M${has('cupola')?360:306} ${has('cupola')?47:90}h13v8h-13z"/></g>`);
+  return `<svg class="hs" viewBox="0 40 720 262" role="img" aria-label="South elevation of ${esc(S.seat)}. Dotted outlines are not yet built.">${o.join('')}</svg>`;
+}
+function renderEstate(){
+  const P=px(S.year),noB=!!S.flags.req;
+  let h=`<h2>${esc(S.seat)}</h2><p class="sub">The estate is your score, and it is also what Lloyd's takes when the funds run out.</p>${houseSVG()}
+  <div class="plate"><span>South elevation, ${S.year}</span><span>Standing ${standing()} · best ${S.peak}</span></div>
+  <div class="block"><table class="led">
+   <tr><td>Funds at Lloyd's and the bank</td><td class="r">${mh(S.cash)}</td></tr>
+   <tr><td>House and contents, at today's market</td><td class="r">${money(estateValue()-landValue())}</td></tr>
+   <tr><td>Land, ${S.land} acres <button class="btn q" data-a="land:-1" ${S.land>=100?'':'disabled'} aria-label="Sell 100 acres">− 100</button> <button class="btn q" data-a="land:1" ${S.cash>=2500*P?'':'disabled'} aria-label="Buy 100 acres">+ 100 for ${money(2500*P)}</button></td><td class="r">${money(landValue())}</td></tr>
+   <tr class="tot"><td>Net worth</td><td class="r">${mh(netWorth())}</td></tr>
+   <tr><td>Living as you do costs, a year</td><td class="r">${money(keep()+upkeep())}</td></tr>
+   <tr><td>Means shown to the Committee <small>(funds + ${S.pledge?'six':'three'} tenths of the estate)</small></td><td class="r">${money(means())}</td></tr></table>
+   ${S.year>=1950?`<label class="tog"><input type="checkbox" id="psl" data-c="psl" ${S.psl?'checked':''}><span><b>Personal stop-loss</b> at ${(pslRate(S.year)*100).toFixed(1)}% of premium written. Pays your underwriting loss for the year above 10% of premium, up to a further 50%. Calls on old years are not covered.</span></label>`:''}
+   ${S.year>=1975?`<label class="tog"><input type="checkbox" id="pledge" data-c="pledge" ${S.pledge?'checked':''}><span><b>Pledge the house to the bank.</b> A guarantee on the deeds counts six tenths of the estate toward your means, where the Committee allows three. You write more without lodging a penny.</span></label>`:''}
+  </div>
+  <div class="block"><span class="eyebrow">Schedule of works ${noB?'· requisitioned, no building':''}</span><div class="works">`;
+  FEATS.forEach(f=>{if(f.id==='hall'||(f.from&&S.year<f.from))return;const have=!!S.feats[f.id],c=buildCost(f.id),ok=!noB&&S.cash>=c&&(!f.req||S.feats[f.req]);
+    const stt=(f.st>0?'+':'−')+Math.abs(f.id==='pictures'&&S.name.trait==='conn'?15:f.st);
+    if(have){const v=f.nov?0:featValue(f.id,S.year)*.85;
+      h+=`<div class="work have"><div class="nm">✓ ${f.n}<small>standing ${stt}</small></div>${askSell===f.id?`<button class="btn red" data-a="sell:${f.id}">${f.nov?'Close it':'Confirm '+money(v)}</button>`:`<button class="btn q" data-a="ask:${f.id}">${f.nov?'close':'sell'}</button>`}</div>`}
+    else h+=`<div class="work"><div class="nm">${f.n}<small>standing ${stt}${f.req&&!S.feats[f.req]?' · needs '+FX[f.req].n:''}${f.d?' · '+f.d:''}</small></div><button class="btn" data-a="build:${f.id}" ${ok?'':'disabled'}>${money(c)}</button></div>`});
+  $('#estate').innerHTML=h+'</div></div>';
+}
+function renderRoll(){
+  const st=standing(),rows=S.rivals.filter(r=>S.year>=(r.joins||0)).map(r=>({fam:r.fam,seat:r.seat,S:r.S,dead:r.dead})).concat([{fam:S.fam,seat:S.seat,S:st,me:1}]).sort((a,b)=>(a.dead?1:0)-(b.dead?1:0)||b.S-a.S);
+  const mx=Math.max(40,...rows.map(r=>r.S));
+  $('#roll').innerHTML=`<h2>Roll of Names</h2><p class="sub">Five other families on the same market. Finish above them.</p><table class="led rollt">${rows.map((r,i)=>
+   `<tr class="${r.me?'me':''} ${r.dead?'dead':''}"><td class="r">${r.dead?'':i+1}</td><td class="fam">${esc(r.fam)}<small>${r.dead?'Sold up '+r.dead:esc(r.seat)}</small></td><td class="barc"><span class="sb" style="width:${r.S/mx*100}%"></span></td><td class="r">${r.S}</td></tr>`).join('')}</table>
+   <p class="sub" style="margin:10px 0 0">${S.end===1996?'At the 1996 reckoning, Standing 135 keeps the house entire. 115 is an A, 90 a B, 60 a C.':S.end===2025?'At the 2025 account, Standing 160 is the top mark. 135 is an A, 110 a B, 75 a C.':'No more verdicts. Write on for as long as the house stands.'}${(S.mile||[]).map(m=>` <span class="num">${m.y}: ${m.g}, ${m.st}.</span>`).join('')}</p>`;
+}
+function renderList(){
+  const ad=CONFIG.ADS&&CONFIG.AD_HTML?`<div class="ad" id="adslot"><span class="eyebrow">Advertisement</span>${CONFIG.AD_HTML}</div>`
+    :CONFIG.HOUSE_ADS.map(a=>`<div class="ad" id="adslot"><span class="eyebrow">Classified</span><b>${esc(a.h)}.</b> ${esc(a.t)} <a href="${esc(a.u)}" target="_blank" rel="noopener">Play it</a></div>`).join('');
+  $('#list').innerHTML=`<div class="nameplate">Lloyd's List</div><div class="cols">${ad}${S.log.slice(0,40).map(l=>`<p class="${l.k==='a'?'warn':l.k==='e'?'estate':''}"><b>${l.y}</b>${esc(l.t)}</p>`).join('')}</div>`;
+}
+function renderBar(){
+  const age=S.year-S.name.born,w=written();
+  $('#bar').innerHTML=S.over?`<span class="hint">The account is closed.</span>${S.over.kind==='finality'&&S.end<9999?'<button class="go alt" data-a="cont">Write on</button>':''}<button class="go alt" data-a="again">See the result</button><button class="go" data-a="menu">New game</button>`
+  :`<span class="hint">${w<10&&capacity()>0?`You have ${10-w} tenth${10-w>1?'s':''} of your limit unwritten.`:'Unlimited liability. Sign when ready.'}</span>
+  ${age>=58&&!(S.end<9999&&S.year>=S.end-2)?`<button class="go alt" data-a="hand" title="Pass the lines now at half the estate duty">Hand on the lines</button>`:''}
+  <button class="go alt" data-a="auto">${auto?'Stop':'Write on until the bell'}</button>
+  <button class="go" data-a="sign" id="sign">Sign for ${S.year}</button>`;
+}
+function render(){renderMast();renderBox();renderAcct();renderEstate();renderRoll();renderList();renderBar()}
+
+/* ---------- modals ---------- */
+function openModal(html){auto=false;$('#modal').innerHTML=html;$('#veil').hidden=false;$('#veil').scrollTop=0;const b=$('#modal .act');if(b)b.focus({preventScroll:true})}
+function closeModal(){$('#veil').hidden=true;$('#modal').innerHTML=''}
+function flow(){
+  if(pendingBook){const b=pendingBook;pendingBook=null;return showBook(b)}
+  if(S.over)return showEnd();
+  if(S.need>0)return showSale();
+  if(S.succ)return showSucc();
+  if(S.final){endGame('finality');save();render();return showEnd()}
+  closeModal();render();
+  if(auto)setTimeout(()=>{if(auto&&$('#veil').hidden)sign()},380);
+}
+function showBook(r){
+  const good=r.book.some(b=>b.good);bell(good?2:1);
+  let h=`<div class="bellline ${good?'good':''}">${good?'The Lutine Bell is rung twice':'The Lutine Bell is rung once'} · Loss Book, ${r.A.y}${r.book.some(b=>b.fut)?' · not yet history':''}</div>`;
+  r.book.forEach(b=>h+=`<div class="entry"><div class="hand"><small>${b.d}</small>${esc(b.h)}</div><div class="tx">${esc(b.t)}</div></div>`);
+  if(r.hits.length){h+='<table class="led"><tr class="hd"><td>Your share</td><td class="r">£</td></tr>'+r.hits.map(x=>`<tr><td>Syn. ${SX[x.id].num} ${CLS[SX[x.id].cls]}</td><td class="r">${mh(x.amt)}</td></tr>`).join('')+'</table>'}
+  else if(!good)h+='<p><i>None of your syndicates is on this one.</i></p>';
+  h+=`<p style="margin-top:10px">The year closes ${r.A.net<0?'with <b class="neg">'+money(r.A.net)+'</b> drawn from':'with <b>'+money(r.A.net)+'</b> carried to'} your funds.</p><div class="acts"><button class="act" data-a="flow">Close the book</button></div>`;
+  openModal(h);
+}
+function showSale(){
+  if(!sale)sale={sel:{},parcels:0,hall:false};
+  const its=saleItems(),maxP=Math.floor(S.land/100);let got=sale.parcels*acreForced();its.forEach(i=>{if(sale.sel[i.id])got+=i.val});
+  const allSel=its.every(i=>sale.sel[i.id])&&sale.parcels===maxP;if(!allSel)sale.hall=false;if(sale.hall)got+=hallForced();
+  const all=its.reduce((a,i)=>a+i.val,0)+maxP*acreForced();
+  let h=`<div class="bellline">Cash call</div><h3>The Committee requires ${money(S.need)}</h3><p>Your funds are exhausted and the liability is unlimited. A forced sale fetches less than the market. Choose what goes.</p>`;
+  its.forEach(i=>h+=`<label class="salerow"><input type="checkbox" data-c="sale:${i.id}" id="sale-${i.id}" ${sale.sel[i.id]?'checked':''}><span class="nm">${i.n} <small class="num">standing −${i.st}</small></span><span class="num">${money(i.val)}</span></label>`);
+  if(maxP)h+=`<div class="salerow"><span class="nm">Land at ${money(acreForced())} per 100 acres: sell <b class="num">${sale.parcels*100}</b> of ${S.land}</span><button class="btn" data-a="sp:-1" ${sale.parcels?'':'disabled'}>−</button><button class="btn" data-a="sp:1" ${sale.parcels<maxP?'':'disabled'}>+</button></div>`;
+  h+=`<label class="salerow"><input type="checkbox" data-c="sale:hall" id="sale-hall" ${sale.hall?'checked':''} ${allSel?'':'disabled'}><span class="nm"><b>The Hall itself.</b> Only when everything else is gone. This ends the game.</span><span class="num">${money(hallForced())}</span></label>
+  <p style="margin-top:10px">Raised <b class="num">${money(got)}</b> of <b class="num">${money(S.need)}</b>${all<S.need?'. <span class="neg">Everything outside the Hall will not cover it.</span>':''}</p>
+  <div class="acts"><button class="act" data-a="dosale" ${got>=S.need||(sale.hall)?'':'disabled'}>Sell and pay</button><button class="act alt" data-a="agent">Let the agent choose</button></div>`;
+  openModal(h);
+}
+function showSucc(){
+  const s=S.succ,o=s.old;
+  let h=`<div class="bellline">${s.cause==='death'?'In memoriam':'The lines are handed on'}</div><h3>${esc(o.first)} ${esc(S.fam)}, ${o.born} to ${s.cause==='death'?S.year:'retirement'}</h3>
+  <p>${s.cause==='death'?`A Name for ${S.year-o.since} years, and ${o.fem?'she':'he'} died one. Because ${o.fem?'she':'he'} died in harness the family loses four years of seniority on every syndicate.`:`${S.year-o.since} years a Name. Because the lines pass in ${o.fem?'her':'his'} lifetime, duty is halved and the family keeps its seniority on every syndicate.`}</p>
+  <p>Estate duty at ${Math.round(s.rate*100)}% comes to <b class="neg num">${money(-s.duty)}</b>. ${s.duty>S.cash?'<span class="neg">Your funds will not cover it. Something will have to be sold.</span>':''}</p>
+  ${S.flags.heirLost===S.gen?'<p><i>The eldest is on the memorial at Thiepval. Two remain.</i></p>':''}
+  ${S.year<1970?'<p class="sub">Women are not admitted to Lloyd\'s until 1970, so only sons and nephews may take the lines.</p>':''}
+  <span class="eyebrow">Who takes the lines?</span><div class="cands">`;
+  s.cands.forEach((c,i)=>h+=`<div class="cand"><b>${esc(c.first)}</b><span>Your ${c.rel}, aged ${c.age}</span><span class="stamp fg-casualty" style="align-self:flex-start">${TRAITS[c.trait].n}</span><span>${TRAITS[c.trait].d}</span><button class="act" data-a="heir:${i}">Pass to ${esc(c.first)}</button></div>`);
+  openModal(h+'</div>');
+}
+function shareText(){const o=S.over;return `THE NAME · ${S.fam} of ${S.seat}, ${S.start}–${S.year}\nGrade ${o.g}: ${o.t}\nStanding ${o.st} (best ${S.peak}) · ${S.gen} generation${S.gen>1?'s':''}${o.rank?` · ${ord(o.rank)} on the Roll`:''} · ${o.ruined} rival famil${o.ruined===1?'y':'ies'} ruined`}
+function showEnd(){
+  const o=S.over;if(o.kind==='finality')bell(2);
+  const proUp=CONFIG.PAYWALL&&!isPro()?`<div class="goal"><b>Members' Edition</b>Two more starts: the 1968 Outside Name and the fourteen-year sprint from 1982. ${CONFIG.CHECKOUT_URL?`<a href="${esc(CONFIG.CHECKOUT_URL)}" target="_blank" rel="noopener">Unlock for ${CONFIG.PRICE_LABEL}</a>`:''}</div>`:'';
+  openModal(`<div class="grade"><b>${o.g}</b><span>final account</span></div><div class="bellline ${o.kind==='finality'?'good':''}">${o.kind==='finality'?(S.end===1996?'Finality':'The 2025 account')+' · the bell is rung twice':'The bell is rung once'}</div>
+  <h3>${o.t}</h3><p>${o.b}</p>${o.kind==='finality'&&S.end===1996?'<p><i>It need not stop here. The Room reopened in 1997 on new terms, and the book runs on through the Trade Center, Katrina and the pandemic to 2025.</i></p>':''}
+  <table class="led"><tr><td>Standing on the last day</td><td class="r">${o.st}</td></tr><tr><td>Best the house ever stood</td><td class="r">${S.peak}</td></tr>
+  ${o.rank?`<tr><td>Place on the Roll</td><td class="r">${ord(o.rank)}</td></tr>`:''}<tr><td>Rival families sold up</td><td class="r">${o.ruined} of ${S.rivals.length}</td></tr>
+  <tr><td>Net worth</td><td class="r">${mh(netWorth())}</td></tr></table>
+  <p style="margin-top:12px"><span class="eyebrow">The line</span><br>${S.line.map(l=>`${esc(l.first)} (${l.from}–${l.to})`).join(' · ')}</p>
+  <div class="share" id="share">${esc(shareText())}</div>${proUp}
+  <div class="acts">${o.kind==='finality'&&S.end<9999?`<button class="act" data-a="cont">${S.end===1996?'Write on into the new market':'Write on into the unwritten years'}</button>`:''}<button class="act${o.kind==='finality'&&S.end<9999?' alt':''}" data-a="copy">Copy result</button><button class="act alt" data-a="menu">Play again</button><button class="act alt" data-a="close">Look at the house</button>
+  ${CONFIG.NEWSLETTER_URL?`<a class="act alt" href="${esc(CONFIG.NEWSLETTER_URL)}" target="_blank" rel="noopener" style="text-decoration:none">Get the next game</a>`:''}</div>`);
+}
+function showChoice(kind){
+  if(kind==='sf')openModal(`<div class="bellline">Loss Book, 1906 · a decision</div><div class="entry"><div class="hand"><small>April 18th</small>San Francisco</div>
+   <div class="tx">The city is ash. Your syndicates' policies cover fire and exclude earthquake, and half the claims could be fought. Cuthbert Heath, the leading non-marine underwriter, has cabled his agent: "Pay all of our policyholders in full, irrespective of the terms of their policies."</div></div>
+   <div class="choice"><div><b>Pay in full</b>The loss on your non-marine lines is nearly doubled. America remembers: non-marine business is much richer for fifteen years.</div><button class="act" data-a="sf:1">Pay</button></div>
+   <div class="choice"><div><b>Stand on the wording</b>A smaller loss now. The American brokers remember that too: thinner non-marine business for fifteen years, and Standing −3.</div><button class="act alt" data-a="sf:2">Contest</button></div>`);
+  if(kind==='ll')openModal(`<div class="bellline good">1994 · a decision</div><h3>Limited liability</h3><p>For the first time in three centuries a member may underwrite through a company. From this account on, the most you could lose on new business is the funds you have lodged. Old years stay exactly as they are.</p>
+   <div class="choice"><div><b>Convert to a company</b>Lawyers take 2% of your funds. New-year losses can never again reach the house.</div><button class="act" data-a="ll:1">Convert</button></div>
+   <div class="choice"><div><b>Stay a Name</b>Unlimited, as your family always was. The old Names keep the senior terms: one extra point on every line.</div><button class="act alt" data-a="ll:0">Stay</button></div>`);
+}
+function showHelp(){
+  openModal(`<h3>Rules of the Room</h3>
+  <div class="goal"><b>The goal</b>Keep the house in the family until Lloyd's closes its old years in 1996. Your score is the Standing of the estate on that day. After the reckoning you may write on: a second account is struck in 2025, and after that the years are unwritten.</div>
+  <p><b>Each year</b> you spread up to ten tenths of your premium limit across syndicates, then sign. A good year pays a few per cent of premium. A bad one can cost more than the premium itself.</p>
+  <p><b>Unlimited liability.</b> You do not invest in Lloyd's. You pledge everything you own. When funds run out the Committee takes the pictures, the land, the wings and finally the Hall.</p>
+  <p><b>Seniority.</b> Every year on a syndicate lets you write more on it and earns better terms. Drop to nothing and you start again at the back of the queue. This is what heirs inherit.</p>
+  <p><b>Funds or bricks.</b> Your premium limit is a multiple of your means: all of your funds, and three tenths of the estate. Money spent on the house earns Standing, costs upkeep every year, and counts for less at Lloyd's. No Name may write beyond a fixed ceiling.</p>
+  <p><b>Heirs.</b> A Name may hand on the lines from age 58 at half the estate duty. Die in harness and the duty is paid in full.</p>
+  <p><b>Long tails.</b> Some business pays its premium today and its claims in thirty years. When a syndicate cannot close a year, the Names on it that year stay liable until it does. Read Lloyd's List.</p>
+  <p class="sub">A year of account really closes after three years. Here it closes at once, and late bad news arrives as calls.</p>
+  <div class="acts"><button class="act" data-a="close">Back to the box</button></div>`);
+}
+function showTitle(){
+  const sv=load();let vault=[];try{vault=JSON.parse(localStorage.getItem('thename.vault')||'[]')}catch(e){}
+  openModal(`<p class="title-big">The Name</p>
+  <p class="lede">You are an underwriting member of Lloyd's of London. The profits are steady, the tax is kind, and your liability is without limit, down to the last cufflink.</p>
+  <div class="goal"><b>The goal</b>Build the country house and keep it in the family until Lloyd's closes its old years in 1996. Five other families are on the Roll. Finish above them. Survive 1996 and you may write on to the present day and past it.</div>
+  <div class="fld"><label for="fam">Family name<input id="fam" value="Ashcombe" maxlength="18" autocomplete="off"></label><label for="seat">The house<input id="seat" value="Ashcombe Park" maxlength="24" autocomplete="off"></label></div>
+  <span class="eyebrow">Choose a start</span><div class="scens">${SCEN.map(s=>{const locked=s.pro&&!isPro();return `<button class="scen" data-a="scen:${s.id}" aria-pressed="${scPick===s.id}">${locked?`<span class="lock">Members' Edition</span>`:''}<b>${s.t}</b><span>${s.d}</span></button>`}).join('')}</div>
+  ${CONFIG.PAYWALL&&!isPro()?`<div class="fld"><label for="code">Unlock code<input id="code" autocomplete="off" placeholder="XXXXXX-0000"></label></div><div class="acts" style="margin-top:0"><button class="act alt" data-a="unlock">Unlock</button>${CONFIG.CHECKOUT_URL?`<a class="act alt" style="text-decoration:none" href="${esc(CONFIG.CHECKOUT_URL)}" target="_blank" rel="noopener">Buy for ${CONFIG.PRICE_LABEL}</a>`:''}</div>`:''}
+  <div class="acts"><button class="act" data-a="begin">Be elected</button>${sv&&!sv.over?`<button class="act alt" data-a="resume">Resume ${esc(sv.seat)}, ${sv.year}</button>`:''}<button class="act alt" data-a="help2">Rules</button></div>
+  ${vault.length?`<div class="vault"><span class="eyebrow">The family papers</span><br>${vault.map(v=>`<span>${v.g}</span> ${esc(v.fam)} of ${esc(v.seat)}, ${v.from}–${v.to}${v.st?', standing '+v.st:''}`).join('<br>')}</div>`:''}`);
+}
+
+/* ---------- actions ---------- */
+function sign(){
+  if(!S||S.over||S.need>0||S.succ||!$('#veil').hidden)return;
+  if(S.year===1906&&!S.flags.sf){if(SYN.some(d=>d.cls==='nonmarine'&&S.lines[d.id]))return showChoice('sf');S.flags.sf=1}
+  if(S.year===1994&&S.flags.ll===undefined)return showChoice('ll');
+  const r=closeYear();save();
+  if(r.book.length)pendingBook=r;
+  if(SYN.some(d=>d.from===S.year)&&!S.final)auto=false;
+  flow();
+}
+document.addEventListener('click',ev=>{
+  const el=ev.target.closest('[data-a]');if(!el||el.disabled)return;const[a,v]=el.dataset.a.split(':');
+  switch(a){
+    case'sign':auto=false;sign();break;
+    case'auto':auto=!auto;if(auto)sign();else renderBar();break;
+    case'inc':if(written()<10&&(S.lines[v]||0)<capOf(v)){S.lines[v]=(S.lines[v]||0)+1;renderBox();renderBar()}break;
+    case'dec':if(S.lines[v]){S.lines[v]--;if(!S.lines[v])delete S.lines[v];renderBox();renderBar()}break;
+    case'build':{const c=buildCost(v);if(S.cash>=c&&!S.flags.req){S.cash-=c;S.feats[v]=1;S.peak=Math.max(S.peak,standing());if(v==='public')log('e',`${S.seat} opens to the public on Wednesdays and Sundays, two till five.`);save();render()}break}
+    case'ask':askSell=v;renderEstate();break;
+    case'sell':S.cash+=FX[v].nov?0:featValue(v,S.year)*.85;delete S.feats[v];if(v==='park')delete S.feats.safari;askSell=null;log('e',`${FX[v].n} ${FX[v].nov?'closed':'sold'}.`);save();render();break;
+    case'land':{const P=px(S.year);if(v==='1'&&S.cash>=2500*P){S.cash-=2500*P;S.land+=100}else if(v==='-1'&&S.land>=100){S.cash+=2500*P*.95;S.land-=100}save();render();break}
+    case'tab':tab=v;renderMast();window.scrollTo(0,0);break;
+    case'mute':mute=!mute;renderMast();break;
+    case'help':showHelp();break;case'help2':showHelp();break;
+    case'menu':showTitle();break;
+    case'close':if(!S){showTitle();break}closeModal();render();break;
+    case'again':showEnd();break;
+    case'cont':continueGame();save();closeModal();render();window.scrollTo(0,0);break;
+    case'flow':flow();break;
+    case'hand':beginSuccession('handed');flow();break;
+    case'heir':finishSuccession(+v);save();render();flow();break;
+    case'sp':sale.parcels=Math.max(0,Math.min(Math.floor(S.land/100),sale.parcels+(+v)));showSale();break;
+    case'agent':{const p=agentPick();sale={sel:Object.fromEntries(p.ids.map(i=>[i,true])),parcels:p.parcels,hall:p.hall};showSale();break}
+    case'dosale':{const ids=Object.keys(sale.sel).filter(k=>sale.sel[k]&&S.feats[k]);applySale(ids,sale.parcels,sale.hall);sale=null;save();render();flow();break}
+    case'sf':S.flags.sf=+v;if(v==='2')S.bonus-=3;closeModal();sign();break;
+    case'll':S.flags.ll=+v;if(v==='1'){S.limited=true;S.cash*=.98;log('r',`${S.name.first} ${S.fam} converts to a corporate member with limited liability.`)}else S.flags.unl=1;closeModal();sign();break;
+    case'scen':{const sc=SCEN.find(s=>s.id===v);if(sc.pro&&!isPro())break;scPick=v;document.querySelectorAll('.scen').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a==='scen:'+v));break}
+    case'unlock':{const c=($('#code').value||'').trim().toUpperCase();if(CONFIG.UNLOCK_CODES.includes(c)){try{localStorage.setItem('thename.pro','1')}catch(e){}showTitle()}else $('#code').value='';break}
+    case'begin':{const fam=($('#fam').value||'Ashcombe').trim()||'Ashcombe',seat=($('#seat').value||fam+' Park').trim()||fam+' Park';newGame(SCEN.find(s=>s.id===scPick),fam,seat);askSell=null;sale=null;pendingBook=null;tab='box';save();closeModal();render();window.scrollTo(0,0);break}
+    case'resume':S=load();closeModal();render();flow();break;
+    case'copy':{const t=shareText();const done=()=>{el.textContent='Copied'};const sel=()=>{const r=document.createRange();r.selectNodeContents($('#share'));const s=getSelection();s.removeAllRanges();s.addRange(r);el.textContent='Selected. Copy it'};
+      try{navigator.clipboard.writeText(t).then(done,sel)}catch(e){sel()}break}
+  }
+});
+document.addEventListener('change',ev=>{
+  const c=ev.target.dataset&&ev.target.dataset.c;if(!c)return;
+  if(c==='psl'){S.psl=ev.target.checked;save()}
+  else if(c==='pledge'){S.pledge=ev.target.checked;save();renderBox()}
+  else if(c.startsWith('sale:')){const id=c.slice(5);if(id==='hall')sale.hall=ev.target.checked;else sale.sel[id]=ev.target.checked;showSale()}
+});
+document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&$('#veil').hidden&&S&&!/^(BUTTON|INPUT|A)$/.test(document.activeElement.tagName)){ev.preventDefault();auto=false;sign()}});
+
+/* ---------- boot ---------- */
+function start(data){
+  if(data&&data.S&&data.S.v===3){S=data.S;render();flow();return}
+  const sv=load();
+  if(sv){S=sv;render()}else{newGame(SCEN[0],'Ashcombe','Ashcombe Park');render()}
+  showTitle();
+}
+window.claude?.hot?.snapshot?.(()=>({S}));
+window.__T={get S(){return S},set S(v){S=v},newGame,closeYear,continueGame,finishSuccession,beginSuccession,agentPick,applySale,endGame,standing,capacity,buildCost,capOf,written,SCEN,FEATS,SYN,render,netWorth};
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
+</script>
+
+</body></html>

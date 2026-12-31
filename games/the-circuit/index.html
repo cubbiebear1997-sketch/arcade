@@ -1,0 +1,2395 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}</style></head><body>
+<title>The Circuit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo+Narrow:wght@400;500;600;700&family=Archivo:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@1,6..72,300;1,6..72,400;0,6..72,400;0,6..72,500&display=swap">
+<style>
+:root{
+  --stock:#E6E3DA; --stock2:#D9D5CA; --card:#F2F0E9; --card2:#EAE7DE;
+  --ink:#15171A; --ink2:#4C5055; --mute:#8C8778;
+  --rule:#C3BEAF; --rule2:#D5D0C2;
+  --clay:#A63B23; --clay2:#C4644A; --slate:#3B4A54;
+  --good:#2C6B41; --bad:#96291B; --gold:#9A7614;
+  --shadow:rgba(21,23,26,.14);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --stock:#16181B; --stock2:#0F1113; --card:#1E2126; --card2:#22262B;
+    --ink:#EAE6DC; --ink2:#B0ACA2; --mute:#807B70;
+    --rule:#363B41; --rule2:#2A2F34;
+    --clay:#DC6B4E; --clay2:#B3553C; --slate:#8FA3B0;
+    --good:#5FA372; --bad:#D96A5A; --gold:#C9A544;
+    --shadow:rgba(0,0,0,.45);
+  }
+}
+:root[data-theme="dark"]{
+  --stock:#16181B; --stock2:#0F1113; --card:#1E2126; --card2:#22262B;
+  --ink:#EAE6DC; --ink2:#B0ACA2; --mute:#807B70;
+  --rule:#363B41; --rule2:#2A2F34;
+  --clay:#DC6B4E; --clay2:#B3553C; --slate:#8FA3B0;
+  --good:#5FA372; --bad:#D96A5A; --gold:#C9A544;
+  --shadow:rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--stock2); color:var(--ink);
+  font-family:Archivo,"Helvetica Neue",Arial,sans-serif;
+  font-size:15px; line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{margin:0; text-wrap:balance}
+button{font-family:inherit; color:inherit}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- print furniture ---------- */
+.label{
+  font-family:"Archivo Narrow",Archivo,sans-serif; font-weight:700;
+  font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--mute);
+}
+.rule{height:1px;background:var(--rule);border:0}
+.hair{border-top:1px solid var(--rule2)}
+.bigrule{height:4px;background:var(--ink);border:0}
+
+/* ---------- masthead ---------- */
+header.mast{
+  position:sticky; top:0; z-index:30; background:var(--stock);
+  border-bottom:3px solid var(--ink);
+  box-shadow:0 1px 0 var(--rule), 0 6px 18px -14px var(--shadow);
+}
+.mast-in{max-width:1220px; margin:0 auto; padding:10px 20px 0;
+  display:flex; align-items:flex-end; gap:22px; flex-wrap:wrap}
+.logo{display:flex; align-items:baseline; gap:9px}
+.logo .the{font-family:"Archivo Narrow"; font-weight:700; font-size:12px;
+  letter-spacing:.28em; text-transform:uppercase; color:var(--clay)}
+.logo .name{font-family:"Archivo Black","Helvetica Neue",Arial,sans-serif; font-size:27px;
+  letter-spacing:-.02em; line-height:1; text-transform:uppercase}
+.mast-strip{display:flex; gap:0; margin-left:auto; align-items:stretch; flex-wrap:wrap}
+.stat{padding:2px 16px; border-left:1px solid var(--rule); text-align:right; min-width:96px}
+.stat:first-child{border-left:0}
+.stat b{display:block; font-family:"Archivo Black"; font-size:19px; line-height:1.15; letter-spacing:-.01em}
+.stat.money b{color:var(--clay)}
+.stat.danger b{color:var(--bad)}
+.tabs{max-width:1220px; margin:0 auto; padding:8px 20px 0; display:flex; gap:4px}
+.tab{
+  font-family:"Archivo Narrow"; font-weight:700; font-size:12px; letter-spacing:.13em;
+  text-transform:uppercase; padding:7px 15px 6px; background:transparent; border:1px solid var(--rule);
+  border-bottom:0; color:var(--mute); cursor:pointer; border-radius:2px 2px 0 0;
+}
+.tab:hover{color:var(--ink); background:var(--card2)}
+.tab[aria-selected="true"]{background:var(--ink); color:var(--stock); border-color:var(--ink)}
+.theme-btn{margin-left:auto; background:none;border:1px solid var(--rule); border-radius:2px;
+  padding:5px 10px; cursor:pointer; font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+  font-family:"Archivo Narrow"; font-weight:700; color:var(--mute)}
+.theme-btn:hover{color:var(--ink)}
+
+/* ---------- layout ---------- */
+main{max-width:1220px; margin:0 auto; padding:18px 20px 70px; overflow-x:hidden}
+.spread{display:grid; grid-template-columns:296px minmax(0,1fr); gap:18px; align-items:start; min-width:0}
+.panel{background:var(--card); border:1px solid var(--rule); border-radius:2px; min-width:0;
+  box-shadow:0 1px 0 var(--rule2)}
+.panel-hd{display:flex; align-items:center; gap:10px; padding:9px 14px;
+  border-bottom:1px solid var(--ink); background:var(--card2)}
+.panel-hd h3{font-family:"Archivo Narrow"; font-weight:700; font-size:13px;
+  letter-spacing:.16em; text-transform:uppercase}
+.panel-bd{padding:14px}
+
+/* ---------- bio card ---------- */
+.bio-photo{display:flex; gap:12px; align-items:flex-start; margin-bottom:12px}
+.mug{width:74px;height:88px;flex:none;border:1px solid var(--ink);
+  background:
+    radial-gradient(circle at 2px 2px, var(--rule) 1px, transparent 1.2px) 0 0/5px 5px,
+    var(--card2);
+  display:flex;align-items:center;justify-content:center;
+  font-family:"Archivo Black"; font-size:26px; color:var(--clay); letter-spacing:-.02em}
+.bio-name{font-family:"Archivo Black"; font-size:20px; line-height:1.05; letter-spacing:-.02em; text-transform:uppercase}
+.bio-sub{font-family:Newsreader,Georgia,serif; font-style:italic; color:var(--ink2); font-size:14px; margin-top:3px}
+.vitals{display:grid; grid-template-columns:1fr 1fr; gap:0 10px; margin:10px 0 4px}
+.vital{display:flex; justify-content:space-between; gap:6px; padding:3px 0; border-bottom:1px solid var(--rule2); font-size:13px}
+.vital span:first-child{color:var(--mute); font-family:"Archivo Narrow"; font-weight:600;
+  text-transform:uppercase; letter-spacing:.06em; font-size:11px; align-self:center}
+.vital b{font-weight:600}
+
+/* attribute bars */
+.attr{display:grid; grid-template-columns:34px 1fr 30px; gap:8px; align-items:center; padding:3px 0}
+.attr .k{font-family:"Archivo Narrow"; font-weight:700; font-size:11px; letter-spacing:.08em; color:var(--ink2)}
+.attr .v{font-family:"Archivo Narrow"; font-weight:700; font-size:12px; text-align:right}
+.bar{height:9px; background:var(--card2); border:1px solid var(--rule2); position:relative; overflow:hidden}
+.bar i{position:absolute; inset:0 auto 0 0; background:var(--slate); display:block}
+.bar i.hot{background:var(--clay)}
+.bar u{position:absolute; top:0; bottom:0; width:2px; background:var(--ink); opacity:.35}
+.form-chip{font-family:"Archivo Narrow";font-weight:700;font-size:10px;padding:1px 4px;border-radius:2px}
+.up{color:var(--good)} .down{color:var(--bad)}
+
+/* ---------- week board ---------- */
+.weekhd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:2px}
+.weekhd .wk{font-family:"Archivo Black"; font-size:15px; text-transform:uppercase; letter-spacing:-.01em}
+.ev-list{display:flex; flex-direction:column; gap:8px}
+.ev{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; align-items:center;
+  border:1px solid var(--rule); background:var(--card2); padding:10px 12px; border-radius:2px}
+.ev.major{border-left:4px solid var(--gold)}
+.ev.locked{opacity:.55}
+.ev h4{font-family:"Archivo Narrow"; font-weight:700; font-size:15px; letter-spacing:.01em; text-transform:uppercase}
+.ev .meta{font-size:12px; color:var(--ink2); margin-top:2px; display:flex; gap:10px; flex-wrap:wrap}
+.ev .meta em{font-style:normal; color:var(--mute)}
+.btn{
+  font-family:"Archivo Narrow"; font-weight:700; font-size:12px; letter-spacing:.12em;
+  text-transform:uppercase; padding:8px 14px; border:1px solid var(--ink); background:var(--ink);
+  color:var(--stock); cursor:pointer; border-radius:2px; white-space:nowrap;
+}
+.btn:hover{background:var(--clay); border-color:var(--clay)}
+.btn.ghost{background:transparent; color:var(--ink)}
+.btn.ghost:hover{background:var(--ink); color:var(--stock)}
+.btn.clay{background:var(--clay); border-color:var(--clay); color:#fff}
+.btn.clay:hover{filter:brightness(1.1)}
+.btn:disabled{opacity:.4; cursor:not-allowed}
+.btn.sm{padding:5px 9px; font-size:11px; letter-spacing:.08em}
+button:focus-visible,.tab:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--clay); outline-offset:2px}
+
+.opts{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr)); gap:8px; margin-top:10px}
+.opt{border:1px solid var(--rule); background:var(--card2); padding:9px 11px; text-align:left;
+  cursor:pointer; border-radius:2px}
+.opt:hover{border-color:var(--clay); background:var(--card)}
+.opt b{display:block; font-family:"Archivo Narrow"; font-weight:700; font-size:13px;
+  text-transform:uppercase; letter-spacing:.06em}
+.opt span{font-size:12px; color:var(--ink2)}
+
+/* ---------- legacy ---------- */
+.legacy-top{display:grid; grid-template-columns:auto minmax(0,1fr); gap:22px; align-items:center;
+  border:1px solid var(--rule); background:var(--card2); padding:14px 18px; margin-bottom:14px}
+.legacy-num{font-family:"Archivo Black","Helvetica Neue",Arial,sans-serif; font-size:52px; line-height:.95;
+  letter-spacing:-.03em; color:var(--clay); font-variant-numeric:tabular-nums}
+.legacy-tier{font-family:"Archivo Narrow"; font-weight:700; text-transform:uppercase;
+  letter-spacing:.14em; font-size:12px; color:var(--ink2); margin-top:4px}
+.legacy-bar{height:16px; background:var(--card); border:1px solid var(--rule); position:relative; overflow:hidden}
+.legacy-bar i{position:absolute; inset:0 auto 0 0; background:var(--slate); display:block}
+.legacy-bar u{position:absolute; top:-3px; bottom:-3px; width:3px; background:var(--clay)}
+@media (max-width:700px){ .legacy-top{grid-template-columns:1fr} }
+
+/* ---------- the cup ---------- */
+.cup-hero{display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:14px;
+  border:2px solid var(--ink); background:var(--card2); padding:14px 18px; margin-bottom:12px}
+.cup-side{text-align:center}
+.cup-side b{display:block; font-family:"Archivo Black","Helvetica Neue",Arial,sans-serif;
+  font-size:44px; line-height:1; letter-spacing:-.03em; font-variant-numeric:tabular-nums}
+.cup-side.us b{color:var(--clay)}
+.cup-side.them b{color:var(--slate)}
+.cup-vs{font-family:"Archivo Narrow"; font-weight:700; color:var(--mute); font-size:20px}
+.cup-hero.won{border-color:var(--clay); box-shadow:inset 0 0 0 6px rgba(166,59,35,.08)}
+.cup-hero.lost{opacity:.9}
+.me-row span b{color:var(--clay)}
+.wk-cell.cup{background:var(--card)}
+.wk-cell.cup b{color:var(--clay)}
+
+/* ---------- schedule strip ---------- */
+.wk-strip{display:flex; gap:0; overflow-x:auto; max-width:100%; border:1px solid var(--rule); background:var(--card2);
+  margin-bottom:14px; scrollbar-width:thin}
+.wk-cell{flex:0 0 138px; padding:7px 10px; border-right:1px solid var(--rule2); display:flex; flex-direction:column; gap:1px}
+.wk-cell:last-child{border-right:0}
+.wk-cell b{font-family:"Archivo Narrow"; font-weight:700; font-size:12.5px; line-height:1.25;
+  text-transform:uppercase; letter-spacing:.02em; color:var(--ink2);
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.wk-cell.now{background:var(--card); box-shadow:inset 0 3px 0 var(--clay)}
+.wk-cell.now b{color:var(--ink)}
+.wk-cell.maj b{color:var(--gold)}
+
+/* ---------- agate tables ---------- */
+.tablewrap{overflow-x:auto; max-width:100%}
+table.agate{width:100%; border-collapse:collapse; font-family:"Archivo Narrow",Archivo,sans-serif;
+  font-size:13px; font-variant-numeric:tabular-nums; white-space:nowrap}
+table.agate th{font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--mute);
+  text-align:right; padding:5px 7px; border-bottom:2px solid var(--ink); font-weight:700}
+table.agate th:first-child,table.agate td:first-child{text-align:left}
+table.agate td{padding:4px 7px; text-align:right; border-bottom:1px solid var(--rule2)}
+table.agate tbody tr:nth-child(even){background:var(--card2)}
+table.agate tr.me{background:rgba(166,59,35,.10)}
+table.agate tr.me td{font-weight:700}
+table.agate tfoot td{border-top:2px solid var(--ink); font-weight:700; background:transparent}
+.pos{font-family:"Archivo Black"; font-size:12px}
+
+/* ---------- modal ---------- */
+.scrim{position:fixed; inset:0; background:rgba(12,13,15,.62); z-index:60;
+  display:flex; align-items:flex-start; justify-content:center; padding:26px 16px; overflow:auto}
+.sheet{background:var(--card); border:1px solid var(--ink); width:min(760px,100%); border-radius:2px;
+  box-shadow:0 26px 60px -22px rgba(0,0,0,.7)}
+.sheet.wide{width:min(940px,100%)}
+.sheet-hd{padding:13px 18px; border-bottom:3px solid var(--ink); display:flex;
+  align-items:baseline; gap:12px; flex-wrap:wrap; background:var(--card2)}
+.sheet-hd h2{font-family:"Archivo Black"; font-size:20px; text-transform:uppercase; letter-spacing:-.01em}
+.sheet-bd{padding:18px}
+.sheet-ft{padding:13px 18px; border-top:1px solid var(--rule); display:flex; gap:10px;
+  justify-content:flex-end; flex-wrap:wrap; align-items:center}
+
+/* leaderboard */
+.rnds{display:flex; gap:6px; margin:2px 0 12px; flex-wrap:wrap}
+.rnd{border:1px solid var(--rule); padding:5px 10px; min-width:62px; text-align:center; background:var(--card2)}
+.rnd .label{display:block}
+.rnd b{font-family:"Archivo Black"; font-size:17px}
+.rnd.live{border-color:var(--clay); background:rgba(166,59,35,.08)}
+.scoreline{display:flex; align-items:baseline; gap:14px; flex-wrap:wrap}
+.tot{font-family:"Archivo Black"; font-size:38px; line-height:1; letter-spacing:-.02em}
+.moment{border-left:4px solid var(--clay); background:var(--card2); padding:12px 14px; margin:6px 0 12px}
+.moment p{margin:0; font-family:Newsreader,Georgia,serif; font-size:16.5px; line-height:1.5}
+.tick{font-family:"Archivo Narrow"; font-weight:700; font-size:12px; letter-spacing:.08em;
+  text-transform:uppercase; color:var(--clay)}
+.newsflash{font-family:Newsreader,Georgia,serif; font-style:italic; color:var(--ink2); font-size:15px}
+
+/* setup */
+.setup{max-width:880px; margin:0 auto}
+.hero{background:var(--card); border:1px solid var(--ink); border-top:8px solid var(--clay);
+  padding:26px 28px; border-radius:2px}
+.hero h1{font-family:"Archivo Black"; font-size:clamp(38px,7vw,66px); line-height:.92;
+  letter-spacing:-.035em; text-transform:uppercase}
+.hero .kicker{font-family:"Archivo Narrow"; font-weight:700; letter-spacing:.3em;
+  text-transform:uppercase; font-size:12px; color:var(--clay); margin-bottom:8px}
+.hero .lede{font-family:Newsreader,Georgia,serif; font-size:19px; line-height:1.5;
+  max-width:60ch; margin-top:14px; color:var(--ink2)}
+.goalbox{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr)); gap:12px; margin-top:18px}
+.goal{border:1px solid var(--rule); padding:11px 13px; background:var(--card2)}
+.goal b{display:block; font-family:"Archivo Narrow"; font-weight:700; text-transform:uppercase;
+  letter-spacing:.1em; font-size:11px; color:var(--clay); margin-bottom:3px}
+.goal span{font-size:13.5px; color:var(--ink2)}
+.field{display:flex; flex-direction:column; gap:5px; margin-bottom:14px}
+input[type=text],select{font-family:Archivo; font-size:15px; padding:9px 11px; background:var(--card2);
+  border:1px solid var(--rule); color:var(--ink); border-radius:2px; width:100%}
+.paths{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)); gap:10px}
+.path{border:1px solid var(--rule); background:var(--card2); padding:13px; cursor:pointer; text-align:left; border-radius:2px}
+.path:hover{border-color:var(--clay)}
+.path[aria-pressed="true"]{border-color:var(--clay); border-left-width:4px; background:var(--card)}
+.path b{display:block; font-family:"Archivo Narrow"; font-weight:700; font-size:15px;
+  text-transform:uppercase; letter-spacing:.05em}
+.path .cost{font-family:"Archivo Black"; font-size:13px; color:var(--clay); margin:3px 0}
+.path span{font-size:12.5px; color:var(--ink2); display:block}
+
+.traitcard{border:1px solid var(--rule); border-left:4px solid var(--slate);
+  background:var(--card2); padding:11px 13px; border-radius:2px}
+.traitcard b{font-family:"Archivo Narrow"; font-weight:700; text-transform:uppercase; letter-spacing:.07em; font-size:13.5px}
+.traitcard p{margin:3px 0 0; font-size:13px; color:var(--ink2)}
+
+.log{max-height:210px; overflow:auto; border:1px solid var(--rule2); background:var(--card2); padding:10px 12px}
+.log div{font-size:13px; padding:3px 0; border-bottom:1px solid var(--rule2); color:var(--ink2)}
+.log div:last-child{border:0}
+.log b{color:var(--ink)}
+
+.grid2{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)); gap:14px}
+.kv{display:flex; justify-content:space-between; gap:10px; padding:5px 0; border-bottom:1px solid var(--rule2); font-size:13.5px}
+.kv span{color:var(--mute); font-family:"Archivo Narrow"; font-weight:600; text-transform:uppercase; letter-spacing:.06em; font-size:11px; align-self:center}
+.kv b{font-variant-numeric:tabular-nums}
+.trophy{display:flex; gap:10px; align-items:baseline; padding:7px 0; border-bottom:1px solid var(--rule2)}
+.trophy .yr{font-family:"Archivo Black"; font-size:13px; color:var(--clay); min-width:38px}
+.trophy .t{font-family:"Archivo Narrow"; font-weight:700; font-size:14px; text-transform:uppercase}
+.badge{display:inline-block; font-family:"Archivo Narrow"; font-weight:700; font-size:10px;
+  letter-spacing:.1em; text-transform:uppercase; padding:2px 6px; border:1px solid currentColor; border-radius:2px}
+.b-major{color:var(--gold)} .b-win{color:var(--clay)} .b-cut{color:var(--mute)}
+.sparkwrap{display:flex; gap:2px; align-items:flex-end; height:34px}
+.sparkwrap i{flex:1; background:var(--slate); min-height:2px; display:block}
+.note{font-size:12.5px; color:var(--mute)}
+.warn{border-left:4px solid var(--bad); background:rgba(150,41,27,.07); padding:10px 12px; margin:10px 0; font-size:13.5px}
+.ok{border-left:4px solid var(--good); background:rgba(44,107,65,.08); padding:10px 12px; margin:10px 0; font-size:13.5px}
+.center{text-align:center}
+@media (max-width:880px){
+  .spread{grid-template-columns:minmax(0,1fr)}
+  main{padding:14px 12px 60px}
+  .mast-in{padding:10px 12px 0} .tabs{padding:8px 12px 0; flex-wrap:wrap}
+  .sheet-bd{padding:14px 12px}
+  .mast-strip{width:100%; margin-left:0; border-top:1px solid var(--rule2); padding-top:4px}
+  .stat{padding:2px 10px; min-width:78px}
+  .stat b{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+</style>
+
+<header class="mast" id="mast" hidden>
+  <div class="mast-in">
+    <div class="logo"><span class="the">The</span><span class="name">Circuit</span></div>
+    <div class="mast-strip" id="mastStrip"></div>
+  </div>
+  <div class="tabs" id="tabs">
+    <button class="tab" data-tab="season" aria-selected="true">Season</button>
+    <button class="tab" data-tab="career" aria-selected="false">Career</button>
+    <button class="tab" data-tab="class" aria-selected="false">The Class</button>
+    <button class="tab" data-tab="life" aria-selected="false">Money &amp; Life</button>
+    <button class="theme-btn" id="themeBtn">Dark</button>
+  </div>
+</header>
+
+<main id="app"></main>
+<div id="modalRoot"></div>
+
+<script>
+/* THE CIRCUIT — a pro golf career sim. Single file, vanilla JS. */
+(function(){
+"use strict";
+
+/* ---------------- utils ---------------- */
+const $ = s => document.querySelector(s);
+const el = (t,c,h)=>{const n=document.createElement(t); if(c)n.className=c; if(h!=null)n.innerHTML=h; return n;};
+const rnd = (a=1,b=0)=> b + Math.random()*(a-b);
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function gauss(mu,sd){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();
+  return mu+sd*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+const money = n => (n<0?"-":"")+"$"+Math.abs(Math.round(n)).toLocaleString("en-US");
+const moneyK = n => Math.abs(n)>=1e6 ? (n<0?"-":"")+"$"+(Math.abs(n)/1e6).toFixed(Math.abs(n)>=1e7?1:2)+"M"
+                  : Math.abs(n)>=1000 ? (n<0?"-":"")+"$"+Math.round(Math.abs(n)/1000)+"K" : money(n);
+const toPar = n => n===0?"E":(n>0?"+"+n:""+n);
+const ord = n => {const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);};
+
+/* ---------------- names & flavor ---------------- */
+const FIRST="Cole Brady Wes Tanner Miles Grant Beau Jack Owen Reid Cash Luke Drew Chase Hayden Sawyer Boone Trey Grady Nolan Pierce Emmett Rhett Shane Corbin Dalton Ridge Sutton Weston Ledger Palmer Quinn Hollis Marsh Colt Bryce Ellis Gage".split(" ");
+const LAST="Weatherby Kincaid Ashworth Holloway Prentice Vandenberg Marchetti Sowell Ferriday Cavanaugh Brumley Radcliffe Ainsley Sturgis Whitlock Nakamura Okafor Delacroix Hargrove Stapleton Ruiz-Vela Bellweather Crenshaw-Doyle Alcott Fennimore Boatwright Kilgore Underhill Maddox Thorne Vasquez Pettigrew Salvatori Ostrander Culliver Braithwaite Yarborough Renshaw".split(" ");
+const rname = ()=> pick(FIRST)+" "+pick(LAST);
+
+const SCHOOLS=["Oklahoma State","Vanderbilt","Texas","Arizona State","Wake Forest","Clemson","Illinois","Pepperdine","Georgia","Alabama","Auburn","North Florida","Kent State","San Diego State","Coastal Carolina","Augusta","New Mexico","Chattanooga"];
+const HOMES=["Wichita, KS","Bakersfield, CA","Ocala, FL","Rockford, IL","Tupelo, MS","Yakima, WA","Odessa, TX","Erie, PA","Duluth, MN","Macon, GA","Reno, NV","Muncie, IN","Bangor, ME","Pueblo, CO","Kalamazoo, MI"];
+
+/* ---------------- tours ---------------- */
+const TOUR={
+  mini:{key:"mini",name:"Mini-Tours",short:"MINI",fieldMu:56.5,fieldSd:5.0,size:96,rounds:3,cutSize:40,
+        entry:850, travel:340, caddie:0, living:430, base:-0.6, payTop:25},
+  dev:{key:"dev",name:"Korn Ferry Tour",short:"KFT",fieldMu:66.6,fieldSd:3.8,size:132,rounds:4,cutSize:65,
+        entry:0, travel:1900, caddie:1000, living:700, base:0.1, payTop:65},
+  tour:{key:"tour",name:"PGA Tour",short:"PGA",fieldMu:72.4,fieldSd:3.4,size:132,rounds:4,cutSize:65,
+        entry:0, travel:3500, caddie:2100, living:1150, base:0.9, payTop:65},
+  legends:{key:"legends",name:"PGA Tour Champions",short:"CHMP",fieldMu:66,fieldSd:3.5,size:78,rounds:3,cutSize:78,
+        entry:0, travel:2400, caddie:1500, living:1000, base:-1.2, payTop:60},
+};
+
+/* real PGA Tour season — [week, name, venue, purse($M), kind] */
+const TOUR_EVENTS=[
+ [1,"The Sentry","Kapalua, Plantation Course",20,"signature"],
+ [2,"Sony Open in Hawaii","Waialae Country Club",8.9],
+ [3,"The American Express","PGA West, La Quinta",8.8],
+ [4,"Farmers Insurance Open","Torrey Pines",9.3],
+ [5,"AT&T Pebble Beach Pro-Am","Pebble Beach Golf Links",20,"signature"],
+ [6,"WM Phoenix Open","TPC Scottsdale",9.2],
+ [7,"The Genesis Invitational","Riviera Country Club",20,"signature"],
+ [8,"Mexico Open at VidantaWorld","Vidanta Vallarta",8.1],
+ [9,"Cognizant Classic","PGA National, Champion Course",9.2],
+ [10,"Arnold Palmer Invitational","Bay Hill Club & Lodge",20,"signature"],
+ [11,"THE PLAYERS Championship","TPC Sawgrass, Stadium Course",25,"players"],
+ [12,"Valspar Championship","Innisbrook, Copperhead",8.7],
+ [13,"Texas Children's Houston Open","Memorial Park Golf Course",9.5],
+ [14,"Valero Texas Open","TPC San Antonio, Oaks Course",9.9],
+ [15,"THE MASTERS","Augusta National Golf Club",21,"major"],
+ [16,"RBC Heritage","Harbour Town Golf Links",20,"signature"],
+ [17,"Zurich Classic of New Orleans","TPC Louisiana",9.2],
+ [18,"THE CJ CUP Byron Nelson","TPC Craig Ranch",9.9],
+ [19,"Truist Championship","Philadelphia Cricket Club",20,"signature"],
+ [20,"PGA CHAMPIONSHIP","@PGA",19,"major"],
+ [21,"Charles Schwab Challenge","Colonial Country Club",9.5],
+ [22,"RBC Canadian Open","TPC Toronto, North Course",9.4],
+ [23,"the Memorial Tournament","Muirfield Village Golf Club",20,"signature"],
+ [24,"U.S. OPEN","@USO",21.5,"major"],
+ [25,"Travelers Championship","TPC River Highlands",20,"signature"],
+ [26,"Rocket Classic","Detroit Golf Club",9.6],
+ [27,"John Deere Classic","TPC Deere Run",8.4],
+ [28,"Genesis Scottish Open","The Renaissance Club",9.0],
+ [29,"THE OPEN CHAMPIONSHIP","@OPEN",17,"major"],
+ [30,"3M Open","TPC Twin Cities",8.4],
+ [31,"Wyndham Championship","Sedgefield Country Club",8.2],
+ [32,"FedEx St. Jude Championship","TPC Southwind",20,"playoff70"],
+ [33,"BMW Championship","Caves Valley Golf Club",20,"playoff50"],
+ [34,"TOUR Championship","East Lake Golf Club",40,"finals30"],
+ [35,"Procore Championship","Silverado Resort, North",6.0],
+ [37,"Sanderson Farms Championship","Country Club of Jackson",7.7],
+ [38,"Shriners Children's Open","TPC Summerlin",7.0],
+ [39,"World Wide Technology Championship","El Cardonal at Diamante",6.2],
+ [40,"Butterfield Bermuda Championship","Port Royal Golf Course",6.5],
+ [41,"The RSM Classic","Sea Island, Seaside Course",6.6],
+];
+/* opposite-field starts for players who can't get into the big one */
+const ALT_EVENTS={
+ 11:["Puerto Rico Open","Grand Reserve Golf Club",4.0],
+ 15:["Corales Puntacana Championship","Corales Golf Course",4.1],
+ 20:["ISCO Championship","Hurstbourne Country Club",4.0],
+ 29:["Barracuda Championship","Tahoe Mountain Club",4.0],
+};
+const MAJOR_VENUES={
+ PGA:["Aronimink Golf Club","PGA Frisco, Fields Ranch East","The Olympic Club","Baltusrol, Lower Course","Congressional, Blue Course"],
+ USO:["Shinnecock Hills","Pebble Beach Golf Links","Winged Foot, West Course","Pinehurst No. 2","Merion, East Course","Oakmont Country Club"],
+ OPEN:["Royal Birkdale","The Old Course, St Andrews","Muirfield","Royal Portrush","Royal Lytham & St Annes","Royal Troon"],
+};
+const CUP_VENUES={
+ ryder:["Adare Manor, Ireland","Hazeltine National","Camiral Golf, Spain","The Olympic Club","Congressional Country Club"],
+ presidents:["Medinah Country Club","Kingston Heath, Australia","Muirfield Village","Royal Melbourne","Harding Park"],
+};
+
+/* real Korn Ferry Tour season */
+const DEV_EVENTS=[
+ [3,"The Bahamas Great Exuma Classic","Sandals Emerald Bay",1.0],
+ [4,"The Bahamas Great Abaco Classic","The Abaco Club",1.0],
+ [5,"Astara Chile Classic","Prince of Wales Country Club",1.0],
+ [6,"Astara Golf Championship","Country Club de Bogotá",1.0],
+ [7,"Panama Championship","Club de Golf de Panamá",1.0],
+ [8,"Club Car Championship","The Landings Club, Deer Creek",1.0],
+ [9,"Chitimacha Louisiana Open","Le Triomphe Country Club",1.0],
+ [10,"Veritex Bank Championship","Texas Rangers Golf Club",1.0],
+ [11,"LECOM Suncoast Classic","Lakewood National",1.0],
+ [12,"Visit Knoxville Open","Holston Hills Country Club",1.0],
+ [13,"AdventHealth Championship","Blue Hills Country Club",1.0],
+ [14,"UNC Health Championship","Raleigh Country Club",1.0],
+ [15,"BMW Charity Pro-Am","Thornblade Club",1.0],
+ [16,"Wichita Open","Crestview Country Club",1.0],
+ [17,"Memorial Health Championship","Panther Creek Country Club",1.0],
+ [18,"Compliance Solutions Championship","Jimmie Austin OU Golf Club",1.0],
+ [19,"Utah Championship","Oakridge Country Club",1.0],
+ [20,"Price Cutter Charity Championship","Highland Springs Country Club",1.0],
+ [21,"NV5 Invitational","Glen Oaks Club",1.1],
+ [22,"Pinnacle Bank Championship","The Club at Indian Creek",1.0],
+ [23,"Albertsons Boise Open","Hillcrest Country Club",1.3],
+ [24,"Magnit Championship","Fiddler's Elbow Country Club",1.2],
+ [25,"Simmons Bank Open","The Grove",1.1],
+ [26,"Nationwide Children's Hospital Championship","Ohio State, Scarlet Course",1.2],
+ [27,"KORN FERRY TOUR CHAMPIONSHIP","Victoria National Golf Club",1.5,"finals"],
+];
+/* real mini-tour circuits */
+const MINI_EVENTS=[
+ ["All Pro Tour","Frisco, TX"],["All Pro Tour","Hot Springs, AR"],["All Pro Tour","Shreveport, LA"],
+ ["Dakotas Tour","Sioux Falls, SD"],["Dakotas Tour","Bismarck, ND"],["Dakotas Tour","Rapid City, SD"],
+ ["Outlaw Tour","Phoenix, AZ"],["Outlaw Tour","Tucson, AZ"],
+ ["Minor League Golf Tour","Jupiter, FL"],["Minor League Golf Tour","Port St. Lucie, FL"],
+ ["Prairie Golf Tour","Wichita, KS"],["Swing Thought Tour","Myrtle Beach, SC"],
+ ["Peoria Pro Tour","Peoria, IL"],["Gateway Tour","Scottsdale, AZ"],
+];
+const COLLEGE_EVENTS=["East Lake Cup","Isleworth Collegiate Invitational","The Puerto Rico Classic",
+"The Goodwin","Valspar Collegiate","Conference Championship","NCAA Regional","NCAA CHAMPIONSHIP"];
+
+const EURO_FIRST="Aidan Rory Sandy Niclas Rasmus Thibaut Matthias Guido Padraig Seve Lars Björn Ewan Rafa Jonas Callum Emil Hugo".split(" ");
+const EURO_LAST="Kilbride Sundberg Rasmussen Lefevre Hollingworth Van der Berg Moretti Aguirre Ferguson Nyland Brennan Wexford Lindqvist Bertrand Kaufmann Mac Aoidh Olofsson Delgado".split(" ");
+const INTL_FIRST="Hideo Sung-min Marco Jun Cameron Andres Takumi Lucas Ashwin Diego Riley Kenji".split(" ");
+const INTL_LAST="Watanabe Park Villalobos Nakashima Ellery Restrepo Sato Van Wyk Menon Ferreira Callaghan Osei".split(" ");
+
+/* ---------------- backgrounds ---------------- */
+const TRAITS=[
+ {n:"Country Club Kid",d:"Dad's a member. Range balls were free and so was the coaching.",f:p=>{p.bank+=26000;p.a.app+=3;p.a.put+=1;p.a.men-=2;}},
+ {n:"Muni Rat",d:"You learned it on hardpan with a half set. Scrappy around the greens, no money behind you.",f:p=>{p.bank+=1200;p.a.arg+=6;p.a.men+=3;p.a.app-=2;}},
+ {n:"Two-Sport Athlete",d:"Quarterback until senior year. You still swing like it.",f:p=>{p.a.drv+=7;p.a.sta+=4;p.a.arg-=4;p.a.put-=2;}},
+ {n:"Caddie Yard",d:"You looped 200 rounds before you played 50. You read greens like a menu.",f:p=>{p.a.put+=6;p.a.men+=2;p.a.drv-=3;p.bank+=3400;}},
+ {n:"Range Prodigy",d:"Perfect on the range. The first tee is a different building.",f:p=>{p.a.drv+=4;p.a.app+=4;p.a.men-=7;}},
+ {n:"Late Bloomer",d:"You didn't break 80 until you were 17. Everything since has been straight up.",f:p=>{p.talent+=6;p.a.app-=3;p.a.arg-=2;}},
+ {n:"Grinder",d:"No shot in your bag is pretty. You just don't make doubles.",f:p=>{p.a.men+=6;p.a.sta+=4;p.a.drv-=4;p.consistency+=0.35;}},
+ {n:"Bomber",d:"Long and crooked. Galleries love you. Scorecards don't.",f:p=>{p.a.drv+=11;p.a.app-=4;p.qRating+=8;p.consistency-=0.3;}},
+ {n:"Family Money Gone",d:"There was money. There isn't now. You've got one year of runway and a chip on your shoulder.",f:p=>{p.bank+=14000;p.a.men+=4;}},
+ {n:"Small Town Legend",d:"Nine-hole course, 400 people, everybody's watching. The hometown boosters chip in.",f:p=>{p.bank+=6500;p.boosters=true;p.a.men+=2;}},
+];
+
+const JOBS=[
+ {n:"Assistant Club Pro",pay:1050,decay:0.10,d:"Merch shop, cart barn, junior clinics. At least you're at a course."},
+ {n:"Teaching Pro",pay:1350,decay:0.16,d:"Twelve lessons a day. Your own swing gets worse watching other people's."},
+ {n:"Bartender, Nights",pay:1150,decay:0.30,d:"Cash every night. You're asleep when the range opens."},
+ {n:"Equipment Rep",pay:1600,decay:0.26,d:"Company car, expense account, four states. Nobody hits balls in a Camry."},
+ {n:"Insurance Sales",pay:1850,decay:0.42,d:"Real salary. Real benefits. Real end of the dream, probably."},
+];
+
+/* ---------------- payout ---------------- */
+const PAYCURVE=[.18,.109,.069,.049,.041,.0363,.0338,.0313,.0293,.0273,.0253,.0233,.0213,.0198,.0188,.0178,.0168,.0158,.0148,.0143];
+function payShare(pos){
+  if(pos<=20) return PAYCURVE[pos-1];
+  let s=.0138; for(let i=21;i<=pos;i++) s*=.9645; return s;
+}
+
+/* ---------------- state ---------------- */
+let S=null;
+const WEEKS=46;
+
+function newPlayer(name,home,path){
+  const p={
+    name, home, age:18, born:2026,
+    a:{drv:48,app:47,arg:47,put:47,men:50,sta:52},
+    talent:clamp(gauss(71.5,5.4),56,87), consistency:0, health:100, fatigue:0,
+    form:{drv:0,app:0,arg:0,put:0,men:0}, scars:[],
+    bank:2400, careerEarn:0, taxOwed:0, netWorthHist:[], savings:0,
+    qRating:8, endorse:0, sponsors:[], agent:false, coach:null, job:null,
+    stake:null, backerRep:0, familyLoan:false, boosters:false,
+    tour:"mini", status:"None", cardYears:0, exempt:0,
+    wins:[], majors:0, poy:0, register:[], season:null,
+    school:null, collegeYear:0, ncaaRank:0, tourUrank:0,
+    retired:false, legacy:0, hof:false, seasonsPro:0, cups:[], lastRank:999, poy:0,
+  };
+  return p;
+}
+
+function compositeSkill(p){
+  const a=p.a,f=p.form;
+  const raw = .21*(a.drv+f.drv) + .31*(a.app+f.app) + .18*(a.arg+f.arg) + .30*(a.put+f.put);
+  const fatigueHit = Math.max(0,(p.fatigue-45))*0.050;
+  const healthHit = (100-p.health)*0.10;
+  return raw + (f.men||0)*0.15 - fatigueHit - healthHit;
+}
+function sigmaOf(p){
+  return clamp(3.42 - (p.a.men-50)*0.009 - p.consistency + (p.fatigue>55?0.25:0), 2.25, 4.1);
+}
+
+
+/* only PGA Tour victories count as "wins" — everything else is filed separately */
+function winsOn(t){ return (S.p.wins||[]).filter(w=>(w.tour||"tour")===t); }
+function tourWinCount(){ return winsOn("tour").length; }
+function otherWinsLine(){
+  const k=winsOn("dev").length, m=winsOn("mini").length, c=winsOn("legends").length;
+  const bits=[];
+  if(k) bits.push(k+" Korn Ferry");
+  if(m) bits.push(m+" mini-tour");
+  if(c) bits.push(c+" Champions");
+  return bits.join(" · ");
+}
+/* ---------------- rivals: the class ---------------- */
+function makeClass(){
+  const arr=[];
+  const archetypes=["the phenom","the college star","the grinder","the bomber","the qualifier","the reclamation","the legacy","the sleeper"];
+  for(let i=0;i<8;i++){
+    const sk = i===0? gauss(64,1.6) : gauss(56.5,4.2);
+    arr.push({name:rname(), skill:sk, talent:sk+rnd(16,4), age:18+Math.floor(rnd(4)),
+      tour:"mini", earn:0, wins:0, majors:0, out:false, note:archetypes[i], story:"", years:0});
+  }
+  return arr;
+}
+const OUT_FATES=["sells medical devices in Charlotte","runs the bag room at a club in Ohio","teaches juniors in Phoenix",
+"took over his dad's roofing company","is an assistant coach at a JUCO","went to law school","runs a simulator bar in Tampa",
+"sells insurance in Toledo","fits clubs at a big-box store"];
+
+function simClassYear(){
+  S.class.forEach(r=>{
+    if(r.out) return;
+    r.age++; r.years++;
+    const growth = r.age<27 ? rnd(2.4,.2)*( (r.talent-r.skill)/14 ) : (r.age>34? -rnd(1.5,.2) : rnd(.7,-.4));
+    r.skill = clamp(r.skill+growth+gauss(0,.9), 35, 92);
+    // tour placement
+    let t = r.skill>70.5?"tour": r.skill>65?"dev":"mini";
+    if(t==="tour"&&r.tour!=="tour"&&Math.random()<.45) t="dev";
+    r.tour=t;
+    let earn=0,wins=0;
+    if(t==="tour"){ earn = Math.max(0, gauss(1.5e6,1.1e6)*Math.pow(Math.max(.2,(r.skill-67)/6),1.5));
+      wins = Math.random()< (r.skill-70)*0.09 ?1:0; if(Math.random()<(r.skill-74)*0.05){wins++;}
+      if(wins&&Math.random()<.22){r.majors++;}
+    } else if(t==="dev"){ earn=Math.max(0,gauss(150000,110000)); if(Math.random()<.10) r.devWins=(r.devWins||0)+1; }
+    else { earn=Math.max(0,gauss(26000,22000)); }
+    r.earn+=earn; r.wins+=Math.max(0,wins);
+    if(!r.out && r.age>=25 && r.skill<58 && Math.random()< (r.age>29?.42:.18)){
+      r.out=true; r.story=pick(OUT_FATES);
+    }
+    if(!r.out && r.age>=44 && Math.random()<.5){ r.out=true; r.story="retired"; }
+  });
+}
+
+/* ---------------- schedule ---------------- */
+function venueFor(e){
+  const y=S?S.year:2026, i=Math.max(0,y-2026);
+  if(e[2]==="@PGA") return MAJOR_VENUES.PGA[i%MAJOR_VENUES.PGA.length];
+  if(e[2]==="@USO") return MAJOR_VENUES.USO[i%MAJOR_VENUES.USO.length];
+  if(e[2]==="@OPEN") return MAJOR_VENUES.OPEN[i%MAJOR_VENUES.OPEN.length];
+  return e[2];
+}
+function cupForYear(y){
+  const ryder = y%2===1;
+  const i=Math.floor(Math.max(0,(y-(ryder?2027:2026)))/2);
+  return ryder
+    ? {ryder:true, name:"THE RYDER CUP", venue:CUP_VENUES.ryder[i%CUP_VENUES.ryder.length],
+       team:"the United States", foe:"Europe", foeShort:"Europe", pts:28, win:14.5}
+    : {ryder:false, name:"THE PRESIDENTS CUP", venue:CUP_VENUES.presidents[i%CUP_VENUES.presidents.length],
+       team:"the United States", foe:"the International Team", foeShort:"Internationals", pts:30, win:15.5};
+}
+function tourEligible(ev){
+  const p=S.p, last=p.lastRank||999, now=S.season.events?moneyRankEstimate():999;
+  switch(ev.kind){
+    case "signature": return p.exempt>0 || last<=50 || now<=30 || winsOn("tour").some(w=>w.y>=S.year-1);
+    case "major": return p.majors>0 || winsOn("tour").some(w=>w.y>=S.year-2) || last<=50 || now<=20;
+    case "playoff70": return now<=70;
+    case "playoff50": return now<=50;
+    case "finals30": return now<=30;
+    default: return true;
+  }
+}
+function eventsForWeek(wk){
+  const out=[], t=S.p.tour;
+  if(t==="tour"){
+    const e=TOUR_EVENTS.find(x=>x[0]===wk);
+    if(e){
+      const ev=mkEvent("tour",e);
+      if(tourEligible(ev)) out.push(ev);
+      else {
+        const alt=ALT_EVENTS[wk];
+        if(alt) out.push(mkEvent("tour",[wk,alt[0],alt[1],alt[2]],true));
+        else { const d=DEV_EVENTS.find(x=>x[0]===wk); if(d) out.push(mkEvent("dev",d,true)); }
+      }
+    }
+  } else if(t==="dev"){
+    const e=DEV_EVENTS.find(x=>x[0]===wk); if(e) out.push(mkEvent("dev",e));
+  } else if(t==="legends"){
+    if(wk>=4&&wk<=34&&wk%2===0){
+      const h=hash01(S.year*61+wk,3);
+      out.push(mkEvent("legends",[wk,pick(["Regions Tradition","Senior PGA Championship","U.S. Senior Open","The Senior Open","Kaulig Companies Championship","Charles Schwab Cup Championship"]),HOMES[Math.floor(h*HOMES.length)],2.4]));
+    }
+  } else {
+    if(wk>=2&&wk<=38){
+      const h=hash01(S.year*61+wk,7);
+      const m=MINI_EVENTS[(wk*3+S.year)%MINI_EVENTS.length];
+      out.push(mkEvent("mini",[wk,m[0]+" — "+m[1].split(",")[0]+" Open",m[1],0.05+h*0.06]));
+    }
+  }
+  return out;
+}
+/* deterministic per year+week so an event doesn't reshuffle between renders */
+function hash01(a,b){ const x=Math.sin(a*127.1+b*311.7)*43758.5453; return x-Math.floor(x); }
+function mkEvent(tourKey,e,alt){
+  const T=TOUR[tourKey];
+  const kind = e[4]||"regular";
+  const seed=(S?S.year:2026)*61+e[0];
+  const h1=hash01(seed,1), h2=hash01(seed,2);
+  const big = kind==="major"?2.6 : kind==="players"?2.3 : kind==="signature"?2.0
+            : kind==="playoff70"?1.9 : kind==="playoff50"?2.6 : kind==="finals30"?3.4
+            : kind==="finals"?1.3 : (h2*1.9-1.4);
+  return {tour:tourKey, week:e[0], name:e[1], venue:venueFor(e), purse:Math.round(e[3]*1e6),
+    kind, alt:!!alt, rounds:T.rounds,
+    size: kind==="finals30"?30 : kind==="playoff50"?50 : kind==="playoff70"?70 : T.size,
+    nocut: kind==="finals30"||kind==="playoff50",
+    base: T.base + (kind==="major"?2.5: kind==="players"?1.6: kind==="finals30"?0.6: kind==="finals"?1.2: kind==="playoff70"||kind==="playoff50"?1.0: kind==="signature"?0.6:0) + (h1*1.8-0.9),
+    strength: big};
+}
+function isBig(ev){ return ["major","players","signature","playoff70","playoff50","finals30","finals"].includes(ev.kind); }
+function kindLabel(k){
+  return k==="major"?"Major": k==="players"?"Flagship": k==="signature"?"Signature event":
+    k==="playoff70"?"Playoffs · top 70": k==="playoff50"?"Playoffs · top 50":
+    k==="finals30"?"Season finale · top 30": k==="finals"?"Tour finals":"";
+}
+function fieldLabel(s){ return s>=2.4?"Elite field": s>=1.5?"Strong field": s>=-0.2?"Full field": s>=-0.9?"Softer field":"Weak field"; }
+
+/* ---------------- the sim ---------------- */
+function genField(ev){
+  const T=TOUR[ev.tour];
+  const n=(ev.size||T.size)-1;
+  const f=[];
+  /* every field has a handful of players who are simply better than the rest of it */
+  const stars=clamp(Math.round((4+ev.strength*2.6)*Math.min(1,n/131)),2,Math.max(2,n-1));
+  for(let i=0;i<n;i++){
+    const sk = i<stars ? gauss(T.fieldMu+6.0+ev.strength*0.4, 2.4)
+                       : gauss(T.fieldMu-0.55+ev.strength*0.55, T.fieldSd);
+    f.push({name:null, skill:sk, sig:rnd(3.5,2.6), r:[], tot:0, cut:false});
+  }
+  // name only the ones who will matter (top by skill) — cheap
+  f.sort((a,b)=>b.skill-a.skill);
+  for(let i=0;i<Math.min(46,f.length);i++) f[i].name=rname();
+  // drop a few classmates in
+  S.class.filter(r=>!r.out && r.tour===ev.tour).slice(0,4).forEach((r,i)=>{
+    if(f[i+2]){ f[i+2].name=r.name; f[i+2].skill=r.skill+rnd(1.5,-1.5); f[i+2].isClass=true; }
+  });
+  f.forEach(x=>{ if(!x.name) x.name=rname(); });
+  return f;
+}
+function roundScore(skill,sig,base,weather){
+  return Math.round(base - (skill-70)*0.30 + gauss(0,sig) + weather);
+}
+
+
+
+function mondayTarget(wk){
+  const p=S.p;
+  if(p.tour==="mini"){ const d=DEV_EVENTS.find(x=>x[0]===wk); return d?mkEvent("dev",d):null; }
+  if(p.tour==="dev"){ const t=TOUR_EVENTS.find(x=>x[0]===wk); if(!t) return null;
+    const ev=mkEvent("tour",t); return isBig(ev)?null:ev; }
+  return null;
+}
+async function runMonday(ev){
+  const p=S.p, fee=ev.tour==="tour"?500:400;
+  spend(fee,"Monday qualifier entry");
+  const T=TOUR[ev.tour];
+  const mu=T.fieldMu-3.6;
+  const field=[]; for(let i=0;i<77;i++) field.push(gauss(mu,4.2));
+  const base=0.4+rnd(.8,-.8);
+  const me=roundScore(compositeSkill(p),sigmaOf(p),base,0);
+  const all=field.map(sk=>roundScore(sk,rnd(3.4,2.7),base,0)).concat([me]).sort((a,b)=>a-b);
+  const pos=all.indexOf(me)+1;
+  const spots=4, inField=pos<=spots;
+  p.fatigue=clamp(p.fatigue+3,0,100);
+  await sheet({title:"Monday qualifier", sub:`${ev.name} · ${spots} spots, 78 players, one round`,
+    body:`<div class="scoreline" style="margin-bottom:10px">
+        <div><div class="label">Your round</div><div class="tot">${toPar(me)}</div></div>
+        <div><div class="label">Position</div><div class="tot">${ord(pos)}</div></div>
+        <div><div class="label">Spots</div><div class="tot">${spots}</div></div></div>
+      ${inField?`<div class="ok"><b>You're in.</b> No status, no guarantees, and a tee time on Thursday against ${TOUR[ev.tour].name} members.</div>`
+        :`<div class="warn">Missed it by ${pos-spots}. Four hundred dollars and a Monday, gone. That is the qualifying life.</div>`}`,
+    actions:[{v:"ok",label:inField?"Tee it up Thursday":"Drive to the next one",primary:true}]});
+  if(inField){ ev.mondayQ=true; S.p.playedThisWeek=true; await playEvent(ev); }
+}
+/* ---------------- the cup ---------------- */
+const CUP_WEEK=36;
+const CROWD=[
+ "They started singing on the first tee at 6:40 in the morning and they have not stopped.",
+ "Forty thousand people, and every one of them has an opinion about your golf swing.",
+ "You can hear the roar from the other side of the property before you can see the scoreboard.",
+ "Somebody in the grandstand behind 16 has learned your middle name and is using it.",
+ "The tee shot on 1 is the most frightened you have ever been holding a golf club.",
+];
+function euroName(ryder){ return ryder? pick(EURO_FIRST)+" "+pick(EURO_LAST) : pick(INTL_FIRST)+" "+pick(INTL_LAST); }
+
+function cupStatus(){
+  const p=S.p;
+  if(p.tour!=="tour") return {made:false, why:"You have to be a Tour member to be in the conversation."};
+  if(S.cup && S.cup.year===S.year) return S.cup;
+  const rank=S.season.events?moneyRankEstimate():999;
+  const winsThisYear=p.wins.filter(w=>w.y===S.year).length;
+  let made=false, pick_=false, why="";
+  if(rank<=6){ made=true; why="Automatic qualifier — top six in points."; }
+  else if(rank<=22){
+    const odds=clamp(0.10+(22-rank)*0.035+winsThisYear*0.22+(p.qRating-40)*0.004,0.02,0.9);
+    if(Math.random()<odds){ made=true; pick_=true; why="Captain's pick. The phone call came Tuesday night."; }
+    else why=`You were on the captain's list at ${ord(rank)} in points. The call went to somebody else.`;
+  } else {
+    why=`${ord(rank)} in points. You need a top-six season, or a year good enough that the captain has to think about it.`;
+  }
+  S.cup={year:S.year, made, pick:pick_, why, played:false};
+  return S.cup;
+}
+function simMatch(mySkill,oppSkill,alt){
+  let up=0, holes=0;
+  const edge=(mySkill-oppSkill)*0.016;
+  for(let h=0;h<18;h++){
+    holes++;
+    const d=gauss(edge,0.66);
+    if(d>0.20) up++; else if(d<-0.20) up--;
+    if(Math.abs(up)>18-h-1) break;
+  }
+  return {r: up>0?"W":up<0?"L":"H", up, holes};
+}
+function mpScore(up,holes){
+  if(up===0) return "Halved";
+  const rem=18-holes;
+  return (up>0?"Won ":"Lost ")+(rem===0? Math.abs(up)+" up" : Math.abs(up)+"&"+rem);
+}
+function shuffled(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+
+async function playCup(){
+  const p=S.p, C=cupForYear(S.year);
+  const mates=[]; for(let i=0;i<11;i++) mates.push({n:rname(), sk:gauss(76,2.1)});
+  const foes=[]; for(let i=0;i<12;i++) foes.push({n:euroName(C.ryder), sk:gauss(75.6,2.2)});
+  const captain=rname();
+  const me={n:p.name, sk:compositeSkill(p), me:true};
+  let us=0, them=0;
+  const mine=[]; const sessions=[];
+  const sessionDefs = C.ryder
+    ? [["Friday Morning · Foursomes",4],["Friday Afternoon · Four-ball",4],["Saturday Morning · Foursomes",4],["Saturday Afternoon · Four-ball",4]]
+    : [["Thursday · Four-ball",5],["Friday · Foursomes",5],["Saturday Morning · Four-ball",4],["Saturday Afternoon · Foursomes",4]];
+  const sit=Math.floor(rnd(4));
+
+  await sheet({title:C.name, sub:C.venue, wide:true,
+    body:`<div class="cup-hero"><div class="cup-side us"><span class="label">United States</span><b>—</b></div>
+      <div class="cup-vs">v</div>
+      <div class="cup-side them"><span class="label">${C.foeShort}</span><b>—</b></div></div>
+      <p class="newsflash">${(p.cups&&p.cups.length)?"You have been here before. It does not get easier.":"The first time you walk onto that first tee you understand why players talk about this week differently."}
+      ${S.cup.pick?"Captain "+captain+" used a pick on you — he told the press it was the easiest call he made.":"You qualified on points, so nobody got to have an opinion about it."} ${pick(CROWD)}</p>
+      <div class="grid2"><div><div class="label" style="margin-bottom:4px">The team room</div>
+        <div class="note" style="margin-bottom:6px">Captain ${captain}</div>
+        ${mates.slice(0,6).map(m=>`<div class="kv"><span>${m.n}</span><b></b></div>`).join("")}</div>
+        <div><div class="label" style="margin-bottom:4px">&nbsp;</div><div class="note" style="margin-bottom:6px">&nbsp;</div>
+        <div class="kv"><span style="color:var(--clay);font-weight:700">${p.name}</span><b></b></div>
+        ${mates.slice(6).map(m=>`<div class="kv"><span>${m.n}</span><b></b></div>`).join("")}</div></div>`,
+    actions:[{v:"go",label:"Opening ceremony",primary:true}]});
+
+  for(let si=0; si<sessionDefs.length; si++){
+    const [label,n]=sessionDefs[si];
+    const playing = si!==sit;
+    const usPool=shuffled(playing? mates.concat([me]) : mates);
+    if(playing){ // make sure you're in the first match
+      const i=usPool.findIndex(x=>x.me); const t=usPool[0]; usPool[0]=usPool[i]; usPool[i]=t;
+    }
+    const foePool=shuffled(foes);
+    const rows=[];
+    for(let mi=0; mi<n; mi++){
+      const a=usPool[mi*2], b2=usPool[mi*2+1], f1=foePool[mi*2], f2=foePool[mi*2+1];
+      if(!a||!b2||!f1||!f2) break;
+      const m=simMatch((a.sk+b2.sk)/2,(f1.sk+f2.sk)/2);
+      rows.push({me:`${a.n} / ${b2.n}`, opp:`${f1.n} / ${f2.n}`, score:mpScore(m.up,m.holes),
+                 mine:!!(a.me||b2.me)});
+      if(a.me||b2.me) mine.push(m.r);
+      if(m.r==="W")us++; else if(m.r==="L")them++; else {us+=.5;them+=.5;}
+    }
+    sessions.push({label,rows,sat:!playing});
+    if(si%2===1 || si===sessionDefs.length-1){
+      const pair=sessions.slice(-2);
+      const satOne=pair.find(x=>x.sat);
+      await cupSheet(C,us,them,pair,si===sessionDefs.length-1?"Sunday singles":"Next session",
+        satOne?`Captain ${captain} sat you in the ${satOne.label.toLowerCase()}. Watching your team play while you eat a sandwich is its own kind of torture.`:null);
+    }
+  }
+
+  // Sunday singles
+  const foePool=shuffled(foes), usPool=shuffled(mates);
+  const myFoe=foePool[0];
+  const close=Math.abs(us-them)<=2.5;
+  let mod=0, flash="";
+  if(close){
+    const m={tick:"Sunday · 17th hole", text:`Your match is all square against ${myFoe.n}. The board is red and blue in equal measure, and the noise that just came from 18 means somebody did something. ${pick(CROWD)}`,
+      opts:[{n:"Take on the flag",d:"Win the hole, take it up the last with the honour.",risk:.45,good:-1.4,bad:1.6,facet:"app"},
+            {n:"Make him beat you",d:"Middle of the green, two putts, force the mistake.",risk:.66,good:-0.7,bad:0.9,facet:"put",scar:true}]};
+    E={ev:{name:C.name},flash:""};
+    const o=await momentSheet(m);
+    mod=resolveMoment(o);
+    flash=E.flash; E=null;
+  }
+  const single=simMatch(me.sk-mod*0.9, myFoe.sk);
+  mine.push(single.r);
+  if(single.r==="W")us++; else if(single.r==="L")them++; else {us+=.5;them+=.5;}
+  const rows=[{me:p.name,opp:myFoe.n,score:mpScore(single.up,single.holes),mine:true}];
+  for(let i=0;i<11;i++){
+    const a=usPool[i], f=foePool[i+1];
+    const m=simMatch(a.sk,f.sk);
+    rows.push({me:a.n,opp:f.n,score:mpScore(m.up,m.holes)});
+    if(m.r==="W")us++; else if(m.r==="L")them++; else {us+=.5;them+=.5;}
+  }
+  const won = us>=C.win;
+  const rec=[mine.filter(x=>x==="W").length,mine.filter(x=>x==="L").length,mine.filter(x=>x==="H").length];
+  const pts=rec[0]+rec[2]*0.5;
+  const clincher = won && (us-1) < C.win && single.r==="W";
+
+  p.cups=p.cups||[];
+  p.cups.push({y:S.year,name:C.name,rec,pts,won,clincher});
+  p.qRating=clamp(p.qRating+(won?16:9)+pts*2,0,100);
+  p.form.men=clamp(p.form.men+(won?2.6:0.8)+(single.r==="W"?1.2:single.r==="L"?-1.0:0),-9,9);
+  if(single.r==="L"&&close&&!won) p.scars.push({t:`Lost your singles match at ${C.name}`,facet:"men",left:10+Math.floor(rnd(6))});
+  S.cup.played=true;
+  log(`<b>${C.name}</b> — you went ${rec[0]}-${rec[1]}-${rec[2]}. United States ${us}–${them}. ${won?"Cup won.":"Cup lost."}`);
+
+  await sheet({title: won?"THEY GOT THE CUP":"IT'S GONE", sub:`${C.name} · ${C.venue}`, wide:true,
+    body:`${flash?`<div class="moment"><p>${flash}</p></div>`:""}
+      <div class="cup-hero ${won?"won":"lost"}"><div class="cup-side us"><span class="label">United States</span><b>${us}</b></div>
+      <div class="cup-vs">–</div><div class="cup-side them"><span class="label">${C.foeShort}</span><b>${them}</b></div></div>
+      <p class="newsflash">${won
+        ? (clincher? `You holed out on the last for the point that won it. They came over the ropes before the ball was out of the hole, somebody handed you a flag, and you have no memory of the next twenty minutes.`
+          : `Champagne on the 18th green, the anthem, twelve grown men who cannot stop hugging each other. No cheque, no world ranking points, and every one of them would trade a win for it.`)
+        : (Math.abs(us-them)<=1? `One point. One putt somewhere across three days. The handshake line takes a long time when you lose it like that.`
+          : `Beaten, and beaten clearly. Applause for the other team, a long flight, and two years to think about it.`)}</p>
+      <div class="grid2"><div>
+        <div class="kv"><span>Your record</span><b>${rec[0]}-${rec[1]}-${rec[2]}</b></div>
+        <div class="kv"><span>Points earned</span><b>${pts}</b></div>
+        <div class="kv"><span>Sunday singles</span><b>${mpScore(single.up,single.holes)} v ${myFoe.n}</b></div>
+        <div class="kv"><span>Cup appearances</span><b>${p.cups.length}</b></div>
+      </div><div>
+        <div class="kv"><span>Prize money</span><b>None. That's the point.</b></div>
+        <div class="kv"><span>Marketability</span><b>${Math.round(p.qRating)}/100</b></div>
+        <div class="kv"><span>Confidence</span><b>${p.form.men>1.5?"Riding it":p.form.men<-1.5?"Fragile":"Settled"}</b></div>
+      </div></div>
+      <div class="label" style="margin:16px 0 6px">Sunday singles</div>
+      <div class="tablewrap"><table class="agate"><thead><tr><th style="text-align:left">United States</th><th style="text-align:left">${C.foeShort}</th><th>Result</th></tr></thead><tbody>
+      ${rows.map(r=>`<tr class="${r.mine?"me":""}"><td style="text-align:left">${r.me}</td><td style="text-align:left">${r.opp}</td><td>${r.score}</td></tr>`).join("")}
+      </tbody></table></div>`,
+    actions:[{v:"ok",label:"Back to the season",primary:true}]});
+}
+async function cupSheet(C,us,them,sessions,nextLabel,note){
+  let body=`<div class="cup-hero"><div class="cup-side us"><span class="label">United States</span><b>${us}</b></div>
+    <div class="cup-vs">–</div><div class="cup-side them"><span class="label">${C.foeShort}</span><b>${them}</b></div></div>`;
+  if(note) body+=`<div class="moment"><p>${note}</p></div>`;
+  sessions.forEach(ss=>{
+    body+=`<div class="label" style="margin:14px 0 5px">${ss.label}</div>
+      <div class="tablewrap"><table class="agate"><thead><tr><th style="text-align:left">United States</th><th style="text-align:left">${C.foeShort}</th><th>Result</th></tr></thead><tbody>
+      ${ss.rows.map(r=>`<tr class="${r.mine?"me":""}"><td style="text-align:left">${r.me}</td><td style="text-align:left">${r.opp}</td><td>${r.score}</td></tr>`).join("")}
+      </tbody></table></div>`;
+  });
+  await sheet({title:C.name,sub:C.venue,wide:true,body,actions:[{v:"go",label:nextLabel,primary:true}]});
+}
+
+/* ---------------- event flow ---------------- */
+let E=null;
+
+function playerRoundRaw(i){
+  const p=S.p;
+  return Math.round(roundScore(compositeSkill(p), sigmaOf(p), E.ev.base, E.weather[i]));
+}
+function fieldRound(i){
+  E.field.forEach(f=>{ if(f.cut) return; f.r[i]=roundScore(f.skill,f.sig,E.ev.base,E.weather[i]); f.tot=f.r.reduce((a,b)=>a+b,0); });
+}
+function cutLine(){
+  const alive=E.field.filter(f=>!f.cut).map(f=>f.tot).sort((a,b)=>a-b);
+  const T=TOUR[E.ev.tour];
+  return alive[Math.min(T.cutSize,alive.length)-1];
+}
+function noCut(ev){ return !!ev.nocut; }
+function board(){
+  const rows=E.field.filter(f=>!f.cut).map(f=>({name:f.name,tot:f.tot,r:f.r,isClass:f.isClass}));
+  rows.push({name:S.p.name,tot:E.pr.reduce((a,b)=>a+b,0),r:E.pr,me:true});
+  rows.sort((a,b)=>a.tot-b.tot);
+  let pos=1,last=null;
+  rows.forEach((r,i)=>{ if(last===null||r.tot>last){pos=i+1;last=r.tot;} r.pos=pos; });
+  return rows;
+}
+
+async function playEvent(ev,fast){
+  const p=S.p, T=TOUR[ev.tour];
+  const cost=(ev.tour==="mini"?T.entry:0)+T.travel;
+  E={ev,T,field:genField(ev),pr:[],weather:[],mods:0,cost,missedCut:false,cutScore:null,
+     flash:"",moments:[],madeWeekend:false,mondayQ:!!ev.mondayQ};
+  for(let i=0;i<ev.rounds;i++) E.weather.push(gauss(0,0.9));
+  spend(cost, ev.tour==="mini"?"Entry fee & travel":"Travel & lodging");
+
+  /* --- Thursday & Friday --- */
+  E.pr.push(playerRoundRaw(0)); fieldRound(0);
+  let r2=playerRoundRaw(1); fieldRound(1);
+  const cs=cutLine();
+  const prov=E.pr[0]+r2;
+  if(!noCut(ev) && Math.abs(prov-cs)<=1){
+    const m=fridayMoment(cs-prov);
+    const o = fast? m.opts[1] : await momentSheet(m);
+    r2 = Math.round(r2 + resolveMoment(o));
+  }
+  E.pr.push(Math.round(r2));
+  if(!noCut(ev)){
+    E.cutScore=cutLine();
+    const meTot=E.pr[0]+E.pr[1];
+    if(meTot>E.cutScore) E.missedCut=true;
+    else E.field.forEach(f=>{ if(f.tot>E.cutScore) f.cut=true; });
+  }
+
+  if(!E.missedCut){
+    if(!fast){ const go=await eventSheet("mid"); }
+    E.madeWeekend=true;
+    E.pr.push(playerRoundRaw(2)); fieldRound(2);
+    if(ev.rounds===4){
+      const rows=board(); const me=rows.find(r=>r.me);
+      if(me.pos<=6){
+        const m=sundayMoment(me.pos);
+        const o = fast? m.opts[m.opts.length-1] : await momentSheet(m);
+        E.mods += resolveMoment(o);
+      }
+      const r4=Math.round(playerRoundRaw(3)+E.mods); E.mods=0;
+      E.pr.push(r4); fieldRound(3);
+    }
+  }
+  const summary=applyResult();
+  if(!fast) await eventSheet("final",summary);
+  if(S.pendingPromo){
+    const pr=S.pendingPromo; S.pendingPromo=null;
+    await sheet({title:`You're a ${pr.to} member`, sub:"Effective immediately",
+      body:`<div class="ok"><b>${pr.to}.</b></div><p class="newsflash">${pr.why}</p>
+        <div class="kv"><span>Status</span><b>${TOUR[S.p.tour].name}</b></div>
+        <div class="kv"><span>Weekly burn from here</span><b>${money(TOUR[S.p.tour].living)}</b></div>
+        <div class="kv"><span>Bankroll</span><b>${money(S.p.bank)}</b></div>`,
+      actions:[{v:"ok",label:"Get to work",primary:true}]});
+  }
+  const out={name:ev.name, kind:ev.kind, pos:summary.pos, mc:E.missedCut, tot:summary.tot,
+             gross:summary.gross, net:summary.net-E.cost};
+  E=null;
+  return out;
+}
+
+async function momentSheet(m){
+  const body=`<div class="moment"><span class="tick">${m.tick}</span><p>${m.text}</p></div>
+    <div class="opts">${m.opts.map((o,i)=>`<button class="opt" data-mo="${i}"><b>${o.n}</b><span>${o.d}</span></button>`).join("")}</div>`;
+  const r=await sheet({title:E.ev.name,sub:E.ev.venue,body,actions:[],onOpt:true});
+  return m.opts[+r.slice(3)];
+}
+
+async function eventSheet(stage,summary){
+  const ev=E.ev, rows=board(), me=rows.find(r=>r.me);
+  const myTot=E.pr.reduce((a,b)=>a+b,0);
+  let body=`<div class="scoreline" style="margin-bottom:10px">
+    <div><div class="label">Total</div><div class="tot">${toPar(myTot)}</div></div>
+    <div><div class="label">Position</div><div class="tot">${E.missedCut?"MC":ord(me.pos)}</div></div>
+    <div><div class="label">Purse</div><div class="tot">${moneyK(ev.purse)}</div></div>
+    ${summary&&summary.gross?`<div><div class="label">Cheque</div><div class="tot" style="color:var(--clay)">${moneyK(summary.gross)}</div></div>`:""}
+  </div>`;
+  body+=`<div class="rnds">`;
+  for(let i=0;i<ev.rounds;i++)
+    body+=`<div class="rnd"><span class="label">R${i+1}</span><b>${E.pr[i]!=null?toPar(E.pr[i]):"–"}</b></div>`;
+  body+=`</div>`;
+  if(E.flash){ body+=`<div class="moment"><p>${E.flash}</p></div>`; E.flash=""; }
+  body+=leaderboardHTML(rows,E.missedCut);
+  if(summary) body+=summary.html;
+  const label = stage==="mid" ? (ev.rounds===4?"Play the weekend":"Play the final round")
+              : E.missedCut ? "Head home" : "Continue";
+  await sheet({title:ev.name, wide:true,
+    sub:`${ev.venue} · ${TOUR[ev.tour].name}${ev.kind==="major"?' · <span class="badge b-major">Major</span>':''}`,
+    body, actions:[{v:"go",label,primary:true}]});
+}
+
+function leaderboardHTML(rows,mc){
+  const top=rows.slice(0,10);
+  const me=rows.find(r=>r.me);
+  const show=top.some(r=>r.me)?top:top.concat([me]);
+  let h=`<div class="tablewrap"><table class="agate"><thead><tr><th>Pos</th><th style="text-align:left">Player</th>`;
+  for(let i=0;i<E.ev.rounds;i++) h+=`<th>R${i+1}</th>`;
+  h+=`<th>Tot</th></tr></thead><tbody>`;
+  show.forEach(r=>{
+    h+=`<tr class="${r.me?"me":""}"><td class="pos">${r.me&&mc?"MC":ord(r.pos)}</td><td style="text-align:left">${r.name}${r.isClass?' <span class="badge b-cut">class</span>':""}</td>`;
+    for(let i=0;i<E.ev.rounds;i++) h+=`<td>${r.r[i]!=null?toPar(r.r[i]):"–"}</td>`;
+    h+=`<td><b>${toPar(r.tot)}</b></td></tr>`;
+  });
+  h+=`</tbody></table></div>`;
+  if(mc){ const by=Math.abs(me.tot-E.cutScore);
+    h+=`<div class="warn">Missed the cut by ${by} shot${by===1?"":"s"}. No cheque — and the week still cost you ${money(E.cost)}.</div>`; }
+  return h;
+}
+
+/* --- moments --- */
+function nerveRoll(bonus){
+  const p=S.p;
+  const pr = 0.50 + (p.a.men-50)*0.011 + (p.form.men||0)*0.03 + (bonus||0);
+  return Math.random() < clamp(pr,0.05,0.88);
+}
+function fridayMoment(gap){
+  const need = gap<0 ? `You are ${Math.abs(gap)} outside the cut line` : `You are on the number`;
+  return {tick:"Friday · 17th hole", text:`${need} with two to play. Water short and right, pin tucked six paces on. Your caddie has the 6-iron out and isn't handing it to you yet.`,
+    opts:[
+      {n:"Fire at it",d:"Green light. A birdie makes the weekend a formality.",risk:.42,good:-1.5,bad:2.4,facet:"app"},
+      {n:"Middle of the green",d:"Two putts, and trust yourself on the last.",risk:.72,good:-0.4,bad:0.9,facet:"app"},
+      {n:"Lay back, wedge it close",d:"Take the water out of play entirely.",risk:.62,good:-0.7,bad:1.3,facet:"arg"},
+    ]};
+}
+function sundayMoment(pos){
+  const inLead = pos<=2;
+  const set=[
+   {tick:"Sunday · 15th tee", text:`${inLead?"You have the lead":"You're "+ord(pos)+", three back"} with four to play. The 15th is drivable — 318 yards, bunkers left, everything runs away right. The safe iron leaves 90 yards uphill.`,
+    opts:[{n:"Take the driver",d:"An eagle putt, or a short-sided scramble.",risk:.44,good:-1.5,bad:1.8,facet:"drv"},
+          {n:"Iron, wedge, birdie putt",d:"The percentage play the booth will approve of.",risk:.70,good:-0.7,bad:0.7,facet:"app"}]},
+   {tick:"Sunday · 18th green", text:`Four and a half feet, left edge, downgrain. ${inLead?"This is to win the golf tournament.":"This is to get inside the top five and change your season."} You have been over it for eleven seconds.`,
+    opts:[{n:"Trust the read",d:"Left edge, firm. Hit it and go get it.",risk:.60,good:-0.8,bad:1,facet:"put",scar:true},
+          {n:"Play more break",d:"Die it in on the high side.",risk:.52,good:-0.8,bad:1,facet:"put",scar:true}]},
+   {tick:"Sunday · 12th hole", text:`The wind switched. You're between clubs over water and the group ahead just made double. Your hands are not entirely your own right now.`,
+    opts:[{n:"Hold the smaller club",d:"Take the flag on. Requires a pure strike.",risk:.46,good:-1.2,bad:2.0,facet:"app"},
+          {n:"Bail out right",d:"Ugly, safe, up-and-down from short grass.",risk:.68,good:-0.2,bad:1.1,facet:"arg"}]},
+  ];
+  return pick(set);
+}
+function resolveMoment(o){
+  const p=S.p;
+  const facetBonus = ((p.a[o.facet]-60)*0.004) + ((p.form[o.facet]||0)*0.02);
+  const ok = nerveRoll(o.risk-0.5+facetBonus);
+  if(ok){
+    p.form[o.facet]=clamp((p.form[o.facet]||0)+1.4,-9,9);
+    p.form.men=clamp((p.form.men||0)+0.8,-9,9);
+    E.flash=`You pulled it off — <b>${o.n.toLowerCase()}</b>, exactly the way you saw it. That one stays with you a while.`;
+    return o.good;
+  }
+  p.form[o.facet]=clamp((p.form[o.facet]||0)-2.0,-9,9);
+  p.form.men=clamp((p.form.men||0)-1.1,-9,9);
+  if(o.scar){
+    p.scars.push({t:`Missed the ${(4+Math.floor(rnd(2)))}-footer at ${E.ev.name}`,facet:"put",left:9+Math.floor(rnd(8))});
+    E.flash=`It slid by on the low side. You will think about that putt in June.`;
+  } else {
+    E.flash=`Not your best swing at the worst moment. <b>${o.n}</b> cost you.`;
+  }
+  return o.bad;
+}
+
+/* --- result --- */
+function applyResult(){
+  const p=S.p, ev=E.ev, T=TOUR[ev.tour];
+  const rows=board(), me=rows.find(r=>r.me), pos=me.pos;
+  let gross=0,net=0,caddie=0,agentCut=0,tax=0;
+  const paid = !E.missedCut && pos<=T.payTop;
+  if(paid){
+    gross=Math.round(ev.purse*payShare(pos));
+    const pct = pos===1?0.10: pos<=10?0.07:0.05;
+    caddie = ev.tour==="mini"?0:Math.round(gross*pct);
+    agentCut = p.agent?Math.round(gross*0.05):0;
+    tax = Math.round(gross*(ev.tour==="mini"?0.15:0.24));
+    net = gross-caddie-agentCut-tax;
+    p.bank+=net; p.careerEarn+=gross;
+    if(E.mondayQ){ S.season.nonMember=(S.season.nonMember||0)+gross; }
+    else { S.season.earn+=gross; S.season.net+=net; }
+  }
+  S.season.events++;
+  if(!E.missedCut){ S.season.cuts++; if(pos<=10)S.season.top10++; if(pos<=25)S.season.top25++; }
+  S.season.strokes+=E.pr.reduce((a,b)=>a+b,0); S.season.rounds+=E.pr.length;
+  p.fatigue=clamp(p.fatigue+(ev.rounds===4?(E.missedCut?7:11):7)*(1-(p.a.sta-50)/220),0,100);
+
+  let stakeCut=0;
+  if(p.stake && gross){
+    stakeCut=Math.round(gross*p.stake.pct);
+    p.bank-=stakeCut; p.stake.left--;
+    if(p.stake.left<=0) p.stake=null;
+  }
+  let promo=null;
+  if(pos===1 && !E.missedCut){
+    p.wins.push({y:S.year,n:ev.name,kind:ev.kind,tour:ev.tour});
+    if(ev.kind==="major") p.majors++;
+    p.qRating=clamp(p.qRating+(ev.kind==="major"?26:ev.tour==="tour"?14:6),0,100);
+    p.form.men=clamp(p.form.men+2.4,-9,9);
+    if(ev.tour==="tour"){ p.exempt=Math.max(p.exempt,ev.kind==="major"?5:2); }
+    if(ev.tour==="dev") S.season.devWins=(S.season.devWins||0)+1;
+    if(ev.tour==="mini") S.season.miniWins=(S.season.miniWins||0)+1;
+    log(`<b style="color:var(--clay)">WON the ${ev.name}</b> — ${money(gross)}.`);
+    /* battlefield promotion — three wins on a tour and you don't wait for the fall */
+    if(p.tour==="mini" && S.season.miniWins>=3){
+      p.tour="dev"; p.statusGrace=1; promo={to:"Korn Ferry Tour",
+        why:"Three mini-tour wins in a season. The Korn Ferry Tour doesn't make you wait until Q-School for that — you're a member as of Monday, and your card is safe through next season."};
+      S.season.promoNote="Battlefield promotion to the Korn Ferry Tour";
+    } else if(p.tour==="dev" && S.season.devWins>=3){
+      p.tour="tour"; p.exempt=Math.max(p.exempt,1); p.statusGrace=1; promo={to:"PGA Tour",
+        why:"Three Korn Ferry wins in one season is the battlefield promotion. You are a PGA Tour member as of right now — not next January, right now — and exempt through next season."};
+      S.season.promoNote="Battlefield promotion to the PGA Tour";
+    } else if(E.mondayQ && ev.tour==="tour"){
+      p.exempt=Math.max(p.exempt,2); p.tour="tour"; p.statusGrace=1; promo={to:"PGA Tour",
+        why:"You Monday qualified and won. That is a two-year exemption and a locker with your name on it."};
+      S.season.promoNote="Won as a Monday qualifier";
+    } else if(E.mondayQ && ev.tour==="dev" && p.tour==="mini"){
+      p.tour="dev"; p.statusGrace=1; promo={to:"Korn Ferry Tour",
+        why:"You Monday qualified into a Korn Ferry event and won it. Full membership, effective immediately."};
+      S.season.promoNote="Won as a Monday qualifier";
+    }
+  }
+  if(promo){
+    S.pendingPromo=promo;
+  }
+  if(!E.missedCut && pos>1 && pos<=10){
+    log(`${ord(pos)} at the ${ev.name} — ${money(gross)}.`);
+  } else if(E.missedCut){
+    log(`Missed the cut at the ${ev.name}. -${money(E.cost)}.`);
+  }
+
+  const html=`${pos===1&&!E.missedCut?`<div class="ok"><b>You won.</b> ${ev.kind==="major"?"A major championship. They will introduce you this way for the rest of your life.":"Trophy, cheque, and a phone that will not stop."}</div>`:""}
+    <div class="grid2" style="margin-top:12px"><div>
+      <div class="kv"><span>Prize money</span><b>${gross?money(gross):"—"}</b></div>
+      ${caddie?`<div class="kv"><span>Caddie</span><b>-${money(caddie)}</b></div>`:""}
+      ${agentCut?`<div class="kv"><span>Agent (5%)</span><b>-${money(agentCut)}</b></div>`:""}
+      ${tax?`<div class="kv"><span>Tax withheld</span><b>-${money(tax)}</b></div>`:""}
+      ${stakeCut?`<div class="kv"><span>Backer's share</span><b>-${money(stakeCut)}</b></div>`:""}
+      <div class="kv"><span>Week's costs</span><b>-${money(E.cost)}</b></div>
+      <div class="kv"><span>Net for the week</span><b style="color:${net-stakeCut-E.cost>=0?"var(--good)":"var(--bad)"}">${money(net-stakeCut-E.cost)}</b></div>
+    </div><div>
+      <div class="kv"><span>Bankroll</span><b>${money(p.bank)}</b></div>
+      <div class="kv"><span>Season earnings</span><b>${money(S.season.earn)}</b></div>
+      <div class="kv"><span>Events / cuts</span><b>${S.season.events} / ${S.season.cuts}</b></div>
+      <div class="kv"><span>Money list</span><b>${ord(moneyRankEstimate())}</b></div>
+      <div class="kv"><span>Fatigue</span><b>${Math.round(p.fatigue)}%</b></div>
+    </div></div>`;
+  return {pos,gross,net,tot:me.tot,html};
+}
+
+/* ---------------- money ---------------- */
+function spend(n,why){
+  S.p.bank-=n;
+  S.ledger.push({w:S.week,y:S.year,n:-n,why});
+}
+function earn(n,why){ S.p.bank+=n; S.ledger.push({w:S.week,y:S.year,n:n,why}); }
+
+function weeklyBurn(){
+  const T=TOUR[S.p.tour];
+  return Math.round((T.living||500) + (S.p.coach?S.p.coach.cost:0) + (S.p.tour!=="mini"&&S.p.playedThisWeek?T.caddie:0));
+}
+function runway(){
+  const burn=weeklyBurn()+ (S.p.tour==="mini"?300:900);
+  return Math.max(0,Math.floor(S.p.bank/Math.max(1,burn)));
+}
+
+/* ---------------- week loop ---------------- */
+function advanceWeek(){
+  const p=S.p;
+  // weekly costs
+  const T=TOUR[p.tour];
+  let burn=T.living + (p.coach?p.coach.cost:0);
+  if(p.playedThisWeek && p.tour!=="mini") burn += T.caddie;
+  spend(burn,"Living & staff");
+  if(p.job){ earn(p.job.pay,"Job: "+p.job.n); applyDecay(p.job.decay); }
+  if(p.endorse) earn(Math.round(p.endorse/WEEKS),"Endorsements");
+  p.playedThisWeek=false;
+  // form decay
+  ["drv","app","arg","put","men"].forEach(k=> p.form[k]*=0.90 );
+  p.scars=p.scars.filter(s=>{ s.left--; return s.left>0; });
+  p.fatigue=clamp(p.fatigue-(8+(p.a.sta-50)/12),0,100);
+  p.qRating=clamp(p.qRating-0.25,0,100);
+  S.week++;
+  if(p.bank<0) S.brokeFlag=true;
+}
+function applyDecay(d){
+  const p=S.p;
+  ["drv","app","arg","put"].forEach(k=>{ p.a[k]=clamp(p.a[k]-d*rnd(1.4,.6),20,99); });
+}
+function ceilFor(k){
+  const p=S.p;
+  return k==="men"? p.talent+7 : k==="sta"? 94 : p.talent;
+}
+function growAttr(k,m){
+  const p=S.p;
+  const head=clamp((ceilFor(k)+2-p.a[k])/9,0,1.5);
+  p.a[k]=clamp(p.a[k]+head*m*rnd(1.25,.7),20,99);
+}
+function train(focus,intensity){
+  const p=S.p;
+  const gain=(k,m)=>growAttr(k,m*1.15);
+  const m = intensity*(p.coach?p.coach.mult:1);
+  if(focus==="all"){ ["drv","app","arg","put"].forEach(k=>gain(k,m*0.42)); }
+  else if(focus==="men"){ growAttr("men",0.8*m); p.form.men=clamp(p.form.men+0.7,-9,9); }
+  else if(focus==="sta"){ growAttr("sta",1.0*m); p.fatigue=clamp(p.fatigue-10,0,100); }
+  else gain(focus,m);
+}
+
+/* ---------------- season roll ---------------- */
+function newSeason(){
+  S.season={earn:0,net:0,events:0,cuts:0,top10:0,top25:0,strokes:0,rounds:0,rank:null,devWins:0,miniWins:0,startTour:S.p?S.p.tour:'mini'};
+}
+const RANK_TABLE={
+  tour:[[20e6,1],[12e6,3],[9e6,5],[7e6,10],[5.5e6,20],[4.5e6,30],[3.2e6,50],[2.4e6,70],[1.7e6,100],
+        [1.3e6,125],[900000,150],[550000,175],[300000,200],[120000,225],[0,250]],
+  dev:[[750000,1],[520000,3],[400000,5],[300000,10],[240000,20],[205000,30],[170000,45],[140000,60],
+       [110000,75],[85000,95],[55000,130],[25000,160],[0,200]],
+  mini:[[105000,1],[64000,4],[42000,10],[29000,20],[20000,35],[13500,55],[8500,80],[4200,110],[1200,145],[0,180]],
+  legends:[[3.2e6,1],[1.7e6,5],[900000,15],[520000,30],[300000,50],[120000,70],[0,90]],
+};
+function rankFromTable(e,tbl){
+  if(e<=0) return tbl[tbl.length-1][1];
+  for(let i=0;i<tbl.length-1;i++){
+    const [e1,r1]=tbl[i],[e2,r2]=tbl[i+1];
+    if(e>=e1) return i===0? Math.max(1,Math.round(r1*Math.pow(e1/e,0.5))) : r1;
+    if(e<e1&&e>=e2){
+      const t=(Math.log(e)-Math.log(Math.max(e2,1)))/(Math.log(e1)-Math.log(Math.max(e2,1)));
+      return Math.max(1,Math.round(r2+(r1-r2)*t));
+    }
+  }
+  return tbl[tbl.length-1][1];
+}
+function moneyRankEstimate(){
+  return rankFromTable(S.season.earn, RANK_TABLE[S.p.tour]||RANK_TABLE.mini);
+}
+
+/* ---------------- rendering ---------------- */
+function render(){
+  if(!S){ return renderSetup(); }
+  if(S.p.retired) return renderCareerEnd();
+  $("#mast").hidden=false;
+  renderMast();
+  const t=S.tab;
+  const app=$("#app");
+  app.innerHTML="";
+  const wrap=el("div","spread");
+  wrap.appendChild(bioPanel());
+  const right=el("div");
+  right.style.display="grid"; right.style.gap="18px";
+  if(S.phase==="college"){ right.appendChild(collegePanel()); }
+  else if(t==="season") right.appendChild(seasonPanel());
+  if(S.phase!=="college"){
+  if(t==="career") right.appendChild(careerPanel());
+  if(t==="class") right.appendChild(classPanel());
+  if(t==="life") right.appendChild(lifePanel());
+  }
+  wrap.appendChild(right);
+  app.appendChild(wrap);
+}
+function renderMast(){
+  const p=S.p;
+  const rw=runway();
+  const danger = p.bank<8000;
+  $("#mastStrip").innerHTML=`
+    <div class="stat"><span class="label">Season</span><b>${S.year}</b></div>
+    ${S.phase==="college"
+      ? `<div class="stat"><span class="label">Class</span><b style="font-size:14px;font-family:'Archivo Narrow'">${classYearName()}</b></div>`
+      : `<div class="stat"><span class="label">Week</span><b>${S.week}<span style="font-size:12px;color:var(--mute)">/${WEEKS}</span></b></div>`}
+    <div class="stat"><span class="label">Age</span><b>${p.age}</b></div>
+    <div class="stat money ${danger?"danger":""}"><span class="label">Bankroll</span><b>${moneyK(p.bank)}</b></div>
+    ${S.phase==="college"
+      ? `<div class="stat"><span class="label">PGA Tour U</span><b>${(p.puPoints||0)?ord(puRank()):"—"}</b></div>`
+      : `<div class="stat ${rw<8?"danger":""}"><span class="label">Runway</span><b>${rw>60?"60+":rw} wk</b></div>`}
+    <div class="stat"><span class="label">Status</span><b style="font-size:13px;font-family:'Archivo Narrow';letter-spacing:.04em">${S.phase==="college"?"AMATEUR":TOUR[p.tour].short}</b></div>`;
+  document.querySelectorAll(".tab").forEach(b=>{
+    b.setAttribute("aria-selected", b.dataset.tab===S.tab?"true":"false");
+    b.style.display = (S.phase==="college" && b.dataset.tab!=="season") ? "none" : "";
+    if(S.phase==="college" && b.dataset.tab==="season"){ b.textContent="College"; b.setAttribute("aria-selected","true"); }
+    else if(b.dataset.tab==="season"){ b.textContent="Season"; }
+  });
+}
+
+function bar(k,label,v,ceil){
+  const pct=clamp((v-20)/79*100,0,100);
+  const cp=clamp((ceil-20)/79*100,0,100);
+  const f=S.p.form[k]||0;
+  return `<div class="attr"><div class="k">${label}</div>
+    <div class="bar"><i class="${f>0.8?"hot":""}" style="width:${pct}%"></i><u style="left:${cp}%"></u></div>
+    <div class="v">${Math.round(v)}${f>0.8?'<span class="up"> ▲</span>':f<-0.8?'<span class="down"> ▼</span>':""}</div></div>`;
+}
+function bioPanel(){
+  const p=S.p, a=p.a;
+  const pn=el("section","panel");
+  const initials=p.name.split(" ").map(x=>x[0]).join("").slice(0,2).toUpperCase();
+  pn.innerHTML=`<div class="panel-hd"><h3>Player</h3></div><div class="panel-bd">
+    <div class="bio-photo"><div class="mug">${initials}</div>
+      <div><div class="bio-name">${p.name}</div>
+      <div class="bio-sub">${p.home}${p.school?" · "+p.school:""}</div>
+      <div style="margin-top:6px" class="label">${S.phase==="college"?"Amateur · "+classYearName():p.tour==="mini"?"Mini-tour player":p.tour==="dev"?"Korn Ferry Tour":p.tour==="legends"?"PGA Tour Champions":"PGA Tour player"}</div></div>
+    </div>
+    <div class="vitals">
+      <div class="vital"><span>Age</span><b>${p.age}</b></div>
+      <div class="vital"><span>Turned pro</span><b>${p.proYear||"—"}</b></div>
+      <div class="vital"><span>PGA wins</span><b>${tourWinCount()}</b></div>
+      <div class="vital"><span>Majors</span><b>${p.majors}</b></div>
+      <div class="vital"><span>Career $</span><b>${moneyK(p.careerEarn)}</b></div>
+      <div class="vital"><span>Q-Rating</span><b>${Math.round(p.qRating)}</b></div>
+    </div>
+    ${otherWinsLine()?`<div class="note" style="margin:6px 0 0">Also won: ${otherWinsLine()}</div>`:""}
+    <div class="label" style="margin:12px 0 4px">Skills · tick marks show ceiling</div>
+    ${bar("drv","DRV",a.drv,p.talent)}
+    ${bar("app","APP",a.app,p.talent)}
+    ${bar("arg","ARG",a.arg,p.talent)}
+    ${bar("put","PUT",a.put,p.talent)}
+    ${bar("men","MEN",a.men,p.talent+4)}
+    ${bar("sta","STA",a.sta,95)}
+    <div class="label" style="margin:12px 0 4px">Head</div>
+    <div class="kv"><span>Fatigue</span><b>${Math.round(p.fatigue)}%</b></div>
+    <div class="kv"><span>Confidence</span><b style="color:${p.form.men>0.5?"var(--good)":p.form.men<-0.5?"var(--bad)":"inherit"}">${p.form.men>1.5?"Riding it":p.form.men>0.4?"Settled":p.form.men<-1.5?"Fragile":p.form.men<-0.4?"Searching":"Neutral"}</b></div>
+    ${p.scars.length?`<div class="label" style="margin:10px 0 4px">Still in there</div>`+
+      p.scars.map(s=>`<div class="note" style="border-left:3px solid var(--bad);padding-left:8px;margin:4px 0">${s.t}<br><em style="color:var(--mute)">${s.left} weeks</em></div>`).join(""):""}
+    ${p.job?`<div class="warn" style="margin-top:10px"><b>Working:</b> ${p.job.n}<br><span class="note">${money(p.job.pay)}/wk · your game is slipping</span></div>`:""}
+  </div>`;
+  return pn;
+}
+
+function seasonPanel(){
+  const p=S.p;
+  const pn=el("section","panel");
+  const evs=eventsForWeek(S.week);
+  const needsQ = p.tour!=="legends" && !(p.tour==="tour" && (p.exempt>0 || moneyRankEstimate()<=110));
+  const qWeek = needsQ && S.week>=42 && qStageForWeek(S.week);
+  let h=`<div class="panel-hd"><h3>Week ${S.week} · ${S.year}</h3><span class="note" style="margin-left:auto">${weekLabel()}</span></div><div class="panel-bd">`;
+  if(S.p.bank<0) h+=`<div class="warn"><b>You're in the red.</b> Something has to give this week.</div>`;
+  h+=scheduleStrip();
+  h+=`<div class="ev-list">`;
+  if(S.week===CUP_WEEK){
+    const C=cupForYear(S.year), st=cupStatus();
+    if(st.made && !st.played){
+      h+=`<div class="ev major" style="border-left-color:var(--clay)"><div><h4>${C.name}</h4>
+        <div class="meta"><em>${C.venue}</em> · United States v ${C.foeShort} · No prize money · <span class="badge b-win">You're on the team</span></div>
+        <div class="note" style="margin-top:3px">${st.why}</div></div>
+        <button class="btn clay" data-act="cup">Report to the team room</button></div>`;
+    } else if(!st.played){
+      h+=`<div class="ev locked"><div><h4>${C.name}</h4>
+        <div class="meta"><em>${C.venue}</em> · United States v ${C.foeShort}</div>
+        <div class="note" style="margin-top:3px">${st.why}</div></div>
+        <button class="btn ghost" disabled>Watching on TV</button></div>`;
+    }
+  }
+  evs.forEach((ev,i)=>{
+    const T=TOUR[ev.tour];
+    const cost=(ev.tour==="mini"?T.entry:0)+T.travel;
+    const afford=p.bank>=cost;
+    h+=`<div class="ev ${isBig(ev)?"major":""} ${afford?"":"locked"}">
+      <div><h4>${ev.name}</h4>
+      <div class="meta"><em>${ev.venue}</em> · Purse ${moneyK(ev.purse)} · ${fieldLabel(ev.strength)} · Costs you ${money(cost)}
+      ${ev.kind==="major"?' · <span class="badge b-major">Major</span>':kindLabel(ev.kind)?' · <span class="badge b-win">'+kindLabel(ev.kind)+'</span>':""}${ev.alt?' · <span class="badge b-cut">Alternate field</span>':""}</div></div>
+      <button class="btn" data-act="play" data-i="${i}" ${afford?"":"disabled"}>${afford?"Enter":"Can't afford"}</button></div>`;
+  });
+  if(qWeek){
+    const st=qWeek;
+    const cost=st.fee;
+    h+=`<div class="ev major"><div><h4>Q-SCHOOL — ${st.name}</h4>
+      <div class="meta"><em>${st.venue}</em> · Entry ${money(cost)} · ${st.rounds} rounds · ${st.reward}</div></div>
+      <button class="btn clay" data-act="qschool" ${p.bank>=cost?"":"disabled"}>${p.bank>=cost?"Enter":"Can't afford"}</button></div>`;
+  }
+  const mq=mondayTarget(S.week);
+  if(mq){
+    const fee=mq.tour==="tour"?500:400;
+    h+=`<div class="ev"><div><h4>Monday qualifier — ${mq.name}</h4>
+      <div class="meta"><em>${mq.venue}</em> · ${TOUR[mq.tour].name} · One round, 78 players, 4 spots · ${money(fee)}</div>
+      <div class="note" style="margin-top:3px">Shoot the number and you're in the field Thursday. Win it and you're a member.</div></div>
+      <button class="btn ghost" data-act="monday" ${p.bank>=fee+TOUR[mq.tour].travel?"":"disabled"}>${p.bank>=fee+TOUR[mq.tour].travel?"Try to qualify":"Can't afford"}</button></div>`;
+  }
+  if(!evs.length && !qWeek && !mq) h+=`<div class="note" style="padding:6px 0">No event you're eligible for this week.</div>`;
+  h+=`</div>`;
+  h+=`<div class="label" style="margin:16px 0 6px">Or spend the week</div><div class="opts">
+    <button class="opt" data-act="practice"><b>Practice block</b><span>Pick a focus. Real gains, no income.</span></button>
+    <button class="opt" data-act="rest"><b>Rest at home</b><span>Fatigue down, confidence steadies.</span></button>
+    ${p.job?`<button class="opt" data-act="work"><b>Extra shifts</b><span>${money(p.job.pay+400)} this week. Game slips faster.</span></button>`:
+      `<button class="opt" data-act="getjob"><b>Take a job</b><span>Steady money. The dream goes part-time.</span></button>`}
+    ${p.job?`<button class="opt" data-act="quitjob"><b>Quit the job</b><span>Full-time golfer again. Bankroll: ${moneyK(p.bank)}.</span></button>`:""}
+  </div>`;
+  h+=`<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+    <button class="btn ghost sm" data-act="skip">Skip week</button>
+    <button class="btn ghost sm" data-act="autoplay">Play out the next 6 weeks</button>
+  </div>`;
+  // season table
+  h+=`<div class="label" style="margin:18px 0 6px">${S.year} season to date</div>
+    <div class="note" style="margin-bottom:8px">${goalLine()}</div>`;
+  h+=`
+<div class="grid2">
+      <div><div class="kv"><span>Events</span><b>${S.season.events}</b></div>
+      <div class="kv"><span>Cuts made</span><b>${S.season.cuts}</b></div>
+      <div class="kv"><span>Top 10s</span><b>${S.season.top10}</b></div></div>
+      <div><div class="kv"><span>Earnings</span><b>${money(S.season.earn)}</b></div>
+      <div class="kv"><span>Scoring avg</span><b>${S.season.rounds?(S.season.strokes/S.season.rounds+71).toFixed(2):"—"}</b></div>
+      <div class="kv"><span>Money list</span><b>${S.season.events?ord(moneyRankEstimate()):"—"}</b></div>
+      ${S.season.nonMember?`<div class="kv"><span>Non-member money</span><b>${money(S.season.nonMember)}</b></div>`:""}</div>
+    </div>`;
+  h+=`<div class="label" style="margin:16px 0 6px">Wire</div><div class="log" id="log">${
+    S.log.slice(-40).reverse().map(l=>`<div>${l}</div>`).join("")||'<div class="note">Nothing yet.</div>'}</div>`;
+  h+=`</div>`;
+  pn.innerHTML=h;
+  pn.addEventListener("click",e=>{
+    const b=e.target.closest("[data-act]"); if(!b) return;
+    handleAction(b.dataset.act, b.dataset.i, evs, qWeek);
+  });
+  return pn;
+}
+
+function goalLine(){
+  const p=S.p, r=S.season.events?ord(moneyRankEstimate()):"unranked";
+  if(p.tour==="tour") return p.exempt>0
+    ? `You're exempt for ${p.exempt+1} more season${p.exempt?"s":""} — the money list can't take your card this year. Currently ${r}.`
+    : `Top 125 in FedExCup points keeps your card. Top 70 makes the playoffs. You're ${r}.`;
+  if(p.tour==="dev") return `Top 20 on the points list earns a PGA Tour card. Top 75 keeps this one. You're ${r}.`;
+  if(p.tour==="legends") return `Play for the money and the applause. You're ${r}.`;
+  return `Win the mini-tour money list and you get Korn Ferry status. Otherwise it's Q-School in the fall. You're ${r}.`;
+}
+function scheduleStrip(){
+  const cells=[];
+  for(let w=S.week; w<=Math.min(WEEKS,S.week+11); w++){
+    const evs=eventsForWeek(w), ev=evs[0], q=qStageForWeek(w);
+    const needsQ = S.p.tour!=="tour" && S.p.tour!=="legends";
+    const cupHere = w===CUP_WEEK && S.p.tour==="tour";
+    const C=cupHere?cupForYear(S.year):null;
+    cells.push(`<div class="wk-cell ${w===S.week?"now":""} ${ev&&ev.kind==="major"?"maj":""} ${cupHere?"cup":""}">
+      <span class="label">Wk ${w}</span>
+      <b>${cupHere?C.name:(ev?ev.name:(q&&needsQ?"Q-School · "+q.name:(w>WEEKS-7?"Offseason":"Open week")))}</b>
+      <span class="note">${cupHere?"No purse":(ev?moneyK(ev.purse)+(kindLabel(ev.kind)?" · "+kindLabel(ev.kind):""):(q&&needsQ?money(q.fee)+" entry":"—"))}</span></div>`);
+  }
+  return `<div class="label" style="margin-bottom:6px">The schedule ahead</div>
+    <div class="wk-strip">${cells.join("")}</div>`;
+}
+function weekLabel(){
+  if(S.week>=42) return "Q-School season";
+  if(S.week>44) return "Offseason";
+  return "In season";
+}
+
+function careerPanel(){
+  const p=S.p;
+  const pn=el("section","panel");
+  let h=`<div class="panel-hd"><h3>Legacy</h3></div><div class="panel-bd">${legacyPanel()}</div>`;
+  h+=`<div class="panel-hd" style="border-top:1px solid var(--rule)"><h3>Career Register</h3></div><div class="panel-bd">`;
+  h+=`<div class="tablewrap"><table class="agate"><thead><tr>
+    <th style="text-align:left">Year</th><th>Age</th><th style="text-align:left">Tour</th><th>Ev</th><th>Cuts</th><th>T10</th><th>W</th><th>Avg</th><th>Earnings</th><th>Rank</th><th style="text-align:left">Status after</th>
+  </tr></thead><tbody>`;
+  p.register.forEach(r=>{
+    h+=`<tr><td style="text-align:left"><b>${r.y}</b></td><td>${r.age}</td><td style="text-align:left">${r.tour}</td>
+    <td>${r.ev}</td><td>${r.cuts}</td><td>${r.t10}</td><td>${r.w?`<b style="color:var(--clay)">${r.w}</b>`:"0"}</td>
+    <td>${r.avg||"—"}</td><td>${r.earn?money(r.earn):"—"}</td><td>${r.rank||"—"}</td><td style="text-align:left">${r.status}</td></tr>`;
+  });
+  if(!p.register.length) h+=`<tr><td colspan="11" style="text-align:left" class="note">First season in progress.</td></tr>`;
+  h+=`</tbody><tfoot><tr><td style="text-align:left">Career</td><td></td><td></td>
+    <td>${p.register.reduce((a,r)=>a+r.ev,0)}</td><td>${p.register.reduce((a,r)=>a+r.cuts,0)}</td>
+    <td>${p.register.reduce((a,r)=>a+r.t10,0)}</td><td>${tourWinCount()}</td><td></td>
+    <td>${money(p.careerEarn)}</td><td></td><td></td></tr></tfoot></table></div>`;
+  h+=`<div class="grid2" style="margin-top:18px"><div>
+    <div class="label" style="margin-bottom:6px">Trophy case</div>
+    ${trophyCase()}
+    ${(p.cups||[]).length?`<div class="label" style="margin:14px 0 6px">Cup teams</div>`+p.cups.map(c=>`<div class="trophy"><span class="yr">${c.y}</span><span class="t">${c.name.replace("THE ","")}</span><span class="badge ${c.won?"b-win":"b-cut"}">${c.rec[0]}-${c.rec[1]}-${c.rec[2]}${c.won?" · won":""}</span></div>`).join(""):""}
+  </div><div>
+    <div class="label" style="margin-bottom:6px">Where it stands</div>
+    <div class="kv"><span>Seasons as a pro</span><b>${p.seasonsPro}</b></div>
+    <div class="kv"><span>Tour seasons</span><b>${p.register.filter(r=>String(r.tour).indexOf("PGA")>=0).length}</b></div>
+    <div class="kv"><span>Career earnings</span><b>${money(p.careerEarn)}</b></div>
+    <div class="kv"><span>PGA Tour wins</span><b>${tourWinCount()}</b></div>
+    <div class="kv"><span>Korn Ferry wins</span><b>${winsOn("dev").length}</b></div>
+    <div class="kv"><span>Mini-tour wins</span><b>${winsOn("mini").length}</b></div>
+    <div class="kv"><span>Majors</span><b>${p.majors}</b></div>
+    <div class="kv"><span>Player of the Year</span><b>${p.poy||0}</b></div>
+    <div class="kv"><span>Cup teams</span><b>${(p.cups||[]).length? (p.cups||[]).length+" ("+p.cups.reduce((a,c)=>a+c.rec[0],0)+"-"+p.cups.reduce((a,c)=>a+c.rec[1],0)+"-"+p.cups.reduce((a,c)=>a+c.rec[2],0)+")":"None"}</b></div>
+    <div class="kv"><span>Amateur honours</span><b>${(p.amHonors||[]).length?p.amHonors.map(a=>a.t).join(", "):"None"}</b></div>
+    <div class="kv"><span>Legacy score</span><b>${Math.round(legacyScore())} · ${legacyTier(legacyScore()).n}</b></div>
+  </div></div>`;
+  h+=`<div style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn ghost sm" data-act="retire">Retire and close the book</button></div>`;
+  h+=`</div>`;
+  pn.innerHTML=h;
+  pn.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(b)handleAction(b.dataset.act);});
+  return pn;
+}
+
+
+function trophyCase(){
+  const t=winsOn("tour"), c=winsOn("legends"), k=winsOn("dev"), m=winsOn("mini");
+  let h="";
+  if(!t.length && !c.length) h+='<div class="note">No PGA Tour wins yet. That is the whole point of the exercise.</div>';
+  h+=t.concat(c).map(w=>`<div class="trophy"><span class="yr">${w.y}</span><span class="t">${w.n}</span>${w.kind==="major"?'<span class="badge b-major">Major</span>':""}</div>`).join("");
+  if(k.length){ h+=`<div class="label" style="margin:12px 0 4px">Korn Ferry Tour (${k.length})</div>`+
+    k.map(w=>`<div class="trophy" style="opacity:.72"><span class="yr">${w.y}</span><span class="t" style="font-weight:600">${w.n}</span></div>`).join(""); }
+  if(m.length){ h+=`<div class="label" style="margin:12px 0 4px">Mini-tours (${m.length})</div>`+
+    `<div class="note">${m.map(w=>w.n+" ("+w.y+")").join(" · ")}</div>`; }
+  return h;
+}
+function classPanel(){
+  const pn=el("section","panel");
+  const me={name:S.p.name,skill:compositeSkill(S.p),tour:S.p.tour,earn:S.p.careerEarn,wins:tourWinCount(),majors:S.p.majors,out:false,me:true,age:S.p.age};
+  const all=S.class.concat([me]).sort((a,b)=>b.earn-a.earn);
+  let h=`<div class="panel-hd"><h3>The Class of ${S.classYear}</h3></div><div class="panel-bd">
+    <p class="newsflash" style="margin:0 0 12px">Eight of you turned pro the same autumn. This is the table you actually get measured against.</p>
+    <div class="tablewrap"><table class="agate"><thead><tr><th style="text-align:left">Player</th><th>Age</th><th style="text-align:left">Where</th><th>PGA wins</th><th>Majors</th><th>Career $</th></tr></thead><tbody>`;
+  all.forEach(r=>{
+    const where = r.out? `<em style="color:var(--mute)">Out — ${r.story}</em>` : r.tour==="tour"?"PGA Tour":r.tour==="dev"?"Korn Ferry":r.tour==="legends"?"Champions":"Mini-tours";
+    h+=`<tr class="${r.me?"me":""}"><td style="text-align:left">${r.name}${r.me?' <span class="badge b-win">you</span>':""}</td>
+      <td>${r.age}</td><td style="text-align:left">${where}</td><td>${r.wins}</td><td>${r.majors}</td><td>${moneyK(r.earn)}</td></tr>`;
+  });
+  h+=`</tbody></table></div>
+  <div class="note" style="margin-top:12px">${S.class.filter(r=>r.out).length} of the eight are already out of golf.</div></div>`;
+  pn.innerHTML=h;
+  return pn;
+}
+
+function lifePanel(){
+  const p=S.p;
+  const pn=el("section","panel");
+  const T=TOUR[p.tour];
+  const burn=T.living+(p.coach?p.coach.cost:0);
+  let h=`<div class="panel-hd"><h3>Money &amp; Life</h3></div><div class="panel-bd">
+  <div class="grid2"><div>
+    <div class="label" style="margin-bottom:6px">The account</div>
+    <div class="kv"><span>Bankroll</span><b style="color:${p.bank<5000?"var(--bad)":"var(--clay)"};font-family:'Archivo Black';font-size:17px">${money(p.bank)}</b></div>
+    <div class="kv"><span>Weekly burn</span><b>${money(burn)}</b></div>
+    <div class="kv"><span>Per-event travel</span><b>${money(T.travel)}${p.tour!=="mini"?" + "+money(T.caddie)+" caddie":""}</b></div>
+    <div class="kv"><span>Runway</span><b>${runway()} weeks</b></div>
+    <div class="kv"><span>Career earnings</span><b>${money(p.careerEarn)}</b></div>
+    <div class="kv"><span>Endorsements</span><b>${p.endorse?money(p.endorse)+"/yr":"None"}</b></div>
+  </div><div>
+    <div class="label" style="margin-bottom:6px">Support team</div>
+    <div class="kv"><span>Coach</span><b>${p.coach?p.coach.n+" ("+money(p.coach.cost)+"/wk)":"None"}</b></div>
+    <div class="kv"><span>Agent</span><b>${p.agent?"Signed (5%)":"None"}</b></div>
+    <div class="kv"><span>Backer</span><b>${p.stake?Math.round(p.stake.pct*100)+"% · "+p.stake.left+" events":"None"}</b></div>
+    <div class="kv"><span>Day job</span><b>${p.job?p.job.n:"None"}</b></div>
+    <div class="kv"><span>Marketability</span><b>${Math.round(p.qRating)}/100</b></div>
+  </div></div>`;
+  h+=`<div class="label" style="margin:18px 0 6px">Deals on the table</div><div class="opts">`;
+  if(!p.stake) h+=`<button class="opt" data-act="stake"><b>Sell a stake</b><span>Cash now for ${p.tour==="tour"?"25":"40"}% of the next 8 events' gross.</span></button>`;
+  if(!p.coach) h+=`<button class="opt" data-act="coach"><b>Hire a coach</b><span>Faster improvement. It comes out weekly, win or lose.</span></button>`;
+  else h+=`<button class="opt" data-act="fireCoach"><b>Let the coach go</b><span>Save ${money(p.coach.cost)} a week.</span></button>`;
+  if(!p.agent) h+=`<button class="opt" data-act="agent"><b>Sign with an agent</b><span>Takes 5% of purses, doubles endorsement money.</span></button>`;
+  if(!p.familyLoan) h+=`<button class="opt" data-act="loan"><b>Call home</b><span>$9,000, once. You'll hear about it forever.</span></button>`;
+  h+=`</div>`;
+  h+=`<div class="label" style="margin:18px 0 6px">Ledger, last 20 lines</div><div class="log">${
+    S.ledger.slice(-20).reverse().map(l=>`<div><b style="color:${l.n<0?"var(--bad)":"var(--good)"}">${money(l.n)}</b> — ${l.why} <span class="note">· ${l.y} wk ${l.w}</span></div>`).join("")}</div>`;
+  h+=`</div>`;
+  pn.innerHTML=h;
+  pn.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(b)handleAction(b.dataset.act);});
+  return pn;
+}
+
+/* ---------------- actions ---------------- */
+async function handleAction(act,i,evs,qWeek){
+  const p=S.p;
+  if(act==="play"){
+    p.playedThisWeek=true;
+    await playEvent(evs[+i]);
+    advanceWeek(); await afterWeek(); return render();
+  }
+  if(act==="monday"){ const mq=mondayTarget(S.week); if(mq){ await runMonday(mq); } advanceWeek(); await afterWeek(); return render(); }
+  if(act==="cup"){ await playCup(); advanceWeek(); await afterWeek(); return render(); }
+  if(act==="qschool"){ await runQSchool(qWeek); advanceWeek(); await afterWeek(); return render(); }
+  if(act==="practice"){
+    const f=await sheet({title:"Practice block", sub:"Where does the week go?", body:
+      `<p class="newsflash">Six days, nobody watching. What you work on now is what you'll have under you in June.</p>
+       <div class="opts">
+       <button class="opt" data-mo="0"><b>Driving</b><span>Speed and start line.</span></button>
+       <button class="opt" data-mo="1"><b>Iron play</b><span>The one that actually moves scoring average.</span></button>
+       <button class="opt" data-mo="2"><b>Short game</b><span>Wedges, bunkers, the up-and-downs that save cuts.</span></button>
+       <button class="opt" data-mo="3"><b>Putting</b><span>Five hours a day on a 20-foot circle.</span></button>
+       <button class="opt" data-mo="4"><b>Head work</b><span>Sports psych. Fixes what a bad Sunday did to you.</span></button>
+       <button class="opt" data-mo="5"><b>Gym &amp; recovery</b><span>Stamina up, fatigue down.</span></button>
+       </div>`, actions:[], onOpt:true});
+    const map=["drv","app","arg","put","men","sta"];
+    train(map[+f.slice(3)],1.0);
+    log(`Practice week: ${["driving","irons","short game","putting","the mental side","fitness"][+f.slice(3)]}.`);
+    advanceWeek(); await afterWeek(); return render();
+  }
+  if(act==="rest"){ p.fatigue=clamp(p.fatigue-26,0,100); p.form.men=clamp(p.form.men+0.5,-9,9); p.health=clamp(p.health+6,0,100);
+    log("A week at home. Nothing but the couch and the dog."); advanceWeek(); await afterWeek(); return render(); }
+  if(act==="work"){ if(!p.job) return; earn(400,"Extra shifts"); applyDecay(p.job.decay*1.6);
+    log(`Doubled up at ${p.job.n}.`); advanceWeek(); await afterWeek(); return render(); }
+  if(act==="skip"){ log("Sat the week out."); advanceWeek(); await afterWeek(); return render(); }
+  if(act==="autoplay"){ await autoRun(6); return render(); }
+  if(act==="getjob"){ await takeJob(false); return render(); }
+  if(act==="quitjob"){ p.job=null; log("Handed in your notice. Full-time golfer again."); return render(); }
+  if(act==="stake"){ await doStake(); return render(); }
+  if(act==="coach"){ await hireCoach(); return render(); }
+  if(act==="fireCoach"){ p.coach=null; log("Split with the coach."); return render(); }
+  if(act==="agent"){ p.agent=true; p.endorse=Math.round(p.endorse*2); log("Signed with an agency."); return render(); }
+  if(act==="loan"){ p.familyLoan=true; earn(9000,"Loan from home"); log("Called home for money. Dad didn't say much."); return render(); }
+  if(act==="retire"){
+    const c=await sheet({title:"Retire?",sub:"",body:`<p class="newsflash">You can walk away right now — bank what you've got, take the club job, and be the best player anyone at that course has ever seen.</p>`,
+      actions:[{v:"no",label:"Not yet"},{v:"yes",label:"Retire",primary:true}]});
+    if(c==="yes"){ closeCareer("retired on your own terms"); }
+    return render();
+  }
+}
+
+async function afterWeek(){
+  const p=S.p;
+  if(p.retired) return;
+  if(p.bank<0){ await brokeEvent(); }
+  if(p.retired) return;
+  if(S.week>WEEKS){ await offseason(); }
+  save();
+}
+
+/* --- broke --- */
+async function brokeEvent(){
+  const p=S.p;
+  const opts=[{v:"job",label:"Take a job"}];
+  if(!p.familyLoan) opts.push({v:"loan",label:"Call home ($9,000)"});
+  if(!p.stake) opts.push({v:"stake",label:"Find a backer"});
+  opts.push({v:"quit",label:"Quit golf",});
+  const c=await sheet({title:"You're out of money",sub:`Bankroll ${money(p.bank)}`,
+    body:`<div class="warn">The card declined at the hotel in ${pick(HOMES).split(",")[0]}. Entry fees are due Monday and there is nothing to pay them with.</div>
+      <p class="newsflash">Every player who ever made it has a version of this week. Most of the ones who didn't make it have this week too — it's just where their story ends.</p>`,
+    actions:opts});
+  if(c==="job"){ await takeJob(true); }
+  else if(c==="loan"){ p.familyLoan=true; earn(9000,"Loan from home"); }
+  else if(c==="stake"){ await doStake(); if(p.bank<0) await takeJob(true); }
+  else if(c==="quit"){ closeCareer("ran out of money"); return; }
+  if(p.bank<0){ p.bank=0; } // job advance clears the hole
+}
+async function takeJob(forced){
+  const p=S.p;
+  const list=JOBS.map((j,i)=>`<button class="opt" data-mo="${i}"><b>${j.n}</b><span>${money(j.pay)}/wk — ${j.d}</span></button>`).join("");
+  const r=await sheet({title:forced?"Get a real job":"Take a job",sub:"You can still play the weeks you can afford",
+    body:`<p class="newsflash">Nobody at the club will call it quitting. They'll call it "taking some time." ${forced?"You get a $3,000 advance to clear the hole.":""}</p><div class="opts">${list}</div>`,
+    actions:forced?[]:[{v:"cancel",label:"Never mind"}], onOpt:true});
+  if(r&&r.startsWith("mo:")){
+    p.job=Object.assign({},JOBS[+r.slice(3)]);
+    if(p.degree) p.job.pay=Math.round(p.job.pay*1.25);
+    if(forced) earn(3000,"Signing advance");
+    log(`Took a job: ${p.job.n}.`);
+  }
+}
+async function doStake(){
+  const p=S.p;
+  const pct = p.tour==="tour"?0.25:0.40;
+  const exp = p.tour==="tour"? 620000 : p.tour==="dev"? 96000 : 21000;
+  const skillAdj = clamp((compositeSkill(p)-TOUR[p.tour].fieldMu)/6+1,0.4,2.2);
+  const cash=Math.round(exp*pct*skillAdj*0.8);
+  const c=await sheet({title:"Find a backer",sub:"Eight events",
+    body:`<p class="newsflash">A guy who owns four car washes and loves golf will write you a cheque. He wants ${Math.round(pct*100)}% of everything you make in your next eight starts.</p>
+      <div class="kv"><span>Cash today</span><b>${money(cash)}</b></div>
+      <div class="kv"><span>His share</span><b>${Math.round(pct*100)}% of gross, 8 events</b></div>
+      <div class="note" style="margin-top:8px">If you play well he makes money off you. If you play badly, you keep the cash and he eats it. That is the deal.</div>`,
+    actions:[{v:"no",label:"Pass"},{v:"yes",label:`Take ${money(cash)}`,primary:true}]});
+  if(c==="yes"){ earn(cash,"Backer advance"); p.stake={pct,left:8,paid:0}; log("Signed a staking deal."); }
+}
+async function hireCoach(){
+  const coaches=[{n:"Range coach",cost:180,mult:1.15},{n:"Regional instructor",cost:520,mult:1.35},{n:"Tour-level coach",cost:1400,mult:1.7}];
+  const r=await sheet({title:"Hire a coach",sub:"Charged weekly, win or lose",
+    body:`<div class="opts">${coaches.map((c,i)=>`<button class="opt" data-mo="${i}"><b>${c.n}</b><span>${money(c.cost)}/wk · practice ${Math.round((c.mult-1)*100)}% more effective</span></button>`).join("")}</div>`,
+    actions:[{v:"cancel",label:"Not now"}],onOpt:true});
+  if(r&&r.startsWith("mo:")){ S.p.coach=coaches[+r.slice(3)]; log(`Hired a ${S.p.coach.n.toLowerCase()}.`); }
+}
+
+/* --- autorun --- */
+async function autoRun(n){
+  const rows=[];
+  const startBank=S.p.bank;
+  for(let k=0;k<n;k++){
+    if(S.p.retired) return;
+    const evs=eventsForWeek(S.week);
+    const ev=evs[0];
+    const T=ev?TOUR[ev.tour]:null;
+    const cost=ev?((ev.tour==="mini"?T.entry:0)+T.travel):0;
+    const wk=S.week;
+    if(S.week===CUP_WEEK && S.p.tour==="tour"){
+      const st=cupStatus();
+      if(st.made && !st.played){
+        await sheet({title:cupForYear(S.year).name,sub:cupForYear(S.year).venue,
+          body:`<p class="newsflash">You are on the team. Nobody plays this week for you.</p>`,
+          actions:[{v:"ok",label:"Take a look",primary:true}]});
+        return;
+      }
+    }
+    const qs=qStageForWeek(S.week);
+    const qtag=S.year*100+S.week;
+    if(qs && S.p.tour!=="tour" && S.p.tour!=="legends" && S.qNotified!==qtag){
+      S.qNotified=qtag;
+      await sheet({title:"Q-School week",sub:qs.name,
+        body:`<p class="newsflash">${qs.name} of Q-School starts Monday. This is not a week to hand to anybody else.</p>`,
+        actions:[{v:"ok",label:"Take a look",primary:true}]});
+      return;
+    }
+    let line;
+    if(ev && S.p.bank>=cost*1.5 && S.p.fatigue<72){
+      S.p.playedThisWeek=true;
+      const r=await playEvent(ev,true);
+      line={wk,what:r.name,res:r.mc?"MC":ord(r.pos),gross:r.gross};
+    } else if(S.p.fatigue>=72){
+      S.p.fatigue=clamp(S.p.fatigue-26,0,100);
+      line={wk,what:"Rest at home",res:"—",gross:0};
+    } else {
+      train("all",0.9);
+      line={wk,what:"Practice block",res:"—",gross:0};
+    }
+    rows.push(line);
+    advanceWeek(); await afterWeek();
+    if(S.p.retired) return;
+  }
+  const made=rows.filter(r=>r.gross>0).length;
+  await sheet({title:`${rows.length} weeks`, sub:`Weeks ${rows[0].wk}–${rows[rows.length-1].wk}`,
+    body:`<p class="newsflash">You played it out. Big decisions were made for you; the safe club was hit every time.</p>
+      <div class="tablewrap"><table class="agate"><thead><tr><th style="text-align:left">Wk</th><th style="text-align:left">Week</th><th>Result</th><th>Earned</th></tr></thead><tbody>
+      ${rows.map(r=>`<tr><td style="text-align:left">${r.wk}</td><td style="text-align:left">${r.what}</td><td>${r.res}</td><td>${r.gross?money(r.gross):"—"}</td></tr>`).join("")}
+      </tbody><tfoot><tr><td style="text-align:left">Net</td><td></td><td>${made} cheque${made===1?"":"s"}</td>
+      <td style="color:${S.p.bank>=startBank?"var(--good)":"var(--bad)"}">${money(S.p.bank-startBank)}</td></tr></tfoot></table></div>`,
+    actions:[{v:"ok",label:"Back to the schedule",primary:true}]});
+}
+
+/* --- Q-school --- */
+function qStageForWeek(w){
+  if(w===42) return {name:"First Stage",venue:"Kingwood Country Club, TX",rounds:4,fee:2100,cut:0.35,reward:"Top 35% advance",stage:1};
+  if(w===44) return {name:"Second Stage",venue:"Bay Point, Panama City, FL",rounds:4,fee:2900,cut:0.28,reward:"Top 28% advance",stage:2};
+  if(w===46) return {name:"FINAL STAGE",venue:"TPC Sawgrass, Dye's Valley",rounds:6,fee:5400,cut:0.5,reward:"Top 5 → PGA Tour card · Top 40 → Korn Ferry Tour",stage:3};
+  return null;
+}
+async function runQSchool(st){
+  const p=S.p;
+  if(st.stage>1 && S.qProgress<st.stage-1){
+    await sheet({title:"Not eligible",sub:"",body:`<p class="newsflash">You didn't advance out of the previous stage. This one goes on without you.</p>`,actions:[{v:"ok",label:"Right"}]});
+    return;
+  }
+  spend(st.fee,"Q-School entry: "+st.name);
+  const size= st.stage===1?78: st.stage===2?78:156;
+  const mu = st.stage===1?60: st.stage===2?64.5:67.5;
+  const field=[]; for(let i=0;i<size-1;i++) field.push({sk:gauss(mu,4.4),tot:0});
+  const base=1.0;
+  let mine=0;
+  const rounds=[];
+  for(let r=0;r<st.rounds;r++){
+    const w=gauss(0,0.8);
+    const sc=roundScore(compositeSkill(p),sigmaOf(p),base,w);
+    rounds.push(sc); mine+=sc;
+    field.forEach(f=>f.tot+=roundScore(f.sk,rnd(3.4,2.7),base,w));
+  }
+  const all=field.map(f=>f.tot).concat([mine]).sort((a,b)=>a-b);
+  const pos=all.indexOf(mine)+1;
+  const advance=Math.round(size*st.cut);
+  const ok=pos<=advance;
+  let body=`<div class="rnds">${rounds.map((r,i)=>`<div class="rnd"><span class="label">R${i+1}</span><b>${toPar(r)}</b></div>`).join("")}</div>
+    <div class="scoreline"><div><div class="label">Total</div><div class="tot">${toPar(mine)}</div></div>
+    <div><div class="label">Position</div><div class="tot">${ord(pos)}</div></div>
+    <div><div class="label">Number</div><div class="tot">${ord(advance)}</div></div></div>`;
+  if(st.stage===3){
+    if(pos<=5){ p.pendingTour="tour"; body+=`<div class="ok"><b>You got your card.</b> Top five at the final stage. Next year you play the Tour.</div>`; }
+    else if(pos<=40){ p.pendingTour="dev"; body+=`<div class="ok">Top 40 — full Korn Ferry Tour status for next season. One rung to go.</div>`; }
+    else { p.pendingTour="mini"; body+=`<div class="warn">Nothing. Six rounds, one bad Thursday, and you're back on the mini-tours for a year.</div>`; }
+    S.qProgress=0;
+  } else {
+    if(ok){ S.qProgress=st.stage; body+=`<div class="ok">Advanced. On to the next stage.</div>`; }
+    else { S.qProgress=0; body+=`<div class="warn">Missed by ${pos-advance}. Q-School is over for you this year.</div>`; }
+  }
+  fatigueHit(10);
+  await sheet({title:`Q-School — ${st.name}`,sub:st.venue,body,actions:[{v:"ok",label:"Continue",primary:true}]});
+}
+function fatigueHit(n){ S.p.fatigue=clamp(S.p.fatigue+n,0,100); }
+
+/* ---------------- offseason & progression ---------------- */
+async function offseason(){
+  const p=S.p;
+  const rank=moneyRankEstimate();
+  S.season.rank=rank;
+  // register row
+  const avg=S.season.rounds?(S.season.strokes/S.season.rounds+71).toFixed(2):null;
+  let statusAfter="";
+  let nextTour=p.tour;
+  const pending=p.pendingTour; p.pendingTour=null;
+  const RANKN={mini:0,legends:1,dev:2,tour:3};
+  const grace = p.statusGrace>0;
+  if(grace) p.statusGrace--;
+  if(p.tour==="dev"){
+    if(rank<=20 || S.season.devWins>=3){ nextTour="tour"; statusAfter="Promoted — earned a PGA Tour card"; }
+    else if(rank<=75){ statusAfter="Kept Korn Ferry status"; }
+    else if(grace){ statusAfter="Promotion status — card protected"; }
+    else { nextTour="mini"; statusAfter="Lost status"; }
+  } else if(p.tour==="tour"){
+    if(p.exempt>0){ p.exempt--; statusAfter=`Exempt (${p.exempt+1} yr left)`; }
+    else if(rank<=125){ statusAfter="Kept the card"; }
+    else if(rank<=150){ statusAfter="Conditional status"; }
+    else if(grace){ statusAfter="Promotion status — card protected"; }
+    else { nextTour="dev"; statusAfter="Lost the card"; }
+    p.cardYears++;
+  } else if(p.tour==="mini"){
+    if(rank<=2){ nextTour="dev"; statusAfter="Mini-tour money leader — Korn Ferry status"; }
+    else if(rank<=5){ statusAfter="Mini-tour top five"; }
+    else statusAfter="Mini-tours";
+  } else if(p.tour==="legends"){
+    statusAfter = "Legends Tour";
+  }
+  if(pending && RANKN[pending]>RANKN[nextTour]){
+    nextTour=pending;
+    statusAfter = pending==="tour"?"Q-School — got the card":pending==="dev"?"Q-School — Korn Ferry status":statusAfter;
+  }
+  const startShort = TOUR[S.season.startTour||p.tour] ? TOUR[S.season.startTour||p.tour].short : TOUR[p.tour].short;
+  const tourLabel = (S.season.startTour && S.season.startTour!==p.tour) ? startShort+"→"+TOUR[p.tour].short : TOUR[p.tour].short;
+  p.register.push({y:S.year,age:p.age,tour:tourLabel,ev:S.season.events,cuts:S.season.cuts,
+    t10:S.season.top10,w:p.wins.filter(w=>w.y===S.year).length,avg,
+    earn:S.season.earn+(S.season.nonMember||0),rank:S.season.events?ord(rank):null,
+    status:S.season.promoNote?S.season.promoNote+" · "+statusAfter:statusAfter});
+
+  // endorsements
+  const base = p.tour==="tour"? 40000: p.tour==="dev"?3000:0;
+  const per = p.tour==="tour"?9000 : p.tour==="dev"?450 : 60;
+  p.endorse=Math.round((base + p.qRating*per + p.majors*180000)*(p.agent?2:1));
+
+  // age & attributes
+  p.age++;
+  if(p.age<=26 && S.season.events>=8 && S.season.cuts>=S.season.events*0.68) p.talent=Math.min(82,p.talent+0.7);
+  const growth = p.age<=27? 1.0 : p.age<=32? 0.35 : p.age<=37? -0.25 : -1.1;
+  ["drv","app","arg","put"].forEach(k=>{
+    if(growth>0) growAttr(k,growth*0.85);
+    else {
+      let d=growth*rnd(1.4,.6);
+      if(k==="drv"&&p.age>34) d-=0.7;
+      if(k==="put"&&p.age>30) d+=0.4;
+      p.a[k]=clamp(p.a[k]+d,20,99);
+    }
+  });
+  if(p.wins.filter(w=>w.y===S.year).length) growAttr("men",1.5);
+  else if(S.season.cuts < S.season.events*0.4) p.a.men=clamp(p.a.men-0.8,20,99);
+  else growAttr("men",0.4);
+  if(p.age>33) p.a.sta=clamp(p.a.sta-1.2,20,99); else growAttr("sta",0.35);
+  p.lastRank=rank;
+  const winsY=p.wins.filter(w=>w.y===S.year).length;
+  if(p.tour==="tour" && (rank===1 || (winsY>=2&&rank<=5) || (p.majors&&p.wins.some(w=>w.y===S.year&&w.kind==="major")&&rank<=8))) p.poy++;
+  p.seasonsPro++;
+  simClassYear();
+
+  // narrative + choices
+  const before=p.tour; p.tour=nextTour;
+  let body=`<div class="grid2"><div>
+    <div class="kv"><span>Events</span><b>${S.season.events}</b></div>
+    <div class="kv"><span>Cuts made</span><b>${S.season.cuts}</b></div>
+    <div class="kv"><span>Top 10s</span><b>${S.season.top10}</b></div>
+    <div class="kv"><span>Wins</span><b>${p.wins.filter(w=>w.y===S.year).length}</b></div>
+    <div class="kv"><span>Scoring avg</span><b>${avg||"—"}</b></div>
+  </div><div>
+    <div class="kv"><span>Earnings</span><b>${money(S.season.earn)}</b></div>
+    <div class="kv"><span>Money list</span><b>${S.season.events?ord(rank):"—"}</b></div>
+    <div class="kv"><span>Bankroll</span><b>${money(p.bank)}</b></div>
+    <div class="kv"><span>Endorsements next yr</span><b>${money(p.endorse)}</b></div>
+    <div class="kv"><span>Status</span><b>${statusAfter||"—"}</b></div>
+  </div></div>`;
+  if(nextTour!==before) body+=`<div class="${nextTour==="tour"||(before==="mini"&&nextTour==="dev")?"ok":"warn"}"><b>${
+    nextTour==="tour"?"You'll be a Tour player next season.":nextTour==="dev"?"Korn Ferry Tour next season.":"Back to the mini-tours."}</b></div>`;
+  if(p.age>=50 && p.tour!=="legends") body+=`<div class="ok">You're eligible for PGA Tour Champions. Smaller fields, guaranteed money, and the crowds are kind.</div>`;
+  await sheet({title:`${S.year} in the books`,sub:`Age ${p.age-1} season`,body,actions:[{v:"ok",label:"Winter",primary:true}]});
+
+  // winter training
+  const r=await sheet({title:"Winter",sub:"Ten weeks before it starts again",
+    body:`<p class="newsflash">The season's over. Nobody's watching until February. Where does the winter go?</p>
+    <div class="opts">
+      <button class="opt" data-mo="0"><b>Rebuild the swing</b><span>Big driving &amp; iron gains, but you start slow.</span></button>
+      <button class="opt" data-mo="1"><b>Short game camp</b><span>Wedges and putter. The stuff that saves money weeks.</span></button>
+      <button class="opt" data-mo="2"><b>Gym and sleep</b><span>Stamina, health, fatigue reset.</span></button>
+      <button class="opt" data-mo="3"><b>Work all winter</b><span>${money(11000)} in the bank. No practice at all.</span></button>
+      <button class="opt" data-mo="4"><b>Sports psychologist</b><span>Clears the scar tissue. Mental up.</span></button>
+    </div>`, actions:[], onOpt:true});
+  const c=+r.slice(3);
+  if(c===0){ train("drv",1.8); train("app",1.8); p.form.men-=1.2; }
+  if(c===1){ train("arg",1.9); train("put",1.9); }
+  if(c===2){ train("sta",2.2); p.health=100; p.fatigue=0; }
+  if(c===3){ earn(11000,"Winter work"); applyDecay(0.5); }
+  if(c===4){ p.a.men=clamp(p.a.men+2.6,20,99); p.form.men=clamp(p.form.men+3,-9,9); p.scars=[]; }
+  if(p.coach) { train("all", 0.6*(p.coach.mult-1)*4); }
+
+  // the conversation: stuck on the mini-tours
+  const everHigher = p.register.some(r=>r.tour==="DEV"||r.tour==="PGA");
+  if(p.tour==="mini" && p.age>=27 && !everHigher){
+    const yearsAt=p.register.filter(r=>r.tour==="MINI").length;
+    const c3=await sheet({title:"The conversation",sub:`Age ${p.age} · ${yearsAt} years on the mini-tours`,
+      body:`<p class="newsflash">Your ${p.age>=31?"parents have stopped asking how it's going":"friends from school have houses now"}. The head pro job at a club back home is open and they'd hand it to you tomorrow — ${money(78000)} a year, free golf, and every member telling you that you could have made it.</p>
+      <div class="kv"><span>Bankroll</span><b>${money(p.bank)}</b></div>
+      <div class="kv"><span>Career earnings</span><b>${money(p.careerEarn)}</b></div>
+      <div class="kv"><span>Your game</span><b>${compositeSkill(p).toFixed(1)} — ${compositeSkill(p)>64?"Korn Ferry standard, on a good week":"below what it takes"}</b></div>`,
+      actions:[{v:"go",label:"One more year"},{v:"stop",label:"Take the club job",primary:true}]});
+    if(c3==="stop"){ p.bank+=Math.round(78000*0.35); closeCareer("took the head pro job"); return; }
+    p.form.men=clamp(p.form.men+1.5,-9,9);
+  }
+  if(p.age>=50 && p.tour!=="legends" && p.tour!=="tour"){ p.tour="legends"; }
+  // decline forced retirement
+  if(p.age>=46 && compositeSkill(p)<58 && p.tour!=="legends"){
+    const c2=await sheet({title:"It's getting away from you",sub:`Age ${p.age}`,
+      body:`<p class="newsflash">The swing speed's gone and the field keeps getting younger. You can keep grinding, or you can stop while people still remember you playing well.</p>`,
+      actions:[{v:"go",label:"Keep going"},{v:"stop",label:"Retire",primary:true}]});
+    if(c2==="stop"){ closeCareer("played until the game let go"); return; }
+  }
+  S.year++; S.week=1; p.fatigue=0; newSeason(); S.qProgress=0;
+  save();
+}
+
+/* ---------------- college prologue ---------------- */
+const CONFERENCES={"Oklahoma State":"Big 12","Vanderbilt":"SEC","Texas":"SEC","Arizona State":"Big 12",
+ "Wake Forest":"ACC","Clemson":"ACC","Illinois":"Big Ten","Pepperdine":"West Coast","Georgia":"SEC",
+ "Alabama":"SEC","Auburn":"SEC","North Florida":"ASUN","Kent State":"MAC","San Diego State":"Mountain West",
+ "Coastal Carolina":"Sun Belt","Augusta":"Southern","New Mexico":"Mountain West","Chattanooga":"Southern"};
+const CFOCUS=[
+ {n:"Live on the range",d:"Driving and iron play. The stuff that travels.",f:()=>{train("drv",1.5);train("app",1.6);}},
+ {n:"Short game & putting",d:"Wedges, bunkers, the six-footers that decide college golf.",f:()=>{train("arg",1.6);train("put",1.7);}},
+ {n:"Qualify, qualify, qualify",d:"Every team qualifier and money game on campus. Nerve, and a better lineup spot.",f:()=>{train("men",1.8);train("all",0.7);S.p.qRating+=3;S.college.grind=true;}},
+ {n:"Take school seriously",d:"A degree is a real backup plan if the golf doesn't hold up.",f:()=>{train("all",0.5);S.p.degreeProgress=(S.p.degreeProgress||0)+1;}},
+];
+const CSUMMER=[
+ {n:"Play the U.S. Amateur",d:"Stroke-play qualifying, then match play. Win it and your life changes.",
+  f:()=>{train("men",1.0);S.p.qRating+=4;}, usam:true},
+ {n:"State opens & mid-ams",d:"Grind the amateur circuit. Ranking points, no drama.",
+  f:()=>{train("all",0.8);S.p.puPoints=(S.p.puPoints||0)+22;S.p.qRating+=2;}},
+ {n:"Caddie at a resort",d:"Loop 60 rounds, learn to read greens, come home with cash.",
+  f:()=>{earn(7200,"Summer caddying");train("put",0.9);}},
+ {n:"Work and save",d:"Full-time hours all summer. Money in the bank for the pro run.",
+  f:()=>{earn(11500,"Summer job");applyDecay(0.25);}},
+];
+function collegeStart(){
+  const p=S.p;
+  p.collegeYear=1; p.puPoints=0; p.amHonors=[];
+  S.college={stage:"focus", results:null};
+  S.collegeTeam=[]; for(let i=0;i<5;i++) S.collegeTeam.push({n:rname(), sk:gauss(S.p.school&&SCHOOLS.indexOf(S.p.school)<10?58:54.5,4.2)});
+  S.collegeCoach=rname();
+  S.conference=CONFERENCES[p.school]||"Independent";
+}
+function classYearName(){ return ["Freshman","Sophomore","Junior","Senior"][Math.min(3,S.p.collegeYear-1)]; }
+function lineupSpot(){
+  const me=compositeSkill(S.p)+(S.college&&S.college.grind?1.2:0);
+  return S.collegeTeam.filter(t=>t.sk>me).length+1;
+}
+function collegeSchedule(){
+  const base=["East Lake Cup","Isleworth Collegiate Invitational","The Puerto Rico Classic","The Goodwin",
+    "Valspar Collegiate", S.conference+" Championship","NCAA Regional","NCAA CHAMPIONSHIP"];
+  if(S.p.masters) base.splice(5,0,"THE MASTERS (amateur invitation)");
+  return base;
+}
+function puRank(){ return clamp(Math.round(1+280*Math.exp(-(S.p.puPoints||0)/190)),1,300); }
+function pathwayText(){
+  const r=puRank();
+  return r===1?"No. 1 — PGA Tour card at graduation"
+    : r<=5?"Top 5 — Korn Ferry Tour membership"
+    : r<=25?"Top 25 — exempt into Q-School Second Stage"
+    : "Q-School from the First Stage";
+}
+function simCollegeSeason(){
+  const p=S.p, sk=compositeSkill(p), spot=lineupSpot();
+  const sched=collegeSchedule();
+  const res=sched.map(n=>{
+    if(spot>5 && !n.includes("MASTERS") && Math.random()<0.55) return {n,pos:null,dnp:true};
+    if(n.includes("MASTERS")){
+      const pos=clamp(Math.round(Math.max(1,gauss(52,18)-(sk-64)*3)),1,90);
+      return {n,pos,major:true,cut:pos<=65};
+    }
+    const fieldMu = n.includes("NCAA CHAMP")?59.5 : n.includes("NCAA Regional")?57.5 : n.includes("Championship")?55.5:54;
+    const pos=clamp(Math.round(Math.max(1,gauss(26,14)-(sk-fieldMu)*2.6)),1,84);
+    return {n,pos};
+  });
+  let pts=0;
+  res.forEach(r=>{ if(r.dnp||r.major) return;
+    let v=Math.max(0,32-r.pos);
+    if(r.n.includes("NCAA CHAMP")) v*=2.2; else if(r.n.includes("NCAA Regional")) v*=1.4;
+    else if(r.n.includes("Championship")) v*=1.3;
+    pts+=v; });
+  p.puPoints=(p.puPoints||0)+Math.round(pts);
+  const played=res.filter(r=>!r.dnp&&!r.major);
+  const best=played.length?played.reduce((a,b)=>a.pos<b.pos?a:b):{n:"—",pos:0};
+  const teamRank=clamp(Math.round(gauss(16,7)-(sk-54)*0.8-(S.collegeTeam.reduce((a,t)=>a+t.sk,0)/5-54)*0.9),1,60);
+  const matchPlay = teamRank<=8 ? simNcaaMatchPlay(sk) : null;
+  const indivWin = played.some(r=>r.n.includes("NCAA CHAMP")&&r.pos===1);
+  if(indivWin){ p.amHonors.push({y:S.year,t:"NCAA individual champion"}); p.puPoints+=60; p.qRating+=6; }
+  return {res,best,teamRank,matchPlay,avg:(71.6-(sk-54)*0.17).toFixed(2),spot,pts:Math.round(pts)};
+}
+function simNcaaMatchPlay(sk){
+  const rounds=["Quarter-final","Semi-final","FINAL"];
+  const out=[]; let alive=true;
+  for(const r of rounds){
+    if(!alive){ out.push({r,opp:null,res:null}); continue; }
+    const opp=pick(SCHOOLS.filter(x=>x!==S.p.school));
+    const oppSk=gauss(58,3);
+    const m=simMatch(sk,oppSk);
+    const teamPts=[m.r==="W"?1:0];
+    for(let i=0;i<4;i++){ const t=S.collegeTeam[i]; teamPts.push(simMatch(t.sk,gauss(58,3)).r==="W"?1:0); }
+    const won=teamPts.reduce((a,b)=>a+b,0)>=3;
+    out.push({r,opp,mine:m.r,score:teamPts.reduce((a,b)=>a+b,0)+"-"+(5-teamPts.reduce((a,b)=>a+b,0)),won});
+    if(!won) alive=false;
+  }
+  if(alive){ S.p.amHonors.push({y:S.year,t:"NCAA team champion"}); S.p.puPoints+=35; }
+  return out;
+}
+function simUSAmateur(){
+  const p=S.p, sk=compositeSkill(p);
+  const qual=Math.round(gauss(0,3)-(sk-58)*1.4+4);
+  if(qual>2){ return {made:false, qual}; }
+  const rounds=["Round of 64","Round of 32","Round of 16","Quarter-final","Semi-final","36-HOLE FINAL"];
+  const out=[]; let alive=true;
+  for(let i=0;i<rounds.length;i++){
+    if(!alive) break;
+    const opp=rname(), oppSk=gauss(57.5+i*0.7,3);
+    const m=simMatch(sk,oppSk);
+    out.push({r:rounds[i],opp,score:mpScore(m.up,m.holes)});
+    if(m.r!=="W") alive=false;
+  }
+  if(alive){
+    p.amHonors.push({y:S.year,t:"U.S. Amateur champion"});
+    p.puPoints+=90; p.qRating=clamp(p.qRating+18,0,100); p.masters=true;
+    p.form.men=clamp(p.form.men+2.5,-9,9);
+  }
+  return {made:true, out, won:alive, qual};
+}
+function collegePanel(){
+  const p=S.p, C=S.college;
+  const pn=el("section","panel");
+  const spot=lineupSpot();
+  const sched=collegeSchedule();
+  let h=`<div class="panel-hd"><h3>${classYearName()} Year · ${p.school}</h3>
+    <span class="note" style="margin-left:auto">${S.conference} · Coach ${S.collegeCoach}</span></div><div class="panel-bd">`;
+  h+=`<div class="grid2" style="margin-bottom:12px"><div>
+      <div class="kv"><span>Lineup spot</span><b style="color:${spot<=5?"var(--good)":"var(--bad)"}">${spot<=5?"No. "+spot+" man":"6th — outside the travel five"}</b></div>
+      <div class="kv"><span>PGA Tour U ranking</span><b>${ord(puRank())} · ${p.puPoints||0} pts</b></div>
+    </div><div>
+      <div class="kv"><span>Pro pathway</span><b>${pathwayText()}</b></div>
+      <div class="kv"><span>Toward a degree</span><b>${(p.degreeProgress||0)}/2 years of real coursework</b></div>
+    </div></div>`;
+  if(spot>5 && C.stage==="focus") h+=`<div class="warn">You are sixth on a five-man travel team. You'll miss about half the schedule unless you out-qualify somebody.</div>`;
+  h+=`<div class="wk-strip">${sched.map((n,i)=>{
+    const r=C.results?C.results.res[i]:null;
+    return `<div class="wk-cell ${n.includes("NCAA CHAMP")||n.includes("MASTERS")?"maj":""} ${C.results?"now":""}">
+      <span class="label">${i+1}</span><b>${n}</b>
+      <span class="note">${r? (r.dnp?"Did not travel":ord(r.pos)) : "—"}</span></div>`;}).join("")}</div>`;
+
+  if(C.stage==="focus"){
+    h+=`<p class="newsflash" style="margin:4px 0 12px">Team practice five days a week, a coach who actually knows something, and a schedule somebody else pays for. It is the last time golf will ever be free. Where does the fall and winter go?</p>
+      <div class="opts">${CFOCUS.map((f,i)=>`<button class="opt" data-act="cfocus" data-i="${i}"><b>${f.n}</b><span>${f.d}</span></button>`).join("")}</div>`;
+  }
+  if(C.stage==="season"){
+    h+=`<div class="ok" style="margin-bottom:12px">Winter work done: <b>${C.focusName}</b>.${p.masters?" And there is an invitation on the kitchen table with an Augusta postmark.":""}</div>
+      <button class="btn clay" data-act="cseason">Play the spring season</button>`;
+  }
+  if(C.stage==="summer"||C.stage==="advance"){
+    const R=C.results;
+    h+=`<div class="grid2" style="margin:4px 0 12px"><div>
+      <div class="kv"><span>Best finish</span><b>${R.best.pos?ord(R.best.pos)+" — "+R.best.n:"—"}</b></div>
+      <div class="kv"><span>Scoring average</span><b>${R.avg}</b></div>
+      <div class="kv"><span>Ranking points won</span><b>+${R.pts}</b></div>
+    </div><div>
+      <div class="kv"><span>Team at NCAAs</span><b>Seeded ${ord(R.teamRank)}${R.matchPlay?" · reached match play":" · missed match play"}</b></div>
+      <div class="kv"><span>PGA Tour U</span><b>${ord(puRank())}</b></div>
+      <div class="kv"><span>Bankroll</span><b>${money(p.bank)}</b></div>
+    </div></div>`;
+    h+=`<div class="tablewrap"><table class="agate"><thead><tr><th style="text-align:left">Spring schedule</th><th>Finish</th></tr></thead><tbody>
+      ${R.res.map(r=>`<tr class="${r.pos===1?"me":""}"><td style="text-align:left">${r.n}</td><td>${r.dnp?'<span class="note">did not travel</span>':ord(r.pos)}${r.major&&!r.cut?' <span class="badge b-cut">MC</span>':""}</td></tr>`).join("")}
+      </tbody></table></div>`;
+    if(R.matchPlay){
+      h+=`<div class="label" style="margin:14px 0 6px">NCAA Championship match play</div>
+        <div class="tablewrap"><table class="agate"><thead><tr><th style="text-align:left">Round</th><th style="text-align:left">Opponent</th><th>Your match</th><th>Team</th></tr></thead><tbody>
+        ${R.matchPlay.filter(m=>m.opp).map(m=>`<tr class="${m.won?"me":""}"><td style="text-align:left">${m.r}</td><td style="text-align:left">${m.opp}</td>
+          <td>${m.mine==="W"?"Won":m.mine==="L"?"Lost":"Halved"}</td><td>${m.score}</td></tr>`).join("")}
+        </tbody></table></div>`;
+      if(R.matchPlay.every(m=>m.won)) h+=`<div class="ok"><b>National champions.</b> Five of you on a green in Carlsbad with a trophy you will talk about at every reunion.</div>`;
+    }
+    if(C.usam){
+      const U=C.usam;
+      h+=`<div class="label" style="margin:16px 0 6px">U.S. Amateur</div>`;
+      if(!U.made) h+=`<div class="warn">Missed match play by ${U.qual-2} in stroke-play qualifying. Two rounds, 312 players, 64 spots. Go home.</div>`;
+      else{
+        h+=`<div class="tablewrap"><table class="agate"><thead><tr><th style="text-align:left">Round</th><th style="text-align:left">Opponent</th><th>Result</th></tr></thead><tbody>
+        ${U.out.map(m=>`<tr><td style="text-align:left">${m.r}</td><td style="text-align:left">${m.opp}</td><td>${m.score}</td></tr>`).join("")}
+        </tbody></table></div>`;
+        h+= U.won? `<div class="ok"><b>U.S. AMATEUR CHAMPION.</b> The Havemeyer Trophy, an invitation to the Masters, and a name that will be introduced that way forever.</div>`
+                 : `<div class="warn">Beaten in the ${U.out[U.out.length-1].r.toLowerCase()}. Somebody has to lose them.</div>`;
+      }
+    }
+    if(C.stage==="summer"){
+      h+=`<div class="label" style="margin:16px 0 6px">Summer</div>
+        <div class="opts">${CSUMMER.map((f,i)=>`<button class="opt" data-act="csummer" data-i="${i}"><b>${f.n}</b><span>${f.d}</span></button>`).join("")}</div>`;
+    } else {
+      h+=`<div class="label" style="margin:16px 0 6px">Summer — ${C.summerName}</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn clay" data-act="cadvance">${p.collegeYear>=4?"Turn pro":"On to "+["sophomore","junior","senior"][p.collegeYear-1]+" year"}</button>
+        ${p.collegeYear>=2&&p.collegeYear<4?`<button class="btn ghost" data-act="cturnpro">Turn pro instead</button>`:""}</div>`;
+    }
+    if(C.stage==="summer" && p.collegeYear>=2){
+      h+=`<div class="warn" style="margin-top:14px"><b>Turn pro now?</b> You'd leave with ${money(p.bank)}, ${p.degreeProgress>=2?"a degree":"no degree"}, and ${pathwayText().toLowerCase()}.
+        <div style="margin-top:8px"><button class="btn ghost sm" data-act="cturnpro">Turn pro</button></div></div>`;
+    }
+  }
+  if((p.amHonors||[]).length){
+    h+=`<div class="label" style="margin:18px 0 6px">Amateur honours</div>
+      ${p.amHonors.map(a=>`<div class="trophy"><span class="yr">${a.y}</span><span class="t">${a.t}</span></div>`).join("")}`;
+  }
+  h+=`<div class="label" style="margin:18px 0 6px">The travel five</div>`;
+  const roster=S.collegeTeam.map(t=>({n:t.n,sk:t.sk})).concat([{n:p.name,sk:compositeSkill(p)+(C.grind?1.2:0),me:true}])
+    .sort((a,b)=>b.sk-a.sk);
+  h+=roster.map((t,i)=>`<div class="kv"><span style="${t.me?"color:var(--clay);font-weight:700":""}">${i+1}. ${t.n}</span><b>${i<5?"travels":"sits"}</b></div>`).join("");
+  h+=`</div>`;
+  pn.innerHTML=h;
+  pn.addEventListener("click",e=>{const b=e.target.closest("[data-act]"); if(b) handleCollege(b.dataset.act, b.dataset.i);});
+  return pn;
+}
+function handleCollege(act,i){
+  const p=S.p, C=S.college;
+  if(act==="cfocus"){ CFOCUS[+i].f(); C.focusName=CFOCUS[+i].n; C.stage="season"; save(); return render(); }
+  if(act==="cseason"){ C.results=simCollegeSeason(); C.stage="summer"; save(); return render(); }
+  if(act==="cturnpro"){ return goPro(); }
+  if(act==="csummer"){
+    const choice=CSUMMER[+i];
+    choice.f();
+    C.summerName=choice.n;
+    if(choice.usam) C.usam=simUSAmateur();
+    C.stage="advance"; save(); return render();
+  }
+  if(act==="cadvance"){ return advanceCollegeYear(); }
+}
+function advanceCollegeYear(){
+  const p=S.p;
+  train("sta",0.5);
+  ["drv","app","arg","put"].forEach(k=>growAttr(k,1.35));
+  growAttr("men",1.1);
+  p.age++; S.year++; simClassYear();
+  if((p.degreeProgress||0)>=2) p.degree=true;
+  if(p.collegeYear>=4) return goPro();
+  p.collegeYear++;
+  S.college={stage:"focus", results:null, grind:false};
+  save(); return render();
+}
+function goPro(){
+  const p=S.p;
+  p.proYear=S.year;
+  S.classYear=S.year;
+  const r=puRank();
+  if(r===1){ p.tour="tour"; p.exempt=1; S.qProgress=0; }
+  else if(r<=5){ p.tour="dev"; }
+  else { p.tour="mini"; if(r<=25) S.qProgress=2; }
+  S.phase="pro"; S.week=1; S.college=null; newSeason();
+  log(`Turned pro out of ${p.school}. ${p.tour==="tour"?"PGA Tour card straight out of college.":p.tour==="dev"?"Korn Ferry Tour status.":"No status — mini-tours and Monday qualifiers."}`);
+  save(); render();
+  sheet({title:"You're a professional golfer",sub:`${S.year} · Age ${p.age}`,
+    body:`<p class="newsflash">The amateur status is gone and so is the free golf. From here every entry fee, every flight and every hotel comes out of the same account.</p>
+      <div class="kv"><span>PGA Tour U finish</span><b>${ord(r)}</b></div>
+      <div class="kv"><span>Status</span><b>${TOUR[p.tour].name}</b></div>
+      <div class="kv"><span>Starting bankroll</span><b>${money(p.bank)}</b></div>
+      <div class="kv"><span>Weekly burn</span><b>${money(TOUR[p.tour].living)}</b></div>
+      <div class="kv"><span>Left college with</span><b>${p.degree?"a degree":"no degree"}</b></div>
+      ${(p.amHonors||[]).length?`<div class="kv"><span>Amateur honours</span><b>${p.amHonors.map(a=>a.t).join(", ")}</b></div>`:""}`,
+    actions:[{v:"ok",label:"Let's go",primary:true}]});
+}
+
+/* ---------------- endings ---------------- */
+function legacyItems(){
+  const p=S.p;
+  const tourYears=p.register.filter(r=>String(r.tour).indexOf("PGA")>=0).length;
+  const cups=p.cups||[];
+  const cupPts=cups.reduce((a,c)=>a+c.pts,0);
+  const cupWon=cups.filter(c=>c.won).length;
+  const t10=p.register.reduce((a,r)=>a+r.t10,0);
+  const am=(p.amHonors||[]).length;
+  return [
+    {k:"Major championships", n:p.majors, each:26, v:p.majors*26, hero:true},
+    {k:"PGA Tour wins (excluding majors)", n:Math.max(0,tourWinCount()-p.majors), each:8, v:Math.max(0,(tourWinCount()-p.majors))*8, hero:true},
+    {k:"Player of the Year", n:p.poy||0, each:12, v:(p.poy||0)*12},
+    {k:"Cup teams made", n:cups.length, each:6, v:cups.length*6},
+    {k:"Cup points won", n:cupPts, each:1.5, v:cupPts*1.5},
+    {k:"Cups won", n:cupWon, each:3, v:cupWon*3},
+    {k:"Career top 10s", n:t10, each:0.7, v:t10*0.7},
+    {k:"Seasons on the PGA Tour", n:tourYears, each:3.2, v:tourYears*3.2},
+    {k:"Career money", n:moneyK(p.careerEarn), each:null, v:Math.min(40,p.careerEarn/1.2e6)},
+    {k:"Korn Ferry wins", n:winsOn("dev").length, each:1.2, v:winsOn("dev").length*1.2},
+    {k:"Mini-tour wins", n:winsOn("mini").length, each:0.3, v:winsOn("mini").length*0.3},
+    {k:"Amateur honours", n:am, each:4, v:am*4},
+  ];
+}
+function legacyScore(){ return legacyItems().reduce((a,i)=>a+i.v,0); }
+const LEGACY_TIERS=[
+  {at:0,n:"Unwritten"},{at:15,n:"Journeyman"},{at:45,n:"Tour winner"},{at:90,n:"Established"},
+  {at:140,n:"Star"},{at:210,n:"Hall of Fame"},{at:300,n:"All-time great"}];
+function legacyTier(v){ let t=LEGACY_TIERS[0]; LEGACY_TIERS.forEach(x=>{ if(v>=x.at) t=x; }); return t; }
+function nextTier(v){ return LEGACY_TIERS.find(x=>x.at>v)||null; }
+function legacyPanel(){
+  const v=legacyScore(), tier=legacyTier(v), nx=nextTier(v);
+  const items=legacyItems().filter(i=>i.v>0.01||i.hero);
+  const hofPct=clamp(v/210*100,0,100);
+  let h=`<div class="legacy-top">
+    <div><span class="label">Legacy score</span><div class="legacy-num">${Math.round(v)}</div>
+      <div class="legacy-tier">${tier.n}</div></div>
+    <div class="legacy-bar-wrap">
+      <div class="label" style="margin-bottom:5px">Hall of Fame line — 210</div>
+      <div class="legacy-bar"><i style="width:${hofPct}%"></i><u style="left:100%"></u></div>
+      <div class="note" style="margin-top:6px">${v>=210?"You're in. The vote is a formality.":
+        nx?`${Math.round(nx.at-v)} more to reach <b>${nx.n}</b>. A major is worth 26 on its own — nothing else on this list moves it like that.`:""}</div>
+    </div></div>
+    <div class="tablewrap"><table class="agate"><thead><tr><th style="text-align:left">What counts</th><th>Count</th><th>Each</th><th>Points</th></tr></thead><tbody>
+    ${items.map(i=>`<tr class="${i.hero?"me":""}"><td style="text-align:left">${i.k}</td><td>${i.n}</td>
+      <td>${i.each?i.each:"—"}</td><td><b>${Math.round(i.v)}</b></td></tr>`).join("")}
+    </tbody><tfoot><tr><td style="text-align:left">Legacy</td><td></td><td></td><td>${Math.round(v)}</td></tr></tfoot></table></div>`;
+  return h;
+}
+function gradeFor(v,bands){ for(const b of bands){ if(v>=b[0]) return b[1]; } return "F"; }
+function closeCareer(reason){
+  const p=S.p; p.retired=true; p.retireReason=reason;
+  p.netWorthFinal = Math.round(p.bank + p.savings + p.careerEarn*0.11);
+  p.legacy=legacyScore();
+  p.hof = p.legacy>=210 || (p.majors>=2&&tourWinCount()>=12);
+  save(); render();
+}
+function renderCareerEnd(){
+  const p=S.p;
+  $("#mast").hidden=true;
+  const money$=p.netWorthFinal;
+  const legacyGrade=gradeFor(p.legacy,[[260,"A+"],[210,"A"],[150,"B+"],[100,"B"],[60,"C+"],[30,"C"],[12,"D"]]);
+  const moneyGrade=gradeFor(money$,[[2.4e7,"A+"],[9e6,"A"],[3.5e6,"B+"],[1.2e6,"B"],[400000,"C+"],[120000,"C"],[25000,"D"]]);
+  const cls=S.class.slice().sort((a,b)=>b.earn-a.earn);
+  const beat=cls.filter(r=>r.earn<p.careerEarn).length;
+  const app=$("#app");
+  app.innerHTML=`<div class="setup" style="max-width:960px">
+    <div class="hero" style="border-top-color:var(--ink)">
+      <div class="kicker">The Circuit · Career Record</div>
+      <h1 style="font-size:clamp(30px,5.4vw,54px)">${p.name}</h1>
+      <p class="lede">${p.home}${p.school?" · "+p.school:""} · turned pro ${p.proYear} · ${p.retireReason} at ${p.age}.</p>
+      <div class="goalbox" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+        <div class="goal"><b>PGA Tour wins</b><span style="font-family:'Archivo Black';font-size:26px">${tourWinCount()}</span></div>
+        <div class="goal"><b>Majors</b><span style="font-family:'Archivo Black';font-size:26px">${p.majors}</span></div>
+        <div class="goal"><b>Career earnings</b><span style="font-family:'Archivo Black';font-size:26px">${moneyK(p.careerEarn)}</span></div>
+        <div class="goal"><b>Net worth</b><span style="font-family:'Archivo Black';font-size:26px">${moneyK(money$)}</span></div>
+      </div>
+      <div class="goalbox" style="grid-template-columns:1fr 1fr">
+        <div class="goal" style="border-left:4px solid var(--clay)"><b>The money</b><span style="font-family:'Archivo Black';font-size:34px">${moneyGrade}</span><br><span>${money$>3.5e6?"You are set for life.":money$>800000?"A house, a business, and no panic.":money$>150000?"You broke even on a childhood dream. Most don't.":"You gave it everything and it cost you."}</span></div>
+        <div class="goal" style="border-left:4px solid var(--slate)"><b>The legacy</b><span style="font-family:'Archivo Black';font-size:34px">${legacyGrade}</span><br><span>${p.hof?"Hall of Fame. They'll play your highlights in April forever.":p.legacy>110?"A real career. People remember the wins.":p.legacy>40?"You made it out there. That is more than almost anyone.":"A name in small print in old media guides."}</span></div>
+      </div>
+      ${p.hof?`<div class="ok" style="margin-top:14px"><b>HALL OF FAME — INDUCTED.</b> Vote passed on the first ballot.</div>`:""}
+      <p class="newsflash" style="margin-top:16px">You finished ahead of ${beat} of the eight players who turned pro with you. ${S.class.filter(r=>r.out).length} of them were out of golf before they were 30.</p>
+    </div>
+    <div class="panel" style="margin-top:18px"><div class="panel-hd"><h3>Legacy</h3></div><div class="panel-bd">${legacyPanel()}</div></div>
+    <div class="panel" style="margin-top:18px"><div class="panel-hd"><h3>Career Register</h3></div><div class="panel-bd">
+      <div class="tablewrap"><table class="agate"><thead><tr><th style="text-align:left">Year</th><th>Age</th><th style="text-align:left">Tour</th><th>Ev</th><th>Cuts</th><th>T10</th><th>W</th><th>Avg</th><th>Earnings</th><th>Rank</th></tr></thead><tbody>
+      ${p.register.map(r=>`<tr><td style="text-align:left"><b>${r.y}</b></td><td>${r.age}</td><td style="text-align:left">${r.tour}</td><td>${r.ev}</td><td>${r.cuts}</td><td>${r.t10}</td><td>${r.w||0}</td><td>${r.avg||"—"}</td><td>${r.earn?money(r.earn):"—"}</td><td>${r.rank||"—"}</td></tr>`).join("")}
+      </tbody></table></div>
+      <div class="label" style="margin:18px 0 6px">The class of ${S.classYear}</div>
+      <div class="tablewrap"><table class="agate"><thead><tr><th style="text-align:left">Player</th><th style="text-align:left">Ended up</th><th>PGA wins</th><th>Career $</th></tr></thead><tbody>
+      ${S.class.concat([{name:p.name,me:true,out:false,tour:p.tour,wins:tourWinCount(),earn:p.careerEarn,story:p.retireReason}])
+        .sort((a,b)=>b.earn-a.earn).map(r=>`<tr class="${r.me?"me":""}"><td style="text-align:left">${r.name}${r.me?' <span class="badge b-win">you</span>':""}</td>
+        <td style="text-align:left">${r.me?p.retireReason:(r.out?r.story:(r.tour==="tour"?"PGA Tour":r.tour==="dev"?"Korn Ferry Tour":"Mini-tours"))}</td>
+        <td>${r.wins}</td><td>${moneyK(r.earn)}</td></tr>`).join("")}
+      </tbody></table></div>
+      <div class="label" style="margin:16px 0 6px">Victories</div>${trophyCase()}
+      <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn clay" id="again">Start a new career</button>
+      </div>
+    </div></div></div>`;
+  $("#again").onclick=()=>{ try{localStorage.removeItem("circuit.save");}catch(e){} S=null; render(); };
+}
+
+/* ---------------- setup ---------------- */
+let setupChoice={path:null};
+function renderSetup(){
+  $("#mast").hidden=true;
+  let saved=null;
+  try{ saved=localStorage.getItem("circuit.save"); }catch(e){}
+  const app=$("#app");
+  app.innerHTML=`<div class="setup">
+    <div class="hero">
+      <div class="kicker">A professional golf career, one week at a time</div>
+      <h1>The<br>Circuit</h1>
+      <p class="lede">Nobody is paying you a salary. Every entry fee, flight and hotel comes out of your own account, and the only way money goes back in is a Sunday afternoon inside the top 25. Most players run out of money before they run out of talent.</p>
+      <p class="note" style="margin-top:10px">The real calendar — mini-tours and Monday money games, the Korn Ferry Tour, Q-School at TPC Sawgrass, Augusta in April, the Open in July, and a Ryder Cup week where nobody gets paid.</p>
+      <div class="goalbox">
+        <div class="goal"><b>The goal</b><span>Get a Tour card. Keep it. Retire with a career worth printing — and enough money that it was worth doing.</span></div>
+        <div class="goal"><b>The pressure</b><span>Bankroll and runway. Hit zero and you take a job, and your game starts sliding while you work.</span></div>
+        <div class="goal"><b>The memory</b><span>A putt you miss in April is still in your hands in July. Confidence is a real number here.</span></div>
+        <div class="goal"><b>The hoopla</b><span>Top six in points and the captain has no choice. The Ryder Cup pays nothing, and it's the week they all want.</span></div>
+      </div>
+      ${saved?`<div class="ok" style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <span>You have a career in progress.</span><button class="btn sm" id="cont">Continue career</button></div>`:""}
+    </div>
+    <div class="panel" style="margin-top:18px"><div class="panel-hd"><h3>Sign in</h3></div><div class="panel-bd">
+      <div class="grid2">
+        <div class="field"><label class="label" for="pn">Player name</label><input type="text" id="pn" value="${rname()}"></div>
+        <div class="field"><label class="label" for="ph">Hometown</label><input type="text" id="ph" value="${pick(HOMES)}"></div>
+      </div>
+      <div class="label" style="margin:8px 0 8px">Where does it start?</div>
+      <div class="paths" id="paths">
+        <button class="path" data-p="d1" aria-pressed="false"><b>Power-5 college</b><div class="cost">4 years · $0 out of pocket</div><span>Best coaching, best fields, a ranking that can hand you status. You'll be 22 before you earn a dollar.</span></button>
+        <button class="path" data-p="mid" aria-pressed="false"><b>Mid-major college</b><div class="cost">4 years · $0 · +$6,000 at graduation</div><span>Less exposure, more playing time, a summer job every year. You leave with a little money.</span></button>
+        <button class="path" data-p="pro18" aria-pressed="false"><b>Turn pro at 18</b><div class="cost">Start now · $12,000 bankroll</div><span>Skip school entirely. Mini-tours, Monday qualifiers, motels. Four extra years of runway if you survive them.</span></button>
+        <button class="path" data-p="late" aria-pressed="false"><b>Quit your job at 25</b><div class="cost">Start now · $46,000 bankroll</div><span>You've worked four years and saved. Older, poorer in time, richer in cash — and you already know what the other life looks like.</span></button>
+      </div>
+      <div id="traitBox" style="margin-top:16px"></div>
+      <div style="margin-top:18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button class="btn clay" id="start" disabled>Begin career</button>
+        <span class="note">Autosaves in this browser. Desktop is where it looks right.</span>
+      </div>
+    </div></div>
+  </div>`;
+  const trait=pick(TRAITS);
+  $("#traitBox").innerHTML=`<div class="label" style="margin-bottom:6px">Your background — dealt, not chosen</div>
+    <div class="traitcard"><b>${trait.n}</b><p>${trait.d}</p></div>
+    <div style="margin-top:8px"><button class="btn ghost sm" id="reroll">Deal again</button></div>`;
+  $("#reroll").onclick=()=>renderSetup();
+  document.querySelectorAll(".path").forEach(b=>b.onclick=()=>{
+    document.querySelectorAll(".path").forEach(x=>x.setAttribute("aria-pressed","false"));
+    b.setAttribute("aria-pressed","true"); setupChoice.path=b.dataset.p; $("#start").disabled=false;
+  });
+  if(saved) $("#cont").onclick=()=>{
+    load();
+    if(S && S.phase==="college" && !S.college){ collegeStart(); }
+    render();
+  };
+  $("#start").onclick=()=>startCareer($("#pn").value.trim()||rname(),$("#ph").value.trim()||"Nowhere, USA",setupChoice.path,trait);
+}
+function startCareer(name,home,path,trait){
+  const p=newPlayer(name,home,path);
+  S={p, year:2026, week:1, tab:"season", log:[], ledger:[], class:makeClass(), classYear:2026, qProgress:0, phase:"college", season:null};
+  trait.f(p); p.trait=trait.n;
+  if(path==="d1"||path==="mid"){
+    p.school = path==="d1"? pick(SCHOOLS.slice(0,10)) : pick(SCHOOLS.slice(10));
+    if(path==="d1"){ p.a.app+=3; p.a.men+=2; p.talent+=2; }
+    else { p.bank+=6000; }
+    S.phase="college";
+    newSeason(); collegeStart(); save(); render();
+    return;
+  }
+  if(path==="pro18"){ p.bank+=12000; p.proYear=2026; p.tour="mini"; ["drv","app","arg","put"].forEach(k=>p.a[k]+=4); p.a.men+=2; }
+  if(path==="late"){ p.age=25; p.bank+=46000; p.proYear=2026; p.tour="mini"; p.a.men+=5; p.talent-=3;
+    ["drv","app","arg","put"].forEach(k=>p.a[k]+=5); }
+  S.phase="pro"; S.classYear=2026; newSeason();
+  log("Turned pro. No status, no exemptions, nothing but entry fees.");
+  save(); render();
+}
+
+/* ---------------- sheet (modal) ---------------- */
+function sheet(cfg){
+  return new Promise(res=>{
+    const root=$("#modalRoot");
+    const scrim=el("div","scrim");
+    const sh=el("div","sheet"+(cfg.wide?" wide":""));
+    sh.innerHTML=`<div class="sheet-hd"><h2>${cfg.title}</h2><span class="label">${cfg.sub||""}</span></div>
+      <div class="sheet-bd">${cfg.body||""}</div>
+      ${(cfg.actions&&cfg.actions.length)?`<div class="sheet-ft">${cfg.actions.map(a=>
+        `<button class="btn ${a.primary?"clay":"ghost"}" data-v="${a.v}">${a.label}</button>`).join("")}</div>`:""}`;
+    scrim.appendChild(sh); root.appendChild(scrim);
+    sh.querySelector(".sheet-bd").scrollTop=0;
+    const done=v=>{ root.innerHTML=""; res(v); };
+    sh.addEventListener("click",e=>{
+      const a=e.target.closest("[data-v]"); if(a){ done(a.dataset.v); return; }
+      if(cfg.onOpt){ const o=e.target.closest("[data-mo]"); if(o){ done("mo:"+o.dataset.mo); } }
+    });
+    const first=sh.querySelector(".btn,.opt"); if(first) first.focus();
+  });
+}
+function log(t){ S.log.push(`<b>${S.year} wk ${S.week}</b> — ${t}`); }
+
+/* ---------------- save ---------------- */
+function save(){ try{ localStorage.setItem("circuit.save", JSON.stringify(S)); }catch(e){} }
+function load(){ try{ S=JSON.parse(localStorage.getItem("circuit.save")); }catch(e){ S=null; } }
+
+/* ---------------- theme + tabs ---------------- */
+function initChrome(){
+  const btn=$("#themeBtn");
+  let cur=null;
+  try{ cur=localStorage.getItem("circuit.theme"); }catch(e){}
+  if(cur){ document.documentElement.setAttribute("data-theme",cur); }
+  const lbl=()=>{ const t=document.documentElement.getAttribute("data-theme");
+    btn.textContent = t==="dark"?"Light":"Dark"; };
+  lbl();
+  btn.onclick=()=>{
+    const t=document.documentElement.getAttribute("data-theme");
+    const next = t==="dark"?"light":"dark";
+    document.documentElement.setAttribute("data-theme",next);
+    try{ localStorage.setItem("circuit.theme",next); }catch(e){}
+    lbl();
+  };
+  $("#tabs").addEventListener("click",e=>{
+    const t=e.target.closest(".tab"); if(!t||!S) return;
+    S.tab=t.dataset.tab; render();
+  });
+}
+
+/* ---------------- boot ---------------- */
+initChrome();
+render();
+
+/* expose a headless harness for balance testing */
+window.__circuit={get S(){return S;}, compositeSkill, TOUR, payShare, moneyRankEstimate, roundScore, gauss};
+})();
+
+</script>
+
+</body></html>

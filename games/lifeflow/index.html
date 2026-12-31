@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LifeFlow — Personal Finance Simulator</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- JOB SELECT -->
+<div id="screen-select" class="screen active">
+  <div class="select-header">
+    <h1>LifeFlow</h1>
+    <p>PERSONAL FINANCE SIMULATOR · CHOOSE YOUR PATH</p>
+  </div>
+  <div class="job-grid" id="job-grid"></div>
+</div>
+
+<!-- GAME -->
+<div id="screen-game" class="screen">
+  <header class="game-header">
+    <div class="game-title">LifeFlow</div>
+    <div class="header-meta">
+      <div class="header-chip">
+        <span class="label">Month</span>
+        <span class="value" id="hdr-month">Y1 Jan</span>
+      </div>
+      <div class="header-chip">
+        <span class="label">Age</span>
+        <span class="value" id="hdr-age">22</span>
+      </div>
+      <div class="header-chip">
+        <span class="label">Net Worth</span>
+        <span class="value positive" id="hdr-networth">$0</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn" onclick="resetGame()">New Game</button>
+    </div>
+  </header>
+
+  <div class="game-body">
+    <div class="game-main">
+      <div class="stress-banner" id="stress-banner"></div>
+
+      <div class="stat-grid">
+        <div class="stat-card highlight">
+          <div class="stat-label">Cash on Hand</div>
+          <div class="stat-value" id="card-cash">$0</div>
+          <div class="stat-sub">Liquid buffer</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Monthly Cash Flow</div>
+          <div class="stat-value" id="card-flow">$0</div>
+          <div class="stat-sub">After all expenses</div>
+        </div>
+        <div class="stat-card positive">
+          <div class="stat-label">Total Investments</div>
+          <div class="stat-value" id="card-invest">$0</div>
+          <div class="stat-sub">401k + brokerage</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Debt</div>
+          <div class="stat-value" id="card-debt">$0</div>
+          <div class="stat-sub">All obligations</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Monthly Cash Flow</span>
+          <span class="panel-badge" id="cf-badge">Positive</span>
+        </div>
+        <div class="cashflow-grid">
+          <div class="cashflow-col">
+            <h4>Income</h4>
+            <div class="cashflow-row"><span class="row-label">Gross Salary</span><span class="row-val income-val" id="cf-gross">$0</span></div>
+            <div class="cashflow-row"><span class="row-label">After-tax Pay</span><span class="row-val income-val" id="cf-net">$0</span></div>
+            <div class="cashflow-row"><span class="row-label">Side Hustle</span><span class="row-val income-val" id="cf-side">—</span></div>
+            <div class="cashflow-row"><span class="row-label">Passive Income</span><span class="row-val income-val" id="cf-passive">—</span></div>
+          </div>
+          <div class="cashflow-col">
+            <h4>Expenses</h4>
+            <div class="cashflow-row"><span class="row-label">Rent</span><span class="row-val expense-val" id="cf-rent">$0</span></div>
+            <div class="cashflow-row"><span class="row-label">Groceries</span><span class="row-val expense-val" id="cf-food">$0</span></div>
+            <div class="cashflow-row"><span class="row-label">Transportation</span><span class="row-val expense-val" id="cf-transport">$0</span></div>
+            <div class="cashflow-row"><span class="row-label">Health Premium</span><span class="row-val expense-val" id="cf-health">$0</span></div>
+            <div class="cashflow-row"><span class="row-label">Debt Payments</span><span class="row-val expense-val" id="cf-debt">$0</span></div>
+            <div class="cashflow-row"><span class="row-label">Utilities + Other</span><span class="row-val expense-val" id="cf-other">$0</span></div>
+            <div class="cashflow-row"><span class="row-label">401k Contribution</span><span class="row-val expense-val" id="cf-401k">$0</span></div>
+          </div>
+        </div>
+        <div class="cashflow-total">
+          <span>Net Monthly</span>
+          <span class="total-val income-val" id="cf-total">+$0/mo</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Actions</span>
+          <span class="panel-badge">Choose wisely each month</span>
+        </div>
+        <div style="padding: 16px;">
+          <div class="actions-grid">
+            <button class="action-btn" onclick="actionSaveCash()">
+              <span class="action-emoji">🏦</span>
+              <span class="action-label">Save Cash</span>
+              <span class="action-desc">Build emergency buffer</span>
+            </button>
+            <button class="action-btn" onclick="actionInvestBrokerage()">
+              <span class="action-emoji">📈</span>
+              <span class="action-label">Invest $500</span>
+              <span class="action-desc">Index fund, ~7%/yr growth</span>
+            </button>
+            <button class="action-btn" onclick="actionIncrease401k()">
+              <span class="action-emoji">🔒</span>
+              <span class="action-label">Increase 401k</span>
+              <span class="action-desc">+1% pre-tax contribution</span>
+            </button>
+            <button class="action-btn" onclick="actionPayDebt()">
+              <span class="action-emoji">⛓️</span>
+              <span class="action-label">Pay Debt</span>
+              <span class="action-desc">Extra $500, highest rate first</span>
+            </button>
+            <button class="action-btn" onclick="actionSearchPromotion()">
+              <span class="action-emoji">🚀</span>
+              <span class="action-label">Seek Promotion</span>
+              <span class="action-desc">Career progress increases odds</span>
+            </button>
+            <button class="action-btn advance" onclick="advanceMonth()">
+              <span class="action-emoji">⏩</span>
+              <div>
+                <span class="action-label">Advance Month</span>
+                <span class="action-desc">Apply income, expenses, random events</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Activity Log</span></div>
+        <div class="log-container" id="game-log"></div>
+      </div>
+    </div>
+
+    <div class="game-sidebar">
+      <div class="sidebar-label">Life Stats</div>
+      <div class="stat-bars">
+        <div class="stat-bar-row">
+          <span class="stat-bar-label">Stress</span>
+          <div class="stat-bar-track"><div class="stat-bar-fill" id="bar-stress" style="width:20%"></div></div>
+          <span class="stat-bar-val">20</span>
+        </div>
+        <div class="stat-bar-row">
+          <span class="stat-bar-label">Energy</span>
+          <div class="stat-bar-track"><div class="stat-bar-fill" id="bar-energy" style="width:70%"></div></div>
+          <span class="stat-bar-val">70</span>
+        </div>
+        <div class="stat-bar-row">
+          <span class="stat-bar-label">Happiness</span>
+          <div class="stat-bar-track"><div class="stat-bar-fill" id="bar-happy" style="width:55%"></div></div>
+          <span class="stat-bar-val">55</span>
+        </div>
+        <div class="stat-bar-row">
+          <span class="stat-bar-label">Career</span>
+          <div class="stat-bar-track"><div class="stat-bar-fill" id="bar-career" style="width:10%"></div></div>
+          <span class="stat-bar-val">10</span>
+        </div>
+        <div class="stat-bar-row">
+          <span class="stat-bar-label">Investing</span>
+          <div class="stat-bar-track"><div class="stat-bar-fill" id="bar-invest" style="width:5%"></div></div>
+          <span class="stat-bar-val">5</span>
+        </div>
+        <div class="stat-bar-row">
+          <span class="stat-bar-label">Credit</span>
+          <div class="stat-bar-track"><div class="stat-bar-fill" id="bar-credit" style="width:72%"></div></div>
+          <span class="stat-bar-val">690</span>
+        </div>
+      </div>
+
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-label">Debt Breakdown</div>
+      <div class="debt-list" id="debt-list"></div>
+
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-label">Investments</div>
+      <div class="invest-list" id="invest-list"></div>
+
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-label">Benefits</div>
+      <div class="invest-list">
+        <div class="invest-item"><span class="i-label">Health Plan</span><span style="color:var(--text2);font-size:11px" id="ben-health">—</span></div>
+        <div class="invest-item"><span class="i-label">401k Match</span><span class="i-val" id="ben-match">0%</span></div>
+        <div class="invest-item"><span class="i-label">401k Contrib</span><span class="i-val" id="ben-contrib">0%</span></div>
+        <div class="invest-item"><span class="i-label">PTO Days</span><span class="i-val" id="ben-pto">0</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- END SCREEN -->
+<div id="screen-end" class="screen end-screen">
+  <div class="end-emoji" id="end-emoji">🏆</div>
+  <div class="end-title" id="end-title">Victory!</div>
+  <div class="end-subtitle" id="end-subtitle">You've achieved financial freedom.</div>
+  <div class="end-stats">
+    <div class="end-stat"><div class="e-val" id="end-networth">$0</div><div class="e-label">Net Worth</div></div>
+    <div class="end-stat"><div class="e-val" id="end-months">0</div><div class="e-label">Months Played</div></div>
+    <div class="end-stat"><div class="e-val" id="end-age">0</div><div class="e-label">Final Age</div></div>
+    <div class="end-stat"><div class="e-val" id="end-promotions">0</div><div class="e-label">Promotions</div></div>
+  </div>
+  <button class="btn btn-primary" onclick="resetGame()">Play Again</button>
+</div>
+
+<!-- EVENT MODAL -->
+<div class="modal-overlay" id="event-modal">
+  <div class="modal">
+    <div class="modal-top">
+      <div class="modal-category" id="ev-category">CAREER</div>
+      <span class="modal-emoji" id="ev-emoji">📋</span>
+      <div class="modal-title" id="ev-title">Event</div>
+      <div class="modal-desc" id="ev-desc">Description here.</div>
+    </div>
+    <div class="modal-choices" id="ev-choices"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="outcome-toast" id="outcome-toast"></div>
+
+<script src="jobs.js"></script>
+<script src="events.js"></script>
+<script src="player.js"></script>
+<script src="app.js"></script>
+<script>
+  // Patch to update benefits sidebar every second
+  setInterval(() => {
+    if (typeof player !== 'undefined' && player && player.benefits) {
+      const b = player.benefits;
+      const h = document.getElementById('ben-health');
+      const m = document.getElementById('ben-match');
+      const c = document.getElementById('ben-contrib');
+      const p = document.getElementById('ben-pto');
+      if (h) h.textContent = b.healthPlan;
+      if (m) m.textContent = b['401kMatchPercent'] + '%';
+      if (c) c.textContent = b['401kContributionPercent'] + '%';
+      if (p) p.textContent = b.ptoDays;
+    }
+  }, 800);
+</script>
+</body>
+</html>

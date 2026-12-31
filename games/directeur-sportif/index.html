@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Directeur Sportif — Tour 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Familjen+Grotesk:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f6f4ee;--card:#fffdf8;--ink:#121212;--ink2:#46443f;--mute:#8b887f;--rule:#dcd7ca;--yel:#ffd60a;--grn:#11a052;--red:#d7263d;--hd:'Big Shoulders Display',Impact,sans-serif;--bd:'Familjen Grotesk',system-ui,sans-serif;--mn:'DM Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.4 var(--bd)}
+body{background-image:linear-gradient(var(--rule) 1px,transparent 1px);background-size:100% 28px;background-attachment:fixed}
+button{font:inherit;color:inherit;cursor:pointer}.mono{font-family:var(--mn);font-size:12px}.dim{opacity:.22}
+.mast{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18px;background:#0d0d0d;color:#fff;padding:8px 16px;border-bottom:4px solid var(--yel)}
+.brand{font-family:var(--hd);line-height:.85;white-space:nowrap}.brand b{font-size:26px;font-weight:900;color:var(--yel);letter-spacing:.5px}.brand i{font-style:normal;font-size:26px;font-weight:600;margin-left:4px}.brand small{display:block;font:500 10px var(--mn);color:#9a978d;letter-spacing:.5px;margin-top:3px}
+.ribbon{display:flex;gap:3px;flex:1;overflow-x:auto;scrollbar-width:none;align-items:center}.ribbon::-webkit-scrollbar{display:none}
+.pill{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:30px;height:36px;border:1px solid #333;background:#1a1a1a;border-radius:3px;padding:2px;color:#aaa}
+.pill span{font:600 11px var(--mn)}.pill .ti{width:16px;height:12px}.pill.done{background:#2a2a2a;color:#ddd}.pill.done.mine{background:var(--yel);color:#121212;border-color:var(--yel)}.pill.now{border-color:var(--yel);color:var(--yel);box-shadow:0 0 0 1px var(--yel) inset}
+.restp{font:600 9px var(--mn);color:#666;font-style:normal;padding:0 1px}
+.jerseys{display:flex;gap:10px}.jh{display:flex;align-items:center;gap:4px;font:600 12px var(--bd);white-space:nowrap}.jh.mine span{color:var(--yel)}
+.ti{width:18px;height:14px;vertical-align:-2px;stroke-linejoin:round}
+#game{display:grid;grid-template-columns:280px minmax(0,1fr) 340px;gap:16px;padding:16px;max-width:1600px;margin:0 auto}
+#roster,#side,#center{background:var(--card);border:1px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+#roster,#side{align-self:start;position:sticky;top:72px;max-height:calc(100vh - 90px);overflow:auto}
+#center{padding:18px 20px 22px;min-height:70vh}
+.teamhd{display:flex;gap:10px;align-items:center;padding:12px;border-bottom:1px solid var(--ink)}.tstripe{width:10px;align-self:stretch;background:linear-gradient(var(--c1) 0 40%,var(--c2) 40% 80%,var(--c3,#000) 80%);border:1px solid var(--ink)}
+.tname{font:900 22px/1 var(--hd);text-transform:uppercase}.tkind{font-size:12px;color:var(--ink2)}
+.objs{padding:8px 12px;border-bottom:1px dashed var(--rule)}.obj{font-size:12.5px;display:flex;gap:6px;color:var(--ink2)}.obj b{width:14px;color:var(--mute)}.obj.ok{color:var(--ink);font-weight:600}.obj.ok b{color:var(--grn)}
+.rc{padding:8px 12px;border-bottom:1px solid var(--rule);cursor:pointer}.rc:hover{background:#faf6e6}.rc.lead{background:#fff7cc;border-left:4px solid var(--yel);padding-left:8px}.rc.out{opacity:.45}
+.rtop{display:flex;align-items:center;gap:5px}.rn{font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nat{font:500 10px var(--mn);color:var(--mute)}.star{color:#c99a00;font-size:15px}
+.rmid{display:flex;gap:8px;align-items:center;margin-top:2px;font-size:12px}.rmid .gc{margin-left:auto;color:var(--ink2)}
+.role{font:600 10px var(--mn);text-transform:uppercase;padding:1px 5px;border:1px solid currentColor;border-radius:2px;letter-spacing:.3px}
+.r-GC{color:#9a7400}.r-CLB{color:#b0122a}.r-PUN{color:#7a3fb0}.r-ROU{color:#2a5ea8}.r-SPR{color:#0d8a46}.r-LO{color:#3d8a6a}.r-BAR{color:#c25a00}
+.rbars{display:flex;align-items:center;gap:8px;margin-top:5px}.bar{flex:1;height:5px;background:#e9e5d9;display:block;position:relative}.bar>i{position:absolute;left:0;top:0;bottom:0;display:block}
+.fe{font:600 10px var(--mn);text-transform:uppercase}.fe.fly{color:var(--grn)}.fe.good{color:#4d8a3a}.fe.norm{color:var(--mute)}.fe.heavy{color:var(--red)}.inj{font:600 10px var(--mn);color:#fff;background:var(--red);padding:0 4px}.outtag{margin-left:auto;font:600 10px var(--mn);background:var(--ink);color:#fff;padding:1px 5px}
+.hint{font-size:11px;color:var(--mute);padding:8px 12px}
+.kit{display:inline-block;border:1.5px solid;border-radius:2px;vertical-align:-1px}
+.tabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--ink)}.tabs button{flex:1;min-width:0;border:0;background:none;padding:8px 2px;font:800 14px var(--hd);text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:3px;border-bottom:3px solid transparent}.tabs button.on{border-bottom-color:var(--ink);background:#fff7cc}
+.mineonly{display:block;font-size:11.5px;padding:6px 10px;color:var(--ink2)}.stwrap{padding:0 6px 8px}
+.st{width:100%;border-collapse:collapse;font-size:12.5px}.st td{padding:3px 4px;border-bottom:1px solid #eee9db;white-space:nowrap}.st tr{cursor:pointer}.st tr:hover td{background:#faf6e6}
+.st td.p{font:500 11px var(--mn);color:var(--mute);width:24px;text-align:right}.st td.tm{font:500 10.5px var(--mn);color:var(--mute)}.st td.v{font:500 12px var(--mn);text-align:right}
+.st tr.mine td{background:#fff7cc}.st tr.lead td{font-weight:700}.st small{color:var(--mute);font-size:10px}
+.st td:nth-child(2){max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.jer{vertical-align:-3px}.empty{padding:30px 14px;color:var(--mute);text-align:center}.sub{font:600 11px var(--mn);color:var(--mute);padding:6px 4px;text-transform:uppercase}
+.fcbox,.vault{border-top:1px solid var(--ink);padding:8px 10px}.fch{font:800 14px var(--hd);text-transform:uppercase;margin-bottom:4px}.fcr{display:flex;align-items:center;gap:6px;font-size:12px;padding:3px 0;cursor:pointer;border-bottom:1px dotted var(--rule)}.fcr b{font:600 11px var(--mn);width:18px}.fct{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding-bottom:12px;border-bottom:2px solid var(--ink)}
+.sno{background:var(--yel);border:2px solid var(--ink);padding:2px 12px 0;text-align:center;line-height:.85}.sno small{display:block;font:800 12px var(--hd);letter-spacing:1px}.sno b{font:900 54px/0.95 var(--hd)}
+.sh.small .sno b{font-size:36px}.sr{flex:1;min-width:240px}.sr h2{margin:0;font:900 34px/1 var(--hd);text-transform:uppercase}.sr h2 span{color:var(--mute)}.sh.small .sr h2{font-size:24px}
+.meta{font-size:13px;color:var(--ink2);margin-top:4px}.meta b{color:var(--ink)}.wx{display:flex;gap:5px;flex-wrap:wrap}.chip{font:500 11.5px var(--mn);border:1px solid var(--ink);padding:3px 7px;background:#fff}.chip.warn{background:var(--red);color:#fff;border-color:var(--red);font-weight:600}
+.pbox{margin:12px 0 4px;border:1px solid var(--ink);background:#fff}.prof{width:100%;height:250px;display:block}
+.gl{stroke:#ece8dc;stroke-width:1}.ax{font:500 10px var(--mn);fill:var(--mute)}.pl{fill:none;stroke:#121212;stroke-width:1.6}.fl{stroke:#121212;stroke-width:.8;stroke-dasharray:2 2}
+.ct{font:700 9px var(--mn);fill:#fff}.cn{font:700 11px var(--bd);fill:#121212}.cs{font:400 10px var(--mn);fill:#6b685f}.mk{font:700 10px var(--mn);fill:#fff}.ml{font:700 11px var(--bd);fill:#121212;paint-order:stroke;stroke:#fff;stroke-width:3px}
+.me circle{filter:drop-shadow(0 0 3px rgba(0,0,0,.4))}
+.note{font-size:14px;color:var(--ink2);margin:10px 0;font-style:italic;border-left:3px solid var(--yel);padding-left:10px}
+.cl{border-collapse:collapse;width:100%;font-size:12.5px;margin:6px 0 14px}.cl th{text-align:left;font:600 10px var(--mn);text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--ink);padding:3px 6px}.cl td{padding:4px 6px;border-bottom:1px solid #eee9db}
+.cat{font:700 10px var(--mn);color:#fff;padding:1px 6px}.bon{font:600 10px var(--mn);background:var(--ink);color:#fff;padding:1px 4px}
+.brief{border:2px solid var(--ink);padding:14px;background:#fffef9;margin-top:10px}.bhd{display:flex;justify-content:space-between;align-items:center}.bhd h3{margin:0;font:900 26px var(--hd);text-transform:uppercase}
+.ds{background:#121212;color:#f3f0e6;padding:9px 12px;font-size:13px;margin:10px 0 12px}.ds b{color:var(--yel)}
+.row{margin:10px 0}.row>label{display:block;font:800 14px var(--hd);text-transform:uppercase;letter-spacing:.3px;margin-bottom:4px}.row label small{font:500 11px var(--bd);text-transform:none;color:var(--mute)}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}.seg button{border:1px solid var(--ink);background:#fff;text-align:left;padding:7px 9px;border-radius:2px}.seg button b{display:block;font-size:13.5px}.seg button small{display:block;font-size:11.5px;color:var(--ink2);line-height:1.25;margin-top:2px}
+.seg button.on{background:var(--yel);box-shadow:3px 3px 0 var(--ink);transform:translate(-1px,-1px)}.seg button:disabled{opacity:.35;cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:5px}.bchip{border:1px solid var(--ink);background:#fff;padding:5px 9px;font-weight:600;font-size:12.5px}.bchip small{font-weight:400;color:var(--mute)}.bchip.on{background:var(--red);color:#fff;border-color:var(--red)}.bchip.on small{color:#ffd9de}
+.race{display:block;width:100%;margin-top:14px;border:2px solid var(--ink);background:var(--yel);font:900 26px var(--hd);text-transform:uppercase;padding:10px;box-shadow:4px 4px 0 var(--ink);letter-spacing:.5px}.race:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}.race span{font-size:22px}
+.ghost{border:1px solid var(--ink);background:#fff;padding:6px 10px;font-weight:600;font-size:12.5px}
+.lhud{display:flex;gap:14px;align-items:center;margin:12px 0 0;flex-wrap:wrap}.kmb{background:#121212;color:#fff;padding:4px 12px;line-height:1}.kmb b{font:900 30px var(--hd);color:var(--yel)}.kmb small{display:block;font:500 10px var(--mn);color:#9a978d}
+.spd{margin-left:auto;display:flex;gap:4px}.spd button{border:1px solid var(--ink);background:#fff;padding:6px 10px;font:600 12px var(--mn)}.spd button.on{background:var(--yel)}
+.lgrid{display:grid;grid-template-columns:280px 1fr;gap:12px;margin-top:10px}.gapb{border:1px solid var(--ink);background:#121212;color:#fff;padding:8px}.gbh{font:800 13px var(--hd);text-transform:uppercase;color:var(--yel);margin-bottom:4px}
+.gr{display:flex;align-items:center;gap:6px;font-size:12.5px;padding:3px 0;border-bottom:1px solid #2a2a2a}.gr span.kit{flex:none}.gr span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gr b{font:500 12px var(--mn)}.gr.brk b{color:#ff6b7d}.gr.me{color:var(--yel);font-weight:700}.gr.mine span{color:#fff6c2}
+.radio{border:1px solid var(--ink);height:300px;overflow:auto;background:#fff;padding:4px 8px}
+.rm{font-size:13px;padding:5px 0;border-bottom:1px dotted var(--rule);animation:fade .4s}.rk{display:inline-block;width:52px;font:500 11px var(--mn);color:var(--mute)}
+.rm.mine{background:#fff7cc;font-weight:600}.rm.alarm{color:var(--red);font-weight:600}.rm.attack{font-weight:700}.rm.win{font:800 17px var(--hd);text-transform:uppercase}.rm.kom{color:#7a5a00}.rm.sprint{color:var(--grn)}.rm.catch,.rm.break{font-weight:600}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}}
+.winner{margin:14px 0;padding:14px 16px;border:2px solid var(--ink);background:linear-gradient(100deg,var(--c1) 0 8px,#fff 8px);position:relative;box-shadow:4px 4px 0 var(--ink)}.wl{font:600 11px var(--mn);text-transform:uppercase;color:var(--mute)}.wn{font:900 40px/1 var(--hd);text-transform:uppercase;margin:2px 0}.wt{font-size:13px;color:var(--ink2)}
+.vict{position:absolute;right:14px;top:50%;transform:translateY(-50%) rotate(-4deg);font:900 34px var(--hd);background:var(--yel);border:2px solid var(--ink);padding:0 10px}
+.youguy{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;border:2px solid var(--ink);background:#121212;color:#fff}.youguy>div{padding:8px 12px;border-right:1px solid #333}.youguy small{display:block;font:500 10px var(--mn);color:#9a978d;text-transform:uppercase}.youguy b{font:900 26px var(--hd);color:var(--yel)}.youguy span{font:500 12px var(--mn);margin-left:6px}
+.alarmbox{background:var(--red);color:#fff;padding:8px 12px;margin-top:10px;font-weight:600}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6px}h4{font:900 18px var(--hd);text-transform:uppercase;margin:16px 0 4px;border-bottom:2px solid var(--ink)}
+.up{color:var(--grn);font:600 11px var(--mn)}.dn{color:var(--red);font:600 11px var(--mn)}.eq{color:var(--mute);font:11px var(--mn)}
+.minegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.mr{border:1px solid var(--ink);padding:5px 7px;font-size:12px;cursor:pointer;background:#fff}.mr b{display:block}.mr span{font:500 11px var(--mn);color:var(--ink2)}.mr .bar{margin-top:4px}.mr.out{opacity:.4}
+.combat{margin-top:10px;font-size:13px}.red{background:var(--red);color:#fff;font:700 12px var(--mn);padding:0 5px}
+.replay{margin-top:12px;border:1px solid var(--rule);padding:6px 10px}.replay summary{cursor:pointer;font:800 14px var(--hd);text-transform:uppercase}
+.rest .rh small{font:600 12px var(--mn);letter-spacing:1px}.rest h2{font:900 40px var(--hd);text-transform:uppercase;margin:4px 0}.rcards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.rcard{border:2px solid var(--ink);background:#fff;padding:14px;text-align:left;box-shadow:4px 4px 0 var(--ink)}.rcard:hover{background:#fff7cc}.rcard b{display:block;font:900 22px var(--hd);text-transform:uppercase}.rcard span{display:block;font-size:13px;color:var(--ink2);margin:6px 0}.rcard em{font-size:12px;color:var(--mute)}
+.final .fh small{font:600 12px var(--mn);letter-spacing:1px}.final h2{font:900 46px var(--hd);text-transform:uppercase;margin:2px 0 10px}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:10px 0 20px}.step{width:30%;text-align:center}.pn{font:900 22px/1 var(--hd);text-transform:uppercase}.pt{font-size:12px;color:var(--ink2)}.pg{font:500 12px var(--mn);margin:3px 0 5px}
+.blk{background:var(--ink);color:var(--yel);font:900 44px var(--hd);display:flex;align-items:center;justify-content:center}.s1 .blk{height:130px;background:var(--yel);color:var(--ink);border:2px solid var(--ink)}.s2 .blk{height:95px}.s3 .blk{height:70px}.step.mine .pn{background:var(--yel);display:inline-block;padding:0 4px}
+.jrow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.jc{border:1px solid var(--ink);background:#fff;padding:8px;text-align:center}.jc small{display:block;font:600 10px var(--mn);text-transform:uppercase;color:var(--mute)}.jc b{font-size:13px}.jc.mine{background:#fff7cc}
+.grade{display:flex;gap:18px;align-items:flex-start;margin-top:18px;border:2px solid var(--ink);padding:14px;background:#fff}.glet{font:900 90px/0.85 var(--hd);background:var(--ink);color:var(--yel);padding:10px 18px;min-width:120px;text-align:center}.grade h3{margin:0 0 6px;font:900 22px var(--hd);text-transform:uppercase}.fbtns{display:flex;gap:8px;align-items:center}.fbtns .race{width:auto;font-size:20px;padding:6px 16px;margin:0}
+#modal{display:none}#modal.on{display:block}.mbg{position:fixed;inset:0;background:rgba(18,18,18,.55);z-index:50}.mbox{position:fixed;z-index:51;left:50%;top:50%;transform:translate(-50%,-50%);width:min(820px,94vw);max-height:90vh;overflow:auto;background:var(--card);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:18px}.mx{position:absolute;right:8px;top:6px;border:0;background:none;font-size:26px}
+.rfh{display:flex;gap:10px}.rfh h3{margin:0;font:900 30px var(--hd);text-transform:uppercase}.rfg{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:12px 0}.kv{border:1px solid var(--ink);padding:5px 7px}.kv small{display:block;font:500 9.5px var(--mn);text-transform:uppercase;color:var(--mute)}.kv b{font:900 20px var(--hd)}.kv span{font:500 11px var(--mn);margin-left:4px}
+.sb{display:grid;grid-template-columns:110px 1fr 80px;gap:8px;align-items:center;font-size:12.5px;margin:3px 0}.sb>i{height:8px;background:#ece8dc;position:relative}.sb>i>i{position:absolute;inset:0 auto 0 0;background:var(--ink)}.sb b{font:500 11.5px var(--mn);text-align:right}.spark{width:100%;height:60px;border:1px solid var(--rule);background:#fff}
+#intro{display:none;position:fixed;inset:0;z-index:40;background:var(--paper);overflow:auto;background-image:linear-gradient(var(--rule) 1px,transparent 1px);background-size:100% 28px}#intro.on{display:block}
+.ib{display:grid;grid-template-columns:380px 1fr;gap:20px;max-width:1500px;margin:0 auto;padding:22px}
+.logo{font-family:var(--hd);line-height:.82;background:#0d0d0d;color:#fff;padding:16px 18px 14px;border-bottom:6px solid var(--yel)}.logo b{display:block;font-size:54px;font-weight:900;color:var(--yel)}.logo i{display:block;font-style:normal;font-size:54px;font-weight:600}
+.tag{font-size:14.5px;color:var(--ink2);margin:12px 0}.cont{font-size:20px}
+.route{border:1px solid var(--ink);background:var(--card);margin-top:12px}.rt{display:grid;grid-template-columns:24px 48px 20px 1fr 40px;gap:6px;align-items:center;font-size:12px;padding:3px 8px;border-bottom:1px solid #eee9db}.rt b{font:600 11px var(--mn)}.rt span:nth-child(2){font:500 10.5px var(--mn);color:var(--mute)}.rt .rtn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rt .mono{text-align:right}.rt.rd{display:block;background:#121212;color:var(--yel);font:700 10px var(--mn);text-transform:uppercase;text-align:center}
+.pro{margin-top:12px;font-size:12px;border:1px dashed var(--ink);padding:8px;color:var(--ink2)}.pro b{background:var(--ink);color:var(--yel);padding:0 5px;font-family:var(--mn)}.pro span{float:right;color:var(--mute)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}.tc{text-align:left;border:1px solid var(--ink);background:var(--card);padding:0 10px 8px;display:flex;flex-direction:column;gap:2px}.tc:hover{background:#fff7cc}.tc.on{background:var(--yel);box-shadow:4px 4px 0 var(--ink)}
+.tcs{height:7px;margin:0 -10px 6px;border-bottom:1px solid var(--ink)}.tc b{font:900 18px/1 var(--hd);text-transform:uppercase}.tc small{font-size:11px;color:var(--ink2)}.tcl{font:500 11px var(--mn)}
+.pickhint{margin-top:16px;padding:14px;border:2px dashed var(--ink);font-size:14px;color:var(--ink2)}
+.tdet{margin-top:16px;border:2px solid var(--ink);background:var(--card);padding:14px;box-shadow:4px 4px 0 var(--ink)}.tdet h3{margin:0;font:900 30px var(--hd);text-transform:uppercase}.ros td{padding:5px 6px}.ros td:first-child{color:#c99a00;font-size:15px;width:20px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#121212;color:#fff;padding:10px 16px;z-index:99;white-space:pre}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:98}
+@media(max-width:1180px){#game{grid-template-columns:1fr;padding:10px}#roster,#side{position:static;max-height:none}#center{order:-1;padding:12px}.ib{grid-template-columns:1fr}.jerseys{display:none}.lgrid,.rgrid{grid-template-columns:1fr}.minegrid{grid-template-columns:repeat(2,1fr)}.rcards{grid-template-columns:1fr}.rfg{grid-template-columns:repeat(3,1fr)}.prof{height:190px}.youguy{grid-template-columns:1fr 1fr}.jrow{grid-template-columns:repeat(2,1fr)}.logo b,.logo i{font-size:48px}}
+@media(max-width:600px){.sr h2{font-size:24px}.sno b{font-size:40px}.brand small{display:none}.seg{grid-template-columns:1fr 1fr}.prof{height:160px}.cn,.cs{font-size:14px}.wn{font-size:28px}.vict{position:static;transform:none;display:inline-block;margin-top:6px;font-size:22px}.grade{flex-direction:column}}
+</style></head><body>
+<header class="mast"><div class="brand"><b>DIRECTEUR</b><i>SPORTIF</i><small>TOUR 2026 · BARCELONA → PARIS</small></div><div class="ribbon" id="ribbon"></div><div class="jerseys" id="jerseys"></div></header>
+<main id="game"><aside id="roster"></aside><section id="center"></section><aside id="side"></aside></main>
+<div id="intro"></div><div id="modal"></div>
+<script>
+// ===== ENGINE START =====
+/* Directeur Sportif — race engine. Physics: P = v·m·g·(grade+Crr) + ½·ρ·CdA·v³ */
+let RNG = Math.random;
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const rnd=()=>RNG(), rr=(a,b)=>a+(b-a)*rnd(), ri=(a,b)=>Math.floor(rr(a,b+1)), pick=a=>a[Math.floor(rnd()*a.length)];
+function gauss(){let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- 2026 ROUTE (113th edition) ---------- */
+const STAGES=[
+{n:1,from:'Barcelona',to:'Barcelona',km:19.7,type:'TTT',sim:'ttt',stars:1,reg:'cat',startAlt:15,finAlt:170,isk:0,ech:0,
+ climbs:[{name:'Côte de Montjuïc',cat:0,len:1.1,grade:5.1,top:8.6,alt:120},{name:'Stade Olympique',cat:0,len:1.1,grade:5.1,top:19.6,alt:170}],
+ note:'Team time trial over Montjuïc. Time taken on the 5th rider. Seconds lost tonight are seconds you chase for three weeks.'},
+{n:2,from:'Tarragona',to:'Barcelona',km:182,type:'hilly',sim:'hilly',stars:2,reg:'cat',startAlt:40,finAlt:180,isk:82,ech:.25,
+ climbs:[{name:'Côte de Begues',cat:3,len:5.2,grade:4.6,top:118,alt:420},{name:'Château de Montjuïc',cat:3,len:1.6,grade:9.3,top:168,alt:175},{name:'Stade Olympique',cat:4,len:.6,grade:7,top:181.4,alt:180}],
+ note:'Coast road then Montjuïc in the finale. A puncheur\'s day — but a GC man asleep on the Château ramp loses seconds.'},
+{n:3,from:'Granollers',to:'Les Angles',km:196,type:'mountain',sim:'mountain',stars:3,reg:'pyr',startAlt:150,finAlt:1600,isk:100,ech:0,
+ climbs:[{name:'Sant Feliu de Codines',cat:3,len:4.5,grade:5.2,top:27,alt:620},{name:'Collada de Toses',cat:1,len:9.3,grade:6.5,top:140,alt:1800},{name:'Col du Calvaire',cat:2,len:14.9,grade:4.1,top:178,alt:1830,bonus:1},{name:'Les Angles',cat:3,len:1.7,grade:6.5,top:196,alt:1600}],
+ note:'First mountains, into France at altitude. Long, steady climbs — a test of engines more than punch.'},
+{n:4,from:'Carcassonne',to:'Foix',km:182,type:'hilly',sim:'hilly',stars:2,reg:'occ',startAlt:110,finAlt:380,isk:70,ech:.1,
+ climbs:[{name:'Col de Villerouge',cat:3,len:8.6,grade:3,top:32,alt:470},{name:'Col de Bedos',cat:4,len:3.4,grade:4.3,top:62,alt:520},{name:'Col du Paradis',cat:3,len:6.4,grade:4.1,top:93,alt:640},{name:'Col de Coudins',cat:2,len:10.5,grade:5.5,top:126,alt:980},{name:'Col de Montségur',cat:2,len:6.9,grade:6.6,top:147,alt:1059}],
+ note:'Five climbs through Cathar country, the last 35 km out. Breakaway terrain; the heat will be brutal.'},
+{n:5,from:'Lannemezan',to:'Pau',km:158,type:'flat',sim:'flat',stars:1,reg:'pyr',startAlt:590,finAlt:200,isk:88,ech:.15,climbs:[],
+ note:'Downhill to Pau. First real chance for the sprinters — finale almost identical to 2024.'},
+{n:6,from:'Pau',to:'Gavarnie-Gèdre',km:186,type:'mountain',sim:'mountain',stars:4,reg:'pyr',startAlt:200,finAlt:1375,isk:55,ech:0,
+ climbs:[{name:"Col d'Aspin",cat:1,len:12,grade:6.5,top:101,alt:1489},{name:'Col du Tourmalet',cat:5,len:17.1,grade:7.3,top:141,alt:2115,bonus:1},{name:'Gavarnie-Gèdre',cat:2,len:18.7,grade:4,top:186,alt:1375}],
+ note:'Aspin, the Tourmalet, then a long drag to the cirque. First summit finish — someone will lose the Tour today.'},
+{n:7,from:'Hagetmau',to:'Bordeaux',km:175,type:'flat',sim:'flat',stars:1,reg:'lan',startAlt:120,finAlt:10,isk:100,ech:.55,climbs:[],
+ note:'Open Landes roads toward Bordeaux. If the wind is across, echelons. Position or die.'},
+{n:8,from:'Périgueux',to:'Bergerac',km:182,type:'flat',sim:'flat',stars:1,reg:'per',startAlt:90,finAlt:40,isk:112,ech:.3,climbs:[],
+ note:'Dordogne valley. A sprint — unless the sprint teams misjudge the break.'},
+{n:9,from:'Malemort',to:'Ussel',km:185,type:'hilly',sim:'hilly',stars:2,reg:'mc',startAlt:130,finAlt:630,isk:80,ech:0,
+ climbs:[{name:'Côte de Miel',cat:3,len:6.6,grade:3.9,top:32,alt:480},{name:'Suc au May',cat:2,len:3.8,grade:7.7,top:110,alt:908},{name:'Côte de la Croix de Pey',cat:3,len:3.2,grade:5.6,top:142,alt:840},{name:'Mont Bessou',cat:3,len:2.4,grade:6,top:160,alt:960},{name:'Côte des Gardes',cat:4,len:2.2,grade:4.8,top:171,alt:700}],
+ note:'Corrèze hills before the rest day. Never flat, never steep. The break should go the distance.'},
+{n:10,from:'Aurillac',to:'Le Lioran',km:167,type:'mountain',sim:'mountain',stars:4,reg:'mc',startAlt:620,finAlt:1250,isk:72,ech:0,
+ climbs:[{name:'Col de la Griffoul',cat:2,len:5.9,grade:6.7,top:28,alt:1010},{name:'Col de Prat de Bouc',cat:3,len:3.2,grade:5.8,top:58,alt:1392},{name:'Côte de Murat',cat:3,len:6.6,grade:4.4,top:84,alt:1120},{name:'Pas de Peyrol (Puy Mary)',cat:1,len:7.8,grade:6,top:118,alt:1589,bonus:1},{name:'Col de Pertus',cat:2,len:4.4,grade:8.5,top:143,alt:1309},{name:'Col de Font de Cère',cat:3,len:3,grade:5,top:156,alt:1294},{name:'Le Lioran',cat:3,len:2,grade:5.5,top:167,alt:1250}],
+ note:'Bastille Day in the Cantal volcanoes. Seven climbs, no flat road, legs heavy from the rest day.'},
+{n:11,from:'Vichy',to:'Nevers',km:161,type:'flat',sim:'flat',stars:1,reg:'bou',startAlt:260,finAlt:190,isk:90,ech:.25,
+ climbs:[{name:'Côte de Billy-Chévannes',cat:4,len:1.5,grade:6,top:142,alt:300}],note:'Loire valley. Sprint, with one little kicker to shed the heavy men.'},
+{n:12,from:'Circuit Nevers Magny-Cours',to:'Chalon-sur-Saône',km:181,type:'flat',sim:'flat',stars:1,reg:'bou',startAlt:220,finAlt:180,isk:100,ech:.3,
+ climbs:[{name:'Côte de Montagny-lès-Buxy',cat:4,len:2.6,grade:3.9,top:156,alt:390}],note:'From the F1 circuit through Burgundy vineyards. Bunch sprint expected.'},
+{n:13,from:'Dole',to:'Belfort',km:205,type:'hilly',sim:'hilly',stars:3,reg:'vos',startAlt:220,finAlt:360,isk:95,ech:0,
+ climbs:[{name:'Col des Croix',cat:3,len:5.4,grade:4.9,top:150,alt:680},{name:"Ballon d'Alsace",cat:1,len:8.7,grade:6.9,top:176,alt:1171}],
+ note:"Longest stage. The Ballon d'Alsace 29 km out — a launchpad, then a chase to Belfort."},
+{n:14,from:'Mulhouse',to:'Le Markstein Fellering',km:155,type:'mountain',sim:'mountain',stars:5,reg:'vos',startAlt:240,finAlt:1190,isk:45,ech:0,
+ climbs:[{name:'Grand Ballon',cat:1,len:21.5,grade:4.3,top:31,alt:1343},{name:'Col du Page',cat:2,len:9.8,grade:4.7,top:58,alt:860},{name:"Ballon d'Alsace",cat:1,len:8.7,grade:6.9,top:80,alt:1171},{name:'Col du Schirm',cat:3,len:3.6,grade:5.2,top:98,alt:800},{name:'Col du Hundsruck',cat:3,len:4,grade:5,top:112,alt:748},{name:'Geishouse',cat:1,len:10.9,grade:7.3,top:132,alt:1230},{name:'Col du Haag',cat:1,len:11.2,grade:7.3,top:150,alt:1240,bonus:1}],
+ note:'Seven climbs in the Vosges, 155 km of non-stop climbing. No hiding.'},
+{n:15,from:'Champagnole',to:'Plateau de Solaison',km:184,type:'mountain',sim:'mountain',stars:5,reg:'jura',startAlt:540,finAlt:1500,isk:85,ech:0,
+ climbs:[{name:'Col de la Savine',cat:3,len:4.5,grade:4.5,top:26,alt:990},{name:'Côte de Doppe',cat:3,len:3.5,grade:5.2,top:96,alt:700},{name:'Col de la Croisette',cat:1,len:7.6,grade:8.8,top:152,alt:1176,bonus:1},{name:'Plateau de Solaison',cat:5,len:11.6,grade:8.9,top:184,alt:1500}],
+ note:'Croisette then Solaison: 11.6 km at almost 9%. The steepest summit finish of the race, the day before the rest day.'},
+{n:16,from:'Évian-les-Bains',to:'Thonon-les-Bains',km:26.1,type:'ITT',sim:'itt',stars:3,reg:'alp',startAlt:380,finAlt:430,isk:0,ech:0,
+ climbs:[{name:'Côte de Larringes',cat:3,len:9.4,grade:4.3,top:12.4,alt:790}],
+ note:'Climb, descend, power to the line on Lake Geneva. Pacing decides it — blow up on Larringes and the descent won\'t save you.'},
+{n:17,from:'Chambéry',to:'Voiron',km:175,type:'flat',sim:'hilly',stars:2,reg:'alp',startAlt:270,finAlt:290,isk:110,ech:0,bar:.3,
+ climbs:[{name:'Col des Prés',cat:2,len:6,grade:6,top:30,alt:1135},{name:'Col de Couz',cat:3,len:4.2,grade:4.5,top:96,alt:624},{name:'Final rise to Voiron',cat:0,len:2.5,grade:3.5,top:172,alt:420}],
+ note:'"Flat" on paper, 2,000 m of climbing in reality. A baroudeur\'s day — sprint teams may not bother.'},
+{n:18,from:'Voiron',to:'Orcières-Merlette',km:185,type:'mountain',sim:'mountain',stars:4,reg:'alp',startAlt:290,finAlt:1820,isk:120,ech:0,
+ climbs:[{name:"Côte d'Engins",cat:2,len:11.4,grade:5.4,top:27,alt:1050},{name:'Côte de Monteynard',cat:2,len:9.7,grade:5,top:80,alt:800,bonus:1},{name:'Orcières-Merlette',cat:1,len:7.1,grade:6.7,top:185,alt:1820}],
+ note:'Long valley approach, then Orcières at 1,820 m. Steady gradient — a day for power, not panache.'},
+{n:19,from:'Gap',to:"Alpe d'Huez",km:128,type:'mountain',sim:'mountain',stars:5,reg:'alp',startAlt:735,finAlt:1850,isk:70,ech:0,
+ climbs:[{name:'Col Bayard',cat:2,len:5.5,grade:6.8,top:8,alt:1246},{name:'Col du Noyer',cat:1,len:7.3,grade:8.2,top:40,alt:1664,bonus:1},{name:"Col d'Ornon",cat:2,len:5.6,grade:6.2,top:96,alt:1371},{name:"Alpe d'Huez",cat:5,len:13.9,grade:8.1,top:128,alt:1850}],
+ note:"Short and violent: 128 km, climbing from the gun, then the 21 hairpins. Pure GC."},
+{n:20,from:"Le Bourg-d'Oisans",to:"Alpe d'Huez",km:171,type:'mountain',sim:'mountain',stars:5,reg:'alp',startAlt:720,finAlt:1850,isk:55,ech:0,
+ climbs:[{name:'Col de la Croix de Fer',cat:5,len:24,grade:5.2,top:31,alt:2067},{name:'Col du Télégraphe',cat:1,len:12,grade:7.1,top:84,alt:1566},{name:'Col du Galibier',cat:5,len:17.7,grade:6.9,top:103,alt:2642,bonus:1},{name:'Col de Sarenne',cat:5,len:12.9,grade:7.3,top:164,alt:1999},{name:"Alpe d'Huez (via Sarenne)",cat:0,len:3.8,grade:6.1,top:171,alt:1850}],
+ note:'Queen stage: Croix de Fer, Télégraphe, Galibier at 2,642 m, then Sarenne to the Alpe. Last chance to turn the Tour over.'},
+{n:21,from:'Thoiry',to:'Paris Champs-Élysées',km:130,type:'flat',sim:'hilly',stars:2,reg:'par',startAlt:150,finAlt:35,isk:70,ech:0,bar:-.4,
+ climbs:[{name:'Butte Montmartre (1)',cat:4,len:1,grade:6.5,top:88,alt:130},{name:'Butte Montmartre (2)',cat:4,len:1,grade:6.5,top:104,alt:130},{name:'Butte Montmartre (3)',cat:4,len:1,grade:6.5,top:120,alt:130}],
+ note:'Champagne, then three times up Montmartre. Classics finale on the Champs. Truce is tradition, not law.'}
+];
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+(function dates(){const restAfter={9:1,15:1};let d=4;STAGES.forEach(s=>{const dt=new Date(Date.UTC(2026,6,d));s.date=DOW[dt.getUTCDay()]+' '+d+' Jul';s.restAfter=!!restAfter[s.n];d+=1+(restAfter[s.n]?1:0);});})();
+const CLIMATE={cat:{t:29,rain:.1,wind:18},pyr:{t:25,rain:.3,wind:14},occ:{t:32,rain:.08,wind:22},lan:{t:30,rain:.15,wind:26},per:{t:31,rain:.12,wind:16},mc:{t:26,rain:.25,wind:16},bou:{t:29,rain:.2,wind:20},vos:{t:24,rain:.35,wind:15},jura:{t:25,rain:.3,wind:14},alp:{t:26,rain:.28,wind:13},par:{t:26,rain:.22,wind:18}};
+const CAT_NAME={0:'',4:'Cat 4',3:'Cat 3',2:'Cat 2',1:'Cat 1',5:'HC'};
+const KOM_PTS={5:[20,15,12,10,8,6,4,2],1:[10,8,6,4,2,1],2:[5,3,2,1],3:[2,1],4:[1],0:[]};
+const PTS={flat:[50,30,20,18,16,14,12,10,8,7,6,5,4,3,2],hilly:[30,25,22,19,17,15,13,11,9,7,6,5,4,3,2],mountain:[20,17,15,13,11,10,9,8,7,6,5,4,3,2,1],ITT:[20,17,15,13,11,10,9,8,7,6,5,4,3,2,1],TTT:[]};
+const ISP=[20,17,15,13,11,10,9,8,7,6,5,4,3,2,1];
+
+/* ---------- PROFILES ---------- */
+function buildProfile(S){
+  const step=.5,n=Math.round(S.km/step)+1,alt=new Array(n);
+  const cl=[...S.climbs].sort((a,b)=>a.top-b.top);
+  const pts=[[0,S.startAlt,'v']];
+  cl.forEach(c=>{const prev=pts[pts.length-1][0];const s=Math.max(c.top-c.len,prev+.5);pts.push([s,c.alt-(c.top-s)*c.grade*10,'v']);pts.push([c.top,c.alt,'c']);});
+  if(pts[pts.length-1][0]<S.km-.2)pts.push([S.km,S.finAlt,'v']);
+  for(let i=0;i<n;i++){const k=Math.min(S.km,i*step);let j=0;while(j<pts.length-2&&pts[j+1][0]<k)j++;
+    const[k0,a0]=pts[j],[k1,a1,t]=pts[j+1];const f=k1>k0?clamp((k-k0)/(k1-k0),0,1):1;let a=a0+(a1-a0)*f;
+    if(t==='c')a+=Math.sin(f*Math.PI)*(a1-a0)*.05*Math.sin(k*1.9+S.n);
+    else{const amp=S.sim==='flat'?14:S.sim==='hilly'?50:S.sim==='mountain'?45:8;a+=Math.sin(f*Math.PI)*amp*(Math.sin(k*.23+S.n)*.6+Math.sin(k*.071+S.n*2)*.4)*Math.min(1,(k1-k0)/12);}
+    alt[i]=Math.max(0,a);}
+  let gain=0;for(let i=1;i<n;i++){const d=alt[i]-alt[i-1];if(d>0)gain+=d;}
+  return{step,alt,gain:Math.round(gain)};
+}
+const PROF=STAGES.map(buildProfile);
+function altAt(si,km){const P=PROF[si];const i=clamp(Math.round(km/P.step),0,P.alt.length-1);return P.alt[i];}
+function gainBefore(si,km){const P=PROF[si];let g=0;const m=Math.min(P.alt.length-1,Math.round(km/P.step));for(let i=1;i<=m;i++){const d=P.alt[i]-P.alt[i-1];if(d>0)g+=d;}return g;}
+
+/* ---------- TEAMS ---------- */
+const T1=[['GC'],['GC',[6.44,6.52]],['CLB',[6.24,6.36]],['CLB',[6.16,6.28]],['CLB',[6.1,6.22]],['ROU'],['ROU'],['PUN']];
+const T2=[['GC'],['CLB',[6.06,6.2]],['CLB',[6.0,6.14]],['CLB',[5.95,6.08]],['ROU'],['ROU'],['PUN'],['BAR']];
+const T3=[['GC'],['CLB',[5.98,6.12]],['CLB',[5.9,6.05]],['ROU'],['ROU'],['PUN'],['BAR'],['SPR',null,[6.6,7.6]]];
+const MIX=[['SPR'],['LO'],['GC'],['CLB',[6.02,6.16]],['CLB',[5.95,6.1]],['ROU'],['ROU'],['PUN']];
+const SPT=[['SPR'],['LO'],['LO'],['ROU'],['ROU'],['CLB',[5.95,6.1]],['PUN'],['BAR']];
+const WLD=[['GC'],['BAR'],['BAR'],['BAR'],['SPR'],['ROU'],['ROU'],['PUN']];
+const TEAMS=[
+ {id:'FAL',name:'Falconair Pro Cycling',tier:1,kind:'Super team',tpl:T1,L:[6.86,6.9],Lcda:.212,Lage:27,S:null,c1:'#f2f2f2',c2:'#c8102e',c3:'#111',nats:['SLO','ESP','POR','GB','DEN','NOR','MEX'],obj:['yellow','stage2']},
+ {id:'PVL',name:'Polder–Velo',tier:1,kind:'Super team',tpl:T1,L:[6.74,6.78],Lcda:.214,Lage:29,S:null,c1:'#ffd200',c2:'#111',c3:'#111',nats:['NED','DEN','BEL','USA','NOR'],obj:['yellow','stage1']},
+ {id:'TEB',name:'Taurus Energy–Brenner',tier:2,kind:'GC contender',tpl:T2,L:[6.64,6.68],Lcda:.199,Lage:26,c1:'#1a2b5c',c2:'#e30613',c3:'#ffcc00',nats:['BEL','GER','AUT','ITA','GB'],obj:['podium','stage1']},
+ {id:'RSA',name:'Rhône Sport–Ascent',tier:2,kind:'GC contender',tpl:T2,L:[6.58,6.62],Lcda:.216,Lage:19,c1:'#0d3b8c',c2:'#ffffff',c3:'#7fc3ff',nats:['FRA','FRA','FRA','BEL','SUI'],obj:['podium','youth']},
+ {id:'LQM',name:'Lindqvist Mobility',tier:2,kind:'Sprint + GC',tpl:MIX,L:[6.5,6.55],Lcda:.215,Lage:26,S:[9.3,9.6],c1:'#b5121b',c2:'#0b1e3d',c3:'#fff',nats:['DEN','USA','ITA','ESP','NOR'],obj:['green','top10']},
+ {id:'DIL',name:'Dilmun Racing',tier:2,kind:'GC contender',tpl:T2,L:[6.52,6.56],Lcda:.222,Lage:22,c1:'#c8102e',c2:'#d4a017',c3:'#fff',nats:['FRA','ESP','SLO','ITA','AUS'],obj:['top5','stage1']},
+ {id:'ALB',name:'Albion Racing',tier:2,kind:'GC contender',tpl:T2,L:[6.44,6.5],Lcda:.211,Lage:28,c1:'#0b1e3d',c2:'#d0102e',c3:'#fff',nats:['GB','GB','COL','ESP','NOR'],obj:['top5','stage1']},
+ {id:'PWE',name:'Pinewood Education',tier:3,kind:'Climbers',tpl:T3,L:[6.45,6.5],Lcda:.228,Lage:33,c1:'#f06aa0',c2:'#14284b',c3:'#fff',nats:['USA','ECU','GB','COL','AUS'],obj:['kom','top10']},
+ {id:'KAP',name:'Kapsalon–Fenix',tier:2,kind:'Sprinters',tpl:SPT,L:null,S:[9.6,9.9],c1:'#14284b',c2:'#e4002b',c3:'#7fd1ff',nats:['BEL','NED','BEL','GER','ITA'],obj:['green','stage3']},
+ {id:'ARP',name:'Ardennes–Phoenix',tier:3,kind:'GC outsider',tpl:T3,L:[6.38,6.44],Lcda:.206,Lage:25,c1:'#1d6fd8',c2:'#fff',c3:'#111',nats:['BEL','BEL','FRA','ITA','POR'],obj:['top10','stage1']},
+ {id:'LTB',name:'Loterie Bleue',tier:3,kind:'GC outsider',tpl:T3,L:[6.36,6.42],Lcda:.22,Lage:30,c1:'#0b3d91',c2:'#fff',c3:'#e4002b',nats:['FRA','FRA','FRA','SUI'],obj:['top10','stage1']},
+ {id:'MST',name:'Meseta Telecom',tier:3,kind:'GC outsider',tpl:T3,L:[6.35,6.41],Lcda:.222,Lage:27,c1:'#0b2545',c2:'#13c4a3',c3:'#fff',nats:['ESP','ESP','COL','ECU','POR'],obj:['top10','stage1']},
+ {id:'Q36',name:'Quantum 36',tier:3,kind:'GC outsider',tpl:T3,L:[6.36,6.4],Lcda:.214,Lage:26,c1:'#141414',c2:'#20c997',c3:'#fff',nats:['GB','SUI','ITA','USA'],obj:['top10','stage1']},
+ {id:'DLP',name:'Delta Post',tier:3,kind:'Sprint + GC',tpl:MIX,L:[6.3,6.36],Lcda:.218,Lage:24,S:[8.7,9.1],c1:'#111',c2:'#ff7a00',c3:'#fff',nats:['NED','NED','GER','AUS','FRA'],obj:['stage1','top15']},
+ {id:'SCP',name:'Southern Cross Pro',tier:3,kind:'Sprinters',tpl:SPT,L:null,S:[8.9,9.3],c1:'#00a3a1',c2:'#0b2545',c3:'#fff',nats:['AUS','AUS','NZL','GB','ITA'],obj:['stage1','green3']},
+ {id:'CRL',name:'Crédit Lion',tier:4,kind:'Sprint + GC',tpl:MIX,L:[6.25,6.32],Lcda:.222,Lage:28,S:[8.4,8.8],c1:'#d0102e',c2:'#fff',c3:'#111',nats:['FRA','FRA','BEL','ESP'],obj:['stage1','top15']},
+ {id:'STP',name:'Steppe Pro Team',tier:4,kind:'Sprinters',tpl:SPT,L:null,S:[8.7,9.1],c1:'#4fc3f7',c2:'#ffd200',c3:'#0b2545',nats:['KAZ','ITA','COL','ESP','DEN'],obj:['stage1','green3']},
+ {id:'GSP',name:'Grande Surface',tier:4,kind:'Sprinters',tpl:SPT,L:null,S:[9.0,9.3],c1:'#1e40af',c2:'#ffd200',c3:'#fff',nats:['BEL','BEL','NOR','GER','FRA'],obj:['stage1','green3']},
+ {id:'ATE',name:'Atlantique Énergies',tier:4,kind:'Wildcard',tpl:WLD,L:[6.28,6.34],Lcda:.224,Lage:26,S:[8.0,8.5],c1:'#e4002b',c2:'#1d4ed8',c3:'#fff',nats:['FRA','FRA','FRA','BEL'],obj:['stage1','top15']},
+ {id:'NLM',name:'Nordlys Mobility',tier:4,kind:'Wildcard',tpl:WLD,L:[6.16,6.24],Lcda:.22,Lage:25,S:[8.4,8.9],c1:'#e63946',c2:'#ff9f1c',c3:'#fff',nats:['NOR','NOR','DEN','DEN'],obj:['stage1','breakdays']},
+ {id:'TBP',name:'Tourbillon Pro',tier:4,kind:'Wildcard',tpl:WLD,L:[6.15,6.22],Lcda:.222,Lage:27,S:[8.2,8.7],c1:'#c1121f',c2:'#fff',c3:'#111',nats:['SUI','SUI','FRA','GER','ITA'],obj:['stage1','breakdays']},
+ {id:'ARB',name:'Armor Breizh',tier:4,kind:'Wildcard',tpl:WLD,L:[6.1,6.2],Lcda:.226,Lage:29,S:[8.0,8.6],c1:'#141414',c2:'#fff',c3:'#e4002b',nats:['FRA','FRA','FRA','BEL'],obj:['stage1','breakdays']},
+ {id:'CSP',name:'Cascade Premier',tier:4,kind:'Wildcard',tpl:WLD,L:[6.12,6.2],Lcda:.224,Lage:28,S:[8.0,8.5],c1:'#0b2545',c2:'#7dd3fc',c3:'#fff',nats:['ISR','CAN','USA','GB','ITA'],obj:['stage1','breakdays']}
+];
+const TEAM=Object.fromEntries(TEAMS.map(t=>[t.id,t]));
+const OBJ={yellow:'Win the yellow jersey',podium:'Finish on the podium in Paris',top5:'Leader top 5 overall',top10:'Leader top 10 overall',top15:'Leader top 15 overall',youth:'Win the white jersey',green:'Win the green jersey',green3:'Sprinter top 3 on points',kom:'Win the polka-dot jersey',stage1:'Win a stage',stage2:'Win 2+ stages',stage3:'Win 3+ stages',breakdays:'6+ breakaway days'};
+
+/* ---------- RIDERS ---------- */
+const NAMES={
+ FRA:[['Lucas','Théo','Hugo','Mathis','Baptiste','Clément','Romain','Valentin','Kévin','Aurélien','Bastien','Quentin','Maxime','Antoine','Corentin','Axel'],['Morel','Gauthier','Lefebvre','Rousseau','Chevalier','Bonnard','Perrin','Marchand','Dufour','Garnier','Lacombe','Vidal','Barbier','Roche','Fabre','Brunel','Texier','Le Goff']],
+ BEL:[['Pieter','Arne','Senne','Lander','Jens','Milan','Bram','Ruben','Stijn','Thibau','Lennert','Wannes'],['Van Damme','De Smet','Peeters','Claes','Verhaegen','Wouters','Maes','Goossens','Van Hecke','Desmet','Mertens','Lambrecht']],
+ NED:[['Daan','Sem','Joris','Bas','Thijs','Koen','Niels','Gijs','Tijmen','Wessel'],['de Vries','Bakker','Visser','Smit','Mulder','de Boer','Kuipers','Hendriks','van Dijk','Brouwer','Verbeek']],
+ ESP:[['Pablo','Iker','Unai','Sergio','Álvaro','Mikel','Raúl','Diego','Javier','Ander'],['Etxeberria','Ortega','Navarro','Iriarte','Castaño','Lozano','Arrieta','Molina','Urquijo','Saez']],
+ ITA:[['Lorenzo','Matteo','Davide','Filippo','Alessandro','Simone','Giacomo','Edoardo'],['Bellini','Ferraro','Galli','Conti','Rinaldi','Moretti','Lombardi','Testa','Fontana','Marchetti']],
+ GB:[['Oliver','Harry','Jack','Callum','Ewan','Finn','Rhys','Archie'],['Hartley','Whitmore','Ashby','Calder','Pryce','Lister','Thornton','Garside']],
+ DEN:[['Rasmus','Magnus','Anders','Frederik','Emil','Kasper','Viktor'],['Kjær','Holm','Lund','Brandt','Vestergaard','Skov','Dalgaard']],
+ SLO:[['Žiga','Luka','Matej','Jan','Gal','Nejc'],['Kranjc','Zupan','Horvat','Mlakar','Kos','Vidmar']],
+ COL:[['Brayan','Sebastián','Jhonatan','Einer','Harold','Cristian'],['Quintero','Restrepo','Cárdenas','Osorio','Montoya','Rubiano']],
+ AUS:[['Lachlan','Jai','Kaden','Riley','Hamish'],['Fletcher','McKay','Bennett','Doyle','Prescott']],
+ NZL:[['Tom','Corbin'],['Strachan','Aitken']],
+ USA:[['Tyler','Logan','Brandon','Colin','Quinn'],['Mercer','Hollis','Parrish','Danforth','Kessler']],
+ NOR:[['Sindre','Eirik','Håkon','Tobias','Jonas'],['Nygård','Haugen','Strand','Lie','Bakken']],
+ GER:[['Florian','Jonas','Lennart','Nils','Moritz'],['Brandl','Hofmann','Krüger','Seidel','Lenz']],
+ AUT:[['Felix','Lukas'],['Gruber','Pichler']],
+ SUI:[['Silvan','Marc','Gino','Reto'],['Frei','Meier','Zbinden','Gisler']],
+ POR:[['Rui','Tiago','Nuno'],['Pereira','Costa','Barros']],
+ ECU:[['Jefferson','Alexander'],['Cepeda','Narváez']],
+ MEX:[['Emiliano','Isidro'],['Ochoa','Barragán']],
+ KAZ:[['Yevgeniy','Dmitriy'],['Fominykh','Gidich']],
+ ISR:[['Itamar','Omer'],['Levy','Shalev']],
+ CAN:[['Michael','Derek'],['Boivin','Leclair']]
+};
+const RR={
+ GC:{kg:[58,67],cda:[.214,.234],spr:[3,5],pun:[6,8.5],hand:[5,8],rec:[.88,.97],dur:[.88,.97]},
+ CLB:{kg:[56,66],cda:[.226,.25],spr:[2,4],pun:[4,7],hand:[4,7],rec:[.84,.94],dur:[.82,.93]},
+ PUN:{wkg:[5.85,6.12],kg:[62,70],cda:[.22,.24],spr:[6,8],pun:[8,10],hand:[6,8],rec:[.84,.93],dur:[.84,.93]},
+ ROU:{wkg:[5.4,5.75],kg:[72,82],cda:[.205,.225],spr:[4,6],pun:[4,6],hand:[7,9],rec:[.85,.93],dur:[.88,.96]},
+ SPR:{wkg:[4.95,5.3],kg:[70,80],cda:[.232,.25],spr:[7.6,8.6],pun:[5,7],hand:[7,9],rec:[.82,.92],dur:[.8,.9]},
+ LO:{wkg:[5.2,5.55],kg:[72,80],cda:[.222,.24],spr:[6.5,8],pun:[5,7],hand:[7,9],rec:[.84,.92],dur:[.84,.92]},
+ BAR:{wkg:[5.82,6.1],kg:[63,72],cda:[.22,.24],spr:[4,6],pun:[6,8],hand:[6,8],rec:[.86,.94],dur:[.9,.97]}
+};
+const ROLE_LABEL={GC:'Leader',CLB:'Climber',PUN:'Puncheur',ROU:'Rouleur',SPR:'Sprinter',LO:'Lead-out',BAR:'Baroudeur'};
+let usedNames=new Set();
+function mkName(nat){const p=NAMES[nat]||NAMES.FRA;for(let k=0;k<40;k++){const n=pick(p[0])+' '+pick(p[1]);if(!usedNames.has(n)){usedNames.add(n);return n;}}return pick(p[0])+' '+pick(p[1])+' II';}
+function genRiders(){
+  usedNames=new Set();const out=[];let id=1;
+  TEAMS.forEach(t=>{t.tpl.forEach((slot,i)=>{
+    const[role,wr,sr]=slot;const R=RR[role];let w;
+    if(i===0&&role==='GC')w=rr(t.L[0],t.L[1]);else if(role==='GC'&&wr)w=rr(wr[0],wr[1]);else if(wr)w=rr(wr[0],wr[1]);else if(role==='GC')w=rr(t.L[0],t.L[1]);else w=rr(R.wkg[0],R.wkg[1]);
+    const lead=i===0&&t.L;const nat=pick(t.nats);
+    let spr=role==='SPR'&&t.S&&!sr?rr(t.S[0],t.S[1]):sr?rr(sr[0],sr[1]):rr(R.spr[0],R.spr[1]);
+    const r={id:id++,name:mkName(nat),nat,team:t.id,role,age:lead?t.Lage:(role==='GC'&&i===1?22:ri(21,34)),
+      wkg:+w.toFixed(2),kg:+rr(R.kg[0],R.kg[1]).toFixed(1),cda:+(lead?t.Lcda:rr(R.cda[0],R.cda[1])).toFixed(3),
+      spr:+spr.toFixed(1),pun:+rr(R.pun[0],R.pun[1]).toFixed(1),hand:+rr(R.hand[0],R.hand[1]).toFixed(1),
+      rec:+rr(R.rec[0],R.rec[1]).toFixed(3),dur:+rr(R.dur[0],R.dur[1]).toFixed(3),heat:+rr(.74,.97).toFixed(2),gut:t.tier<=2?rnd()<.85:rnd()<.45,
+      fat:+rr(4,10).toFixed(1),form:gauss()*.008,inj:0,injDays:0,out:null,outStage:0,time:0,raw:0,pts:0,kom:0,wins:0,breaks:0,combat:0,hist:[]};
+    if(t.id==='KAP'&&role==='PUN'){r.pun=10;r.spr=8.7;r.wkg=6.05;r.hand=9.5;r.kg=74;}
+    out.push(r);});});
+  return out;
+}
+
+/* ---------- STATE ---------- */
+let G=null;
+function newGame(teamId,seed){
+  seed=seed||Math.floor(Math.random()*1e9);RNG=mulberry32(seed);
+  const riders=genRiders();
+  G={seed,myTeam:teamId,leaderId:null,si:0,riders,teamTime:Object.fromEntries(TEAMS.map(t=>[t.id,0])),results:[],wx:STAGES.map(genWeather),rest:null,done:false,jerseyLog:[]};
+  G.leaderId=teamLeader(teamId).id;
+  return G;
+}
+const R=id=>G.riders.find(r=>r.id===id);
+const active=()=>G.riders.filter(r=>!r.out);
+const teamRiders=(t,all)=>G.riders.filter(r=>r.team===t&&(all||!r.out));
+function teamLeader(t){const tr=teamRiders(t);if(G&&t===G.myTeam&&G.leaderId){const l=R(G.leaderId);if(l&&!l.out)return l;}
+  const gcs=tr.filter(r=>r.role==='GC'||r.role==='CLB');return(gcs.length?gcs:tr).slice().sort((a,b)=>b.wkg-a.wkg)[0];}
+function teamSprinter(t){return teamRiders(t).filter(r=>r.role==='SPR').sort((a,b)=>b.spr-a.spr)[0]||null;}
+function genWeather(S){const c=CLIMATE[S.reg];const fc={t:Math.round(c.t+gauss()*2.6),rain:clamp(c.rain+gauss()*.13,.02,.85),wind:Math.max(4,Math.round(c.wind+gauss()*8)),dir:pick(['head','tail','cross','cross','head-cross','tail-cross'])};return{fc,act:null};}
+function crossOf(w){return w.wind*(w.dir==='cross'?1:w.dir.includes('cross')?.7:.2);}
+function actualWx(si){const w=G.wx[si];if(!w.act)w.act={t:w.fc.t+Math.round(gauss()*1.5),rain:rnd()<w.fc.rain,wind:Math.max(3,Math.round(w.fc.wind*(1+gauss()*.2))),dir:rnd()<.8?w.fc.dir:pick(['head','tail','cross'])};return w.act;}
+
+/* ---------- STANDINGS ---------- */
+const gcOrder=()=>active().sort((a,b)=>a.time-b.time);
+const ptsOrder=()=>active().filter(r=>r.pts>0).sort((a,b)=>b.pts-a.pts||a.time-b.time);
+const komOrder=()=>active().filter(r=>r.kom>0).sort((a,b)=>b.kom-a.kom||b.wins-a.wins||a.time-b.time);
+const youthOrder=()=>gcOrder().filter(r=>r.age<=25);
+const teamOrder=()=>TEAMS.filter(t=>teamRiders(t.id).length>=3).map(t=>({t,time:G.teamTime[t.id]})).sort((a,b)=>a.time-b.time);
+function gcPos(r){return gcOrder().indexOf(r)+1;}
+function gcGap(r){const o=gcOrder();return o.length?r.time-o[0].time:0;}
+
+/* ---------- PHYSICS ---------- */
+function rho(alt,t){return 1.225*Math.exp(-alt/8434)*(288.15/(273.15+(t||20)));}
+function speedFor(P,kg,grade,cda,rh,crr){crr=crr||.0045;const m=kg+8,Pw=P*.976;let lo=.3,hi=32;
+  for(let i=0;i<34;i++){const v=(lo+hi)/2;const f=v*m*9.81*(grade+crr)+.5*rh*cda*v*v*v;if(f>Pw)hi=v;else lo=v;}return(lo+hi)/2;}
+function altFactor(alt){return 1-Math.max(0,alt-1000)/1000*.045;}
+function climbTime(r,c,eff,temp){
+  const altMid=c.alt-c.len*c.grade*5;const P0=r.wkg*r.kg*eff*altFactor(altMid);const rh=rho(altMid,temp);
+  const ex=.05+(r.pun-5)*.008;let t=2400;for(let i=0;i<3;i++){let P=P0*Math.pow(clamp(t,40,7200)/2400,-ex);
+    const v=speedFor(P,r.kg,c.grade/100,.34,rh);t=c.len*1000/v;}
+  return t;
+}
+function draftOn(len,t){const v=len/t*3600;return clamp(.012+(v-15)*.0035,.008,.07);}
+
+/* ---------- ORDERS ---------- */
+function stageDanger(S){return S.sim==='mountain'?S.stars:S.sim==='hilly'?1.5:0;}
+function aiOrders(t,si){
+  const S=STAGES[si],tr=teamRiders(t.id);if(!tr.length)return null;
+  const lead=teamLeader(t.id),sp=teamSprinter(t.id),pos=gcPos(lead),gap=gcGap(lead);
+  const o={tactic:'follow',job:'free',pos:'normal',fuel:t.tier<=2?120:90,breakIds:[],pace:'even',ttt:'protect'};
+  const breakers=tr.filter(r=>r!==lead&&['BAR','PUN','CLB','ROU'].includes(r.role)&&r!==sp).sort(()=>rnd()-.5);
+  if(S.sim==='flat'){if(sp&&sp.spr>=8.3)o.job='leadout';o.pos=(t.tier<=2||S.ech>.3)?'front':'normal';
+    if(t.tier===4&&rnd()<.55||rnd()<.06)o.breakIds=[breakers[0]?.id].filter(Boolean);}
+  else if(S.sim==='hilly'){const pun=tr.find(r=>r.role==='PUN'&&r.pun>=9);if(pun&&rnd()<.4||sp&&sp.spr>=9&&S.bar<0)o.job=sp&&S.bar<0?'leadout':'chase';
+    const n=t.tier>=4?ri(1,2):rnd()<.35?1:0;o.breakIds=breakers.slice(0,n).map(r=>r.id);
+    if(pos<=6&&gap<240&&rnd()<.1&&S.n!==21)o.tactic='attack';if(S.n===21&&rnd()<.92)o.tactic='follow';}
+  else if(S.sim==='mountain'){
+    if(pos===1)o.job='tempo';else if(t.tier<=2&&pos<=8)o.job=rnd()<.5?'tempo':'free';
+    if(pos<=12&&gap<480){const a=S.stars>=4?.4:.22;o.tactic=rnd()<a?'attack':'follow';if(pos===1)o.tactic=rnd()<(S.stars>=5?.45:.25)?'attack':'follow';
+      if(si>=13&&gap>45&&S.stars===5&&rnd()<.1)o.tactic='long';}
+    if(lead.fat>66&&rnd()<.5)o.tactic='limit';
+    const n=pos>12||t.tier>=4?ri(1,2):rnd()<.4?1:0;o.breakIds=breakers.slice(0,n).map(r=>r.id);
+    if(pos>14&&gap>900&&t.tier>=3&&rnd()<.35)o.breakIds.push(lead.id);}
+  return o;
+}
+function recommend(si){
+  const S=STAGES[si],t=TEAM[G.myTeam],tr=teamRiders(t.id),lead=teamLeader(t.id),sp=teamSprinter(t.id),pos=gcPos(lead),gap=gcGap(lead);
+  const o={tactic:'follow',job:'free',pos:'normal',fuel:90,breakIds:[],pace:'even',ttt:'protect'};const why=[];
+  const helpers=tr.filter(r=>r!==lead&&(r.role==='CLB'||r.role==='GC')&&r.wkg>=6.0);
+  const gcHope=lead.role==='GC'&&(si<3||pos<=15);
+  o.fuel=(S.sim==='mountain'||S.sim==='hilly')?(lead.gut?120:90):90;
+  if(S.sim==='ttt'){o.ttt=gcHope?'protect':'full';why.push(gcHope?'Bring the leader home safe; don\'t risk a split for 2 seconds.':'No GC stake — go full gas for the stage.');}
+  else if(S.sim==='itt'){o.pace=gcHope?'even':'hot';why.push(gcHope?'Even pacing: the Larringes climb punishes a hot start.':'Nothing to lose — gamble on a hot start.');}
+  else if(S.sim==='flat'){if(sp&&sp.spr>=8.4){o.job='leadout';why.push(`Lead-out for ${sp.name} — a real shot at the stage.`);}
+    else why.push('No sprinter worth burning the team for. Free day.');
+    const cw=crossOf(G.wx[si].fc);if(S.ech>.2&&cw>=22||gcHope){o.pos='front';why.push(cw>=22&&S.ech>.2?`Forecast ${G.wx[si].fc.wind} km/h ${G.wx[si].fc.dir} on exposed roads — echelon risk. Keep the leader in the front 30.`:'Keep the leader near the front to stay out of crashes.');}
+    if(!o.job.includes('lead')){const b=tr.find(r=>r.role==='BAR');if(b&&t.tier>=3){o.breakIds=[b.id];why.push(`Put ${b.name} in the break for TV time.`);}}}
+  else{
+    if(S.sim==='mountain'){
+      if(gcHope){
+        if(pos===1&&helpers.length>=2){o.job='tempo';why.push('You have yellow: ride tempo, control the race.');}
+        else if(helpers.length>=3){o.job='tempo';why.push('Strong climbers — set tempo on the big climbs to thin the group.');}
+        else why.push('Not enough climbing domestiques to control. Let others ride.');
+        const rivals=gcOrder().slice(0,6).filter(r=>r!==lead);const strongest=rivals.every(x=>x.wkg*(1-x.fat*.001)<lead.wkg*(1-lead.fat*.001)+.02);
+        if(S.stars>=4&&strongest&&pos!==1){o.tactic='attack';why.push('Your man is among the strongest climbers: attack on the final climb.');}
+        else if(lead.fat>62){o.tactic='limit';why.push(`Fatigue at ${Math.round(lead.fat)} — ride your own tempo and limit losses.`);}
+        else why.push('Follow the wheels, react to the favourites.');
+      }else{o.job='free';const bs=tr.filter(r=>['CLB','BAR','PUN','GC'].includes(r.role)).sort((a,b)=>b.wkg-a.wkg).slice(0,2);o.breakIds=bs.map(r=>r.id);why.push(`GC is gone — go for the stage from the break with ${bs.map(r=>r.name.split(' ').pop()).join(' & ')}.`);}
+    }else{ // hilly
+      const pun=tr.filter(r=>r.role==='PUN').sort((a,b)=>b.pun-a.pun)[0];
+      if(S.bar<0&&sp&&sp.spr>=8.5){o.job='leadout';why.push(`Montmartre then the Champs — set up ${sp.name}.`);}
+      else{const b=tr.find(r=>r.role==='BAR')||pun;if(b){o.breakIds=[b.id];why.push(`Breakaway terrain — get ${b.name} up the road.`);}}
+      if(gcHope){o.pos='front';why.push('Leader stays near the front on the climbs.');}
+    }
+  }
+  if(o.fuel===120)why.push('120 g/h carbs: your leader\'s gut is trained for it.');
+  return{o,why};
+}
+
+/* ---------- STAGE SIM ---------- */
+function dayPrep(r,S,W,o){
+  const d={off:0,load:0,brk:false,m:1,bad:false,gi:false,bonk:false,crash:0,eff:1,lost:[]};
+  let m=(1+r.form)*(1-r.fat*.001)*(1-r.inj);
+  if(rnd()<.03){m*=1-rr(.025,.06);d.bad=true;}
+  if(W.t>28)m*=1-(W.t-28)*.004*(1.25-r.heat);
+  const fuel=o?o.fuel:90;const hard=S.sim==='mountain'?PROF[S.n-1].gain/1000:S.sim==='hilly'?1:0;
+  if(fuel===120&&rnd()<(r.gut?.03:.12)){d.gi=true;m*=.975;}
+  const pb=fuel===70?.02+hard*.025:fuel===90?.005+hard*.006:.002;if(S.sim!=='flat'&&rnd()<pb)d.bonk=true;
+  d.fuelLoad=fuel===70?1.08:fuel===120?.94:1;
+  d.m=m;r.d=d;
+}
+function fmt(s){s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0');}
+function fgap(s){s=Math.round(s);if(s<=0)return's.t.';const m=Math.floor(s/60),x=s%60;return'+'+m+':'+String(x).padStart(2,'0');}
+const sn=r=>r.name.split(' ').slice(-1)[0].toUpperCase();
+const nm=r=>{const p=r.name.split(' ');return p[0][0]+'. '+p.slice(1).join(' ');};
+
+function simStage(si,myOrders){
+  RNG=mulberry32((G.seed^(si*2654435761))>>>0);
+  const S=STAGES[si],W=actualWx(si);
+  const ord={};TEAMS.forEach(t=>{ord[t.id]=t.id===G.myTeam?myOrders:aiOrders(t,si);});
+  const field=active();field.forEach(r=>dayPrep(r,S,W,ord[r.team]));
+  let res;
+  if(S.sim==='ttt')res=simTTT(si,S,W,ord,field);else if(S.sim==='itt')res=simITT(si,S,W,ord,field);else res=simRoad(si,S,W,ord,field);
+  return finishStage(si,S,W,ord,field,res);
+}
+
+function simRoad(si,S,W,ord,field){
+  const ev=[],say=(km,t,k)=>ev.push({km:+(+km).toFixed(1),t,k:k||''});
+  const gc=gcOrder(),yel=gc[0];const gcPosMap=new Map(gc.map((r,i)=>[r.id,i+1]));
+  const leaders={};TEAMS.forEach(t=>{const l=teamLeader(t.id);if(l)leaders[t.id]=l;});
+  const myL=leaders[G.myTeam];
+  const isCont=r=>(leaders[r.team]===r&&(r.role==='GC'||gcPosMap.get(r.id)<=15))||gcPosMap.get(r.id)<=12;
+  const tactic=r=>isCont(r)?(ord[r.team].tactic||'follow'):null;
+  const job=t=>ord[t].job;
+  say(0,`Départ réel in ${S.from}. ${W.t}°C, ${W.rain?'rain':'dry'}, wind ${W.wind} km/h ${W.dir}.`,'info');
+  /* --- breakaway --- */
+  const want=[];TEAMS.forEach(t=>{(ord[t.id].breakIds||[]).forEach(id=>{const r=R(id);if(r&&!r.out)want.push(r);});});
+  const cap=S.sim==='flat'?5:S.sim==='hilly'?14:20;const brk=[];
+  shuffle(want).forEach(r=>{if(brk.length>=cap)return;const gp=gcPosMap.get(r.id);
+    let p=S.sim==='flat'?.9:.25+clamp((r.wkg-5.6)/.8,0,1)*.35+r.pun*.015+(r.role==='BAR'?.15:0)-r.fat*.003;
+    if(gp<=10)p=.05;else if(gp<=20&&gcGap(r)<900)p*=.4;if(rnd()<p)brk.push(r);});
+  if(S.sim!=='flat'&&brk.length<3){const pool=shuffle(field.filter(r=>!brk.includes(r)&&!isCont(r)&&['BAR','PUN','CLB','ROU'].includes(r.role)));while(brk.length<(S.sim==='hilly'?ri(4,9):ri(6,14))&&pool.length)brk.push(pool.pop());}
+  if(S.sim==='flat'&&brk.length<1){const pool=shuffle(field.filter(r=>TEAM[r.team].tier>=4&&r.role!=='SPR'&&r.role!=='GC'));brk.push(...pool.slice(0,ri(2,3)));}
+  if(S.n===21&&brk.length>4)brk.length=4;
+  brk.forEach(r=>{r.d.brk=true;r.breaks++;});
+  const bKm=S.sim==='flat'?rr(1,6):rr(6,45);
+  say(bKm,`${brk.length} away: ${brk.slice(0,8).map(r=>sn(r)+' ('+r.team+')').join(', ')}${brk.length>8?' +'+(brk.length-8):''}.`,'break');
+  let gmax=S.sim==='flat'?rr(150,320):S.sim==='hilly'?rr(240,560):rr(360,900);
+  const danger=brk.map(r=>gcGap(r)).sort((a,b)=>a-b)[0];
+  if(danger!==undefined&&danger<gmax+150&&si>0){gmax=Math.max(40,danger-rr(40,140));}
+  const peakKm=S.km*rr(.32,.55);
+  say(peakKm,`Maximum gap ${fgap(gmax)}.`,'gap');
+  const chasers=TEAMS.filter(t=>ord[t.id]&&['chase','tempo','leadout'].includes(job(t.id))&&teamRiders(t.id).some(r=>!r.d.brk));
+  if(chasers.length)say(peakKm+8,`${chasers.slice(0,3).map(t=>t.name).join(', ')} ${chasers.length>1?'take':'takes'} up the chase.`,'info');
+  /* --- decisive climbs --- */
+  const cl=[...S.climbs].sort((a,b)=>a.top-b.top);
+  const fin=cl.filter(c=>c.top>=S.km-40).slice(-1)[0];
+  const dec=S.sim==='flat'?[]:cl.filter(c=>c.cat===1||c.cat===2||c.cat===5||c===fin);
+  const Dkm=fin?fin.top-fin.len:S.km;
+  let gD=0,caught=false,catchKm=null;
+  if(S.sim==='flat'){
+    let p=.08+(S.bar||0)-.03*Math.max(0,chasers.length-2)+(W.dir.includes('head')?-.03:0)+(W.dir.includes('tail')?.04:0);
+    p+=brk.length>=4?.04:0;if(rnd()<clamp(p,.02,.6)){gD=rr(8,70);}else{caught=true;catchKm=S.km-rr(2,24);}
+  }else{
+    const nCh=chasers.filter(t=>job(t.id)==='chase').length,nTe=chasers.filter(t=>job(t.id)==='tempo').length,nLo=chasers.filter(t=>job(t.id)==='leadout').length;
+    let f=rr(.25,.92)-.11*nCh-.05*nTe-.04*nLo+(S.bar||0)+(danger!==undefined&&danger<900?-.2:0);
+    if(S.sim==='hilly')f+=.06;gD=gmax*clamp(f,.03,.95);
+    if(gD<25){caught=true;catchKm=Dkm-rr(0,15);gD=0;}
+  }
+  if(caught)say(catchKm,`Catch! The break is swept up with ${(S.km-catchKm).toFixed(0)} km to go.`,'catch');
+  else if(S.sim!=='flat'&&fin)say(Dkm,`Foot of ${fin.name}: the break has ${fgap(gD)} on the peloton.`,'gap');
+  brk.forEach(r=>{if(caught)r.d.brkCaught=true;});
+  const inBreak=r=>r.d.brk&&!caught;
+  /* --- intermediate sprint --- */
+  const isp=[];
+  if(S.isk){const front=field.filter(r=>r.d.brk).sort((a,b)=>b.spr-a.spr+gauss());
+    const bunch=field.filter(r=>!r.d.brk).map(r=>({r,s:r.spr+(r.role==='SPR'?2.5:0)+gauss()*.8-r.fat*.02-(r.role==='GC'?3:0)})).sort((a,b)=>b.s-a.s).map(x=>x.r);
+    const order=[...front,...bunch];order.slice(0,15).forEach((r,i)=>{isp.push([r,ISP[i]]);});
+    const fb=bunch[0];say(S.isk,`Sprint intermédiaire: ${sn(order[0])} first${fb&&front.length?', '+sn(fb)+' leads the bunch':''}.`,'sprint');}
+  /* --- crosswinds --- */
+  const cw=crossOf(W);
+  if((S.sim==='flat'||S.ech>.2)&&cw>=24&&rnd()<S.ech*clamp((cw-20)/24,0,1)*1.4){
+    const eKm=rr(S.km*.4,S.km-15);const rest=field.filter(r=>!inBreak(r));
+    const sc=rest.map(r=>{const o=ord[r.team];return{r,s:r.hand*.08+(o.pos==='front'?.45:0)+(isCont(r)&&TEAM[r.team].tier<=2?.12:0)+(r.role==='SPR'&&o.job==='leadout'?.1:0)+gauss()*.28-r.fat*.003};}).sort((a,b)=>b.s-a.s);
+    const n1=ri(28,62),n2=n1+ri(25,50);const L2=rr(18,55)*(cw/30)*(S.km-eKm)/45;const L3=L2+rr(30,110);
+    sc.forEach((x,i)=>{if(i>=n2)x.r.d.off+=L3;else if(i>=n1)x.r.d.off+=L2;});
+    say(eKm,`ECHELONS! Crosswind splits the peloton — front group of ${n1}.`,'alarm');
+    const losers=sc.slice(n1).map(x=>x.r).filter(r=>isCont(r)&&gcPosMap.get(r.id)<=15);
+    if(losers.length)say(eKm+3,`Caught behind: ${losers.slice(0,4).map(sn).join(', ')} — losing ${fgap(L2)}+.`,'alarm');
+    if(sc.findIndex(x=>x.r===myL)>=n1)say(eKm+1,`Radio: ${sn(myL)} is in the second echelon!`,'mine');
+  }
+  /* --- climbs --- */
+  const pel=()=>field.filter(r=>!inBreak(r));
+  const climbLog=[];const track={};
+  const finRun=fin?S.km-fin.top:0;const summit=fin&&finRun<1.2;
+  let breakTopLead=null;
+  dec.forEach((c,ci)=>{
+    const isF=c===fin;const dist=S.km-c.top;const penult=dec.filter(x=>x!==fin&&x.cat>=1).slice(-1)[0];
+    const kmB=c.top-c.len,elevB=gainBefore(si,kmB);const lf=(kmB/180+elevB/4500)/2;
+    const P=pel();const times=new Map();const effs=new Map();
+    P.forEach(r=>{const t=tactic(r);let e=1;
+      if(t){if(t==='attack')e=isF?1.02:1;else if(t==='long')e=c===penult?1.025:isF?.985:1;else if(t==='limit')e=.975;
+        if(S.sim==='hilly'&&!(t==='attack'&&isF))e*=isF?.955:.93;}
+      else if(leaders[r.team]&&r!==leaders[r.team]&&(r.role==='CLB'||r.role==='GC')&&!leaders[r.team].out){e=isF?.93:1;}
+      else if(S.sim==='hilly'&&isF&&(r.role==='PUN'||r.role==='BAR'||(r.role==='SPR'&&r.spr>=8.5&&c.cat>=3&&c.len<2.5)))e=1;
+      else e=c.cat===1||c.cat===5?.89:c.cat===2?.92:.95;
+      if(r.d.brkCaught)e*=.98;
+      let mm=r.d.m*(1-lf*.045*(1.5-r.dur))*(isF&&r.d.bonk?.92:1);
+      if(t==='attack'&&isF){const risk=.06+Math.max(0,r.fat-35)*.004+(r.d.bad?.3:0);if(rnd()<risk){mm*=.955;r.d.cracked=true;}}
+      if(t==='long'&&isF){const risk=.15+Math.max(0,r.fat-35)*.005;if(rnd()<risk){mm*=.95;r.d.cracked=true;}}
+      effs.set(r,e);times.set(r,climbTime(r,c,e*mm,W.t));});
+    const tl=[...times.entries()];if(!tl.length)return;
+    const d=draftOn(c.len,Math.min(...tl.map(x=>x[1])));
+    // tempo pace
+    const tempoTeams=TEAMS.filter(t=>job(t.id)==='tempo');
+    let pace=Infinity;tempoTeams.forEach(t=>{P.filter(r=>r.team===t.id&&r!==leaders[t.id]&&(r.role==='CLB'||r.role==='GC')).forEach(r=>{const te=(c.cat===5||c.cat===1)?(dist>70&&!isF?.96:1):.95;const tt=climbTime(r,c,te*r.d.m*(1-lf*.045*(1.5-r.dur)),W.t);pace=Math.min(pace,tt*(1+(isF?.03:0)));r.d.tempo=true;});});
+    const conts=tl.filter(([r])=>isCont(r)).map(x=>x[1]).sort((a,b)=>a-b);
+    const natPace=(conts[Math.min(3,conts.length-1)]||tl[0][1])*(1-d)*1.003;
+    if(!isFinite(pace)||pace>natPace*1.04)pace=Math.min(natPace,isFinite(pace)?pace:natPace);
+    const attackers=tl.filter(([r])=>{const t=tactic(r);return(t==='attack'&&isF)||(t==='long'&&c===penult);}).sort((a,b)=>a[1]-b[1]);
+    const out=new Map();
+    let head=attackers.length&&attackers[0][1]<pace?attackers[0][1]:null;
+    tl.forEach(([r,T])=>{let t;
+      if(head!==null&&(r===attackers[0][0]||(T*(1-d)<=head&&(tactic(r)==='follow'||tactic(r)==='attack'))))t=head;
+      else if(attackers.some(a=>a[0]===r)&&T<pace)t=T;
+      else if(T*(1-d)<=pace)t=pace;
+      else t=T*(1-d*.4);
+      out.set(r,t);});
+    const minT=Math.min(...out.values());
+    // retention
+
+    P.forEach(r=>{const loss=out.get(r)-minT;let rt;
+      if(isF)rt=summit?1:.25+.75*Math.exp(-finRun/28);
+      else{rt=.3+.45*Math.exp(-dist/45);if(loss<15)rt*=.3;if(loss>120)rt=Math.max(rt,isCont(r)?.8:.72);
+        if(isCont(r)){const hp=P.filter(x=>x.team===r.team&&x!==r&&out.get(x)<=out.get(r)+3).length;rt*=hp?.75:1;}}
+      if(attackers.length&&head!==null&&out.get(r)>head&&!isF){const chaseT=tempoTeams.length;rt*=chaseT?.85:1;}
+      r.d.off+=loss*rt;r.d.lost.push([c.top-c.len,c.top,loss,rt]);});
+    climbLog.push({c,out,minT,head,attackers:attackers.map(a=>a[0]),pace,isF});
+    if(attackers.length&&head!==null){const a=attackers[0][0];const atkKm=isF?c.top-c.len*rr(.25,.55):c.top-c.len*.6;
+      const withHim=tl.filter(([r])=>out.get(r)===head&&r!==a&&isCont(r)).map(x=>x[0]);
+      say(atkKm,`ATTACK! ${sn(a)} (${a.team}) goes on ${c.name}${withHim.length?' — '+withHim.slice(0,3).map(sn).join(', ')+' follow':' — nobody can follow'}.`,a.team===G.myTeam?'mine':'attack');}
+    P.filter(r=>r.d.cracked&&!r.d.crackSaid&&isF).forEach(r=>{r.d.crackSaid=1;say(c.top-c.len*.3,`${sn(r)} cracks! The attack was one too many.`,r.team===G.myTeam?'mine':'alarm');});
+    if(isF&&P.some(r=>r.d.bonk&&isCont(r)))P.filter(r=>r.d.bonk&&isCont(r)).slice(0,2).forEach(r=>say(c.top-c.len*.5,`Hunger knock for ${sn(r)} — empty on ${c.name}.`,r.team===G.myTeam?'mine':'alarm'));
+    // yellow / my leader dropped messages
+    if(yel&&!yel.out&&out.has(yel)&&out.get(yel)-minT>20&&(isF||out.get(yel)-minT>45))say(c.top-c.len*.35,`Maillot jaune in difficulty on ${c.name}! ${sn(yel)} is losing ground.`,'alarm');
+    if(myL&&out.has(myL)&&myL!==yel){const l=out.get(myL)-minT;if(l>15)say(c.top-c.len*.3,`Radio: ${sn(myL)} dropped on ${c.name} (${fgap(l)} at the top).`,'mine');
+      const hp=P.filter(x=>x.team===myL.team&&x!==myL&&out.get(x)<=out.get(myL)+2).length;if(!isF&&!hp&&tempoTeams.length&&c.cat>=1)say(c.top-c.len*.2,`${sn(myL)} isolated — no teammates left in the group.`,'mine');}
+    if(c.cat===5||c.cat===1)say(c.top,`Top of ${c.name}${c.alt>2000?' ('+c.alt+' m)':''}.`,'kom');
+  });
+  /* --- break on final climb --- */
+  const pelRef=(()=>{const cs=pel().filter(isCont).map(r=>r.d.off);return cs.length?Math.min(...cs):0;})();
+  const finLog=climbLog.find(x=>x.isF);
+  if(!caught&&brk.length){
+    if(fin&&S.sim!=='flat'){
+      const cm=finLog?finLog.minT:climbTime(yel,fin,1,W.t);
+      const kmB=fin.top-fin.len,lf=(kmB/180+gainBefore(si,kmB)/4500)/2;
+      const bt=brk.map(r=>[r,climbTime(r,fin,(r.role==='SPR'?.95:1)*r.d.m*.975*(1-lf*.045*(1.5-r.dur)),W.t)]);
+      const bd=draftOn(fin.len,Math.min(...bt.map(x=>x[1])));bt.sort((a,b)=>a[1]-b[1]);
+      const bLead=bt[0][1];bt.forEach(([r,T],i)=>{let t=T*(1-(i?bd*.6:0));if(i&&T*(1-bd)<=bLead*1.002)t=bLead;r.d.top=pelRef-gD+t-cm;});
+      const rtL=summit?1:clamp(.35+.65*Math.exp(-finRun/35),0,1),rtB=summit?1:.25+.75*Math.exp(-finRun/28);
+      brk.forEach(r=>{const ld=pelRef-r.d.top;r.d.off=ld>0?pelRef-ld*rtL:pelRef+(-ld)*rtB;});
+    }else brk.forEach(r=>{r.d.off=-gD+rr(0,4)*(S.sim==='flat'?1:3);});
+  }
+  /* --- crashes & mechanicals --- */
+  field.forEach(r=>{const o=ord[r.team];let p=(S.sim==='flat'?.0065:.0042)*(W.rain?1.9:1)*(1.3-r.hand*.06)*(o.pos==='front'?.85:1)*(isCont(r)?.6:1);
+    if(rnd()<p){const km=S.sim==='flat'?rr(S.km*.3,S.km):rr(5,S.km-1);const rule=S.km-km<=(S.sim==='flat'?5:3);
+      const hp=teamRiders(r.team).filter(x=>x!==r&&!x.d.brk).length>=2;const loss=rule?0:isCont(r)?rr(8,80)*(hp?.45:1):rr(0,50);
+      r.d.off+=loss;r.d.crash=km;let txt=`Crash! ${sn(r)} (${r.team}) down at km ${km.toFixed(0)}${rule?' — inside the '+(S.sim==='flat'?5:3)+' km, same time':loss>20?', loses '+fgap(loss):''}.`;
+      if(rnd()<.3){r.inj=rr(.01,.045);r.injDays=ri(2,6);txt+=' He remounts, hurting.';}
+      if(rnd()<.09){r.d.dnf=true;txt+=' He does not get up — abandon.';}
+      if(isCont(r)||r.team===G.myTeam||rnd()<.25)say(km,txt,r.team===G.myTeam?'mine':'alarm');}
+    if(S.sim!=='flat'&&isCont(r)&&rnd()<.025){const km=rr(Dkm-20,S.km-2);const hp=teamRiders(r.team).filter(x=>x!==r&&!x.d.brk).length>=2;const loss=rr(8,35)*(hp?.4:1);r.d.off+=loss;
+      say(km,`Mechanical for ${sn(r)} — ${hp?'teammates pace him back':'alone, he chases'} (${fgap(loss)}).`,r.team===G.myTeam?'mine':'info');}
+    if(r.d.gi&&r.team===G.myTeam)say(rr(40,90),`Radio: ${sn(r)} has stomach trouble — the 120 g/h didn't sit right.`,'mine');
+  });
+  /* --- finish order --- */
+  const arr=field.map(r=>[r,r.d.off]).sort((a,b)=>a[1]-b[1]);
+  const groups=[];arr.forEach(([r,o])=>{const g=groups[groups.length-1];if(g&&o-g.last<=1.5){g.rs.push(r);g.last=o;}else groups.push({t:o,last:o,rs:[r]});});
+  const order=[];const T=new Map();
+  const lead=leaders;
+  groups.forEach((g,gi)=>{let rs=g.rs;
+    let key;
+    if(S.sim==='flat'&&!rs.every(r=>r.d.brk)){key=r=>{const o=ord[r.team];const lo=o.job==='leadout'&&r.role==='SPR'?leadoutBonus(r.team):0;return(r.spr+lo+r.hand*.12+gauss()*.62-r.fat*.02-(r.d.bad?1:0))*(r.role==='GC'||r.role==='CLB'?.5:1);};}
+    else if(summit){key=r=>r.wkg*r.d.m*10+r.pun*.25+gauss()*.6;}
+    else key=r=>r.pun*.55+r.spr*.45+(ord[r.team].job==='leadout'&&r.role==='SPR'?leadoutBonus(r.team)*.6:0)+gauss()*1.0-r.fat*.015;
+    const sc=rs.map(r=>[r,key(r)]).sort((a,b)=>b[1]-a[1]);
+    sc.forEach(([r,k],i)=>{let t=g.t;if(summit&&gi===0&&sc.length>1&&i>0)t+=Math.min(9,Math.max(0,(sc[0][1]-k)*.9));order.push(r);T.set(r,t);});});
+  // re-sort after summit spreads
+  order.sort((a,b)=>T.get(a)-T.get(b));
+  /* --- KOM --- */
+  const kom=[];let bonusTop=null;
+  cl.filter(c=>c.cat>0||c.bonus).forEach(c=>{const log=climbLog.find(x=>x.c===c);const brkAlive=brk.length&&(!caught||c.top<catchKm);
+    let ordr=[];
+    if(c===fin&&summit)ordr=order.slice();
+    else{if(brkAlive)ordr=brk.map(r=>[r,r.wkg*(1+gauss()*.03)+(r.role==='CLB'?.1:0)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+      if(log)ordr=ordr.concat([...log.out.entries()].sort((a,b)=>a[1]-b[1]).map(x=>x[0]).filter(r=>!ordr.includes(r)));
+      else ordr=ordr.concat(pel().filter(r=>!ordr.includes(r)).map(r=>[r,r.wkg+gauss()*.2+(r.role==='CLB'?.15:0)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]));}
+    (KOM_PTS[c.cat]||[]).forEach((p,i)=>{if(ordr[i])kom.push([ordr[i],p,c]);});
+    if(c.bonus)bonusTop=ordr.slice(0,3);
+    if(c.cat>=1&&ordr[0]&&c!==fin)say(c.top+.2,`${sn(ordr[0])} first over ${c.name} (${CAT_NAME[c.cat]}, ${KOM_PTS[c.cat][0]} pts).`,'kom');});
+  /* --- animation tracking --- */
+  const tracked=new Set([...gcOrder().slice(0,6),...teamRiders(G.myTeam),order[0]].filter(Boolean));
+  tracked.forEach(r=>{if(r.out)return;const pts=[[0,0]];let acc=0;
+    if(r.d.brk){pts.push([bKm,0],[peakKm,-gmax]);if(caught){pts.push([catchKm,0]);}else pts.push([Dkm,-gD]);}
+    else{(r.d.lost||[]).forEach(([s,tp,loss,rt])=>{pts.push([s,acc],[tp,acc+loss]);acc+=loss*rt;pts.push([Math.min(S.km,tp+8),acc]);});}
+    pts.push([S.km,T.get(r)]);pts.sort((a,b)=>a[0]-b[0]);track[r.id]=pts;});
+  return{ev,order,T,brk:brk.map(r=>r.id),caught,catchKm,gmax,gD,bKm,peakKm,Dkm,isp,kom,bonusTop,track,summit,fin:fin?fin.name:null};
+}
+function leadoutBonus(t){const lo=teamRiders(t).filter(r=>r.role==='LO'||r.role==='ROU').sort((a,b)=>b.spr-a.spr).slice(0,2);if(!lo.length)return 0;
+  return clamp(lo.reduce((s,r)=>s+(r.spr/8)*(1-r.fat*.004),0)/2*1.6,0,1.8);}
+
+function ttPower(r,eff){return r.wkg*r.kg*r.d.m*eff*.985;}
+function rideCourse(si,P,kg,cda,W,rain,hand){
+  const Pr=PROF[si];let t=0;const step=Pr.step;const headSign=W.dir.includes('head')?1:W.dir.includes('tail')?-1:0;
+  for(let i=1;i<Pr.alt.length;i++){const dk=Math.min(step,STAGES[si].km-(i-1)*step);if(dk<=0)break;const g=(Pr.alt[i]-Pr.alt[i-1])/(dk*1000);
+    const a=Pr.alt[i],rh=rho(a,W.t);const vw=headSign*(W.wind/3.6)*.55*(.6+.4*Math.sin(i*.3));
+    const m=kg+8;let lo=.3,hi=32;for(let k=0;k<30;k++){const v=(lo+hi)/2;const va=v+vw;const f=v*m*9.81*(g+.004)+.5*rh*cda*va*Math.abs(va)*v;if(f>P*.976)hi=v;else lo=v;}
+    let v=(lo+hi)/2;const cap=(rain?15.5:18.5)*(.9+hand*.012);if(g<-.03)v=Math.min(v,cap);t+=dk*1000/v;}
+  return t;
+}
+function simITT(si,S,W,ord,field){
+  const ev=[];const gc=gcOrder();const startOrder=gc.slice().reverse();
+  const T=new Map();
+  field.forEach(r=>{const o=ord[r.team];const lead=teamLeader(r.team);const cont=gcPos(r)<=25||r===lead||(r.role==='ROU'&&r.cda<.212);
+    let eff=cont?1:.9;if(r.team===G.myTeam&&cont){const pc=o.pace;eff*=pc==='hot'?1.006+gauss()*.018:pc==='safe'?.993+gauss()*.003:1+gauss()*.006;}else eff*=1+gauss()*.006;
+    if(r.d.bonk)eff*=.97;
+    let t=rideCourse(si,ttPower(r,eff),r.kg,r.cda,W,W.rain,r.hand);
+    if(W.rain&&rnd()<.012*(1.3-r.hand*.06)){t+=rr(15,45);ev.push({km:0,t:`${sn(r)} slides out in a wet corner — +${Math.round(rr(15,45))}s.`,k:r.team===G.myTeam?'mine':'alarm'});}
+    T.set(r,t);});
+  const order=field.slice().sort((a,b)=>T.get(a)-T.get(b));
+  let best=Infinity;startOrder.forEach((r,i)=>{const t=T.get(r);if(t<best){best=t;const km=S.km*(i/startOrder.length);if(i>startOrder.length*.4||i%9===0)ev.push({km,t:`Hot seat: ${sn(r)} (${r.team}) fastest in ${fmt(t)}.`,k:r.team===G.myTeam?'mine':'gap'});}
+    if(r.team===G.myTeam&&(r===teamLeader(G.myTeam)))ev.push({km:S.km*(i/startOrder.length),t:`Radio: ${sn(r)} finishes in ${fmt(t)} — ${order.indexOf(r)+1}${ord1(order.indexOf(r)+1)} so far... ${fgap(t-best)} on the best.`,k:'mine'});});
+  ev.sort((a,b)=>a.km-b.km);
+  const min=T.get(order[0]);const T2=new Map();order.forEach(r=>T2.set(r,T.get(r)-min));
+  const track={};[...gcOrder().slice(0,6),...teamRiders(G.myTeam)].forEach(r=>{if(!r.out)track[r.id]=[[0,0],[S.km,T2.get(r)]];});
+  return{ev,order,T:T2,base:min,brk:[],isp:[],kom:[],track,tt:true};
+}
+function ord1(n){return n===1?'st':n===2?'nd':n===3?'rd':'th';}
+function simTTT(si,S,W,ord,field){
+  const ev=[];const T=new Map();const teamT=[];
+  TEAMS.forEach(t=>{const tr=field.filter(r=>r.team===t.id);if(!tr.length)return;const o=ord[t.id];
+    const top=tr.slice().sort((a,b)=>ttPower(b,1)-ttPower(a,1));const six=top.slice(0,6);
+    const P=six.reduce((s,r)=>s+ttPower(r,1),0)/six.length*(1+(4-t.tier)*.012);const cda=six.reduce((s,r)=>s+r.cda,0)/six.length*(.75-(4-t.tier)*.007);const kg=six.reduce((s,r)=>s+r.kg,0)/six.length;
+    let tt=rideCourse(si,P*(o.ttt==='full'?1.012:1),kg,cda,W,W.rain,7.5);
+    if(o.ttt==='full'&&rnd()<.14){tt+=rr(4,12);ev.push({km:S.km*.7,t:`${t.name} over-cooked it — the 5th rider barely hangs on.`,k:t.id===G.myTeam?'mine':'info'});}
+    if(rnd()<(W.rain?.06:.025)){tt+=rr(10,30);ev.push({km:rr(3,17),t:`Crash in the ${t.name} line! They regroup and lose time.`,k:t.id===G.myTeam?'mine':'alarm'});}
+    teamT.push([t,tt]);
+    const ldr=teamLeader(t.id);
+    tr.forEach(r=>{const weak=!six.includes(r)&&!(o.ttt==='protect'&&r===ldr);T.set(r,tt+(weak?rr(15,80):0));});});
+  teamT.sort((a,b)=>a[1]-b[1]);const min=teamT[0][1];
+  teamT.forEach(([t,tt],i)=>ev.push({km:S.km*(i+1)/teamT.length*.98,t:`${t.name}: ${fmt(tt)} (${i?fgap(tt-min):'fastest'}).`,k:t.id===G.myTeam?'mine':'gap'}));
+  ev.sort((a,b)=>a.km-b.km);
+  const order=field.slice().sort((a,b)=>T.get(a)-T.get(b)||b.wkg-a.wkg);const T2=new Map();order.forEach(r=>T2.set(r,T.get(r)-min));
+  const track={};[...teamRiders(G.myTeam)].forEach(r=>track[r.id]=[[0,0],[S.km,T2.get(r)]]);
+  return{ev,order,T:T2,base:min,brk:[],isp:[],kom:[],track,tt:true,teamT};
+}
+
+function baseTime(si){const S=STAGES[si],g=PROF[si].gain;let v=S.sim==='flat'?47.8:S.sim==='hilly'?46.5-g/1000*.9:45-g/1000*1.45;const W=G.wx[si].act;if(W){if(W.dir.includes('head'))v-=W.wind/18;if(W.dir.includes('tail'))v+=W.wind/18;if(W.rain)v-=.6;}return S.km/v*3600;}
+
+function finishStage(si,S,W,ord,field,res){
+  const base=res.base||baseTime(si);let order=res.order;
+  { // gruppetto rides to the time cut
+    const cp=S.sim==='flat'?.1:S.sim==='hilly'?.13:S.sim==='mountain'?(S.stars>=5?.17:.15):.28;const T0=res.T.get(order[0]);const cutAbs=(base+T0)*cp;
+    order.forEach(r=>{const o=res.T.get(r)-T0;if(o>cutAbs*.9){const risky=r.d.bad||r.inj>0||r.d.crash||r.d.bonk;if(rnd()<(risky?.3:.015))return;res.T.set(r,T0+cutAbs*rr(.8,.97));}});
+    order=order.slice().sort((a,b)=>res.T.get(a)-res.T.get(b));res.order=order;}
+  const fin=new Map();order.forEach(r=>fin.set(r,base+res.T.get(r)));
+  const winT=fin.get(order[0]);
+  // time cut
+  const cutPct=S.sim==='flat'?.1:S.sim==='hilly'?.13:S.sim==='mountain'?(S.stars>=5?.17:.15):.28;
+  const cut=winT*(1+cutPct);let otl=order.filter(r=>fin.get(r)>cut);
+  let reinst=false;if(otl.length>field.length*.15){reinst=true;otl.forEach(r=>{r.pts=Math.max(0,r.pts-20);});res.ev.push({km:S.km,t:`${otl.length} riders outside the time cut — reinstated by the jury, docked 20 points each.`,k:'info'});otl=[];}
+  otl.forEach(r=>{r.out='OTL';r.outStage=S.n;});
+  if(otl.length)res.ev.push({km:S.km,t:`Hors délai: ${otl.slice(0,5).map(sn).join(', ')}${otl.length>5?' +'+(otl.length-5):''} eliminated.`,k:otl.some(r=>r.team===G.myTeam)?'mine':'info'});
+  // bonuses
+  const bonus=new Map();
+  if(S.sim!=='ttt'&&S.sim!=='itt'){[10,6,4].forEach((b,i)=>{if(order[i])bonus.set(order[i],(bonus.get(order[i])||0)+b);});
+    if(res.bonusTop)[8,5,2].forEach((b,i)=>{const r=res.bonusTop[i];if(r)bonus.set(r,(bonus.get(r)||0)+b);});}
+  // apply times
+  const prevGC=gcOrder().map(r=>r.id);
+  order.forEach(r=>{if(r.d.dnf){r.out='DNF';r.outStage=S.n;return;}if(r.out)return;r.raw+=fin.get(r);r.time+=fin.get(r)-(bonus.get(r)||0);});
+  // team classification
+  TEAMS.forEach(t=>{const ts=order.filter(r=>r.team===t.id&&!r.out).map(r=>fin.get(r)).sort((a,b)=>a-b).slice(0,3);if(ts.length===3)G.teamTime[t.id]+=ts.reduce((a,b)=>a+b,0);else G.teamTime[t.id]+=99999;});
+  // points
+  const ptsTable=PTS[S.type]||[];const stagePts=new Map();const addP=(r,p)=>{if(r.out)return;r.pts+=p;stagePts.set(r,(stagePts.get(r)||0)+p);};
+  order.slice(0,15).forEach((r,i)=>{if(ptsTable[i])addP(r,ptsTable[i]);});
+  (res.isp||[]).forEach(([r,p])=>addP(r,p));
+  (res.kom||[]).forEach(([r,p])=>{if(!r.out)r.kom+=p;});
+  // winner
+  const winner=order[0];winner.wins++;
+  // combativity
+  let combat=null;const bk=(res.brk||[]).map(R).filter(r=>r&&!r.out);if(bk.length){combat=bk.sort((a,b)=>(order.indexOf(a))-(order.indexOf(b)))[rnd()<.6?0:Math.min(bk.length-1,1)];combat.combat++;}
+  // fatigue load
+  const g=PROF[si].gain;const baseL=S.sim==='flat'?16:S.sim==='hilly'?24+g/1000*2:S.sim==='mountain'?20+g/1000*5.5:S.sim==='itt'?14:9;
+  field.forEach(r=>{if(r.out)return;const o=ord[r.team];const ldr=teamLeader(r.team);let L=baseL;
+    const cont=ldr===r||gcPos(r)<=12;
+    if(S.sim==='mountain'&&!cont&&!r.d.brk&&!r.d.tempo)L*=.85;
+    if(r.d.brk)L+=14;if(r.d.tempo)L+=9;
+    if(o.job==='chase'&&r!==ldr&&!r.d.brk)L+=10;if(o.job==='leadout'&&r!==ldr&&!r.d.brk)L+=6;if(o.job==='free'&&r!==ldr)L-=4;
+    if(o.pos==='front')L+=4;if(r===ldr){if(o.tactic==='attack')L+=6;if(o.tactic==='long')L+=11;if(o.tactic==='limit')L-=4;}
+    if(r.d.gi)L+=5;if(W.t>30)L*=1.08;L*=r.d.fuelLoad||1;if(r.d.crash)L+=6;
+    r.fat=clamp(r.fat*(1-.3*r.rec)+L*.42,0,100);
+    r.form=clamp(r.form*.8+gauss()*.008,-.035,.03);
+    if(r.injDays>0){r.injDays--;if(!r.injDays)r.inj=0;else r.inj*=.8;}
+    if(rnd()<.0022+(si>14?.0015:0)){r.out='DNS';r.outStage=S.n+1;res.ev.push({km:S.km,t:`${r.name} (${r.team}) will not start tomorrow — illness.`,k:r.team===G.myTeam?'mine':'info'});}
+    r.hist.push({s:S.n,pos:order.indexOf(r)+1,gap:fin.get(r)-winT,pts:stagePts.get(r)||0,brk:!!r.d.brk});
+  });
+  // summary
+  const top=order.slice(0,20).map(r=>({id:r.id,t:fin.get(r)-winT,b:bonus.get(r)||0}));
+  const sum={si,n:S.n,winner:winner.id,winT,top,ev:res.ev,brk:res.brk,caught:res.caught,catchKm:res.catchKm,gmax:res.gmax,gD:res.gD,bKm:res.bKm,peakKm:res.peakKm,Dkm:res.Dkm,track:res.track,tt:!!res.tt,teamT:res.teamT?res.teamT.map(([t,x])=>[t.id,x]):null,
+    mine:teamRiders(G.myTeam,true).map(r=>({id:r.id,pos:order.indexOf(r)+1,t:fin.has(r)?fin.get(r)-winT:null,out:r.out})),prevGC,combat:combat?combat.id:null,wx:W,
+    jerseys:jerseys()};
+  res.ev.push({km:S.km,t:`${winner.name} (${TEAM[winner.team].name}) wins stage ${S.n}!`,k:winner.team===G.myTeam?'mine win':'win'});
+  res.ev.sort((a,b)=>a.km-b.km);
+  G.results.push(sum);G.si=si+1;
+  if(G.si>=STAGES.length)G.done=true;else if(S.restAfter)G.rest=S.n;
+  // leader replacement
+  const L=R(G.leaderId);if(L&&L.out){const nl=teamLeader(G.myTeam);if(nl)G.leaderId=nl.id;sum.leaderLost=L.id;}
+  return sum;
+}
+function jerseys(){const g=gcOrder(),p=ptsOrder(),k=komOrder(),y=youthOrder();return{y:g[0]?.id,g:p[0]?.id,k:k[0]?.id,w:y[0]?.id};}
+function restDay(choice){G.riders.forEach(r=>{if(r.out)return;const f=choice==='full'?.5:choice==='spin'?.56:.6;r.fat*=f;
+  if(choice==='full'&&rnd()<.25)r.form-=.008;if(choice==='recon'&&r.id===G.leaderId)r.form+=.006;r.form=clamp(r.form,-.035,.03);});G.rest=null;}
+
+/* ---------- GRADING ---------- */
+function evalObjectives(){const t=TEAM[G.myTeam];const L=R(G.leaderId);const g=gcOrder(),gp=L&&!L.out?g.indexOf(L)+1:999;
+  const wins=G.results.filter(s=>R(s.winner).team===G.myTeam).length;const sp=teamSprinter(G.myTeam);const po=ptsOrder();
+  const breakdays=teamRiders(G.myTeam,true).reduce((s,r)=>s+r.breaks,0);const J=jerseys();
+  const chk={yellow:gp===1,podium:gp<=3,top5:gp<=5,top10:gp<=10,top15:gp<=15,youth:J.w&&R(J.w).team===G.myTeam,green:J.g&&R(J.g).team===G.myTeam,
+    green3:po.slice(0,3).some(r=>r.team===G.myTeam),kom:J.k&&R(J.k).team===G.myTeam,stage1:wins>=1,stage2:wins>=2,stage3:wins>=3,breakdays:breakdays>=6};
+  return t.obj.map(k=>({k,label:OBJ[k],ok:!!chk[k]}));}
+function finalGrade(){const ob=evalObjectives();const[a,b]=ob;const L=R(G.leaderId);const gp=L&&!L.out?gcPos(L):99;
+  let s=(a.ok?60:0)+(b.ok?25:0);const tier=TEAM[G.myTeam].tier;
+  if(!a.ok){if(['yellow'].includes(a.k)&&gp===2)s+=30;else if(a.k==='podium'&&gp<=5)s+=25;else if(a.k.startsWith('top')&&gp<=+a.k.slice(3)+5)s+=22;}
+  const extra=G.results.filter(x=>R(x.winner).team===G.myTeam).length;s+=Math.min(15,extra*4);
+  const J=jerseys();['y','g','k','w'].forEach(k=>{if(J[k]&&R(J[k]).team===G.myTeam)s+=5;});
+  s=clamp(s,0,100);const gr=s>=95?'A':s>=85?'A−':s>=75?'B+':s>=65?'B':s>=55?'B−':s>=45?'C+':s>=35?'C':s>=20?'D':'F';return{s,gr,ob};}
+
+/* ===== UI ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SAVE='ds_save_v1',VAULT='ds_vault_v1';
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const ui={view:'brief',tab:'GC',orders:null,why:[],speed:1,raf:null,sum:null,mineOnly:false};
+const gradCol=g=>g<-1?'#d9d4c6':g<3?'#bfe3b0':g<6?'#f4d03f':g<9?'#f08a24':g<12?'#d7263d':'#5a0f1f';
+const CATC={5:'#0d0d0d',1:'#d7263d',2:'#f08a24',3:'#e3b505',4:'#9bbf8a',0:'#9a978d'};
+const TYPEICON={flat:'<path d="M2 13h20" stroke-width="2.4"/>',hilly:'<path d="M2 15q4-7 7-2t6-4 7 6" stroke-width="2.2" fill="none"/>',mountain:'<path d="M1 18l7-12 4 6 3-4 8 10z"/>',ITT:'<circle cx="12" cy="12" r="8" fill="none" stroke-width="2.2"/><path d="M12 7v5l3 2" stroke-width="2.2" fill="none"/>',TTT:'<circle cx="12" cy="12" r="8" fill="none" stroke-width="2.2"/><path d="M12 7v5l3 2" stroke-width="2.2" fill="none"/>'};
+const ticon=(t,c)=>`<svg viewBox="0 0 24 22" class="ti" style="fill:${c||'currentColor'};stroke:${c||'currentColor'}">${TYPEICON[t]}</svg>`;
+const kit=(t,sz)=>{const T=TEAM[t];sz=sz||14;return`<span class="kit" style="width:${sz}px;height:${sz}px;background:linear-gradient(135deg,${T.c1} 0 50%,${T.c2} 50% 100%);border-color:${T.c3}"></span>`;};
+const stars=n=>'★'.repeat(n)+'<span class="dim">'+'★'.repeat(5-n)+'</span>';
+const typeLabel=S=>S.type==='TTT'?'Team time trial':S.type==='ITT'?'Individual time trial':S.sim==='hilly'&&S.type==='flat'?'Flat* (rolling)':S.type[0].toUpperCase()+S.type.slice(1);
+const roleTag=r=>`<span class="role r-${r.role}">${ROLE_LABEL[r.role]}</span>`;
+function jerseyOf(r){const J=G.results.length?jerseys():{};const o=[];if(J.y===r.id)o.push('y');if(J.g===r.id)o.push('g');if(J.k===r.id)o.push('k');if(J.w===r.id)o.push('w');return o;}
+const JSV={y:'#ffd60a',g:'#11a052',k:'polka',w:'#ffffff'};
+function jersey(k,sz){sz=sz||16;const fill=k==='k'?'url(#polka)':JSV[k];return`<svg class="jer" width="${sz}" height="${sz}" viewBox="0 0 24 24"><defs><pattern id="polka" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><circle cx="3" cy="3" r="1.7" fill="#d7263d"/></pattern></defs><path d="M7 2l-5 3 2 6 3-1v12h10V10l3 1 2-6-5-3c-1 2-3 3-5 3S8 4 7 2z" fill="${fill}" stroke="#121212" stroke-width="1.2"/></svg>`;}
+const jbadges=r=>jerseyOf(r).map(k=>jersey(k,15)).join('');
+
+/* ---------- PROFILE ---------- */
+function profileSVG(si,opt){opt=opt||{};const S=STAGES[si],P=PROF[si];const W=1000,H=opt.h||250,ml=46,mr=16,mt=opt.compact?18:64,mb=26;
+  const mn=Math.min(...P.alt),mx=Math.max(...P.alt);const lo=Math.max(0,Math.floor((mn-60)/100)*100),hi=Math.max(lo+300,Math.ceil((mx+80)/100)*100);
+  const X=k=>ml+k/S.km*(W-ml-mr),Y=a=>H-mb-(a-lo)/(hi-lo)*(H-mt-mb);let g='';
+  // grid
+  for(let a=lo;a<=hi;a+=hi-lo>1200?500:hi-lo>600?200:100){g+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(a)}" y2="${Y(a)}" class="gl"/><text x="${ml-6}" y="${Y(a)+3}" class="ax" text-anchor="end">${a}</text>`;}
+  const stepKm=S.km>120?25:S.km>50?10:5;for(let k=0;k<=S.km+.01;k+=stepKm)g+=`<text x="${X(k)}" y="${H-8}" class="ax" text-anchor="middle">${k}</text>`;
+  // fills per km
+  const n=P.alt.length;const per=Math.max(1,Math.round(1/P.step));
+  for(let i=0;i<n-1;i+=per){const j=Math.min(n-1,i+per);const k0=i*P.step,k1=Math.min(S.km,j*P.step);const gr=(P.alt[j]-P.alt[i])/((k1-k0)*10||1);
+    let d=`M${X(k0)},${Y(lo)}`;for(let q=i;q<=j;q++)d+=` L${X(Math.min(S.km,q*P.step))},${Y(P.alt[q])}`;d+=` L${X(k1)},${Y(lo)}Z`;g+=`<path d="${d}" fill="${gradCol(gr)}"/>`;}
+  let line=`M${X(0)},${Y(P.alt[0])}`;for(let i=1;i<n;i++)line+=` L${X(Math.min(S.km,i*P.step))},${Y(P.alt[i])}`;g+=`<path d="${line}" class="pl"/>`;
+  // markers
+  if(!opt.compact){
+    if(S.isk)g+=`<g transform="translate(${X(S.isk)},${Y(altAt(si,S.isk))-14})"><rect x="-8" y="-8" width="16" height="16" rx="2" fill="#11a052"/><text y="4" class="mk" text-anchor="middle">S</text></g>`;
+    const cl=[...S.climbs].sort((a,b)=>a.top-b.top);let lastX=-999,lvl=0;
+    cl.forEach(c=>{const x=X(c.top),y=Y(c.alt);lvl=x-lastX<150?(lvl+1)%3:0;lastX=x;const ly=10+lvl*17;
+      g+=`<line x1="${x}" x2="${x}" y1="${ly+6}" y2="${y-3}" class="fl"/><g transform="translate(${x},${ly})"><rect x="-1" y="-8" width="${c.cat?24:0}" height="13" fill="${CATC[c.cat]}"/>${c.cat?`<text x="11" y="2" class="ct" text-anchor="middle">${c.cat===5?'HC':c.cat}</text>`:''}<text x="${c.cat?27:3}" y="2" class="cn">${esc(c.name)} <tspan class="cs">${c.len} km · ${c.grade}%</tspan></text></g>`;
+      if(c.bonus)g+=`<g transform="translate(${x},${y-12})"><circle r="7" fill="#121212"/><text y="3.5" class="mk" text-anchor="middle">B</text></g>`;});
+    g+=`<g transform="translate(${X(S.km)},${Y(S.finAlt)})"><path d="M0 0V-34" stroke="#121212" stroke-width="2"/><rect x="0" y="-34" width="16" height="11" fill="url(#chk)"/></g>`;
+  }
+  return`<svg viewBox="0 0 ${W} ${H}" class="prof" preserveAspectRatio="none"><defs><pattern id="chk" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#fff"/><rect width="2" height="2" fill="#121212"/><rect x="2" y="2" width="2" height="2" fill="#121212"/></pattern></defs>${g}<g id="mk"></g></svg>`;
+}
+function profMap(si,h,compact){const S=STAGES[si],P=PROF[si];const W=1000,H=h||250,ml=46,mr=16,mt=compact?18:64,mb=26;const mn=Math.min(...P.alt),mx=Math.max(...P.alt);const lo=Math.max(0,Math.floor((mn-60)/100)*100),hi=Math.max(lo+300,Math.ceil((mx+80)/100)*100);
+  return{X:k=>ml+k/S.km*(W-ml-mr),Y:a=>H-mb-(a-lo)/(hi-lo)*(H-mt-mb)};}
+
+/* ---------- MAST ---------- */
+function renderMast(){
+  const rb=STAGES.map((S,i)=>{const st=i<G.si?'done':i===G.si&&!G.done?'now':'';const w=G.results[i]?R(G.results[i].winner):null;const mine=w&&w.team===G.myTeam;
+    return`<button class="pill ${st} ${mine?'mine':''}" onclick="peekStage(${i})" title="Stage ${S.n}: ${esc(S.from)} → ${esc(S.to)} · ${S.km} km${w?' · won by '+esc(w.name):''}"><span>${S.n}</span>${ticon(S.type==='flat'&&S.sim==='hilly'?'hilly':S.type)}</button>${S.restAfter?'<i class="restp" title="Rest day">R</i>':''}`;}).join('');
+  $('#ribbon').innerHTML=rb;
+  const J=G.results.length?jerseys():{};
+  $('#jerseys').innerHTML=['y','g','k','w'].map(k=>{const r=J[k]?R(J[k]):null;return`<div class="jh ${r&&r.team===G.myTeam?'mine':''}">${jersey(k,20)}<span>${r?esc(sn(r)):'—'}</span></div>`;}).join('');
+}
+/* ---------- ROSTER ---------- */
+function feel(r){const f=r.form*100+(rnd2(r.id+G.si)-.5)*1.4;return f>1.6?['Flying','fly']:f>.4?['Good','good']:f>-.8?['Normal','norm']:['Heavy','heavy'];}
+function rnd2(x){const s=Math.sin(x*999.7)*10000;return s-Math.floor(s);}
+function renderRoster(){const T=TEAM[G.myTeam];const tr=teamRiders(G.myTeam,true).sort((a,b)=>(a.id===G.leaderId?-1:0)-(b.id===G.leaderId?-1:0)||(!!a.out-!!b.out)||a.time-b.time);
+  const ob=evalObjectives();const wins=G.results.filter(s=>R(s.winner).team===G.myTeam).length;
+  $('#roster').innerHTML=`<div class="teamhd" style="--c1:${T.c1};--c2:${T.c2};--c3:${T.c3}"><div class="tstripe"></div><div><div class="tname">${esc(T.name)}</div><div class="tkind">${T.kind} · ${wins} stage win${wins===1?'':'s'}</div></div></div>
+  <div class="objs">${ob.map(o=>`<div class="obj ${o.ok?'ok':''}"><b>${o.ok?'✓':'○'}</b>${esc(o.label)}</div>`).join('')}</div>
+  <div class="rlist">${tr.map(r=>{const L=r.id===G.leaderId;const fe=feel(r);const gp=r.out?null:gcPos(r);
+    return`<div class="rc ${L?'lead':''} ${r.out?'out':''}" onclick="riderModal(${r.id})"><div class="rtop">${L?'<span class="star" title="Protected leader">★</span>':''}<span class="rn">${esc(r.name)}</span>${jbadges(r)}<span class="nat">${r.nat}</span></div>
+    <div class="rmid">${roleTag(r)}<span class="mono">${r.wkg.toFixed(2)} W/kg</span>${r.out?`<span class="outtag">${r.out} s${r.outStage}</span>`:`<span class="mono gc">GC ${gp} · ${fgap(gcGap(r))}</span>`}</div>
+    ${r.out?'':`<div class="rbars"><div class="bar" title="Fatigue ${Math.round(r.fat)}"><i style="width:${clamp(r.fat,0,100)}%;background:${r.fat>60?'#d7263d':r.fat>40?'#f08a24':'#6f8f5c'}"></i></div><span class="fe ${fe[1]}">${fe[0]}</span>${r.injDays?'<span class="inj">injured</span>':''}</div>`}</div>`;}).join('')}</div>
+  <div class="hint">★ = protected leader. Click a rider for the file.</div>`;}
+/* ---------- STANDINGS ---------- */
+function standRows(list,valFn,limit){const mine=new Set(teamRiders(G.myTeam,true).map(r=>r.id));limit=limit||25;let rows=list.map((r,i)=>[r,i]);
+  let shown=ui.mineOnly?rows.filter(([r])=>mine.has(r.id)):rows.slice(0,limit);if(!ui.mineOnly)rows.forEach(x=>{if(mine.has(x[0].id)&&x[1]>=limit)shown.push(x);});
+  return shown.map(([r,i])=>`<tr class="${mine.has(r.id)?'mine':''} ${r.id===G.leaderId?'lead':''}" onclick="riderModal(${r.id})"><td class="p">${i+1}</td><td>${kit(r.team,11)} ${esc(nm(r))} ${jbadges(r)}</td><td class="tm">${r.team}</td><td class="v">${valFn(r,i)}</td></tr>`).join('');}
+function renderSide(){const tabs=['GC','Points','KOM','Youth','Teams','Stage'];const t=ui.tab;let body='';
+  const g=gcOrder();const lead=g[0];
+  if(!G.results.length&&t!=='Teams')body=`<div class="empty">Standings open after stage 1.<br><br>Grand Départ: Barcelona, Sat 4 July.</div>`;
+  else if(t==='GC')body=`<table class="st">${standRows(g,(r,i)=>i?fgap(r.time-lead.time):fmt(r.time))}</table>`;
+  else if(t==='Points')body=`<table class="st">${standRows(ptsOrder(),r=>r.pts+' pts')}</table>`;
+  else if(t==='KOM')body=`<table class="st">${standRows(komOrder(),r=>r.kom+' pts')}</table>`;
+  else if(t==='Youth'){const y=youthOrder();body=`<table class="st">${standRows(y,(r,i)=>i?fgap(r.time-y[0].time):fmt(r.time))}</table>`;}
+  else if(t==='Teams'){const o=teamOrder();body=G.results.length?`<table class="st">${o.map((x,i)=>`<tr class="${x.t.id===G.myTeam?'mine':''}"><td class="p">${i+1}</td><td>${kit(x.t.id,11)} ${esc(x.t.name)}</td><td class="v">${i?fgap(x.time-o[0].time):fmt(x.time)}</td></tr>`).join('')}</table>`:'<div class="empty">—</div>';}
+  else if(t==='Stage'){const s=G.results[G.results.length-1];body=`<div class="sub">Stage ${s.n} · ${esc(STAGES[s.si].to)}</div><table class="st">${s.top.slice(0,20).map((x,i)=>{const r=R(x.id);return`<tr class="${r.team===G.myTeam?'mine':''}" onclick="riderModal(${r.id})"><td class="p">${i+1}</td><td>${kit(r.team,11)} ${esc(nm(r))}</td><td class="tm">${r.team}</td><td class="v">${i?fgap(x.t):fmt(s.winT)}</td></tr>`;}).join('')}</table>`;}
+  $('#side').innerHTML=`<div class="tabs">${tabs.map(x=>`<button class="${x===t?'on':''}" onclick="ui.tab='${x}';renderSide()">${x==='GC'?jersey('y',13):x==='Points'?jersey('g',13):x==='KOM'?jersey('k',13):x==='Youth'?jersey('w',13):''}${{GC:'GC',Points:'Pts',KOM:'KOM',Youth:'U25',Teams:'Team',Stage:'Stage'}[x]}</button>`).join('')}</div>
+   <label class="mineonly"><input type="checkbox" ${ui.mineOnly?'checked':''} onchange="ui.mineOnly=this.checked;renderSide()"> My riders only</label><div class="stwrap">${body}</div>${forecastBox()}`;}
+function forecastBox(){if(G.done)return'';const next=[];for(let i=G.si;i<Math.min(STAGES.length,G.si+4);i++)next.push(i);
+  return`<div class="fcbox"><div class="fch">Road ahead</div>${next.map(i=>{const S=STAGES[i],w=G.wx[i].fc;return`<div class="fcr" onclick="peekStage(${i})"><b>${S.n}</b>${ticon(S.type==='flat'&&S.sim==='hilly'?'hilly':S.type)}<span class="fct">${esc(S.to)}</span><span class="mono">${S.km}k</span><span class="mono">${w.t}° ${Math.round(w.rain*100)}%☂ ${w.wind}${windArrow(w.dir)}</span></div>`;}).join('')}</div>`;}
+const windArrow=d=>d==='head'?'↓':d==='tail'?'↑':d==='cross'?'→':d==='head-cross'?'↘':'↗';
+/* ---------- BRIEFING ---------- */
+function setOrd(k,v){ui.orders[k]=v;renderBrief();}
+function toggleBreak(id){const b=ui.orders.breakIds;const i=b.indexOf(id);if(i>=0)b.splice(i,1);else{if(b.length>=2)b.shift();b.push(id);}renderBrief();}
+function seg(k,opts){return`<div class="seg">${opts.map(([v,l,sub,dis])=>`<button class="${ui.orders[k]===v?'on':''}" ${dis?'disabled':''} onclick="setOrd('${k}',${typeof v==='number'?v:`'${v}'`})"><b>${l}</b><small>${sub}</small></button>`).join('')}</div>`;}
+function wxChips(si,act){const w=act||G.wx[si].fc;const cw=crossOf(w);const S=STAGES[si];const risk=S.ech>.2&&cw>=22?'<span class="chip warn">ECHELON RISK</span>':'';
+  return`<span class="chip">${w.t}°C</span><span class="chip">${act?(w.rain?'Rain':'Dry'):Math.round(w.rain*100)+'% rain'}</span><span class="chip">${w.wind} km/h ${w.dir} ${windArrow(w.dir)}</span>${w.t>=30?'<span class="chip warn">HEAT</span>':''}${risk}`;}
+function stageHead(si,small){const S=STAGES[si];return`<div class="sh ${small?'small':''}"><div class="sno"><small>ÉTAPE</small><b>${S.n}</b></div><div class="sr"><h2>${esc(S.from)} <span>›</span> ${esc(S.to)}</h2><div class="meta">${S.date} 2026 · <b>${S.km} km</b> · D+ ${PROF[si].gain.toLocaleString()} m · ${typeLabel(S)} · ${stars(S.stars)}</div></div><div class="wx">${wxChips(si,G.wx[si].act&&small?G.wx[si].act:null)}</div></div>`;}
+function climbTable(si){const S=STAGES[si];const cl=[...S.climbs].filter(c=>c.cat>0||c.top>=S.km-5).sort((a,b)=>a.top-b.top);if(!cl.length)return'';
+  return`<table class="cl"><tr><th>km</th><th>Climb</th><th>Cat</th><th>Length</th><th>Avg</th><th>Summit</th></tr>${cl.map(c=>`<tr><td class="mono">${c.top}</td><td>${esc(c.name)}${c.bonus?' <span class="bon">8·5·2 s</span>':''}</td><td><span class="cat" style="background:${CATC[c.cat]}">${CAT_NAME[c.cat]||'—'}</span></td><td class="mono">${c.len} km</td><td class="mono">${c.grade}%</td><td class="mono">${c.alt} m</td></tr>`).join('')}</table>`;}
+function renderBrief(){ui.view='brief';const si=G.si,S=STAGES[si];if(!ui.orders||ui.orders._si!==si){const rc=recommend(si);ui.orders=JSON.parse(JSON.stringify(rc.o));ui.orders._si=si;ui.why=rc.why;}
+  const o=ui.orders,tr=teamRiders(G.myTeam),L=R(G.leaderId),sp=teamSprinter(G.myTeam);let rows='';
+  if(S.sim==='ttt')rows+=`<div class="row"><label>Team plan</label>${seg('ttt',[['protect','Protect the leader','Wait for him on Montjuïc. Safe.'],['full','Full gas','+1.2% power, ~14% risk of shelling the 5th man.']])}</div>`;
+  else if(S.sim==='itt')rows+=`<div class="row"><label>Pacing · ${esc(sn(L))}</label>${seg('pace',[['safe','Conservative','−0.7% power, near-zero variance.'],['even','Even','Ride to the power plan. ±0.6%.'],['hot','Hot start','+0.6% average, ±1.8% — boom or bust.']])}</div>`;
+  else{
+    if(S.sim!=='flat')rows+=`<div class="row"><label>Leader tactic · ${esc(sn(L))}</label>${seg('tactic',[['follow','Follow wheels','Ride with the favourites. Draft, react.'],['attack','Attack final climb','+2% on the last climb. Risk of cracking.'],['long','Long-range','Go on the penultimate climb. Gains stick — or you blow.'],['limit','Limit losses','Own tempo, −2.5%. Saves the legs for tomorrow.']])}</div>`;
+    rows+=`<div class="row"><label>Team job</label>${seg('job',[['tempo','Ride tempo','Domestiques set pace on the climbs. Costs them.',S.sim==='flat'],['chase','Chase the break','Shrink the gap. Heavy load for the helpers.'],['leadout','Lead-out',sp?`Train for ${esc(sn(sp))}. Better sprint.`:'No sprinter on the team.',!sp],['free','Free day','Every man rides for himself. Saves energy.']])}</div>`;
+    rows+=`<div class="row"><label>Positioning</label>${seg('pos',[['front','Fight for the front','Echelon & crash insurance. Team burns matches.'],['normal','Ride in the bunch','Cheaper, but exposed if it splits.']])}</div>`;
+  }
+  if(S.sim!=='ttt')rows+=`<div class="row"><label>Fuelling</label>${seg('fuel',[[70,'70 g/h','Old school. +8% fatigue, bonk risk.'],[90,'90 g/h','Standard modern plan.'],[120,'120 g/h',`−6% fatigue. Gut trouble risk${L.gut?' (low — trained)':' (12%)'}.`]])}</div>`;
+  if(S.sim!=='ttt'&&S.sim!=='itt')rows+=`<div class="row"><label>Breakaway <small>pick up to 2</small></label><div class="chips">${tr.map(r=>`<button class="bchip ${o.breakIds.includes(r.id)?'on':''}" onclick="toggleBreak(${r.id})">${r.id===G.leaderId?'★ ':''}${esc(sn(r))} <small>${ROLE_LABEL[r.role]}</small></button>`).join('')}</div></div>`;
+  $('#center').innerHTML=`${stageHead(si)}<div class="pbox">${profileSVG(si)}</div><p class="note">${esc(S.note)}</p>${climbTable(si)}
+   <div class="brief"><div class="bhd"><h3>Team meeting</h3><button class="ghost" onclick="ui.orders=null;renderBrief()">Reset to DS plan</button></div>
+   <div class="ds"><b>DS plan:</b> ${ui.why.map(esc).join(' ')}</div>${rows}
+   <button class="race" onclick="go()">RACE STAGE ${S.n} <span>▸</span></button></div>`;
+}
+function peekStage(i){if(ui.view==='live')return;const S=STAGES[i];const r=G.results[i];
+  modal(`${stageHead(i)}<div class="pbox">${profileSVG(i)}</div><p class="note">${esc(S.note)}</p>${climbTable(i)}${r?`<h4>Result</h4><table class="st">${r.top.slice(0,10).map((x,k)=>{const q=R(x.id);return`<tr class="${q.team===G.myTeam?'mine':''}"><td class="p">${k+1}</td><td>${kit(q.team,11)} ${esc(q.name)}</td><td class="tm">${q.team}</td><td class="v">${k?fgap(x.t):fmt(r.winT)}</td></tr>`;}).join('')}</table>`:''}`);}
+/* ---------- RACE ---------- */
+function go(){const si=G.si;const o=JSON.parse(JSON.stringify(ui.orders));delete o._si;
+  const sum=simStage(si,o);ui.sum=sum;ui.orders=null;save();renderLive();}
+function offAt(pts,x){if(!pts)return 0;if(x<=pts[0][0])return pts[0][1];for(let i=1;i<pts.length;i++){if(x<=pts[i][0]){const[a,b]=pts[i-1],[c,d]=pts[i];return c>a?b+(d-b)*(x-a)/(c-a):d;}}return pts[pts.length-1][1];}
+function renderLive(){ui.view='live';const s=ui.sum,si=s.si,S=STAGES[si];
+  $('#center').innerHTML=`${stageHead(si,true)}<div class="lhud"><div class="kmb"><b id="lkm">0.0</b><small>km of ${S.km}</small></div><div class="kmb"><b id="ltogo">${S.km}</b><small>to go</small></div><div class="kmb"><b id="lclk">—</b><small>race time</small></div>
+   <div class="spd">${[1,3,8].map(v=>`<button class="${ui.speed===v?'on':''}" onclick="ui.speed=${v};document.querySelectorAll('.spd button').forEach(b=>b.classList.toggle('on',b.textContent==='${v}×'))">${v}×</button>`).join('')}<button onclick="ui.skip=1">Finish ▸▸</button></div></div>
+   <div class="pbox live">${profileSVG(si)}</div><div class="lgrid"><div id="gapb" class="gapb"></div><div id="radio" class="radio"></div></div>`;
+  const M=profMap(si);const vkm=S.km/s.winT;let x=0,last=performance.now();ui.skip=0;const shown=new Set();
+  const ids=Object.keys(s.track).map(Number);const yel=s.prevGC[0];const L=G.leaderId;
+  const radio=$('#radio');
+  const step=now=>{const dt=Math.min(.1,(now-last)/1000);last=now;x=Math.min(S.km,x+dt*S.km/32*ui.speed);if(ui.skip)x=S.km;
+    // markers
+    const offs=ids.map(id=>[id,offAt(s.track[id],x)]);const mn=Math.min(...offs.map(o=>o[1]));
+    let mk='';const pos={};offs.forEach(([id,o])=>{pos[id]=Math.max(0,x-(o-mn)*vkm);});
+    const brkOn=!s.tt&&s.brk.length&&x>=s.bKm&&(!s.caught||x<s.catchKm);
+    const pelKm=brkOn?x-Math.max(0,-offAt([[0,0],[s.bKm,0],[s.peakKm,-s.gmax],[s.caught?s.catchKm:s.Dkm,s.caught?0:-s.gD],[S.km,s.caught?0:-s.gD]],x))*vkm:x;
+    const dot=(km,r,fill,stroke,label,cls,below)=>{const X=M.X(km),Y=M.Y(altAt(si,km));return`<g class="${cls||''}" transform="translate(${X},${Y})"><circle r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>${label?`<text y="${below?r+14:-r-6}" text-anchor="middle" class="ml">${label}</text>`:''}</g>`;};
+    if(!s.tt){mk+=dot(pelKm,7,'#8b887f','#121212',brkOn?'PELOTON':'','',true);if(brkOn)mk+=dot(x,7,'#d7263d','#121212','BREAK ('+s.brk.length+')');}
+    ids.forEach(id=>{const r=R(id);if(r.team===G.myTeam&&id!==L)mk+=dot(pos[id],4.5,TEAM[r.team].c1,TEAM[r.team].c2,'');});
+    if(pos[yel]!==undefined&&yel!==L)mk+=dot(pos[yel],6,'#ffd60a','#121212',sn(R(yel)),'',true);
+    if(pos[L]!==undefined)mk+=dot(pos[L],8,TEAM[G.myTeam].c1,TEAM[G.myTeam].c2,'★ '+sn(R(L)),'me');
+    document.querySelector('#mk').innerHTML=mk;
+    $('#lkm').textContent=x.toFixed(1);$('#ltogo').textContent=Math.max(0,S.km-x).toFixed(1);$('#lclk').textContent=fmt(x/vkm);
+    // radio
+    s.ev.forEach((e,i)=>{if(!shown.has(i)&&e.km<=x+.01){shown.add(i);const d=document.createElement('div');d.className='rm '+e.k;d.innerHTML=`<span class="rk">${S.sim==='ttt'||S.sim==='itt'?'':'km '+Math.round(e.km)}</span>${esc(e.t)}`;radio.prepend(d);}});
+    // gap board: virtual GC among tracked
+    let gb='';
+    if(brkOn){const gg=Math.max(0,(x-pelKm)/vkm);gb+=`<div class="gr brk"><span>Break (${s.brk.length})</span><b>${fgap(gg)}</b></div>`;}
+    const vt=ids.map(id=>[R(id),offAt(s.track[id],x)-mn]).sort((a,b)=>a[1]-b[1]);
+    gb+=vt.slice(0,9).map(([r,g])=>`<div class="gr ${r.id===L?'me':''} ${r.team===G.myTeam?'mine':''}">${kit(r.team,11)}<span>${esc(nm(r))}${r.id===yel?' '+jersey('y',12):''}</span><b>${g<1?'—':fgap(g)}</b></div>`).join('');
+    $('#gapb').innerHTML=`<div class="gbh">Time board · on the road</div>${gb}`;
+    if(x<S.km)ui.raf=requestAnimationFrame(step);else setTimeout(renderResults,ui.skip?50:900);};
+  ui.raf=requestAnimationFrame(step);
+}
+function renderResults(){ui.view='results';const s=ui.sum,si=s.si,S=STAGES[si];const w=R(s.winner);const g=gcOrder();const prev=s.prevGC;
+  const L=R(G.leaderId);const mine=s.mine.filter(m=>!m.out||m.out&&R(m.id).outStage===S.n);
+  const gcRows=g.slice(0,10).map((r,i)=>{const p=prev.indexOf(r.id)+1;const mv=si===0||!p?'':p>i+1?`<span class="up">▲${p-i-1}</span>`:p<i+1?`<span class="dn">▼${i+1-p}</span>`:'<span class="eq">=</span>';
+    return`<tr class="${r.team===G.myTeam?'mine':''}" onclick="riderModal(${r.id})"><td class="p">${i+1}</td><td>${kit(r.team,11)} ${esc(nm(r))} ${jbadges(r)}</td><td>${mv}</td><td class="v">${i?fgap(r.time-g[0].time):fmt(r.time)}</td></tr>`;}).join('');
+  const lp=L&&!L.out?g.indexOf(L)+1:null;const lpPrev=prev.indexOf(G.leaderId)+1;
+  const next=G.done?'finale':G.rest?'rest':'brief';
+  const btn=next==='finale'?'Paris — the podium ▸':next==='rest'?'Rest day ▸':`Stage ${S.n+1} briefing ▸`;
+  const combat=s.combat?R(s.combat):null;
+  $('#center').innerHTML=`${stageHead(si,true)}<div class="winner" style="--c1:${TEAM[w.team].c1};--c2:${TEAM[w.team].c2}"><div class="wl">Stage ${S.n} winner</div><div class="wn">${esc(w.name)}</div><div class="wt">${esc(TEAM[w.team].name)} · ${fmt(s.winT)} · ${(S.km/(s.winT/3600)).toFixed(1)} km/h</div>${w.team===G.myTeam?'<div class="vict">VICTOIRE !</div>':''}</div>
+  ${L?`<div class="youguy"><div><small>Your leader</small><b>★ ${esc(L.name)}</b></div><div><small>Stage</small><b>${(s.mine.find(m=>m.id===L.id)||{}).pos||'—'}${ord1((s.mine.find(m=>m.id===L.id)||{}).pos||0)}</b><span>${fgap((s.mine.find(m=>m.id===L.id)||{}).t||0)}</span></div><div><small>Overall</small><b>${lp||'—'}${lp?ord1(lp):''}</b><span>${lp?fgap(L.time-g[0].time):''}</span></div><div><small>Move</small><b>${lpPrev&&lp&&si?(lpPrev>lp?'▲'+(lpPrev-lp):lpPrev<lp?'▼'+(lp-lpPrev):'='):'—'}</b></div></div>`:''}
+  ${s.leaderLost?`<div class="alarmbox">${esc(R(s.leaderLost).name)} is out of the race. ${esc(L?L.name:'—')} is your new protected rider.</div>`:''}
+  <div class="rgrid"><div><h4>Stage</h4><table class="st">${s.top.slice(0,12).map((x,i)=>{const r=R(x.id);return`<tr class="${r.team===G.myTeam?'mine':''}" onclick="riderModal(${r.id})"><td class="p">${i+1}</td><td>${kit(r.team,11)} ${esc(nm(r))}</td><td class="tm">${x.b?'−'+x.b+'s':''}</td><td class="v">${i?fgap(x.t):fmt(s.winT)}</td></tr>`;}).join('')}</table></div>
+  <div><h4>General classification</h4><table class="st">${gcRows}</table></div></div>
+  <h4>Your riders</h4><div class="minegrid">${mine.map(m=>{const r=R(m.id);return`<div class="mr ${r.out?'out':''}" onclick="riderModal(${r.id})">${r.id===G.leaderId?'★ ':''}<b>${esc(sn(r))}</b><span>${r.out&&r.outStage<=S.n+1?r.out:m.pos?m.pos+ord1(m.pos)+' '+fgap(m.t):'—'}</span><i class="bar"><i style="width:${r.fat}%;background:${r.fat>60?'#d7263d':r.fat>40?'#f08a24':'#6f8f5c'}"></i></i></div>`;}).join('')}</div>
+  ${combat?`<div class="combat"><span class="red">#</span> Most aggressive: <b>${esc(combat.name)}</b> (${combat.team})</div>`:''}
+  <details class="replay"><summary>Race radio (${s.ev.length})</summary>${s.ev.map(e=>`<div class="rm ${e.k}"><span class="rk">${s.tt?'':'km '+Math.round(e.km)}</span>${esc(e.t)}</div>`).join('')}</details>
+  <button class="race" onclick="nextFrom('${next}')">${btn}</button>`;
+  renderMast();renderRoster();renderSide();}
+function nextFrom(n){if(n==='finale')renderFinal();else if(n==='rest')renderRest();else{renderBrief();}window.scrollTo({top:0,behavior:'smooth'});}
+function renderRest(){ui.view='rest';const n=G.rest;const next=STAGES[G.si];const L=R(G.leaderId);
+  $('#center').innerHTML=`<div class="rest"><div class="rh"><small>JOURNÉE DE REPOS</small><h2>Rest day ${n===9?'1 · Mon 13 July · Cantal':'2 · Mon 20 July · Haute-Savoie'}</h2><p>Next: stage ${next.n}, ${esc(next.from)} → ${esc(next.to)} (${typeLabel(next)}). ${esc(sn(L))} sits at fatigue ${Math.round(L.fat)}.</p></div>
+  <div class="rcards">
+  <button class="rcard" onclick="doRest('spin')"><b>Easy spin + massage</b><span>90 minutes on the bike, soigneurs all afternoon. Fatigue −44%.</span><em>The standard.</em></button>
+  <button class="rcard" onclick="doRest('full')"><b>Full rest</b><span>Off the bike entirely. Fatigue −50%, but a 1-in-4 chance the legs "go to sleep" — form dips.</span><em>High reward, real risk.</em></button>
+  <button class="rcard" onclick="doRest('recon')"><b>Recon of the next climbs</b><span>Leader rides the key finale. Fatigue −40%, leader form +0.6%.</span><em>Knowledge beats legs, sometimes.</em></button></div></div>`;}
+function doRest(c){restDay(c);save();renderBrief();renderRoster();}
+/* ---------- FINAL ---------- */
+function renderFinal(){ui.view='final';const g=gcOrder();const J=jerseys();const fg=finalGrade();const L=R(G.leaderId);const T=TEAM[G.myTeam];
+  const wins=G.results.filter(s=>R(s.winner).team===G.myTeam).map(s=>s.n);const lp=L&&!L.out?gcPos(L):null;
+  const v=store.get(VAULT)||[];if(!G.vaulted){v.unshift({d:new Date().toISOString().slice(0,10),team:G.myTeam,leader:L?L.name:'—',pos:lp,gap:L?gcGap(L):0,wins:wins.length,gr:fg.gr,jer:Object.entries(J).filter(([k,id])=>id&&R(id).team===G.myTeam).map(x=>x[0])});store.set(VAULT,v.slice(0,30));G.vaulted=1;save();}
+  const pod=[g[1],g[0],g[2]];
+  $('#center').innerHTML=`<div class="final"><div class="fh"><small>PARIS · CHAMPS-ÉLYSÉES · SUN 26 JULY 2026</small><h2>The podium</h2></div>
+  <div class="podium">${pod.map((r,i)=>{const p=[2,1,3][i];return r?`<div class="step s${p} ${r.team===G.myTeam?'mine':''}"><div class="pn">${esc(r.name)}</div><div class="pt">${esc(TEAM[r.team].name)}</div><div class="pg">${p===1?fmt(r.time):fgap(r.time-g[0].time)}</div><div class="blk">${p}</div></div>`:'';}).join('')}</div>
+  <div class="jrow">${[['y','Yellow'],['g','Green'],['k','Polka dot'],['w','White']].map(([k,l])=>{const r=J[k]?R(J[k]):null;return`<div class="jc ${r&&r.team===G.myTeam?'mine':''}">${jersey(k,34)}<small>${l}</small><b>${r?esc(r.name):'—'}</b></div>`;}).join('')}</div>
+  <div class="grade"><div class="glet">${fg.gr}</div><div><h3>${esc(T.name)} — sponsor review</h3>${fg.ob.map(o=>`<div class="obj ${o.ok?'ok':''}"><b>${o.ok?'✓':'✗'}</b>${esc(o.label)}</div>`).join('')}
+   <p>★ ${esc(L?L.name:'—')}: <b>${lp?lp+ord1(lp)+' overall'+(lp>1?' at '+fgap(L.time-g[0].time):''):'did not finish'}</b> · Stage wins: <b>${wins.length?wins.map(n=>'S'+n).join(', '):'none'}</b> · Finishers: ${g.length}/184</p>
+   <div class="fbtns"><button class="race" onclick="shareRun()">Copy result</button><button class="ghost" onclick="store.del(SAVE);location.reload()">New Tour</button></div></div></div>
+  <h4>GC — top 15</h4><table class="st">${g.slice(0,15).map((r,i)=>`<tr class="${r.team===G.myTeam?'mine':''}"><td class="p">${i+1}</td><td>${kit(r.team,11)} ${esc(r.name)}</td><td class="tm">${r.team}</td><td class="v">${i?fgap(r.time-g[0].time):fmt(r.time)}</td></tr>`).join('')}</table>
+  <h4>Your Tours</h4><table class="st">${(store.get(VAULT)||[]).map(x=>`<tr><td class="p">${x.gr}</td><td>${kit(x.team,11)} ${esc(x.leader)}</td><td class="tm">${x.pos?x.pos+ord1(x.pos):'DNF'}</td><td class="v">${x.wins}W ${x.jer.map(k=>jersey(k,12)).join('')}</td></tr>`).join('')}</table></div>`;
+  confetti();}
+function shareRun(){const g=gcOrder(),L=R(G.leaderId),fg=finalGrade();const lp=L&&!L.out?gcPos(L):null;const wins=G.results.filter(s=>R(s.winner).team===G.myTeam).length;
+  const t=`🚴 Directeur Sportif — Tour 2026\n${TEAM[G.myTeam].name}\n★ ${L?L.name:''}: ${lp?lp+ord1(lp)+(lp>1?' (+'+fgap(L.time-g[0].time).slice(1)+')':' 🟡'):'DNF'}\nStage wins: ${wins} · Grade ${fg.gr}`;
+  try{navigator.clipboard.writeText(t).then(()=>toast('Copied to clipboard'),()=>toast(t));}catch(e){toast(t);}}
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2400);}
+function confetti(){const c=document.createElement('canvas');c.className='conf';document.body.appendChild(c);const x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const cols=['#ffd60a','#11a052','#d7263d','#ffffff','#121212'];const P=Array.from({length:160},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height,v:2+Math.random()*3,a:Math.random()*6,s:4+Math.random()*6,c:cols[Math.floor(Math.random()*5)]}));
+  let t=0;const f=()=>{x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.v;p.a+=.08;x.fillStyle=p.c;x.save();x.translate(p.x+Math.sin(p.a)*10,p.y);x.rotate(p.a);x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore();});if(++t<260)requestAnimationFrame(f);else c.remove();};f();}
+/* ---------- RIDER FILE ---------- */
+function riderModal(id){const r=R(id);const T=TEAM[r.team];const gp=r.out?null:gcPos(r);const P40=Math.round(r.wkg*r.kg);
+  const bars=[['Climbing',clamp((r.wkg-4.8)/2.2,0,1),r.wkg.toFixed(2)+' W/kg'],['Time trial',clamp((.255-r.cda)/.06,0,1),'CdA '+r.cda.toFixed(3)],['Sprint',r.spr/10,r.spr.toFixed(1)],['Punch',r.pun/10,r.pun.toFixed(1)],['Bike handling',r.hand/10,r.hand.toFixed(1)],['Recovery',clamp((r.rec-.8)/.18,0,1),Math.round(r.rec*100)],['Durability',clamp((r.dur-.78)/.2,0,1),Math.round(r.dur*100)],['Heat tolerance',clamp((r.heat-.72)/.26,0,1),Math.round(r.heat*100)]];
+  const h=r.hist.slice(-21);const W=300,H=60;const pts=h.map((x,i)=>`${10+i*(W-20)/Math.max(1,20)},${H-6-Math.max(0,(1-Math.log(x.pos||180)/Math.log(180)))*(H-12)}`).join(' ');
+  const mine=r.team===G.myTeam;
+  modal(`<div class="rf"><div class="rfh" style="--c1:${T.c1};--c2:${T.c2}"><div class="tstripe"></div><div><h3>${esc(r.name)} ${jbadges(r)}</h3><div>${r.nat} · age ${r.age}${r.age<=25?' (U25)':''} · ${esc(T.name)} · ${roleTag(r)}</div></div></div>
+  <div class="rfg"><div class="kv"><small>Threshold (40 min)</small><b>${P40} W</b></div><div class="kv"><small>Weight</small><b>${r.kg} kg</b></div><div class="kv"><small>GC</small><b>${r.out?r.out:gp+ord1(gp)}</b><span>${r.out?'':fgap(gcGap(r))}</span></div><div class="kv"><small>Points / KOM</small><b>${r.pts} / ${r.kom}</b></div><div class="kv"><small>Fatigue</small><b>${Math.round(r.fat)}</b></div><div class="kv"><small>Legs</small><b>${feel(r)[0]}</b></div></div>
+  ${bars.map(([l,v,t])=>`<div class="sb"><span>${l}</span><i><i style="width:${v*100}%"></i></i><b>${t}</b></div>`).join('')}
+  ${h.length?`<div class="sub">Stage finishes (higher = better, log scale)</div><svg viewBox="0 0 ${W} ${H}" class="spark"><polyline points="${pts}" fill="none" stroke="#121212" stroke-width="2"/>${h.map((x,i)=>`<circle cx="${10+i*(W-20)/20}" cy="${H-6-Math.max(0,(1-Math.log(x.pos||180)/Math.log(180)))*(H-12)}" r="${x.pos===1?4:2.5}" fill="${x.pos===1?'#ffd60a':x.brk?'#d7263d':'#121212'}"/>`).join('')}</svg>`:''}
+  ${mine&&!r.out&&r.id!==G.leaderId?`<button class="ghost" onclick="G.leaderId=${r.id};ui.orders=null;save();closeModal();renderRoster();if(ui.view==='brief')renderBrief();">Make protected leader ★</button>`:''}</div>`);}
+function modal(h){$('#modal').innerHTML=`<div class="mbg" onclick="closeModal()"></div><div class="mbox"><button class="mx" onclick="closeModal()">×</button>${h}</div>`;$('#modal').classList.add('on');}
+function closeModal(){$('#modal').classList.remove('on');$('#modal').innerHTML='';}
+/* ---------- SAVE ---------- */
+function save(){if(!G)return;const c=JSON.parse(JSON.stringify(G,(k,v)=>k==='d'?undefined:v));store.set(SAVE,c);}
+function load(){const s=store.get(SAVE);if(!s||!s.riders)return false;G=s;return true;}
+/* ---------- INTRO ---------- */
+let pickTeam=null,pickLeader=null;
+function renderIntro(){const saved=store.get(SAVE);const v=store.get(VAULT)||[];
+  if(!G||!G.riders||G.si===0&&!saved)newGame('FAL',Math.floor(Math.random()*1e9));// preview roster
+  const kinds={1:'Super team',2:'Contender',3:'Outsider',4:'Wildcard'};
+  const tcards=TEAMS.map(t=>{const l=teamLeader(t.id);const sp=teamSprinter(t.id);return`<button class="tc ${pickTeam===t.id?'on':''}" onclick="selTeam('${t.id}')"><span class="tcs" style="background:linear-gradient(90deg,${t.c1} 0 40%,${t.c2} 40% 80%,${t.c3} 80%)"></span><b>${esc(t.name)}</b><small>${t.kind} · ${'●'.repeat(5-t.tier)}${'○'.repeat(t.tier-1)}</small><span class="tcl">${t.L?'★ '+esc(sn(l))+' '+l.wkg.toFixed(2):'⚡ '+esc(sn(sp))+' spr '+sp.spr.toFixed(1)}</span></button>`;}).join('');
+  let det='<div class="pickhint">Pick a team. Super teams start as favourites — and their sponsors accept nothing less than yellow. Wildcards play for stages, breaks and TV time.</div>';
+  if(pickTeam){const t=TEAM[pickTeam];const tr=teamRiders(pickTeam);if(!pickLeader)pickLeader=teamLeader(pickTeam).id;
+    det=`<div class="tdet"><h3>${esc(t.name)}</h3><div class="objs">${t.obj.map(k=>`<div class="obj"><b>◎</b>${OBJ[k]}</div>`).join('')}</div>
+    <table class="st ros">${tr.map(r=>`<tr class="${r.id===pickLeader?'mine lead':''}" onclick="pickLeader=${r.id};renderIntro()"><td>${r.id===pickLeader?'★':'☆'}</td><td>${esc(r.name)} <small>${r.nat} · ${r.age}</small></td><td>${roleTag(r)}</td><td class="v">${r.wkg.toFixed(2)}<small> W/kg</small></td><td class="v">${Math.round(r.wkg*r.kg)}<small> W</small></td></tr>`).join('')}</table>
+    <div class="hint">★ = protected rider ("your guy"). Click to change.</div><button class="race" onclick="startGame()">Grand Départ — Barcelona ▸</button></div>`;}
+  $('#intro').innerHTML=`<div class="ib"><div class="il"><div class="logo"><b>DIRECTEUR</b><i>SPORTIF</i></div><p class="tag">You run the team car. 21 stages, 3,333 km, Barcelona to Paris on the real 2026 route. Make the call every morning, then watch your man in the standings.</p>
+   ${saved&&saved.si>0&&!saved.done?`<button class="race cont" onclick="contGame()">Continue: ${esc(TEAM[saved.myTeam].name)} — stage ${saved.si+1} ▸</button>`:''}
+   <div class="route">${STAGES.map((S,i)=>`<div class="rt"><b>${S.n}</b><span>${S.date.split(' ').slice(1).join(' ')}</span>${ticon(S.type==='flat'&&S.sim==='hilly'?'hilly':S.type)}<span class="rtn">${esc(S.from)} › ${esc(S.to)}</span><span class="mono">${S.km}</span></div>${S.restAfter?'<div class="rt rd">Rest day</div>':''}`).join('')}</div>
+   ${v.length?`<div class="vault"><div class="fch">Your Tours</div>${v.slice(0,5).map(x=>`<div class="fcr"><b>${x.gr}</b>${kit(x.team,11)}<span class="fct">${esc(x.leader)}</span><span class="mono">${x.pos?x.pos+ord1(x.pos):'DNF'} · ${x.wins}W</span></div>`).join('')}</div>`:''}
+   <div class="pro"><b>PRO</b> Giro & Vuelta routes · 24 Heures du Mans mode · historical Tours (1989, 2011) <span>coming soon</span></div></div>
+   <div class="ir"><div class="tgrid">${tcards}</div>${det}</div></div>`;
+  $('#intro').classList.add('on');}
+function selTeam(id){pickTeam=id;pickLeader=null;renderIntro();const d=document.querySelector('.tdet');if(d)d.scrollIntoView({behavior:'smooth',block:'nearest'});}
+function startGame(){G.myTeam=pickTeam;G.leaderId=pickLeader;G.si=0;ui.orders=null;$('#intro').classList.remove('on');save();renderAll();}
+function contGame(){load();$('#intro').classList.remove('on');renderAll();}
+function renderAll(){renderMast();renderRoster();renderSide();if(G.done)renderFinal();else if(G.rest)renderRest();else renderBrief();}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+window.addEventListener('load',()=>{const s=store.get(SAVE);newGame('FAL');if(s&&s.done)store.del(SAVE);renderIntro();});
+
+</script></body></html>

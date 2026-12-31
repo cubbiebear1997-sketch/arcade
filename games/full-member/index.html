@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Full Member</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>/* Plan: a front-office war room. Muted atlas map as the hero, white panels with hairlines, navy chrome, one red for breaking news, gold for stars. Condensed display type, plain body. Single theme by choice. */
+:root{color-scheme:light;--sea:#d5dee6;--land:#f8f6f1;--ink:#141a26;--navy:#14213d;--mut:#5b6472;--line:#cfd5dd;--pan:#ffffff;--soft:#f2f4f7;--red:#c8102e;--gold:#c9a227;--green:#1b6e4b;--blue:#1f4fbf;
+--dp:'Big Shoulders Display','Arial Narrow',sans-serif;--bd:'IBM Plex Sans',system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--navy);color:var(--ink);font:14px/1.42 var(--bd)}body.ingame{background:var(--sea)}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h1,h2,h3{margin:0;font-family:var(--dp);font-weight:800;text-wrap:balance;letter-spacing:.2px}
+.pan{background:var(--pan);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 22px #141a2622}
+.hud{position:fixed;inset:0;display:flex;flex-direction:column;gap:8px;padding:0 10px 8px;pointer-events:none}.hud>*{pointer-events:auto;position:relative;z-index:1}
+.top{display:flex;align-items:center;gap:14px;padding:6px 12px;background:var(--navy);color:#fff;border:0;border-radius:0 0 8px 8px;margin:0 -2px}
+.yr{font:800 34px/1 var(--dp);color:#fff;letter-spacing:.5px}
+.who{font:600 14px/1.2 var(--bd);max-width:240px}.who small{display:block;font-weight:400;font-size:11.5px;color:#b9c4d6}
+.goalchip{border:1px solid #3a4a6b;background:#0e1830;color:var(--gold);border-radius:5px;padding:3px 10px;text-align:left;line-height:1.1}.goalchip b{display:block;font-size:16px;letter-spacing:3px}.goalchip span{font:500 10.5px var(--bd);color:#b9c4d6;text-transform:uppercase;letter-spacing:.5px}
+.track{flex:1;display:flex;min-width:280px;align-self:stretch;margin:-6px 0}.track div{flex:1;display:flex;align-items:center;gap:7px;padding:0 10px;font:700 15px var(--dp);letter-spacing:.6px;text-transform:uppercase;color:#8494b0;border-bottom:3px solid transparent;white-space:nowrap;overflow:hidden}
+.track div i{font-style:normal;font-size:12px;border:1px solid currentColor;border-radius:50%;width:19px;height:19px;display:flex;align-items:center;justify-content:center;flex:none}
+.track div.on{color:#fff;border-bottom-color:var(--gold)}.track div.done{color:#5f7092}
+.btn{border:1px solid var(--ink);background:#fff;border-radius:4px;padding:7px 13px;font:600 13px var(--bd);min-height:34px}
+.btn:hover{background:var(--soft)}.btn.go{background:var(--red);border-color:var(--red);color:#fff;font:800 16px var(--dp);letter-spacing:.8px;text-transform:uppercase}.btn.go:hover{background:#a80d26}
+.btn.ok{background:var(--navy);border-color:var(--navy);color:#fff}.btn.ok:hover{background:#1d2f57}
+.top .btn{border-color:#5f7092;background:transparent;color:#fff}.top .btn:hover{background:#1d2f57}.top .btn.go{background:var(--red);border-color:var(--red)}
+.btn.sm{padding:4px 9px;font-size:12px;min-height:28px}.btn[disabled]{opacity:.4;cursor:not-allowed}.btn kbd{font:500 10px var(--bd);opacity:.7;margin-left:5px;border:1px solid currentColor;border-radius:3px;padding:0 3px}
+.sea{position:fixed!important;z-index:0!important;left:0;top:50px;bottom:30px;right:384px;background:var(--sea)}
+.sea svg{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}.sea svg:active{cursor:grabbing}
+.ter{opacity:var(--o);cursor:pointer;transition:opacity .15s}.ter:hover{opacity:.5}.tl{font-family:var(--dp);font-weight:800;letter-spacing:.5px;text-transform:uppercase;pointer-events:none}.sd:hover circle{stroke-width:4}
+.sea .ctl{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap}.sea .zoom{position:absolute;right:8px;top:10px;display:flex;gap:5px}
+.sea .leg{position:absolute;left:10px;top:44px;max-width:min(760px,70%);display:flex;gap:4px;flex-wrap:wrap}.leg button{border:1px solid var(--line);background:#fffffff0;border-radius:3px;padding:1px 7px;font:500 11.5px var(--bd)}.leg button.mine{border-color:var(--ink);font-weight:700}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:4px;overflow:hidden;background:#fff}.seg button{border:0;background:transparent;padding:4px 10px;font:600 12px var(--bd)}.seg button.on{background:var(--ink);color:#fff}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:5px;vertical-align:0}
+.mid{flex:1;min-height:0;display:flex;gap:8px;pointer-events:none!important}.lcol{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;gap:7px;pointer-events:none}.lcol>*{pointer-events:auto}
+.mid .side{width:372px;flex:none;pointer-events:auto;padding:12px 14px;overflow:auto;min-height:0}
+.brk{display:flex;align-items:stretch;background:#fff;border:1px solid var(--line);border-radius:5px;overflow:hidden;max-width:900px;box-shadow:0 6px 22px #141a2622}.brk .tag{background:var(--red);color:#fff;font:800 17px var(--dp);letter-spacing:1px;text-transform:uppercase;padding:8px 12px;display:flex;align-items:center;white-space:nowrap}
+.brk .hl{flex:1;padding:6px 12px;min-width:0}.brk .hl b{display:block;font:800 21px/1.1 var(--dp);text-transform:uppercase;letter-spacing:.3px}.brk .hl span{font-size:12.5px;color:var(--mut)}
+.recap{background:#fff;border:1px solid var(--line);border-left:10px solid var(--c,#141a26);border-radius:5px;padding:10px 14px;max-width:900px;box-shadow:0 6px 22px #141a2622}
+.recap .kick{font:600 11px var(--bd);letter-spacing:1px;text-transform:uppercase;color:var(--red)}.recap h2{font-size:34px;line-height:1;text-transform:uppercase;margin:2px 0 2px}.recap .how{color:var(--mut);margin-bottom:6px}
+.recap .cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 22px}.recap .g{display:flex;gap:8px;font-size:13px;border-bottom:1px solid var(--line);padding:2px 0}.recap .g i{font-style:normal;color:var(--mut);width:86px;flex:none;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px}.recap .g b{font-weight:600}
+.recap .you{margin-top:7px;background:var(--soft);border-radius:4px;padding:6px 9px;font-weight:500}
+.hand{display:flex;gap:9px;overflow-x:auto;padding:2px 2px 4px;align-items:flex-end}.hand:empty{display:none}
+.card{flex:0 0 262px;background:#fff;border:1px solid var(--line);border-top:3px solid var(--red);border-radius:5px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;box-shadow:0 6px 22px #141a2622}
+.card h4{margin:0;font:800 17px/1.1 var(--dp);letter-spacing:.2px}.card p{font-size:12.5px;margin:0;line-height:1.35;color:#2a3242}.card .hist{color:#7a5a00;font-style:italic}.card .ops{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:4px}.card .ops .btn{flex:1}
+.hand .card p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.hand .card:hover p,.hand .card:focus-within p{-webkit-line-clamp:unset}
+.tick{background:var(--navy);color:#dfe6f2;border-radius:5px;padding:4px 10px;font:500 12px var(--bd);display:flex;gap:18px;overflow:hidden;white-space:nowrap;align-items:center}.tick b{color:var(--gold);margin-right:5px;font-weight:600}.tick span.real::before{content:'● ';color:#6fcf97}.tick span.alt::before{content:'● ';color:#f2994a}.tick span.goal::before{content:'★ ';color:var(--gold)}
+.tick .tools{display:flex;gap:5px;flex:none}.tick .tools button{border:1px solid #5f7092;background:transparent;color:#fff;border-radius:3px;padding:1px 8px;font:600 11.5px var(--bd)}.tick .tools button:hover{background:#1d2f57}
+.side h2{font-size:26px;line-height:1.05;text-transform:uppercase;margin-bottom:4px}.side h3,.mb h3{font:600 11px var(--bd);letter-spacing:.9px;text-transform:uppercase;color:var(--mut);margin:14px 0 5px;border-bottom:1px solid var(--line);padding-bottom:3px}.side p{margin:4px 0}
+.lab{font:600 10.5px var(--bd);letter-spacing:.8px;text-transform:uppercase;color:var(--mut);margin:8px 0 3px}
+.mgs{display:flex;flex-wrap:wrap;gap:4px}
+.mg{border:1px solid var(--c);font:700 11.5px/1 var(--bd);padding:4px 6px;border-radius:3px;background:var(--c);color:var(--t);position:relative}
+.mg.fo,.mg.bo{padding-right:24px}.mg.fo::after,.mg.bo::after{position:absolute;right:-1px;top:-1px;bottom:-1px;width:20px;background:#fff;color:var(--ink);border-radius:0 3px 3px 0;font:700 9px/2.3 var(--bd);text-align:center;border:1px solid var(--c);border-left:0}
+.mg.fo::after{content:'FB'}.mg.bo::after{content:'BB'}.mg.me{outline:2px solid var(--gold);outline-offset:1px}.mg.new{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--gold)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;margin-top:8px;background:var(--line);border:1px solid var(--line);border-radius:4px;overflow:hidden}.tile{background:#fff;padding:6px 9px}.tile b{display:block;font:800 24px/1.05 var(--dp)}.tile span{font-size:11px;color:var(--mut)}
+.pips i{display:inline-block;width:11px;height:11px;background:#e2e6ec;margin-right:2px;border-radius:2px}.pips i.on{background:var(--gold)}
+table{border-collapse:collapse;width:100%;font:500 12.5px var(--bd)}th{text-align:left;font-weight:600;text-transform:uppercase;font-size:10px;letter-spacing:.6px;color:var(--mut);border-bottom:1px solid var(--ink);padding:3px 4px}td{padding:3px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}td.n,th.n{text-align:right}tr.me td{background:#fff6d6;font-weight:700}
+.big{font:800 22px/1.1 var(--dp);text-transform:uppercase;color:var(--red);margin:4px 0}
+.bar{height:8px;background:#e2e6ec;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--navy)}.mrow{display:grid;grid-template-columns:84px 1fr 34px;gap:7px;align-items:center;margin:6px 0;font:600 12.5px var(--bd)}.mrow span:last-child{font:800 18px var(--dp);text-align:right}.cm{font:400 11.5px var(--bd);color:var(--mut)}
+.grade{font:800 60px/1 var(--dp);color:var(--red)}
+.rowb{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+input[type=range]{width:100%;accent-color:var(--navy)}select{font:500 14px var(--bd);padding:6px;border:1px solid var(--ink);border-radius:4px;background:#fff;color:var(--ink)}
+.note{background:var(--soft);border-left:3px solid var(--gold);border-radius:0 4px 4px 0;padding:7px 9px;font-size:12.5px;margin-top:8px}.note b{display:block;font-weight:600}
+.mission{background:var(--navy);color:#dfe6f2;border-radius:5px;padding:8px 10px}.mission .lab{color:var(--gold);margin-top:0}
+.ob{display:flex;gap:7px;align-items:baseline;font:500 13px/1.25 var(--bd);padding:2px 0}.ob b{color:#9aa5b8;font-size:14px;flex:none}.ob.ok b{color:var(--gold)}.mission .ob.ok{color:#fff}.ob small{color:#9fb0cc;margin-left:auto;white-space:nowrap;font-size:11px}
+.tl .yy{font:800 20px var(--dp);color:var(--red);margin:12px 0 2px}.tl li{font-size:13px}.tl ul{margin:0;padding-left:18px}.tag2{font:600 9.5px var(--bd);text-transform:uppercase;border-radius:2px;padding:0 4px;margin-left:5px;color:#fff;background:var(--green)}.tag2.alt{background:#c96a00}
+svg text{font-family:var(--bd)}
+#modal{position:fixed;inset:0;background:#0c1322cc;display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto;z-index:9}#modal.on{display:flex}
+.mb{background:#fff;border-radius:6px;max-width:820px;width:100%;padding:18px 20px;box-shadow:0 20px 60px #0008}.mb.wide{max-width:1200px}.mb h2{font-size:30px;text-transform:uppercase;line-height:1.05;margin-bottom:4px}.mb .x{float:right}
+.path{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.path span{font:500 12px var(--bd);background:var(--soft);border:1px solid var(--line);border-radius:3px;padding:2px 7px}.path span b{color:var(--red)}
+.why{font:500 12px var(--bd);margin:2px 0 6px}.why .y{color:var(--green)}.why .nn{color:var(--red)}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}.col{border-top:4px solid var(--cc);padding-top:3px;min-width:0}.col .ch{all:unset;cursor:pointer;display:block}.cn{font:800 18px var(--dp);text-transform:uppercase;color:var(--cc)}.col.mine{background:#fff6d6}
+.bdg{display:inline-block;font:600 9.5px var(--bd);letter-spacing:.4px;text-transform:uppercase;border:1px solid currentColor;border-radius:2px;padding:0 4px;margin:2px 3px 2px 0}.bdg.p{color:var(--red)}.bdg.t{color:var(--green)}.bdg.n{color:var(--mut);border-style:dashed}
+.rv{width:100%;margin:8px 0}.rv td{padding:6px 5px;font-size:13.5px}.rv td:first-child{font:800 20px var(--dp);color:#b9c0cc;width:28px}.rv tr.ok td:first-child{color:var(--gold)}.rv td:last-child{text-align:right;color:var(--mut)}
+.bigstars{font-size:54px;letter-spacing:8px;color:var(--gold);line-height:1}
+.offer{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-left:8px solid var(--c);border-radius:4px;padding:8px 10px;margin:6px 0}.offer div{flex:1}.offer b{font:800 20px var(--dp);text-transform:uppercase;display:block;line-height:1.05}
+/* start */
+.startw{position:fixed;inset:0;overflow:auto;background:var(--navy);color:#fff}.st{max-width:1120px;margin:0 auto;padding:22px 20px 40px}
+.wm{font:800 20px var(--dp);letter-spacing:3px;text-transform:uppercase;color:var(--gold)}.st .back{border:0;background:none;color:#b9c4d6;font:500 13px var(--bd);padding:6px 0;text-decoration:underline}
+.st h1{font-size:clamp(40px,7vw,78px);line-height:.95;text-transform:uppercase;margin:14px 0 8px}.st .sub{font-size:16px;color:#c9d3e4;max-width:62ch;margin:0 0 18px}
+.tiles2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.tile2{all:unset;cursor:pointer;background:#0e1830;border:1px solid #3a4a6b;border-top:4px solid var(--gold);border-radius:5px;padding:16px 18px;display:block;transition:background .12s,transform .12s}.tile2:hover{background:#1d2f57;transform:translateY(-2px)}.tile2 b{font:800 32px/1 var(--dp);text-transform:uppercase;display:block;margin-bottom:6px}.tile2 span{color:#c9d3e4;font-size:14px;display:block}.tile2 kbd{float:right;font:500 11px var(--bd);border:1px solid #5f7092;border-radius:3px;padding:0 5px;color:#b9c4d6}.tile2.off{opacity:.45;cursor:default;border-top-color:#5f7092}.tile2.off:hover{background:#0e1830;transform:none}
+.scs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:6px}
+.sc{all:unset;cursor:pointer;background:#fff;color:var(--ink);border-radius:5px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;border-top:4px solid var(--c,var(--red));transition:transform .12s}.sc:hover{transform:translateY(-3px)}
+.sc .yb{font:600 11px var(--bd);letter-spacing:1px;color:var(--mut)}.sc b{font:800 26px/1 var(--dp);text-transform:uppercase}.sc em{font:600 12.5px var(--bd);font-style:normal;color:var(--red)}.sc small{font-size:12.5px;color:#2a3242}
+.sc .obs{display:flex;flex-direction:column;gap:1px;margin-top:6px;font:500 12px/1.3 var(--bd);border-top:1px solid var(--line);padding-top:5px}.sc .dl{margin-top:6px;font:500 11px var(--bd);color:var(--mut)}.sc .dl i{font-style:normal;color:var(--red);letter-spacing:1px}
+.custom{margin-top:18px;border:1px solid #3a4a6b;border-radius:5px;padding:8px 12px}.custom summary{cursor:pointer;font:600 14px var(--bd)}.st .cm{color:#9fb0cc}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:10}.conf i{position:absolute;top:-20px;width:8px;height:13px;animation:fall 3.2s linear forwards}@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+[data-layout=phone] .hud{position:static;padding:0 6px 6px}[data-layout=phone] .top{flex-wrap:wrap;gap:8px}[data-layout=phone] .track{order:9;flex-basis:100%;margin:0}[data-layout=phone] .track div{font-size:0;padding:4px}[data-layout=phone] .track div.on{font-size:14px}
+[data-layout=phone] .sea{position:relative!important;inset:auto;height:78vw;min-height:260px;border-radius:6px;overflow:hidden}[data-layout=phone] .sea .leg{display:none}[data-layout=phone] .sea .zoom{top:auto;bottom:8px}
+[data-layout=phone] .mid{flex-direction:column}[data-layout=phone] .mid .side{width:auto;overflow:visible}[data-layout=phone] .btn kbd,[data-layout=phone] .tile2 kbd{display:none}[data-layout=phone] .tick{flex-wrap:wrap;white-space:normal}[data-layout=phone] .hand .card p{-webkit-line-clamp:unset}[data-layout=phone] .recap h2{font-size:26px}
+
+/* leagues rail + board */
+.sea .leg{top:46px;flex-direction:column;flex-wrap:nowrap;gap:2px;width:190px;max-width:190px;max-height:calc(100% - 330px);overflow:auto;background:#ffffffee;border:1px solid var(--line);border-radius:5px;padding:6px}
+.leg button{display:flex;align-items:center;gap:5px;border:0;border-radius:3px;background:transparent;padding:3px 5px;font:500 12.5px var(--bd);text-align:left;width:100%}.leg button:hover{background:var(--soft)}.leg button span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.leg button em{font-style:normal;color:var(--mut);font-size:11px;font-variant-numeric:tabular-nums}
+.leg button.mine{border:0;font-weight:700;background:#fff6d6}.leg button.foc{background:var(--navy);color:#fff}.leg button.foc em{color:#b9c4d6}
+.lboard{position:absolute;inset:44px 0 0 0;overflow:auto;background:var(--sea);padding:8px 10px 280px}
+.lb{columns:250px;column-gap:10px}.lc{break-inside:avoid;background:#fff;border-top:5px solid var(--cc);border-radius:5px;margin-bottom:10px;padding:8px 10px;box-shadow:0 2px 8px #141a2618}.lc.mine{outline:2px solid var(--gold)}
+.lh{all:unset;cursor:pointer;display:block;width:100%}.lh b{display:block;font:800 24px/1 var(--dp);text-transform:uppercase;color:var(--cc)}.lh span{font-size:11.5px;color:var(--mut);display:block}.lh:hover b{text-decoration:underline}
+.lr{all:unset;cursor:pointer;display:flex;gap:7px;align-items:center;width:100%;padding:2px 0;font-size:12.5px;border-bottom:1px solid var(--line);box-sizing:border-box}.lr:hover{background:var(--soft)}.lr.me{background:#fff6d6;font-weight:700}.lr em{margin-left:auto;font-style:normal;color:var(--mut);font-size:11px}.lr .sw{width:10px;height:10px;border-radius:2px;flex:none}
+[data-layout=phone] .lboard{inset:44px 0 0 0;padding-bottom:10px}[data-layout=phone] .sea:has(.lboard){height:auto;min-height:70vh}[data-layout=phone] .lboard{position:relative;inset:auto;margin-top:44px}
+
+.leg[hidden]{display:none!important}.lc.mine .lh b::after{content:' · yours';font:600 11px var(--bd);color:var(--mut);letter-spacing:.5px}
+</style></head>
+<body><div id="app"></div><div id="modal"></div>
+<script>// FULL MEMBER — dataset. Brands are editorial estimates (0-100) at 1980 / 2000 / 2026.
+// id|name|lat|lon|color|fb80,fb00,fb26|bb80,bb00,bb26|market|academics|football 1980|basketball 1980
+const RAW_S = `
+ILL|Illinois|40.1|-88.2|#E84A27|55,55,58|70,80,72|70|85|B10|B10
+IU|Indiana|39.2|-86.5|#990000|50,40,78|95,80,70|55|78|B10|B10
+IOWA|Iowa|41.7|-91.5|#222222|50,65,70|72,68,62|45|76|B10|B10
+MICH|Michigan|42.3|-83.7|#00274C|93,92,92|72,75,78|80|95|B10|B10
+MSU|Michigan State|42.7|-84.5|#18453B|62,70,66|75,92,88|70|78|B10|B10
+MINN|Minnesota|45.0|-93.2|#7A0019|52,50,58|68,60,48|65|82|B10|B10
+NW|Northwestern|42.1|-87.7|#4E2A84|12,52,50|25,35,45|75|97|B10|B10
+OSU|Ohio State|40.0|-83.0|#BB0000|92,90,97|72,75,65|85|80|B10|B10
+PUR|Purdue|40.4|-86.9|#B1946C|62,62,45|80,75,88|50|84|B10|B10
+WIS|Wisconsin|43.1|-89.4|#C5050C|38,78,65|40,70,72|60|88|B10|B10
+ALA|Alabama|33.2|-87.5|#9E1B32|97,75,95|68,60,82|60|62|SEC|SEC
+AUB|Auburn|32.6|-85.5|#0C2340|72,75,74|40,65,80|50|62|SEC|SEC
+FLA|Florida|29.6|-82.3|#0021A5|62,92,80|35,80,90|80|82|SEC|SEC
+UGA|Georgia|33.9|-83.4|#BA0C2F|90,75,95|50,50,55|78|76|SEC|SEC
+UK|Kentucky|38.0|-84.5|#0033A0|45,42,48|97,95,90|50|60|SEC|SEC
+LSU|LSU|30.4|-91.2|#461D7C|72,72,88|78,60,55|60|60|SEC|SEC
+MISS|Ole Miss|34.4|-89.5|#CE1126|50,55,78|35,55,55|35|58|SEC|SEC
+MSST|Mississippi State|33.5|-88.8|#660000|55,60,50|35,58,55|30|55|SEC|SEC
+TENN|Tennessee|36.0|-83.9|#FF8200|75,93,82|60,65,85|62|62|SEC|SEC
+VAN|Vanderbilt|36.1|-86.8|#1A1A1A|30,28,62|50,50,60|55|96|SEC|SEC
+COLO|Colorado|40.0|-105.3|#3B3B3B|30,72,45|35,45,48|65|80|B12|B12
+ISU|Iowa State|42.0|-93.6|#C8102E|40,45,65|35,72,82|40|68|B12|B12
+KU|Kansas|39.0|-95.2|#0051BA|40,30,45|85,95,93|45|70|B12|B12
+KSU|Kansas State|39.2|-96.6|#512888|22,85,60|62,40,58|38|60|B12|B12
+MIZ|Missouri|38.9|-92.3|#C9A227|65,45,65|78,72,58|60|72|B12|B12
+NEB|Nebraska|40.8|-96.7|#E41C38|95,95,58|40,45,55|45|68|B12|B12
+OU|Oklahoma|35.2|-97.4|#841617|95,92,82|62,80,58|55|62|B12|B12
+OKST|Oklahoma State|36.1|-97.1|#FF7300|50,50,58|45,80,48|42|58|B12|B12
+ARK|Arkansas|36.1|-94.2|#9D2235|85,65,58|82,82,75|45|58|SWC|SWC
+BAY|Baylor|31.5|-97.1|#154734|65,25,60|35,30,85|50|75|SWC|SWC
+HOU|Houston|29.7|-95.3|#C8102E|78,40,60|80,35,93|80|60|SWC|SWC
+RICE|Rice|29.7|-95.4|#00205B|25,35,35|25,35,30|60|96|SWC|SWC
+SMU|SMU|32.8|-96.8|#0033A0|80,30,70|40,40,52|82|82|SWC|SWC
+TCU|TCU|32.7|-97.4|#4D1979|30,65,70|35,50,55|78|76|SWC|SWC
+TEX|Texas|30.3|-97.7|#BF5700|92,85,93|65,75,70|95|90|SWC|SWC
+TAMU|Texas A&M|30.6|-96.3|#500000|68,82,85|50,35,65|85|80|SWC|SWC
+TTU|Texas Tech|33.6|-101.9|#CC0000|45,60,80|50,55,78|50|58|SWC|SWC
+ARIZ|Arizona|32.2|-110.9|#CC0033|55,65,52|50,95,88|55|74|P12|P12
+ASU|Arizona State|33.4|-111.9|#8C1D40|78,62,65|65,45,42|72|66|P12|P12
+CAL|California|37.9|-122.3|#003262|55,40,52|40,62,50|85|98|P12|P12
+ORE|Oregon|44.0|-123.1|#154733|35,80,93|50,62,62|50|70|P12|P12
+ORST|Oregon State|44.6|-123.3|#DC4405|15,60,45|88,35,35|35|62|P12|P12
+STAN|Stanford|37.4|-122.2|#8C1515|58,62,42|35,90,48|85|99|P12|P12
+UCLA|UCLA|34.1|-118.4|#2D68C4|82,65,55|95,85,80|95|95|P12|P12
+USC|USC|34.0|-118.3|#990000|97,65,82|50,60,60|95|88|P12|P12
+WASH|Washington|47.7|-122.3|#4B2E83|85,80,70|55,55,50|75|88|P12|P12
+WSU|Washington State|46.7|-117.2|#981E32|40,55,50|55,35,45|30|58|P12|P12
+CLEM|Clemson|34.7|-82.8|#F56600|80,72,88|55,50,62|45|72|ACC|ACC
+DUKE|Duke|36.0|-78.9|#003087|30,20,58|82,98,97|55|98|ACC|ACC
+GT|Georgia Tech|33.8|-84.4|#B3A369|60,72,58|40,65,42|80|92|IND|ACC
+UMD|Maryland|39.0|-76.9|#E03A3E|72,55,48|82,88,68|82|82|ACC|ACC
+UNC|North Carolina|35.9|-79.0|#7BAFD4|82,60,58|97,95,93|60|92|ACC|ACC
+NCST|NC State|35.8|-78.7|#CC0000|65,60,60|85,55,68|58|72|ACC|ACC
+UVA|Virginia|38.0|-78.5|#232D4B|30,68,58|85,65,72|50|94|ACC|ACC
+WAKE|Wake Forest|36.1|-80.3|#9E7E38|45,40,48|65,72,50|40|88|ACC|ACC
+ND|Notre Dame|41.7|-86.2|#0C2340|97,82,93|85,55,55|90|93|IND|IND
+PSU|Penn State|40.8|-77.9|#041E42|95,82,90|40,55,45|80|82|IND|IND
+PITT|Pittsburgh|40.4|-80.0|#003594|95,55,58|55,62,58|60|80|IND|A10
+MIA|Miami (FL)|25.7|-80.3|#F47321|55,97,80|0,60,62|75|80|IND|NONE
+FSU|Florida State|30.4|-84.3|#782F40|82,98,70|55,50,58|65|68|IND|MET
+SYR|Syracuse|43.0|-76.1|#F76900|50,78,48|85,90,62|55|78|IND|BE
+BC|Boston College|42.3|-71.2|#98002E|50,65,48|65,62,38|70|88|IND|BE
+WVU|West Virginia|39.6|-80.0|#002855|50,62,60|55,55,62|35|52|IND|A10
+VT|Virginia Tech|37.2|-80.4|#630031|50,90,62|60,40,48|45|76|IND|MET
+RUT|Rutgers|40.5|-74.4|#CC0033|50,20,50|65,40,52|88|80|IND|A10
+TEM|Temple|40.0|-75.2|#9D2235|50,20,32|65,82,42|75|62|IND|LOW
+SC|South Carolina|34.0|-81.0|#73000A|72,62,65|60,50,58|45|62|IND|IND
+LOU|Louisville|38.2|-85.8|#AD0000|40,65,68|95,72,75|50|58|IND|MET
+MEM|Memphis|35.1|-89.9|#003087|40,45,58|70,60,70|50|48|IND|MET
+CIN|Cincinnati|39.1|-84.5|#E00122|35,45,60|55,88,58|58|62|IND|MET
+TUL|Tulane|29.9|-90.1|#006747|50,50,55|40,45,38|50|86|IND|MET
+USM|Southern Miss|31.3|-89.3|#C99700|60,68,35|40,45,28|20|42|IND|IND
+ECU|East Carolina|35.6|-77.4|#592A8A|45,62,42|20,25,28|30|45|IND|LOW
+ARMY|Army|41.4|-74.0|#2C2A29|45,30,58|30,15,22|45|90|IND|LOW
+NAVY|Navy|39.0|-76.5|#00205B|60,30,58|35,35,25|45|90|IND|LOW
+ULL|Louisiana|30.2|-92.0|#CE181E|30,25,48|50,45,38|22|40|IND|LOW
+NOVA|Villanova|40.0|-75.3|#00205B|30,22,25|78,62,85|78|85|IND|BE
+UNLV|UNLV|36.1|-115.1|#CF0A2C|40,30,50|85,55,50|55|42|IND|IND
+TLSA|Tulsa|36.2|-95.9|#002D72|50,35,35|65,72,40|35|72|MVC|MVC
+WICH|Wichita State|37.7|-97.3|#B8930A|25,0,0|72,45,62|35|45|MVC|MVC
+NMSU|New Mexico State|32.3|-106.7|#8C0B42|20,25,28|50,60,42|18|40|MVC|MVC
+AF|Air Force|39.0|-104.9|#003087|40,62,48|25,20,25|35|90|WAC|WAC
+BYU|BYU|40.3|-111.7|#002E5D|82,72,74|65,50,72|55|76|WAC|WAC
+CSU|Colorado State|40.6|-105.1|#1E4D2B|35,65,45|35,40,52|40|60|WAC|WAC
+HAW|Hawaii|21.3|-157.8|#024731|55,50,40|30,45,32|25|58|WAC|WAC
+UNM|New Mexico|35.1|-106.6|#BA0C2F|40,45,48|65,62,60|35|50|WAC|WAC
+SDSU|San Diego State|32.8|-117.1|#A6192E|50,35,55|40,25,78|65|55|WAC|WAC
+UTEP|UTEP|31.8|-106.5|#FF8200|15,45,28|65,45,35|30|40|WAC|WAC
+UTAH|Utah|40.8|-111.8|#CC0000|45,60,74|72,82,52|55|72|WAC|WAC
+WYO|Wyoming|41.3|-105.6|#492F24|50,45,38|60,45,32|12|50|WAC|WAC
+FRES|Fresno State|36.8|-119.7|#DB0032|35,65,55|55,60,38|35|42|BW|BW
+SJSU|San Jose State|37.3|-121.9|#0055A2|50,40,40|35,25,28|60|50|BW|BW
+USU|Utah State|41.7|-111.8|#0F2439|40,30,48|55,62,60|18|52|BW|BW
+BALL|Ball State|40.2|-85.4|#BA0C2F|40,25,28|40,50,28|22|45|MAC|MAC
+BGSU|Bowling Green|41.4|-83.6|#FE5000|45,40,35|45,40,30|22|45|MAC|MAC
+CMU|Central Michigan|43.6|-84.8|#6A0032|55,30,35|40,35,28|20|42|MAC|MAC
+EMU|Eastern Michigan|42.2|-83.6|#006633|20,20,32|30,45,22|30|40|MAC|MAC
+KENT|Kent State|41.1|-81.3|#002664|25,10,30|25,50,42|28|42|MAC|MAC
+MOH|Miami (OH)|39.5|-84.7|#B61E2E|50,50,45|50,50,35|25|72|MAC|MAC
+NIU|Northern Illinois|41.9|-88.8|#BA0C2F|35,35,40|30,30,25|40|45|MAC|MAC
+OHIO|Ohio|39.3|-82.1|#00694E|35,35,45|40,35,42|18|55|MAC|MAC
+TOL|Toledo|41.7|-83.6|#15397F|45,55,50|55,35,45|28|42|MAC|MAC
+WMU|Western Michigan|42.3|-85.6|#6C4023|40,50,38|35,35,25|25|45|MAC|MAC
+AKR|Akron|41.1|-81.5|#041E42|20,30,25|25,35,45|35|40|FCS|LOW
+LT|Louisiana Tech|32.5|-92.6|#002F8B|35,45,40|40,40,45|15|45|FCS|LOW
+UCONN|UConn|41.8|-72.3|#000E2F|10,30,45|60,97,97|60|78|FCS|BE
+GTWN|Georgetown|38.9|-77.1|#041E42|10,10,10|90,70,50|80|95|FCS|BE
+SJU|St. John's|40.7|-73.8|#BA0C2F|0,0,0|88,82,82|90|60|NONE|BE
+HALL|Seton Hall|40.7|-74.2|#004488|0,0,0|40,70,52|80|62|NONE|BE
+PROV|Providence|41.8|-71.4|#111111|0,0,0|60,62,62|45|68|NONE|BE
+MARQ|Marquette|43.0|-87.9|#003366|0,0,0|85,55,78|55|72|NONE|IND
+DEP|DePaul|41.9|-87.7|#005EB8|0,0,0|95,55,25|88|62|NONE|IND
+XAV|Xavier|39.1|-84.5|#0C2340|0,0,0|35,75,72|50|70|NONE|LOW
+BUT|Butler|39.8|-86.2|#13294B|10,10,10|25,55,58|50|74|FCS|LOW
+CREI|Creighton|41.3|-96.0|#005CA9|0,0,0|55,65,78|40|74|NONE|MVC
+DAY|Dayton|39.7|-84.2|#CE1141|10,10,10|65,55,68|38|68|FCS|IND
+SLU|Saint Louis|38.6|-90.2|#003DA5|0,0,0|35,55,52|60|72|NONE|MET
+GONZ|Gonzaga|47.7|-117.4|#041E42|0,0,0|20,65,95|35|72|NONE|WCC
+SMC|Saint Mary's|37.8|-122.1|#D50032|0,0,0|20,30,68|40|66|NONE|WCC
+VCU|VCU|37.5|-77.5|#C99A00|0,0,0|45,35,65|45|55|NONE|SBC
+UAB|UAB|33.5|-86.8|#1E6B52|0,30,35|60,50,45|45|55|NONE|SBC
+CHAR|Charlotte|35.3|-80.7|#046A38|0,0,30|60,60,32|65|50|NONE|SBC
+USF|South Florida|28.1|-82.4|#006747|0,45,55|40,45,42|80|62|NONE|SBC
+USA|South Alabama|30.7|-88.2|#00205B|0,0,40|60,40,35|30|45|NONE|SBC
+ODU|Old Dominion|36.9|-76.3|#003057|0,0,38|60,45,38|45|48|NONE|LOW
+WKU|Western Kentucky|37.0|-86.5|#C60C30|25,30,45|65,55,40|25|42|FCS|LOW
+UCF|UCF|28.6|-81.2|#8C7A3E|0,45,62|15,30,50|80|60|FCS|LOW
+BSU|Boise State|43.6|-116.2|#0033A0|35,60,78|30,30,55|30|42|FCS|LOW
+NEV|Nevada|39.5|-119.8|#003366|30,35,40|30,25,55|30|48|FCS|LOW
+IDHO|Idaho|46.7|-117.0|#B5A268|25,30,12|35,25,20|12|45|FCS|LOW
+MRSH|Marshall|38.4|-82.4|#00B140|10,72,45|40,35,38|22|40|FCS|LOW
+BUFF|Buffalo|43.0|-78.8|#005BBB|0,15,38|10,15,40|40|68|FCS|LOW
+UMASS|UMass|42.4|-72.5|#881C1C|30,35,18|30,70,35|50|72|FCS|A10
+NT|North Texas|33.2|-97.1|#00853E|30,20,45|30,15,45|70|45|FCS|LOW
+ARST|Arkansas State|35.8|-90.7|#CC092F|35,20,42|30,35,35|20|40|FCS|LOW
+ULM|UL Monroe|32.5|-92.1|#840029|30,25,25|40,35,20|12|38|FCS|LOW
+MTSU|Middle Tennessee|35.8|-86.4|#0066CC|25,35,35|40,30,40|45|42|FCS|LOW
+TROY|Troy|31.8|-86.0|#8A2432|20,40,45|15,30,38|15|40|FCS|LOW
+FAU|Florida Atlantic|26.4|-80.1|#003366|0,15,40|0,25,58|70|45|NONE|LOW
+FIU|FIU|25.8|-80.4|#081E3F|0,0,30|15,30,22|75|48|NONE|LOW
+APP|App State|36.2|-81.7|#222222|30,45,55|35,35,30|25|50|FCS|LOW
+GASO|Georgia Southern|32.4|-81.8|#011E41|0,55,42|20,25,25|18|40|FCS|LOW
+UTSA|UTSA|29.6|-98.6|#0C2340|0,0,50|15,30,28|70|45|NONE|LOW
+TXST|Texas State|29.9|-97.9|#501214|40,25,48|20,25,30|55|42|FCS|LOW
+GAST|Georgia State|33.75|-84.39|#0039A6|0,0,32|15,30,35|70|50|NONE|LOW
+CCU|Coastal Carolina|33.8|-79.0|#006F71|0,0,45|15,25,30|25|40|NONE|LOW
+LIB|Liberty|37.4|-79.2|#002D62|10,25,52|15,20,45|25|40|FCS|LOW
+JMU|James Madison|38.4|-78.9|#450084|20,40,58|50,30,42|30|58|FCS|LOW
+SHSU|Sam Houston|30.7|-95.5|#F58025|20,30,35|20,25,35|30|38|FCS|LOW
+JVST|Jacksonville State|33.8|-85.8|#CC0000|30,30,40|15,20,25|15|36|FCS|LOW
+KENN|Kennesaw State|34.0|-84.6|#B8860B|0,0,38|0,10,30|45|42|NONE|LOW
+DEL|Delaware|39.7|-75.8|#00539F|55,50,35|20,35,25|40|68|FCS|LOW
+MOST|Missouri State|37.2|-93.3|#5E0009|20,30,30|30,50,35|25|40|FCS|LOW
+NDSU|North Dakota State|46.9|-96.8|#0A5640|50,45,62|15,20,35|15|45|FCS|LOW
+SAC|Sacramento State|38.6|-121.4|#043927|15,20,40|10,10,20|50|40|FCS|LOW
+GW|George Washington|38.9|-77.05|#033C5A|0,0,0|40,50,40|80|80|NONE|A10
+URI|Rhode Island|41.5|-71.5|#75B2DD|15,15,15|45,55,42|40|55|FCS|A10
+SBU|St. Bonaventure|42.1|-78.5|#54261A|0,0,0|50,40,48|15|50|NONE|A10
+DUQ|Duquesne|40.44|-79.99|#041E42|10,10,10|45,25,40|60|58|FCS|A10
+SJOE|Saint Joseph's|40.0|-75.24|#9E1B32|0,0,0|55,55,42|75|62|NONE|LOW
+LAS|La Salle|40.04|-75.15|#00205B|0,0,0|55,35,35|75|55|NONE|LOW
+RICH|Richmond|37.57|-77.54|#990000|20,25,25|40,50,48|45|80|FCS|LOW
+GMU|George Mason|38.83|-77.31|#006633|0,0,0|20,45,50|80|58|NONE|LOW
+DAV|Davidson|35.5|-80.85|#AC1A2F|10,10,10|35,40,48|60|90|FCS|LOW
+LUC|Loyola Chicago|42.0|-87.66|#922247|0,0,0|45,25,52|88|68|NONE|LOW
+SF|San Francisco|37.78|-122.45|#00543C|0,0,0|80,35,50|85|66|NONE|WCC
+SCU|Santa Clara|37.35|-121.94|#862633|10,0,0|40,45,48|60|76|NONE|WCC
+PEPP|Pepperdine|34.04|-118.71|#00205C|0,0,0|50,50,30|95|72|NONE|WCC
+LMU|Loyola Marymount|33.97|-118.42|#00355F|0,0,0|30,30,35|95|70|NONE|WCC
+USD|San Diego|32.77|-117.19|#002868|10,10,15|30,35,28|65|72|FCS|WCC
+PORT|Portland|45.57|-122.73|#5E1F8A|0,0,0|30,25,28|50|64|NONE|WCC
+PAC|Pacific|37.98|-121.31|#E35205|20,0,0|30,45,30|35|60|BW|BW
+LBSU|Long Beach State|33.78|-118.11|#222222|30,0,0|50,45,35|95|48|BW|BW
+CSUF|Cal State Fullerton|33.88|-117.89|#00274C|25,0,0|45,30,35|95|45|BW|BW
+UCSB|UC Santa Barbara|34.41|-119.85|#003660|0,0,0|30,40,42|35|88|NONE|BW
+UCI|UC Irvine|33.65|-117.84|#0064A4|0,0,0|35,40,48|95|88|NONE|BW
+BRAD|Bradley|40.7|-89.62|#A50000|0,0,0|60,45,45|25|60|NONE|MVC
+DRKE|Drake|41.6|-93.65|#004477|20,10,10|50,25,55|40|68|FCS|MVC
+ILST|Illinois State|40.51|-88.99|#CE1126|20,30,30|50,45,38|25|50|FCS|LOW
+INST|Indiana State|39.47|-87.41|#00669A|20,20,20|70,40,42|20|42|FCS|MVC
+SIU|Southern Illinois|37.71|-89.22|#720000|30,30,30|40,50,38|15|45|FCS|MVC
+UNI|Northern Iowa|42.51|-92.46|#4B116F|30,45,40|20,35,50|18|50|FCS|LOW
+EVAN|Evansville|37.97|-87.53|#5F259F|0,0,0|40,40,22|20|55|NONE|LOW
+BEL|Belmont|36.13|-86.79|#002469|0,0,0|5,25,50|55|66|NONE|LOW
+MURR|Murray State|36.61|-88.32|#002144|25,25,25|40,50,52|10|42|FCS|LOW
+VALP|Valparaiso|41.46|-87.04|#613318|10,10,10|20,50,30|30|62|FCS|LOW
+PRIN|Princeton|40.35|-74.65|#E77500|30,25,30|55,55,50|60|99|FCS|LOW
+PENN|Penn|39.95|-75.19|#990000|30,30,25|65,50,35|75|98|FCS|LOW
+HARV|Harvard|42.37|-71.12|#A51C30|30,30,30|20,20,42|70|99|FCS|LOW
+YALE|Yale|41.31|-72.93|#00356B|35,25,30|25,25,50|40|99|FCS|LOW
+COFC|Charleston|32.78|-79.94|#800000|0,0,0|10,50,48|35|58|NONE|LOW
+VERM|Vermont|44.48|-73.2|#154734|0,0,0|15,35,48|18|66|NONE|LOW
+SIE|Siena|42.72|-73.75|#006B54|0,0,0|30,45,35|35|58|NONE|LOW
+IONA|Iona|40.93|-73.79|#6F2C3F|0,0,0|60,45,45|90|52|NONE|LOW
+DET|Detroit Mercy|42.41|-83.14|#A6093D|0,0,0|55,45,20|70|50|NONE|LOW
+CLEV|Cleveland State|41.5|-81.68|#006A4D|0,0,0|30,25,35|55|42|NONE|LOW
+ORU|Oral Roberts|36.05|-95.95|#002F6C|0,0,0|45,35,42|35|42|NONE|LOW
+WEB|Weber State|41.19|-111.94|#492365|25,25,30|50,45,35|25|40|FCS|LOW
+MONT|Montana|46.86|-113.98|#70002E|30,60,55|40,35,42|12|48|FCS|LOW
+UNO|New Orleans|30.03|-90.07|#005CA6|0,0,0|40,40,18|50|40|NONE|SBC
+UALR|Little Rock|34.72|-92.34|#6E2639|0,0,0|30,30,35|30|40|NONE|LOW
+GCU|Grand Canyon|33.51|-112.13|#522398|0,0,0|5,5,58|72|40|NONE|LOW
+UCD|UC Davis|38.54|-121.76|#022851|15,20,35|10,15,35|50|88|FCS|LOW
+HC|Holy Cross|42.24|-71.81|#602D89|30,20,25|50,35,28|35|85|FCS|LOW
+DEN|Denver|39.68|-104.96|#8B2332|0,0,0|10,15,30|65|72|NONE|LOW
+FUR|Furman|34.92|-82.44|#582C83|30,40,35|45,25,42|30|80|FCS|LOW
+ETSU|East Tennessee State|36.3|-82.37|#041E42|20,20,25|30,40,40|20|40|FCS|LOW
+WRST|Wright State|39.78|-84.06|#046A38|0,0,0|10,30,40|38|42|NONE|LOW
+`;
+
+// id: [name, marker color, flags]  flags: P power football, F takes football-only, B takes basketball-only, X never sponsors football
+const CONFS = {
+  B10:['Big Ten','#12408f','P'], SEC:['SEC','#b8860b','P'], B12:['Big 12','#c2332b','P'], SWC:['Southwest','#7a4a21','P'],
+  P12:['Pac-12','#0f7f73','P'], ACC:['ACC','#3f7fc4','P'], BE:['Big East','#6b2fa0','PFB'], AAC:['American','#d6457f','FB'],
+  WAC:['WAC','#d9641e','FB'], MWC:['Mountain West','#3b9c3b','FB'], BW:['Big West','#2a9db5','FB'], MAC:['MAC','#6f7f1a','F'],
+  CUSA:['Conference USA','#b0286e','FB'], MET:['Metro','#555f6b','BX'], GMW:['Great Midwest','#8f6fc0','BX'], SBC:['Sun Belt','#e07b39','FB'],
+  A10:['Atlantic 10','#00897b','BX'], WCC:['West Coast','#1f6f9c','BX'], MVC:['Missouri Valley','#8a1f1f','FB'],
+  IND:['Independents','#1d2327',''], LOW:['Other D-I leagues','#8b949e',''], FCS:['I-AA / FCS','#8b949e',''], NONE:['No program','#8b949e','']
+};
+const ACAD_MIN = {B10:60, P12:55, ACC:58};
+
+// Real moves. "ID>CONF" = all sports, ".f" football only, ".b" basketball only. Year = first season in the new home.
+const RAW_E = {
+1981:'ILST.b>MVC NOVA.f>NONE',
+1982:'SJOE.b>A10 PITT.b>BE PSU.b>A10 TEM.b>A10 UNLV>BW USM.b>MET SLU.b>LOW ODU.b>SBC WKU.b>SBC',
+1983:'GT.f>ACC SC.b>MET NMSU>BW',
+1985:'NOVA.f>FCS MIA.b>IND',
+1986:'TLSA.f>IND WICH.f>NONE NIU.f>IND NIU.b>LOW',
+1987:'AKR.f>IND',
+1989:'LT.f>IND',
+1990:'MOST.b>MVC',
+1991:'UNI.b>MVC UALR.b>SBC MIA>BE SYR.f>BE PITT.f>BE BC.f>BE RUT.f>BE TEM.f>BE VT.f>BE WVU.f>BE CIN.b>GMW MEM.b>GMW DEP.b>GMW MARQ.b>GMW SLU.b>GMW UAB.b>GMW CHAR.b>MET USF.b>MET VCU.b>MET ODU.b>LOW LT.b>SBC ULL.b>SBC ARST.b>SBC',
+1992:'LBSU.f>NONE ARK>SEC SC>SEC FSU>ACC FRES>WAC AKR>MAC NEV>BW ARST.f>IND',
+1993:'CSUF.f>NONE PSU>B10 DAY.b>GMW LT.f>BW ULL.f>BW ARST.f>BW NIU.f>BW',
+1995:'LAS.b>A10 RUT.b>BE WVU.b>BE ND.b>BE VT.b>A10 XAV.b>A10 DAY.b>A10 CIN.b>CUSA MEM.b>CUSA LOU.b>CUSA TUL.b>CUSA USM.b>CUSA UAB.b>CUSA DEP.b>CUSA MARQ.b>CUSA SLU.b>CUSA CHAR.b>CUSA USF.b>CUSA VCU.b>LOW NT.f>IND ULM.f>IND',
+1996:'PAC.f>NONE TEX>B12 TAMU>B12 BAY>B12 TTU>B12 RICE>WAC SMU>WAC TCU>WAC TLSA>WAC UNLV>WAC SJSU>WAC HOU>CUSA CIN.f>CUSA LOU.f>CUSA MEM.f>CUSA TUL.f>CUSA USM.f>CUSA BSU>BW IDHO>BW NT>BW UCF.f>IND UAB.f>IND LT.f>IND ULL.f>IND ARST.f>IND NIU.f>IND',
+1997:'MRSH>MAC NIU>MAC ECU.f>CUSA',
+1998:'ARMY.f>CUSA',
+1999:'AF>MWC BYU>MWC CSU>MWC UNM>MWC SDSU>MWC UNLV>MWC UTAH>MWC WYO>MWC BUFF>MAC UAB.f>CUSA MTSU.f>IND ARST.f>BW',
+1994:'EVAN.b>MVC',
+2000:'NEV>WAC VT.b>BE UCONN.f>IND NMSU>SBC MTSU.b>SBC NT.b>SBC',
+2001:'RICH.b>A10 BSU>WAC LT>WAC TCU>CUSA ECU.b>CUSA USF.f>IND TROY.f>IND NT.f>SBC ARST.f>SBC ULL.f>SBC ULM.f>SBC MTSU.f>SBC IDHO.f>SBC IDHO.b>LOW USU.f>IND USU.b>LOW',
+2002:'UCF.f>MAC',
+2003:'USF.f>CUSA',
+2004:'MIA>ACC VT>ACC UCONN.f>BE TROY.f>SBC FAU.f>IND',
+2005:'BC>ACC CIN>BE LOU>BE USF>BE DEP.b>BE MARQ.b>BE TEM.f>IND TCU>MWC UCF>CUSA MRSH>CUSA RICE>CUSA SMU>CUSA TLSA>CUSA UTEP>CUSA ARMY.f>IND CHAR.b>A10 SLU.b>A10 IDHO>WAC NMSU>WAC USU>WAC FAU.f>SBC FIU.f>SBC FIU.b>SBC TROY.b>SBC',
+2006:'FAU.b>SBC ULM.b>SBC',
+2007:'TEM.f>MAC',
+2009:'WKU.f>SBC',
+2011:'NEB>B10 COLO>P12 UTAH>P12 BYU.f>IND BYU.b>WCC BSU>MWC',
+2012:'MIZ>SEC TAMU>SEC TCU>B12 WVU>B12 TEM.f>BE FRES>MWC NEV>MWC HAW.f>MWC HAW.b>BW UMASS.f>MAC USA.f>SBC UTSA>WAC TXST>WAC BUT.b>A10 VCU.b>A10',
+2013:'GMU.b>A10 LUC.b>MVC PAC.b>WCC UNO.b>LOW SYR>ACC PITT>ACC ND.b>ACC UCONN>AAC CIN>AAC LOU>AAC USF>AAC TEM>AAC RUT>AAC HOU>AAC SMU>AAC MEM>AAC UCF>AAC BUT.b>BE XAV.b>BE CREI.b>BE SJSU>MWC USU>MWC LT>CUSA UTSA>CUSA NT>CUSA FAU>CUSA FIU>CUSA MTSU>CUSA CHAR.b>CUSA ODU.b>CUSA TXST>SBC GAST>SBC IDHO.f>IND IDHO.b>LOW NMSU.f>IND NMSU.b>LOW',
+2014:'DAV.b>A10 UMD>B10 RUT>B10 LOU>ACC ECU>AAC TUL>AAC TLSA>AAC WKU>CUSA ODU.f>CUSA APP>SBC GASO>SBC IDHO.f>SBC NMSU.f>SBC',
+2015:'NAVY.f>AAC CHAR.f>CUSA',
+2016:'UMASS.f>IND CCU.b>SBC',
+2017:'VALP.b>MVC CCU.f>SBC WICH.b>AAC',
+2018:'IDHO.f>FCS NMSU.f>IND LIB.f>IND',
+2020:'UCONN.f>IND UCONN.b>BE',
+2022:'LUC.b>A10 BEL.b>MVC MURR.b>MVC UALR.b>LOW JMU>SBC MRSH>SBC ODU>SBC USM>SBC',
+2023:'BYU>B12 CIN>B12 HOU>B12 UCF>B12 CHAR>AAC FAU>AAC NT>AAC RICE>AAC UAB>AAC UTSA>AAC LIB>CUSA JVST>CUSA NMSU>CUSA SHSU>CUSA',
+2024:'TEX>SEC OU>SEC USC>B10 UCLA>B10 ORE>B10 WASH>B10 ARIZ>B12 ASU>B12 COLO>B12 UTAH>B12 CAL>ACC STAN>ACC SMU>ACC ARMY.f>AAC KENN>CUSA',
+2025:'GCU.b>MWC UMASS>MAC DEL>CUSA MOST>CUSA',
+2026:'UCD.b>MWC BSU>P12 CSU>P12 FRES>P12 SDSU>P12 USU>P12 TXST>P12 GONZ.b>P12 UTEP>MWC HAW.b>MWC NIU.f>MWC NIU.b>LOW NDSU.f>MWC SAC.f>MAC LT>SBC'
+};
+
+// History lessons, shown the year they land.
+const LESSONS = {
+1980:['A league built for television','The Big East is one year old. Dave Gavitt assembled it around big Eastern TV markets and a new cable channel called ESPN. It sponsors basketball, not football. Syracuse and Boston College play major football anyway, as independents.'],
+1981:['Villanova drops football','Villanova shut its major-college football program down after the 1980 season over costs. It came back in 1985 at the I-AA level. A football program was a line item a school could cut.'],
+1982:['Penn State knocks, the Big East says no','Joe Paterno wanted Penn State in the Big East as an all-sports home for the Eastern independents. It needed six of eight votes and got five. The basketball schools kept football out, and paid for it for thirty years.'],
+1984:['NCAA v. Board of Regents','The Supreme Court ruled 7-2 that the NCAA could not control football television. Schools and conferences could now sell their own games. Most pooled their rights in the College Football Association. An independent with a national name could now sell itself.'],
+1987:['The 12-team rule','The NCAA allowed a conference with 12 football members, split into divisions, to hold a championship game outside the regular-season limit. It was written with small-college leagues in mind. Nobody in Division I-A used it for five years.'],
+1990:['Two deals that broke the old order','Penn State was voted into the Big Ten. Notre Dame left the CFA package and sold its home games to NBC by itself. Arkansas agreed to leave the Southwest Conference for the SEC. Every independent started looking for a home.'],
+1991:['The Big East starts playing football','To keep Syracuse, Pitt and Boston College from leaving, the Big East added Miami and launched a football league. Rutgers, Temple, Virginia Tech and West Virginia came in for football only, with no vote on basketball matters. Three classes of member now sat in one room.'],
+1992:['The first conference title game','With Arkansas and South Carolina, the SEC reached 12 and staged the first Division I-A championship game. The same year the Bowl Coalition tied the big bowls to conference champions. An independent now needed an invitation that used to come automatically.'],
+1994:['The Southwest Conference comes apart','Texas, Texas A&M, Baylor and Texas Tech agreed to join the Big Eight and form the Big 12, starting in 1996. Houston, Rice, SMU and TCU were left to find homes. An 80-year-old league ended over a television contract.'],
+1995:['Full membership, finally','After threats to leave, Rutgers and West Virginia became full Big East members. Notre Dame joined for everything except football. Temple and Virginia Tech stayed football-only. Conference USA formed from the Metro and Great Midwest.'],
+1996:['Sixteen is too many','The WAC grew to 16 teams across four time zones, from Hawaii to Tulsa. Travel costs rose and old rivals stopped playing each other every year. It lasted three seasons.'],
+1998:['The BCS','The Bowl Championship Series gave six conferences automatic places in the richest bowls. Notre Dame got its own access clause. Everyone else had to finish very high to get in.'],
+1999:['The Mountain West walks out','Eight WAC presidents met privately and left to form the Mountain West, restoring a compact regional league. The eight left behind kept the WAC name.'],
+2003:['The ACC raids the Big East','The ACC wanted 12 teams and a title game. It took Miami and Virginia Tech for 2004 and Boston College for 2005. The Big East rebuilt with Cincinnati, Louisville, South Florida, DePaul and Marquette, reaching 16 basketball members.'],
+2010:['The shuffle begins','The Big Ten went looking for a twelfth member and the Pac-10 tried to take half the Big 12. Nebraska, Colorado and Utah moved for 2011. Missouri and Texas A&M followed to the SEC.'],
+2012:['Grants of rights','Conferences began requiring members to sign over their TV rights for the length of the contract. A school could still leave, but its games would keep paying its old league. Raids on those leagues nearly stopped.'],
+2013:['The Catholic Seven keep the name','The Big East’s seven basketball-only schools voted to leave the football schools and took the Big East name with them. The football side became the American. The hybrid league had lasted 22 seasons.'],
+2014:['A four-team playoff','The College Football Playoff replaced the BCS. Five conferences were treated as the power group. Media money per school in those leagues pulled far ahead of everyone else.'],
+2016:['The 12-team rule is dropped','The NCAA let any conference hold a football title game regardless of size. The Big 12 brought its game back with 10 members.'],
+2021:['Texas and Oklahoma','Texas and Oklahoma told the Big 12 they were leaving for the SEC. A year later USC and UCLA announced for the Big Ten.'],
+2023:['The Pac-12 runs out of members','With no TV deal agreed, Oregon and Washington left for the Big Ten, four schools went to the Big 12, and Stanford and Cal went to the ACC. Oregon State and Washington State were left with the name.'],
+2024:['Twelve teams in the playoff','The playoff expanded to 12 with places for the five best conference champions.'],
+2026:['The Pac-12 reopens','Oregon State and Washington State rebuilt the Pac-12 with Boise State, Colorado State, Fresno State, San Diego State, Utah State and Texas State, plus Gonzaga without football.']
+};
+
+const SCENARIOS = [
+ {r:'ad',y:1980,id:'PSU',m:[1995,'full:*','natl:1','pr:10'],d:2,t:'The Eastern power',x:'A football giant with no league. The Big East vote is two years away.'},
+ {r:'ad',y:1980,id:'ND',m:[2000,'ind','fbnatl:2','rev:5'],d:1,t:'The last independent',x:'Everyone wants you. Can football stay free for 60 years?'},
+ {r:'ad',y:1980,id:'GTWN',m:[2000,'bbnatl:1','f4:3','pr:25'],d:3,t:'Basketball school',x:'No major football. Stay relevant as football money takes over.'},
+ {r:'ad',y:1980,id:'RUT',m:[2000,'full:*','bowls:3','inPower'],d:5,t:'Football-only, no vote',x:'Big market, thin results. Get a seat at somebody’s table.'},
+ {r:'ad',y:1980,id:'NW',m:[2000,'bowls:3','ctitle:1','pr:50'],d:5,t:'Bottom of the Big Ten',x:'Elite academics, a huge market, and a 12-rated football program.'},
+ {r:'ad',y:1990,id:'ARK',m:[2005,'inPower','natl:1','rev:15'],d:2,t:'Leaving the Southwest',x:'The SEC wants you for 1992. Go, or stay and try to hold Texas?'},
+ {r:'ad',y:2011,id:'TAMU',m:[2026,'full:SEC,B10','fbnatl:1','rev:10'],d:2,t:'Out of the shadow',x:'The SEC is offering a way out of the Big 12.'},
+ {r:'ad',y:1984,id:'MIA',m:[1999,'fbnatl:2','full:*','pr:5'],d:2,t:'The new money',x:'TV is deregulated and you just won it all. Where do you take it?'},
+ {r:'ad',y:1990,id:'FSU',m:[2005,'full:*','fbnatl:2','pr:5'],d:1,t:'Pick a league',x:'The SEC and ACC both want you.'},
+ {r:'ad',y:1996,id:'TCU',m:[2012,'inPower','bowls:8','pr:30'],d:4,t:'Left behind',x:'The Southwest Conference is gone and the Big 12 did not call.'},
+ {r:'ad',y:1996,id:'BSU',m:[2012,'ctitle:4','pr:30','inPower'],d:4,t:'Moving up',x:'First year in I-A. Climb as far as the map allows.'},
+ {r:'ad',y:2003,id:'UCONN',m:[2018,'bbnatl:2','inPower','bowls:4'],d:3,t:'Hoops power, new football',x:'The ACC is about to raid your league.'},
+ {r:'ad',y:2021,id:'ORST',m:[2032,'inPower','bowls:5','pr:45'],d:5,t:'Last ones out',x:'Two years before the Pac-12 empties.'},
+ {r:'co',y:1980,id:'BE',m:[1995,'nf:8','bbnatl:2','has:SYR,BC,PITT'],d:3,t:'Gavitt’s chair',x:'A basketball league full of football independents. Decide who gets a vote.'},
+ {r:'co',y:1980,id:'MET',m:[1995,'alive:7','bbnatl:1','has:LOU,FSU'],d:4,t:'The league without football',x:'Your members play football as independents. Hold them together.'},
+ {r:'co',y:1980,id:'B10',m:[1995,'nf:12','has:PSU','fbnatl:2'],d:2,t:'Ten and holding',x:'Ten members since 1953. Penn State and Notre Dame are both out there as independents.'},
+ {r:'co',y:1990,id:'SEC',m:[2000,'tg','fbnatl:3','pay:1'],d:1,t:'First to twelve',x:'Two more members gets you the first title game in major college football.'},
+ {r:'co',y:1990,id:'B10',m:[2000,'nf:12','has:PSU,ND','pay:1'],d:2,t:'Eleven is an odd number',x:'Penn State is coming. One more makes twelve and a title game.'},
+ {r:'co',y:2011,id:'SEC',m:[2026,'nf:16','fbnatl:6','pay:1'],d:1,t:'It just means more',x:'Texas A&M and Missouri are calling. How big do you go?'},
+ {r:'co',y:2021,id:'B10',m:[2032,'nf:18','pay:1','fbnatl:3'],d:2,t:'Coast to coast',x:'The richest TV deal in the sport, and Los Angeles is listening.'},
+ {r:'co',y:1990,id:'SWC',m:[2000,'has:TEX,TAMU','alive:8','pay:5'],d:5,t:'Save the Southwest',x:'Arkansas is leaving and Texas is listening to offers.'},
+ {r:'co',y:1990,id:'B12',m:[2000,'nf:12','tg','fbnatl:2'],d:3,t:'Eight to twelve',x:'You need 12 for a title game. Texas is next door.'},
+ {r:'co',y:1996,id:'WAC',m:[2006,'has:BYU,UTAH','trip:900','pay:7'],d:4,t:'Sixteen teams',x:'Four time zones and eight angry presidents.'},
+ {r:'co',y:2003,id:'BE',m:[2015,'has:MIA,VT,BC','pwr','bbnatl:2'],d:4,t:'The raid',x:'Miami, Virginia Tech and Boston College are being courted.'},
+ {r:'co',y:2011,id:'B12',m:[2024,'has:TEX,OU','nf:12','pay:3'],d:3,t:'Hold the middle',x:'Two gone, two more looking.'},
+ {r:'co',y:2021,id:'P12',m:[2030,'alive:10','has:ORE,WASH','pwr'],d:5,t:'No deal on the table',x:'Keep twelve schools together without a TV contract.'},
+ {r:'ad',y:1980,id:'DEP',d:3,m:[1995,'bbnatl:1','f4:2','pr:15'],t:'The independent giant',x:'Ranked No. 1 with no league at all. The Big East is growing next door.'},
+ {r:'ad',y:1980,id:'LOU',d:2,m:[1995,'bbnatl:2','inPower','bowls:3'],t:'Doctors of Dunk',x:'A basketball power in a league that does not sponsor football.'},
+ {r:'ad',y:1990,id:'ND',d:2,m:[2005,'ind','fbnatl:1','rev:3'],t:'The NBC deal',x:'You just sold your home games to one network. The rest of the sport is furious.'},
+ {r:'ad',y:1990,id:'SC',d:3,m:[2005,'inPower','bowls:5','pr:30'],t:'Twenty years in the wilderness',x:'Independent since leaving the ACC in 1971. The SEC is expanding.'},
+ {r:'ad',y:2003,id:'LOU',d:3,m:[2016,'inPower','natl:1','pr:15'],t:'Climbing',x:'Conference USA today. The Big East will have openings soon.'},
+ {r:'ad',y:2011,id:'BSU',d:4,m:[2024,'inPower','ctitle:5','pr:20'],t:'The blue turf problem',x:'Top-ten finishes, and no power league will take you.'},
+ {r:'ad',y:2011,id:'WVU',d:3,m:[2024,'inPower','bowls:8','rev:30'],t:'Get out before it sinks',x:'The Big East is losing football members every month.'},
+ {r:'ad',y:2026,id:'GONZ',d:2,m:[2038,'bbnatl:1','f4:3','pr:5'],t:'New league, same goal',x:'Into the rebuilt Pac-12 without a football team.'},
+ {r:'co',y:1990,id:'MET',d:5,m:[2000,'alive:8','bbnatl:1','has:LOU,MEM'],t:'The super-conference that never was',x:'A 1990 study proposed a 16-team Metro with football. Your members are leaving first.'},
+ {r:'co',y:1996,id:'CUSA',d:3,m:[2008,'nf:12','tg','has:LOU,CIN'],t:'The new kid',x:'One year old. Good basketball, decent football, no automatic bid.'},
+ {r:'co',y:1999,id:'MWC',d:3,m:[2012,'pwr','has:UTAH,BYU','pay:6'],t:'The breakaway',x:'Eight schools left the WAC to build a league that makes sense on a map.'},
+ {r:'co',y:2011,id:'BE',d:5,m:[2020,'alive:12','has:SYR,PITT,LOU','pwr'],t:'Two leagues in one room',x:'Sixteen basketball members, eight in football, two years from the split.'},
+ {r:'co',y:2013,id:'AAC',d:4,m:[2026,'pwr','has:CIN,HOU,UCF','pay:6'],t:'The leftovers',x:'The football half of the old Big East, with a new name and no automatic bid.'},
+ {r:'co',y:2026,id:'P12',d:3,m:[2038,'nf:10','pwr','pay:5'],t:'The rebuild',x:'Two survivors, six newcomers and Gonzaga.'},
+ {r:'co',y:2026,id:'MWC',d:3,m:[2038,'alive:10','pay:6','natl:1'],t:'Raided',x:'Five members just left for the Pac-12.'},
+
+];
+const ERAS = [[1980,'Independents and a new Big East'],[1984,'TV is deregulated'],[1990,'Everyone picks a league'],[1996,'Big 12 and the 16-team WAC'],[2003,'The ACC raid'],[2011,'The great shuffle'],[2021,'Texas, Oklahoma and the end of the Pac-12'],[2026,'Today']];
+
+const INTERVIEW=[
+ ['The search committee asks what you would fix first.',['The budget. Everything follows revenue.','M'],['The trophy case. Winning sells itself.','B'],['The schedule. Play the people our fans care about.','T']],
+ ['A richer league 1,500 miles away calls. What do you say?',['When can we start?','M'],['Only if it gets us into bigger games.','B'],['Thanks, but our rivals are here.','T']],
+ ['Football or basketball: where does the next dollar go?',['Football. It pays for everything else.','M'],['Whichever one is closest to a title.','B'],['Split it. We are a university first.','T']]
+];
+const DATA = (()=>{
+  const S={}, ids=[];
+  RAW_S.trim().split('\n').forEach(l=>{const p=l.split('|');const n=a=>a.split(',').map(Number);
+    S[p[0]]={id:p[0],name:p[1],lat:+p[2],lon:+p[3],col:p[4],fb:n(p[5]),bb:n(p[6]),mkt:+p[7],acad:+p[8],f0:p[9],b0:p[10]};ids.push(p[0]);});
+  const E={};
+  for(const y in RAW_E)E[y]=RAW_E[y].split(' ').map(t=>{const m=t.match(/^([A-Z]+)(\.[fb])?>([A-Z0-9]+)$/);if(!m||!S[m[1]]||!CONFS[m[3]])throw new Error('bad event '+y+' '+t);return{id:m[1],sp:m[2]?m[2][1]:'A',to:m[3]};});
+  return {S,ids,E,CONFS,ACAD_MIN,LESSONS,SCENARIOS,ERAS,INTERVIEW};
+})();
+
+</script><script>const MAP={"nation":"M633,479L633,479L633,479ZM759,454L765,472L783,496L797,528L801,556L797,568L785,572L779,560L742,518L742,496L721,477L709,474L696,487L678,475L648,477L638,469L632,476L611,482L612,499L595,501L588,508L567,492L559,498L531,496L513,503L482,525L475,525L463,547L463,579L429,566L423,543L408,525L402,507L387,491L365,491L355,507L330,490L323,467L298,440L267,437L266,446L250,444L214,439L151,402L153,397L110,392L107,374L93,354L77,342L62,337L63,322L48,288L53,282L45,271L49,254L34,227L38,209L33,197L45,174L46,162L46,143L57,127L77,76L83,76L75,74L80,27L88,35L105,40L107,59L112,45L110,23L190,43L204,46L374,72L472,76L502,77L522,87L534,84L552,92L584,95L570,102L549,125L565,119L573,126L588,120L605,105L605,116L618,124L654,115L665,119L677,131L645,133L625,138L618,155L613,168L626,154L621,167L617,196L620,212L626,228L637,226L644,210L637,185L639,162L658,144L659,136L680,143L685,164L677,178L692,169L703,191L691,221L707,226L736,208L747,200L759,187L754,177L787,170L797,163L792,149L811,127L833,121L860,114L865,107L873,91L873,73L879,54L902,57L910,85L928,99L909,118L903,114L900,128L886,141L883,152L882,157L883,167L893,178L903,178L886,187L883,183L883,183L875,194L849,208L873,202L858,214L844,215L844,216L842,220L848,235L838,251L825,244L825,244L826,242L839,267L838,277L832,297L831,280L818,271L817,278L804,270L803,277L822,283L821,294L834,310L823,326L838,323L840,331L826,348L832,355L815,362L810,375L800,377L789,398L771,413L765,424ZM121,529L121,529L121,529ZM120,543L120,543L120,543ZM117,544L117,544L117,544ZM116,544L116,544L116,544ZM115,544L115,544L115,544ZM116,551L116,551L116,551ZM115,546L115,546L115,546ZM114,535L114,535L114,535ZM114,546L114,546L114,546ZM112,537L112,537L112,537ZM110,553L112,549L115,550ZM109,543L109,543L109,543ZM107,563L107,563L107,563ZM106,564L106,564L106,564ZM104,558L109,553L113,553L112,557L107,563ZM104,565L104,565L104,565ZM100,570L100,570L100,570ZM96,568L96,568L96,568ZM95,567L95,567L95,567ZM93,564L93,564L93,564ZM91,565L91,565L91,565ZM86,569L86,569L86,569ZM85,568L85,568L85,568ZM84,576L84,576L84,576ZM84,569L84,569L84,569ZM83,575L83,575L83,575ZM83,576L83,576L83,576ZM83,573L83,573L83,573ZM82,576L82,576L82,576ZM82,574L82,574L82,574ZM81,572L81,572L81,572ZM80,575L80,575L80,575ZM82,547L82,547L82,547ZM80,571L80,571L80,571ZM82,547L82,547L82,547ZM78,572L78,572L78,572ZM79,547L79,547L79,547ZM75,572L75,572L75,572ZM74,572L74,572L74,572ZM73,573L73,573L73,573ZM71,574L71,574L71,574ZM78,509L78,509L78,509ZM68,577L68,577L68,577ZM68,570L68,570L68,570ZM59,578L59,578L59,578ZM58,579L58,579L58,579ZM56,579L56,579L56,579ZM56,579L56,579L56,579ZM56,577L56,577L56,577ZM54,578L54,578L54,578ZM53,579L53,579L53,579ZM57,531L62,531L64,535L61,536ZM45,582L51,578L53,580L50,582ZM63,490L69,488L76,486L78,486L77,490L83,491L86,490L83,486L84,483L78,482L78,479L72,471L74,468L79,468L82,466L83,462L87,459L90,459L93,456L97,456L100,453L105,454L106,456L112,456L111,458L115,459L119,458L124,460L128,460L131,461L135,459L142,462L155,531L162,531L170,536L171,538L174,536L174,532L177,530L183,535L187,537L196,546L198,549L206,550L209,555L207,560L204,558L200,557L195,553L195,548L190,547L188,542L183,540L178,533L182,541L180,540L176,543L168,538L159,535L149,534L144,535L135,531L132,528L128,531L130,536L125,538L121,542L117,544L118,541L115,540L117,532L122,528L116,530L111,540L106,544L110,546L106,552L103,553L88,565L88,568L83,568L79,571L68,574L65,576L60,576L62,573L69,572L74,567L79,567L81,565L87,561L92,556L95,546L91,548L89,546L87,549L83,544L77,547L76,542L78,540L76,535L71,537L65,530L67,527L64,522L66,518L73,511L76,513L79,510L83,510L85,508L83,502L84,499L79,502L71,501L68,499L68,494ZM39,584L43,580L45,582ZM38,585L38,585L38,585ZM36,583L36,583L36,583ZM42,556L42,556L42,556ZM36,582L36,582L36,582ZM34,583L34,583L34,583ZM34,583L34,583L34,583ZM33,584L33,584L33,584ZM41,551L41,551L41,551ZM30,584L30,584L30,584ZM29,584L29,584L29,584ZM28,584L28,584L28,584ZM48,503L53,503L58,507L54,509L52,506ZM22,584L22,584L22,584ZM37,524L37,524L37,524ZM38,523L38,523L38,523ZM15,584L15,584L15,584ZM9,582L9,582L9,582ZM8,583L8,583L8,583ZM8,581L8,581L8,581ZM7,582L7,582L7,582ZM6,582L6,582L6,582ZM5,581L5,581L5,581ZM5,583L5,583L5,583ZM1,583L1,583L1,583ZM-1,580L-1,580L-1,580ZM-2,581L-2,581L-2,581ZM-4,579L-4,579L-4,579ZM-7,580L-7,580L-7,580ZM-8,580L-8,580L-8,580ZM-7,578L-7,578L-7,578ZM-9,581L-9,581L-9,581ZM-10,582L-10,582L-10,582ZM-14,574L-14,574L-14,574ZM-19,575L-19,575L-19,575ZM-18,572L-18,572L-18,572ZM-20,573L-20,573L-20,573ZM-20,571L-20,571L-20,571ZM-24,571L-24,571L-24,571ZM-28,565L-28,565L-28,565ZM-34,558L-34,558L-34,558ZM-35,558L-35,558L-35,558ZM-35,558L-35,558L-35,558ZM-38,559L-38,559L-38,559ZM-40,554L-40,554L-40,554ZM204,558L204,558L204,558ZM203,560L203,560L203,560ZM203,560L203,560L203,560ZM202,559L202,559L202,559ZM201,557L201,557L201,557ZM195,550L195,550L195,550ZM195,551L195,551L195,551ZM195,550L195,550L195,550ZM197,562L197,562L197,562ZM194,553L194,553L194,553ZM193,552L193,552L193,552ZM195,559L195,559L195,559ZM195,563L195,563L195,563ZM193,558L193,558L193,558ZM192,558L192,558L192,558ZM193,559L193,559L193,559ZM191,556L193,552L199,557L202,562L196,560ZM188,546L188,546L188,546ZM191,556L191,556L191,556ZM189,557L189,557L189,557ZM187,550L192,547L195,550L191,552L189,555ZM181,539L185,540L188,545L186,549ZM181,539L181,539L181,539ZM179,535L179,535L179,535ZM181,548L184,546L187,555L183,552ZM179,540L179,540L179,540ZM180,549L180,549L180,549ZM177,539L177,539L177,539ZM177,542L177,542L177,542ZM176,545L179,541L182,542L184,546L181,548ZM138,533L138,533L138,533ZM137,533L137,533L137,533ZM132,530L132,530L132,530ZM131,532L131,532L131,532ZM131,535L131,535L131,535ZM130,539L130,539L130,539ZM130,535L130,535L130,535ZM129,531L129,531L129,531ZM792,576L792,576L792,576ZM790,578L790,578L790,578ZM785,580L785,580L785,580ZM772,585L772,585L772,585ZM768,587L768,587L768,587ZM765,587L765,587L765,587ZM757,542L757,542L757,542ZM750,587L750,587L750,587ZM702,481L702,481L702,481ZM911,119L911,119L911,119ZM910,120L910,120L910,120ZM908,116L908,116L908,116ZM904,120L904,120L904,120ZM905,128L905,128L905,128ZM903,123L903,123L903,123ZM902,120L902,120L902,120ZM900,187L900,187L900,187ZM891,189L891,189L891,189ZM839,323L839,323L839,323ZM838,343L838,343L838,343ZM89,366L89,366L89,366ZM86,376L86,376L86,376ZM81,364L81,364L81,364ZM77,351L77,351L77,351ZM71,366L71,366L71,366ZM69,348L69,348L69,348ZM63,348L63,348L63,348ZM60,346L60,346L60,346ZM306,567L310,555L332,571L310,582ZM293,541L293,541L293,541ZM293,550L293,550L293,550ZM286,542L286,542L286,542ZM281,537L281,537L281,537ZM261,527L261,527L261,527ZM231,517L231,517L231,517ZM221,521L221,521L221,521ZM825,281L826,281L825,281ZM823,278L823,278L823,278ZM815,265L815,265L815,265ZM661,134L661,134L661,134ZM650,137L650,137L650,137ZM648,136L648,136L648,136ZM647,141L647,141L647,141ZM645,138L645,138L645,138ZM643,145L643,145L643,145ZM641,152L641,152L641,152ZM640,155L640,155L640,155ZM631,143L631,143L631,143ZM589,97L589,97L589,97ZM630,479L630,479L630,479ZM625,479L625,479L625,479ZM621,480L621,480L621,480ZM618,480L618,480L618,480ZM873,196L873,196L873,196ZM872,199L872,199L872,199ZM870,198L870,198L870,198ZM793,156L793,156L793,156ZM792,156L792,156L792,156ZM702,222L702,222L702,222ZM701,221L701,221L701,221ZM826,283L826,283L826,283ZM104,58L104,58L104,58ZM109,33L109,33L109,33ZM109,28L109,28L109,28ZM108,31L108,31L108,31ZM106,39L106,39L106,39ZM106,26L106,26L106,26ZM104,28L104,28L104,28ZM106,21L106,21L106,21ZM102,29L102,29L102,29ZM102,27L102,27L102,27ZM627,149L627,149L627,149ZM621,152L621,152L621,152ZM572,117L572,117L572,117ZM571,120L571,120L571,120ZM569,119L569,119L569,119ZM568,121L568,121L568,121ZM568,118L568,118L568,118ZM567,117L567,117L567,117ZM567,122L567,122L567,122ZM564,118L564,118L564,118ZM623,484L623,484L623,484ZM614,484L614,484L614,484ZM610,496L610,496L610,496ZM596,506L596,506L596,506ZM593,506L593,506L593,506ZM589,507L589,507L589,507ZM565,497L565,497L565,497ZM881,184L881,184L881,184ZM882,189L882,189L882,189ZM880,196L880,196L880,196Z","states":"M632,476L628,443L629,377L627,375L672,371L685,416L692,429L688,438L693,456L645,461L648,477M153,397L156,383L170,366L165,349L167,325L180,325L183,308L267,322L250,444M693,456L696,462L745,459L759,454M672,371L695,369L716,366L713,373L751,404L765,424M637,226L669,224L676,280L660,306L632,310L625,314L632,293L626,228M391,268L501,272L513,291L514,337L387,334M883,152L877,147L865,107M883,183L872,179L846,185L846,169L858,166L882,157M886,187L883,183M549,125L537,149L539,167L563,186L565,193L483,195L482,142L472,76M826,242L826,239L836,229L826,220L831,204L845,208L844,215M844,216L842,220M825,244L825,244M695,369L695,363L728,338L736,328L834,310M800,377L776,360L757,363L751,357L730,359L716,366M482,142L369,137L374,72M514,337L514,348L517,372L517,410L504,403L484,409L469,408L419,389L421,347L369,344L370,333M747,200L748,206L817,192L831,204M826,239L821,242L761,254L744,257L741,237L736,208M483,195L483,217L469,209L451,206L363,201L367,158L369,137M517,410L525,412L525,412L525,424L526,446L536,463L531,496M298,440L296,435L361,441L369,344M363,201L360,244M279,235L360,244L392,247L391,268L387,334L370,333L267,322L279,235L247,231L251,209L259,156L261,145L367,158M872,179L875,194M849,208L846,185M501,272L494,259L560,257L565,262L566,276L588,294L585,308L600,318L608,333L603,344L602,344L601,344L599,355L588,356L591,345L514,348M761,254L763,265L782,251L791,257L781,263L769,282L763,282L756,304L734,314L728,308L714,290L730,266L739,258L741,237M565,262L570,239L581,234L583,223L575,215L620,212M625,314L608,333M599,355L590,378L578,401L577,422L525,424M46,162L111,180L111,180L94,243L122,285L165,349M839,267L828,269L821,242M565,193L568,210L575,215M494,259L491,240L483,217M676,280L714,290M728,308L710,328L702,332L630,339L603,344M602,344L601,344M826,281L825,281M838,277L831,280M804,270L805,267M803,264L805,267L803,264L791,257M691,221L669,224M618,155L614,150L614,150L609,138L578,131L574,127L574,127L573,126M590,378L627,375M611,482L605,464L571,466L583,436L577,422M259,156L229,151L220,122L211,119L218,102L202,80L199,68L204,46M858,166L855,148L860,114M833,121L836,142L846,169M83,76L97,96L113,99L147,99L178,107L182,116L165,142L166,153L157,191L111,180M702,332L736,328M183,308L204,201L251,209M190,43L178,98L178,107M204,201L157,191","xy":{"ILL":[618,264],"IU":[648,281],"IOWA":[562,233],"MICH":[685,209],"MSU":[671,202],"MINN":[533,162],"NW":[622,220],"OSU":[703,257],"PUR":[638,256],"WIS":[594,200],"ALA":[643,413],"AUB":[680,423],"FLA":[747,480],"UGA":[714,390],"UK":[684,304],"LSU":[579,479],"MISS":[605,390],"MSST":[619,409],"TENN":[699,346],"VAN":[649,349],"COLO":[337,264],"ISU":[528,228],"KU":[503,293],"KSU":[480,289],"MIZ":[552,294],"NEB":[479,254],"OU":[465,376],"OKST":[471,357],"ARK":[521,357],"BAY":[470,457],"HOU":[503,496],"RICE":[501,496],"SMU":[476,429],"TCU":[465,431],"TEX":[458,483],"TAMU":[484,477],"TTU":[384,408],"ARIZ":[220,421],"ASU":[206,392],"CAL":[51,256],"ORE":[75,125],"ORST":[76,112],"STAN":[50,267],"UCLA":[95,354],"USC":[97,356],"WASH":[109,51],"WSU":[177,91],"CLEM":[722,371],"DUKE":[785,332],"GT":[697,394],"UMD":[806,262],"UNC":[784,335],"NCST":[789,336],"UVA":[784,288],"WAKE":[761,334],"ND":[647,226],"PSU":[782,226],"PITT":[750,241],"MIA":[798,557],"FSU":[707,468],"SYR":[801,174],"BC":[880,170],"WVU":[753,258],"VT":[755,311],"RUT":[839,221],"TEM":[829,234],"SC":[756,382],"LOU":[661,302],"MEM":[597,375],"CIN":[681,280],"TUL":[601,488],"USM":[613,457],"ECU":[812,336],"ARMY":[841,200],"NAVY":[813,260],"ULL":[565,484],"NOVA":[827,235],"UNLV":[161,324],"TLSA":[492,355],"WICH":[468,322],"NMSU":[296,429],"AF":[342,287],"BYU":[234,244],"CSU":[342,251],"HAW":[271,533],"UNM":[304,368],"SDSU":[112,387],"UTEP":[298,440],"UTAH":[235,233],"WYO":[335,235],"FRES":[87,291],"SJSU":[54,271],"USU":[238,214],"BALL":[663,258],"BGSU":[689,228],"CMU":[664,183],"EMU":[687,211],"KENT":[727,229],"MOH":[677,271],"NIU":[605,226],"OHIO":[720,270],"TOL":[688,222],"WMU":[655,212],"AKR":[724,230],"LT":[552,434],"UCONN":[866,185],"GTWN":[803,264],"SJU":[848,214],"HALL":[842,216],"PROV":[880,182],"MARQ":[617,201],"DEP":[623,224],"XAV":[681,280],"BUT":[651,268],"CREI":[490,243],"DAY":[684,266],"SLU":[587,299],"GONZ":[179,69],"SMC":[54,259],"VCU":[803,296],"UAB":[655,406],"CHAR":[757,353],"USF":[750,512],"USA":[635,469],"ODU":[825,304],"WKU":[652,329],"UCF":[771,498],"BSU":[177,160],"NEV":[100,234],"IDHO":[180,92],"MRSH":[718,290],"BUFF":[759,182],"UMASS":[859,173],"NT":[470,420],"ARST":[582,361],"ULM":[561,434],"MTSU":[657,355],"TROY":[673,441],"FAU":[799,541],"FIU":[796,555],"APP":[737,336],"GASO":[747,418],"UTSA":[441,498],"TXST":[454,491],"GAST":[697,395],"CCU":[792,380],"LIB":[775,303],"JMU":[776,281],"SHSU":[499,474],"JVST":[672,397],"KENN":[693,391],"DEL":[821,243],"MOST":[536,332],"NDSU":[478,122],"SAC":[70,246],"GW":[804,264],"URI":[880,188],"SBU":[768,200],"DUQ":[750,240],"SJOE":[828,235],"LAS":[830,233],"RICH":[802,294],"GMU":[800,267],"DAV":[753,349],"LUC":[623,222],"SF":[48,258],"SCU":[54,270],"PEPP":[90,354],"LMU":[94,356],"USD":[110,387],"PORT":[90,94],"PAC":[68,259],"LBSU":[99,362],"CSUF":[103,361],"UCSB":[72,341],"UCI":[103,366],"BRAD":[594,253],"DRKE":[528,236],"ILST":[604,256],"INST":[632,277],"SIU":[605,318],"UNI":[546,216],"EVAN":[633,310],"BEL":[649,348],"MURR":[622,340],"VALP":[634,233],"PRIN":[836,225],"PENN":[829,235],"HARV":[881,168],"YALE":[858,198],"COFC":[779,405],"VERM":[838,132],"SIE":[838,171],"IONA":[847,209],"DET":[694,205],"CLEV":[719,222],"ORU":[491,358],"WEB":[234,224],"MONT":[224,97],"UNO":[601,486],"UALR":[555,386],"GCU":[202,389],"UCD":[63,245],"HC":[871,174],"DEN":[342,272],"FUR":[728,366],"ETSU":[725,336],"WRST":[686,264]}};</script><script>// FULL MEMBER — simulation engine (no DOM)
+const G=(()=>{
+const D=(typeof DATA!=='undefined')?DATA:DATA;
+let S=null, PC={};
+const R=()=>Math.random();
+const N=sd=>{let u=0;for(let i=0;i<6;i++)u+=R();return (u-3)/0.7071*sd;};
+const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+const PSEUDO={IND:1,LOW:1,FCS:1,NONE:1};
+const has=(c,f)=>D.CONFS[c][2].includes(f);
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const median=a=>{if(!a.length)return 1;const b=[...a].sort((x,y)=>x-y);return b[b.length>>1];};
+function anchor(id,k,y){const a=D.S[id][k];if(y<=1980)return a[0];if(y<=2000)return a[0]+(a[1]-a[0])*(y-1980)/20;if(y<=2026)return a[1]+(a[2]-a[1])*(y-2000)/26;return a[2];}
+function E(y){y=y||S.y;return y<=1990?4*Math.pow(1.125,y-1980):y<=2026?13*Math.pow(1.066,y-1990):130*Math.pow(1.04,y-2026);}
+function GT(y){return 6*Math.pow(1.06,(y||S.y)-1980);}
+function cn(c,y){y=y||S.y;if(c==='B12')return y<1996?'Big Eight':'Big 12';if(c==='P12')return y<2011?'Pac-10':'Pac-12';if(c==='A10')return y<1982?'Eastern 8':'Atlantic 10';if(c==='BW')return y<1988?'PCAA':'Big West';if(c==='FCS')return y<2006?'I-AA':'FCS';if(c==='IND')return 'Independent';return D.CONFS[c][0];}
+function mem(c,sp){return S.ids.filter(i=>S.s[i][sp]===c);}
+function isFbs(i){const f=S.s[i].f;return f!=='FCS'&&f!=='NONE';}
+function FV(i,force){if(!force&&!isFbs(i))return 0;const v=Math.pow((.72*S.s[i].fb+.28*D.S[i].mkt)/100,2.2);return isFbs(i)?v:v*.8;}
+function BV(i){if(S.s[i].b==='NONE')return 0;return Math.pow((.7*S.s[i].bb+.3*D.S[i].mkt)/100,2)*.18;}
+function miles(a,b){const r=Math.PI/180,x=(b.lon-a.lon)*r*Math.cos((a.lat+b.lat)/2*r),y=(b.lat-a.lat)*r;return Math.sqrt(x*x+y*y)*3959;}
+function centroid(c,sp,skip){const m=mem(c,sp).filter(i=>i!==skip);if(!m.length)return null;return{lat:mean(m.map(i=>D.S[i].lat)),lon:mean(m.map(i=>D.S[i].lon))};}
+function titleRule(nf,y){y=y||S.y;return y>=1992&&(nf>=12||(y>=2016&&nf>=6));}
+function fbConfs(){const o={};S.ids.forEach(i=>{const c=S.s[i].f;if(!PSEUDO[c])o[c]=1;});return Object.keys(o);}
+function allConfs(){const o={};S.ids.forEach(i=>{[S.s[i].f,S.s[i].b].forEach(c=>{if(!PSEUDO[c])o[c]=1;});});return Object.keys(o);}
+// Power group: BCS automatic qualifiers 1998-2013 (six), playoff power leagues after
+function powerSet(){if(PC._pw)return PC._pw;const y=S.y;let n=y<1998?0:y<2014?6:y<2024?5:4;
+  const r=fbConfs().map(c=>{const m=mem(c,'f');return[c,m.length>=7?mean(m.map(i=>FV(i))):0];}).sort((a,b)=>b[1]-a[1]).slice(0,n).filter(x=>x[1]>0).map(x=>x[0]);
+  return PC._pw=r;}
+function pay(c){if(PC[c])return PC[c];const y=S.y,e=E(y);let o;
+  if(PSEUDO[c])o={f:0,b:c==='LOW'?e*.003:0,nf:0,nb:0,tg:false,pw:false,units:0,tgv:0,pwv:0};
+  else{const mf=mem(c,'f'),mb=mem(c,'b'),nf=mf.length,nb=mb.length;
+    const af=mean(mf.map(i=>FV(i))),ab=mean(mb.map(i=>BV(i)));
+    const tg=nf>0&&titleRule(nf,y),pw=powerSet().includes(c);
+    const tgv=tg?10*e/E(1992)/nf:0, pwv=pw?(y<2014?.5:y<2024?.7:.8)*e/nf:(y>=2014&&nf?.12*e/nf:0);
+    const units=nb?(S.units[c]||0)*e*.01/nb:0;
+    o={nf,nb,tg,pw,tgv,pwv,units,
+      f:nf?e*(y<1984?.125+.5*af:af)*(.8+.02*Math.min(nf,16))*Math.min(1,.4+nf/10)+tgv+pwv:0,
+      b:nb?e*ab*(.8+.02*Math.min(nb,16))+units:0};}
+  if(c===S.conf&&S.tv&&S.y<=S.tv.until){const m=Math.min(1.22,S.tv.m+(S.tv.g||0)*(S.y-S.tv.y0));o.f*=m;o.b*=m;o.tvm=m;}
+  return PC[c]=o;}
+function indF(i){const y=S.y,s=S.s[i];let b=y<1984?.9:y<1991?.8:y<1998?.55:y<2014?.4:.35;if(s.fb>=88&&D.S[i].mkt>=85)b=Math.max(b,.9);return b;}
+function squeeze(i){const y=S.y;let q=y<1984?0:y<1992?.05:y<2006?.15:.25;if(S.s[i].fb>=85)q/=2;return q;}
+function bowlBar(y){return y<1992?45:y<1998?62:y<2006?72:45;}
+function rev(i){const s=S.s[i],e=E(),g=GT(),fbs=isFbs(i);
+  const tvF=!fbs?(s.f==='FCS'?e*.004:0):s.f==='IND'?e*FV(i)*indF(i):pay(s.f).f;
+  const tvB=s.b==='NONE'?0:s.b==='IND'?e*BV(i)*.5:pay(s.b).b;
+  const gate=g*(fbs?Math.pow(s.fb/100,1.6)*1.3*(s.f==='IND'?1-squeeze(i):1):s.f==='FCS'?.05:0)+(s.b==='NONE'?0:g*Math.pow(s.bb/100,1.6)*.3);
+  return{tvF,tvB,gate,total:tvF+tvB+gate};}
+function news(t,k){S.news.unshift({y:S.y,t,k:k||''});if(S.news.length>60)S.news.pop();}
+function mv(id,sp,to,o){o=o||{};const s=S.s[id],fr={f:s.f,b:s.b};
+  if(sp==='A'||sp==='f'){if(!(has(to,'X')))s.f=to;}
+  if(sp==='A'||sp==='b'){if(to!=='FCS')s.b=(to==='NONE'&&s.b!=='NONE')?s.b:to;}
+  if(s.f===fr.f&&s.b===fr.b)return false;
+  s.path.push([S.y,s.f,s.b]);PC={};if(!o.real&&!o.quiet&&fr.f!==s.f&&!PSEUDO[fr.f])S.hurt[fr.f]=S.y;
+  if(!o.quiet){S.log.push({y:S.y,id,ff:fr.f,fb:fr.b,tf:s.f,tb:s.b,real:!!o.real});
+    const nm=D.S[id].name;let t;
+    if(s.f!==fr.f&&s.b!==fr.b&&s.f===s.b)t=nm+' joins the '+cn(s.f)+' as a full member';
+    else if(s.f!==fr.f&&s.b===fr.b)t=s.f==='IND'?nm+' football goes independent':s.f==='FCS'||s.f==='NONE'?nm+' drops major football':nm+' football joins the '+cn(s.f)+(s.b!==s.f?' (football only)':'');
+    else if(s.b!==fr.b&&s.f===fr.f)t=nm+' basketball '+(s.b==='IND'?'goes independent':s.b==='LOW'?'drops to a smaller league':'moves to the '+cn(s.b));
+    else t=nm+': football to '+cn(s.f)+', basketball to '+cn(s.b);
+    news(t,o.real?'real':'alt');s.moved=S.y;}
+  return true;}
+
+function exitFee(i,sp){const y=S.y,s=S.s[i],x=y<1996?.25:y<2012?1:2;let f=0;
+  if((sp==='A'||sp==='f')&&!PSEUDO[s.f])f+=x*pay(s.f).f;
+  if((sp==='A'||sp==='b')&&!PSEUDO[s.b]&&(sp==='b'||s.b!==s.f||true))f+=x*pay(s.b).b*(sp==='A'&&s.b===s.f?1:1);
+  return f;}
+function entryFee(i,c,sp){if(S.y<2000||PSEUDO[c])return 0;const s=S.s[i];const cur=(sp!=='b'?rev(i).tvF:0)+(sp!=='f'?rev(i).tvB:0),nw=(sp!=='b'?pay(c).f:0)+(sp!=='f'?pay(c).b:0);return nw>cur*1.2?.4*nw:0;}
+
+// Would conference c take school i for sport sp ('A','f','b')?
+function wants(c,i,sp){const y=S.y,s=S.s[i],d=D.S[i],why=[];let sc=.5;
+  if(PSEUDO[c])return{p:1,why:[]};
+  if(sp!=='b'&&has(c,'X'))return{p:0,why:[[0,'This league does not sponsor football']]};
+  const mf=mem(c,'f').filter(x=>x!==i),mb=mem(c,'b').filter(x=>x!==i);
+  if(sp!=='b'){
+    if(!mf.length&&!has(c,'P')&&!has(c,'F'))return{p:0,why:[[0,'No football league here']]};
+    const av=mean(mf.map(x=>FV(x)))||.05,r=FV(i,1)/av;
+    if(r>=1){sc+=.35;why.push([1,'Raises the league’s football TV value']);}else if(r>=.85){sc+=.15;why.push([1,'Close to the league’s football average']);}else if(r>=.7){sc-=.12;why.push([0,'Below the league’s football average']);}else{sc-=.42;why.push([0,'Would dilute every member’s football share']);}
+    if(sp==='f'){if(!has(c,'F')){sc-=.5;why.push([0,'Does not take football-only members']);}else why.push([1,'Has taken football-only members before']);}
+    const cap=y<1991?10:y<2011?12:y<2022?14:18,nf=mf.length;
+    if(nf>=cap){sc-=.4;why.push([0,'Already at '+nf+' football members']);}
+    else if(y>=1990&&y<2016&&(nf===10||nf===11)){sc+=.18;why.push([1,'Needs 12 for a title game']);}
+    if(!isFbs(i)){sc-=.1;why.push([0,'Not yet playing major football']);}
+  }
+  if(sp!=='f'){const av=mean(mb.map(x=>BV(x)))||.01,r=BV(i)/av;
+    if(sp==='b'){if(!has(c,'B')&&!(s.bb>=88||s.fb>=90)){sc-=.6;why.push([0,'Does not take members without football']);}
+      if(r>=1){sc+=.35;why.push([1,'Raises the league’s basketball value']);}else if(r>=.8){sc+=.1;why.push([1,'Fits the league’s basketball level']);}else{sc-=.3;why.push([0,'Below the league’s basketball level']);}}
+    else if(has(c,'B')&&mb.length>mf.length+2){if(r>=.9){sc+=.1;why.push([1,'Basketball schools approve']);}else{sc-=.15;why.push([0,'Basketball schools object']);}}
+  }
+  const ce=centroid(c,sp==='b'?'b':'f',i)||centroid(c,'b',i);
+  if(ce){const mi=miles(d,ce),lim=y<1996?900:y<2011?1400:2600;if(mi>lim){sc-=.3;why.push([0,Math.round(mi)+' miles from the league’s center']);}else if(mi<500){sc+=.1;why.push([1,'Inside the footprint']);}}
+  const am=D.ACAD_MIN[c];if(am&&sp!=='b'){if(d.acad<am){sc-=.35;why.push([0,'Presidents want a stronger academic profile']);}else if(d.acad>=85){sc+=.05;why.push([1,'Presidents like the academics']);}}
+  return{p:cl(sc,.02,.97),why};}
+// Would school i move to conference c?
+function interest(i,c,sp){const y=S.y,s=S.s[i],d=D.S[i],r=rev(i),e=E();
+  if(s.pin>y)return .02;
+  const cur=(sp!=='b'?r.tvF:0)+(sp!=='f'?r.tvB:0),nw=(sp!=='b'?pay(c).f:0)+(sp!=='f'?pay(c).b:0);
+  let p=.5+(nw/Math.max(cur,.01*e)-1.1)*1.2;
+  if(sp!=='b'&&s.f==='IND'&&s.fb>=88)p*=.15;
+  const gor=(c0)=>y>=2013&&!PSEUDO[c0]&&has(c0,'P')&&c0!==c;
+  if((sp!=='b'&&gor(s.f))||(sp==='b'&&gor(s.b)))p*=.45;
+  const ce=centroid(c,sp==='b'?'b':'f',i);if(ce&&miles(d,ce)>(y<1996?900:y<2011?1400:2600))p-=.2;
+  return cl(p,.02,.97);}
+
+function start(o){
+  S={v:2,phase:0,role:o.role,y:o.year,y0:o.year,me:o.role==='ad'?o.id:null,conf:o.role==='co'?o.id:null,mandate:o.mandate||'bal',
+    ids:D.ids.slice(),s:{},units:{},news:[],log:[],cards:[],notes:[],cap:5,rumors:[],goals:[],goalsDone:0,usedGoals:{},tv:null,coach:null,flash:[],reserve:0,bank:0,split:[60,20,20],sched:1,
+    pol:{gor:false,split:'equal'},hurt:{},fbSat:60,bbSat:60,season:null,hist:[],over:null,
+    acc:{yrs:0,w:0,l:0,bowls:0,confT:0,playoff:0,natT:0,bids:0,rounds:0,f4:0,bT:0,bConfT:0,money:0,moves:0,lost:0,added:0,titles:[],fees:0},
+    revHist:[],gradeHist:[]};
+  S.ids.forEach(i=>{const d=D.S[i];S.s[i]={f:d.f0,b:d.b0,fb:d.fb[0],bb:d.bb[0],pin:0,pr:0,path:[[1980,d.f0,d.b0]],moved:0};});
+  S.y=1980;
+  for(let y=1981;y<=o.year;y++){S.y=y;(D.E[y]||[]).forEach(e=>mv(e.id,e.sp,e.to,{quiet:true}));}
+  S.y=o.year;S.ids.forEach(i=>{S.s[i].fb=anchor(i,'fb',o.year);S.s[i].bb=anchor(i,'bb',o.year);});
+  S.ids.forEach(i=>{const t=S.s[i];t.pr=(isFbs(i)?Math.max(0,t.fb-40):0)*.9+(t.b!=='NONE'?Math.max(0,t.bb-40)*.6:0);});
+  PC={};
+  if(S.me){S.rivals=nearRivals(S.me);S.peers=peerSet(S.me);S.reserve=rev(S.me).total*.05;if(!isFbs(S.me))S.split=[0,50,50];}
+  else{S.charter=[...new Set([...mem(S.conf,'f'),...mem(S.conf,'b')])];S.bank=E()*.15;}
+  // warm NCAA units
+  allConfs().forEach(c=>{S.units[c]=mem(c,'b').reduce((a,i)=>a+Math.max(0,(S.s[i].bb-55)/12),0);});PC={};
+  S.career=!!o.career;S.jobs=[[o.year,o.id]];S.offers=[];setMission(genMission(o.m?o.m[0]:0));
+  lesson(o.year,true);fillGoals();makeRumors();
+  news('You take the chair in '+o.year+'.');
+  return S;}
+function nearRivals(id){const d=D.S[id],s=S.s[id];let pool=S.ids.filter(i=>i!==id&&(isFbs(id)?isFbs(i):S.s[i].b!=='NONE'));
+  const same=pool.filter(i=>(!PSEUDO[s.f]&&S.s[i].f===s.f)||(!PSEUDO[s.b]&&S.s[i].b===s.b));
+  if(same.length>=4)pool=same;return pool.sort((a,b)=>miles(d,D.S[a])-miles(d,D.S[b])).slice(0,5);}
+function peerSet(id){const v=x=>isFbs(id)?FV(x):BV(x);const t=v(id);return S.ids.filter(i=>i!==id&&(isFbs(id)?isFbs(i):!isFbs(i)&&S.s[i].b!=='NONE')).sort((a,b)=>Math.abs(v(a)-t)-Math.abs(v(b)-t)).slice(0,7);}
+function lesson(y,first){const L=D.LESSONS;let k=L[y]?y:null;if(first&&!k){for(let z=y;z>=1980;z--)if(L[z]){k=z;break;}}
+  if(k)S.notes.unshift({y:k,t:L[k][0],x:L[k][1]});if(S.notes.length>40)S.notes.pop();}
+
+// ---------- the realignment window ----------
+function openWindow(){const y=S.y;S.cards=[];S.cap=Math.min(8,S.cap+3);PC={};S.flash=[];lesson(y);
+  (D.E[y]||[]).forEach(e=>scripted(e));
+  if(y===1982&&S.role==='co'&&S.conf==='BE'&&S.s.PSU.b!=='BE')S.cards.push({k:'app',id:'PSU',sp:'A',real:false,note:'In reality the vote was 5 to 3, one short. Penn State joined the Big Ten eight years later. Admit them and the Big East becomes a football league nine years early.'});
+  if(y===1982&&S.me==='PSU'&&S.s.PSU.b!=='BE')news('History: your Big East application fails 5-3 this year. In this game you can work the phones and try again.','real');
+  dynamic();
+  if(S.role==='co')blocs();
+  if(S.conf&&(y-S.y0)%6===2)S.cards.push({k:'tv'});
+  if(S.me&&(y-S.y0)%4===1)S.cards.push({k:'hire'});
+  S.cards=S.cards.slice(0,14);makeRumors();}
+function scripted(e){const s=S.s[e.id],y=S.y;
+  const tf=(e.sp!=='b'&&!has(e.to,'X'))?e.to:s.f,tb=(e.sp!=='f'&&e.to!=='FCS'&&!(e.to==='NONE'))?e.to:s.b;
+  if(tf===s.f&&tb===s.b)return;
+  if(s.pin>y)return;
+  if(S.me===e.id){if(PSEUDO[e.to]){news('History: this is the year '+D.S[e.id].name+(e.to==='IND'?' football really went independent.':' really changed status.'),'real');return;}
+    S.cards.push({k:'offer',conf:e.to,sp:e.sp,real:true});return;}
+  if(S.conf){const mine=(e.sp!=='b'&&s.f===S.conf)||(e.sp!=='f'&&s.b===S.conf);
+    if(e.to===S.conf){S.cards.push({k:'app',id:e.id,sp:e.sp,real:true});return;}
+    if(mine){S.cards.push({k:'raid',id:e.id,sp:e.sp,to:e.to,real:true});return;}}
+  mv(e.id,e.sp,e.to,{real:true});}
+function dynamic(){const y=S.y;let n=0;
+  const tryAdd=(c,need)=>{if(c===S.conf||has(c,'X'))return;
+    let best=null,bv=0;S.ids.forEach(i=>{const s=S.s[i];if(s.f===c||s.pin>y||s.moved>=y-2)return;if(!isFbs(i)&&(s.f!=='FCS'||s.fb<40))return;
+      if(!PSEUDO[s.f]&&pay(s.f).f>=pay(c).f*.92)return;
+      const w=wants(c,i,'A').p,it=interest(i,c,'A');if(w<need||it<.55)return;const v=FV(i,1);if(v>bv){bv=v;best=i;}});
+    if(!best)return;n++;
+    if(best===S.me){if(!S.cards.some(k=>k.k==='offer'&&k.conf===c))S.cards.push({k:'offer',conf:c,sp:'A',real:false});}
+    else if(S.conf&&(S.s[best].f===S.conf)){if(S.cards.filter(k=>k.k==='raid').length<3)S.cards.push({k:'raid',id:best,sp:'A',to:c,real:false});}
+    else mv(best,'A',c,{});};
+  fbConfs().forEach(c=>{const nf=mem(c,'f').length,h=S.hurt[c];if((h&&y-h<=4&&nf>=3&&nf<8)||(y>2026&&nf>=4&&nf<8))tryAdd(c,.5);});
+  if(y>2026){const top=fbConfs().sort((a,b)=>pay(b).f-pay(a).f).slice(0,3);top.forEach(c=>{if(R()<.3&&n<3)tryAdd(c,.72);});}
+}
+function hybrid(){const f=mem(S.conf,'f'),b=mem(S.conf,'b');const bo=b.filter(i=>S.s[i].f!==S.conf),fo=f.filter(i=>S.s[i].b!==S.conf);return{f,b,bo,fo,on:f.length>=2&&bo.length>=2};}
+function blocs(){const h=hybrid();if(!h.on){S.fbSat=cl(S.fbSat+(60-S.fbSat)*.2,0,100);S.bbSat=cl(S.bbSat+(60-S.bbSat)*.2,0,100);return;}
+  const p=pay(S.conf);
+  S.fbSat=cl(S.fbSat+(S.pol.split==='football'?4:-3)+(h.f.length>=8?2:-3)+(p.tg?3:0)-2*h.fo.length,0,100);
+  S.bbSat=cl(S.bbSat+(S.pol.split==='equal'?3:-5)+((S.season&&S.season.myBids>=3)?3:-1)-(h.f.length>h.bo.length?3:0),0,100);
+  if(h.fo.length&&R()<.3&&!S.cards.some(c=>c.k==='pet')){const id=h.fo[R()*h.fo.length|0];if(!PSEUDO[S.s[id].b]||S.s[id].b==='IND'||true)S.cards.push({k:'pet',id});}
+  if(S.fbSat<25&&!S.cards.some(c=>c.k==='blocF'))S.cards.push({k:'blocF'});
+  if(S.bbSat<25&&!S.cards.some(c=>c.k==='blocB'))S.cards.push({k:'blocB'});}
+
+function fightP(c){const mine=pay(S.conf),th=pay(c.to);const a=(c.sp!=='b'?mine.f:0)+(c.sp!=='f'?mine.b:0),b=(c.sp!=='b'?th.f:0)+(c.sp!=='f'?th.b:0)||(E()*FV(c.id)*indF(c.id));
+  let p=.2+.7*(a/Math.max(b,.01)-.5)+(S.pol.gor?.15:0);if(S.conf&&c.sp!=='b')p+=(S.fbSat-60)/200;return cl(p,.05,.9);}
+function bonusCost(){return Math.round(E()*.12*10)/10;}
+function cardInfo(c){const nm=c.id?D.S[c.id].name:'';let spt={A:'as a full member',f:'for football only',b:'for basketball only'}[c.sp];if(c.sp==='b'){const who=c.k==='offer'?S.me:c.id,cf=c.k==='offer'?c.conf:S.conf;if(who&&S.s[who].f===cf)spt='as a full member';}let o;
+  if(c.k==='offer'){const fee=exitFee(S.me,c.sp),ent=entryFee(S.me,c.conf,c.sp),p=pay(c.conf),r=rev(S.me);
+    const cur=(c.sp!=='b'?r.tvF:0)+(c.sp!=='f'?r.tvB:0),nw=(c.sp!=='b'?p.f:0)+(c.sp!=='f'?p.b:0);
+    o={t:'The '+cn(c.conf)+' invites you '+spt,x:'League money: $'+nw.toFixed(1)+'M a year there against $'+cur.toFixed(1)+'M now. Exit fee $'+fee.toFixed(1)+'M'+(ent?', entry fee $'+ent.toFixed(1)+'M':'')+'.',
+      hist:c.real?D.S[S.me].name+' really made this move in '+S.y+'.':'',opts:['Accept','Decline']};}
+  else if(c.k==='app'){const w=wants(S.conf,c.id,c.sp);o={t:nm+' wants in '+spt,x:w.why.map(a=>(a[0]?'+ ':'– ')+a[1]).join('. ')+'. Entry fee to the league fund: $'+entryFee(c.id,S.conf,c.sp).toFixed(1)+'M.',hist:c.note||(c.real?'They really joined in '+S.y+'.':''),opts:['Admit','Turn them down']};}
+  else if(c.k==='raid'){const p=fightP(c),bc=bonusCost();o={t:(PSEUDO[c.to]?nm+' plans to leave':'The '+cn(c.to)+' is courting '+nm),x:'Fight to keep them: '+Math.round(p*100)+'% (2 capital). With a $'+bc+'M retention bonus from the league fund: '+Math.round(cl(p+.2,0,.95)*100)+'%. If they go, the league collects a $'+exitFee(c.id,c.sp).toFixed(1)+'M exit fee.',hist:c.real?'They really left in '+S.y+'.':'',
+      opts:['Fight','Fight + bonus','Let them go'],dis:[S.cap<2,S.cap<2||S.bank<bc,false]};}
+  else if(c.k==='pet')o={t:nm+' asks for full membership',x:'They play football in your league and basketball elsewhere, with no vote. Admitting them pleases the football schools and angers the basketball schools.',hist:'Rutgers and West Virginia pushed the Big East for exactly this until 1995.',opts:['Admit as full member','Deny']};
+  else if(c.k==='blocF')o={t:'The football schools threaten to walk',x:'They want football TV money kept among football members. Refuse and there is an even chance your two best football programs leave.',hist:'The Big East football schools made this threat in 1994.',opts:['Give them the football money','Call the bluff']};
+  else if(c.k==='blocB')o={t:'The basketball schools want out',x:'They feel outvoted by football. Promise equal shares and no new football members, or they leave together.',hist:'In 2013 the Big East’s seven basketball schools left and took the name.',opts:['Make the promise','Let them walk']};
+  else if(c.k==='tv'){const net=S.y>=2005;o={t:'Your TV deal is up',x:'Guaranteed money pays 8% over market for six years. '+(net?'A league network pays 5% under market now and grows 3% a year for eight. ':'')+'A short deal pays market for three years and lets you sell again sooner.',hist:S.y<1995?'Until 1995 most leagues sold football together through the College Football Association.':net?'The Big Ten Network launched in 2007 and changed what a league was worth.':'',opts:net?['Guaranteed money','Launch a network','Short deal']:['Guaranteed money','Short deal']};}
+  else if(c.k==='hire'){const cost=rev(S.me).total*.08,fb=isFbs(S.me);o={t:'A big hire is on the table',x:'A proven coach costs $'+cost.toFixed(1)+'M from your reserve and lifts that team for four seasons. Winning builds prestige, and prestige is what leagues shop for.',hist:'',opts:['Football coach','Basketball coach','Promote from within'],dis:[!fb,S.s[S.me].b==='NONE',false]};}
+  return o;}
+function resolve(ci,oi){const c=S.cards[ci];if(!c)return;S.cards.splice(ci,1);const nm=c.id?D.S[c.id].name:'';
+  if(c.k==='offer'){if(oi===0)myMove(c.conf,c.sp,c.real);else news('You turn down the '+cn(c.conf)+'.');}
+  else if(c.k==='app'){if(oi===0){const fee=entryFee(c.id,S.conf,c.sp);if(mv(c.id,c.sp,S.conf,{real:c.real})){S.acc.added++;S.bank+=fee;S.acc.fees+=fee;if(c.sp==='f')S.bbSat-=2;if(c.sp==='A'&&hybrid().on){S.bbSat-=6;S.fbSat+=5;}}}else news('The '+cn(S.conf)+' turns down '+nm+'.');}
+  else if(c.k==='raid'){let kept=false;if(oi<2&&S.cap>=2){S.cap-=2;let p=fightP(c);if(oi===1&&S.bank>=bonusCost()){S.bank-=bonusCost();p=cl(p+.2,0,.95);}kept=R()<p;}
+    if(kept){S.s[c.id].pin=S.y+5;news(nm+' stays in the '+cn(S.conf)+'.','alt');}
+    else{const fee=exitFee(c.id,c.sp);if(mv(c.id,c.sp,c.to,{real:c.real})){S.acc.lost++;S.bank+=fee;S.acc.fees+=fee;}}}
+  else if(c.k==='pet'){if(oi===0){mv(c.id,'b',S.conf,{});S.fbSat=cl(S.fbSat+8,0,100);S.bbSat=cl(S.bbSat-10,0,100);S.acc.added++;}else{S.fbSat=cl(S.fbSat-8,0,100);news(nm+' is denied full membership.');}}
+  else if(c.k==='blocF'){if(oi===0){S.pol.split='football';S.fbSat=cl(S.fbSat+25,0,100);S.bbSat=cl(S.bbSat-12,0,100);}
+    else if(R()<.5){mem(S.conf,'f').sort((a,b)=>FV(b)-FV(a)).slice(0,2).forEach(i=>{const fee=exitFee(i,'f');mv(i,'f','IND',{});S.acc.lost++;S.bank+=fee;});S.fbSat=45;}else{S.fbSat=40;news('The football schools back down.');}}
+  else if(c.k==='blocB'){if(oi===0){S.pol.split='equal';S.bbSat=cl(S.bbSat+25,0,100);S.fbSat=cl(S.fbSat-15,0,100);S.noFB=S.y+5;}
+    else{const h=hybrid();const dest=mem('A10','b').length?'A10':'LOW';h.bo.forEach(i=>{mv(i,'b',dest,{});S.acc.lost++;});S.bbSat=55;}}
+  else if(c.k==='tv'){const net=S.y>=2005,pick=net?oi:(oi===0?0:2);S.tv=pick===0?{m:1.08,y0:S.y,until:S.y+5}:pick===1?{m:.95,g:.03,y0:S.y,until:S.y+7}:{m:1,y0:S.y,until:S.y+2};news('The '+cn(S.conf)+' signs '+(pick===0?'a long guaranteed TV deal.':pick===1?'on to launch its own network.':'a short TV deal.'));}
+  else if(c.k==='hire'){if(oi<2){const cost=rev(S.me).total*.08;S.reserve-=cost;S.coach={f:oi===0?5:0,b:oi===1?5:0,until:S.y+3};news(D.S[S.me].name+' lands a big-name '+(oi===0?'football':'basketball')+' coach.');}}
+  PC={};}
+function myMove(c,sp,real){const fee=exitFee(S.me,sp)+entryFee(S.me,c,sp);if(mv(S.me,sp,c,{real})){S.reserve-=fee;S.acc.moves++;S.acc.fees+=fee;S.lastMove=S.y;if(isFbs(S.me)&&S.split[0]===0)S.split=[55,25,20];}}
+// AD actions
+function lobby(c,sp){if(S.cap<2||!S.me)return null;S.cap-=2;const w=wants(c,S.me,sp);const ok=R()<w.p;
+  if(ok){S.cards.unshift({k:'offer',conf:c,sp,real:false});news('The '+cn(c)+' presidents vote yes. The invitation is on your desk.');}else news('You work the phones with the '+cn(c)+'. Not enough votes.');return ok;}
+function goInd(){if(!S.me)return;const s=S.s[S.me];if(s.f==='FCS'){S.reserve-=GT()*.5;}myMove('IND','f',false);}
+function setSplit(a){S.split=a;}
+// Commissioner actions
+function invite(id,sp,bonus){if(S.cap<2||!S.conf)return null;if(sp!=='b'&&S.noFB>S.y){news('You promised the basketball schools no new football members until '+S.noFB+'.');return null;}
+  S.cap-=2;let p=interest(id,S.conf,sp)*(S.pol.gor?.9:1);if(bonus&&S.bank>=bonusCost()){S.bank-=bonusCost();p=cl(p+.2,0,.97);}
+  const ok=R()<p;if(ok){const fee=entryFee(id,S.conf,sp);if(mv(id,sp,S.conf,{})){S.acc.added++;S.bank+=fee;S.acc.fees+=fee;if(hybrid().on){if(sp==='b'){S.bbSat=cl(S.bbSat+4,0,100);}else{S.fbSat=cl(S.fbSat+4,0,100);S.bbSat=cl(S.bbSat-(sp==='A'?5:3),0,100);}}}}
+  else news(D.S[id].name+' declines the '+cn(S.conf)+'.');return ok;}
+function expel(id){const s=S.s[id];if(s.f===S.conf)mv(id,'f','IND',{});if(S.s[id].b===S.conf)mv(id,'b','LOW',{});S.fbSat=cl(S.fbSat-5,0,100);S.expelled=(S.expelled||0)+1;}
+function setPol(k,v){S.pol[k]=v;PC={};}
+
+// ---------- the season ----------
+function order(n){let o=[1];while(o.length<n){const m=o.length*2+1;o=o.flatMap(x=>[x,m-x]);}return o;}
+function play(){if(S.over||S.phase!==0)return;const y=S.y;
+  while(S.cards.length){const c=S.cards[0],info=cardInfo(c);resolve(0,info.opts.length-1);}
+  PC={};const ids=S.ids,fbs=ids.filter(isFbs),revs={};ids.forEach(i=>revs[i]=rev(i).total);
+  const med=median(fbs.map(i=>revs[i])),medB=median(ids.filter(i=>S.s[i].b!=='NONE').map(i=>revs[i]));
+  const rt={},rec={};
+  fbs.forEach(i=>{let r=S.s[i].fb+cl(4*Math.log2(revs[i]/med),-4,6)+N(7);if(i===S.me){r+=(S.split[0]-60)/5;if(S.reserve<0)r-=3;if(S.coach&&y<=S.coach.until)r+=S.coach.f;}rt[i]=r;rec[i]={w:0,l:0,cw:0,cl:0,r,opp:0,g:0};});
+  const game=(a,b)=>R()<1/(1+Math.exp(-(a-b)/17));
+  const cf={};fbs.forEach(i=>{(cf[S.s[i].f]=cf[S.s[i].f]||[]).push(i);});
+  const tgt=y<1992?7:y<2006?8:9,tot=y<2006?11:12;
+  for(const c in cf){if(c==='IND')continue;const m=cf[c],n=m.length,p=Math.min(1,tgt/Math.max(1,n-1));
+    for(let a=0;a<n;a++)for(let b=a+1;b<n;b++)if(R()<p&&rec[m[a]].g<tot&&rec[m[b]].g<tot){const A=rec[m[a]],B=rec[m[b]],aw=game(A.r,B.r);
+      A.g++;B.g++;A.opp+=B.r;B.opp+=A.r;if(aw){A.w++;A.cw++;B.l++;B.cl++;}else{B.w++;B.cw++;A.l++;A.cl++;}}}
+  fbs.forEach(i=>{const e=rec[i],ind=S.s[i].f==='IND';let adj=ind?0:-4;if(i===S.me&&ind)adj=[-8,0,6][S.sched];let guard=0;
+    while(e.g<tot&&guard++<200){const o=fbs[R()*fbs.length|0];if(o===i)continue;const or=rt[o]+adj;game(e.r,or)?e.w++:e.l++;e.opp+=or;e.g++;}});
+  const sc=i=>{const e=rec[i];return e.r*.55+e.w/(e.w+e.l)*40+(e.opp/e.g)*.12;};
+  const champs={};
+  for(const c in cf){if(c==='IND'||cf[c].length<2)continue;const m=[...cf[c]].sort((a,b)=>(rec[b].cw-rec[b].cl)-(rec[a].cw-rec[a].cl)||rec[b].r-rec[a].r);
+    let ch=m[0];if(titleRule(m.length,y)&&m.length>1){if(!game(rec[m[0]].r,rec[m[1]].r)){ch=m[1];rec[m[0]].l++;}else rec[m[1]].l++;rec[ch].w++;}champs[c]=ch;}
+  fbs.forEach(i=>rec[i].s=sc(i));
+  const rank=[...fbs].sort((a,b)=>rec[b].s-rec[a].s);
+  const poG=[];const ko=(a,b,rd)=>{const w=(rt[a]+N(5))>(rt[b]+N(5))?a:b;poG.push([rd,a,b,w]);return w;};
+  let po=[],champ,fmt,poll=null;
+  if(y<1998){fmt='Polls and bowls';const t=rank.slice(0,6).map(i=>[i,rec[i].s+N(2.5)]).sort((a,b)=>b[1]-a[1]);champ=t[0][0];po=rank.slice(0,2);poll=t.slice(0,4).map(x=>x[0]);}
+  else if(y<2014){fmt='BCS title game';po=rank.slice(0,2);champ=ko(po[0],po[1],'Title game');}
+  else if(y<2024){fmt='4-team playoff';po=rank.slice(0,4);champ=ko(ko(po[0],po[3],'Semifinal'),ko(po[1],po[2],'Semifinal'),'Final');}
+  else{fmt='12-team playoff';const cc=Object.values(champs).sort((a,b)=>rec[b].s-rec[a].s).slice(0,5);const al=rank.filter(i=>!cc.includes(i)).slice(0,7);
+    po=[...cc,...al].sort((a,b)=>rec[b].s-rec[a].s);const q=[ko(po[7],po[8],'First round'),ko(po[6],po[9],'First round'),ko(po[5],po[10],'First round'),ko(po[4],po[11],'First round')];
+    const qa=ko(po[0],q[0],'Quarterfinal'),qb=ko(po[3],q[3],'Quarterfinal'),qc=ko(po[1],q[1],'Quarterfinal'),qd=ko(po[2],q[2],'Quarterfinal');champ=ko(ko(qa,qb,'Semifinal'),ko(qc,qd,'Semifinal'),'Final');}
+  const bowls={};fbs.forEach(i=>{const e=rec[i];if(e.w>=6){if(S.s[i].f!=='IND'||S.s[i].fb>=bowlBar(y)||rank.indexOf(i)<20)bowls[i]=1;}});
+  // basketball
+  const bbs=ids.filter(i=>S.s[i].b!=='NONE'),rb={},brec={};
+  bbs.forEach(i=>{let r=S.s[i].bb+cl(3*Math.log2(revs[i]/medB),-3,5)+N(6);if(i===S.me){r+=S.split[0]===0?cl((S.split[1]-50)/6,-6,5):cl((S.split[1]-20)/4,-4,6);if(S.reserve<0)r-=2;if(S.coach&&y<=S.coach.until)r+=S.coach.b;}rb[i]=r;});
+  const cb={};bbs.forEach(i=>{(cb[S.s[i].b]=cb[S.s[i].b]||[]).push(i);});
+  const field=[],bch={};
+  for(const c in cb){const av=mean(cb[c].map(i=>rb[i]));cb[c].forEach(i=>{const w=cl(Math.round(15+(rb[i]-av)/2.2+(rb[i]-55)/6),2,29);brec[i]={w,l:Math.max(1,31-w),r:rb[i],rounds:-1};});
+    if(c==='IND')continue;if(cb[c].length>=4||c==='LOW'){const so=[...cb[c]].sort((a,b)=>(rb[b]+N(3))-(rb[a]+N(3)));bch[c]=so[0];field.push(...so.slice(0,c==='LOW'?8:1));}}
+  [...bbs].sort((a,b)=>rb[b]-rb[a]).forEach(i=>{if(field.length<52&&!field.includes(i)&&rb[i]>56)field.push(i);});
+  const ent=field.map(i=>({i,r:rb[i]}));while(ent.length<64)ent.push({i:null,r:40+R()*20});
+  ent.sort((a,b)=>b.r-a.r);field.forEach(i=>brec[i].rounds=0);
+  const newU={};let br=order(64).map(sd=>ent[sd-1]),f4=[],bchamp=null;const bbG=[];
+  ent.forEach((e,k)=>{e.sd=Math.floor(k/4)+1;if(e.i)brec[e.i].seed=e.sd;});
+  for(let rd=0;rd<6;rd++){const nx=[];if(br.length===4)f4=br.map(e=>e.i).filter(Boolean);
+    for(let k=0;k<br.length;k+=2){const a=br[k],b=br[k+1];[a,b].forEach(e=>{if(e.i&&rd<5){const c=S.s[e.i].b;newU[c]=(newU[c]||0)+1;}});
+      const w=(a.r+N(5.5))>(b.r+N(5.5))?a:b;if(w.i)brec[w.i].rounds++;nx.push(w);if(br.length<=8)bbG.push([br.length===8?'Elite 8':br.length===4?'Semifinal':'Final',a.i,b.i,w.i,a.sd,b.sd]);}br=nx;}
+  bchamp=br[0].i;
+  allConfs().concat(['LOW']).forEach(c=>{S.units[c]=(S.units[c]||0)*.83+(newU[c]||0);});
+  // record the season
+  const sf={},sb={};ids.forEach(i=>{sf[i]=S.s[i].f;sb[i]=S.s[i].b;});
+  const se={y,fmt,poG,bbG,poll,sf,sb,rec,rank:rank.slice(0,12),po,champ,champs,bowls,brec,bch,f4,bchamp,brank:[...bbs].sort((a,b)=>rb[b]-rb[a]).slice(0,10),field};
+  S.season=se;S.hist.push({y,champ,bchamp});
+  news((champ?D.S[champ].name:'—')+' wins the '+y+' football title'+(bchamp?'; '+D.S[bchamp].name+' cuts down the nets':''),'res');
+  // brands move
+  ids.forEach(i=>{const s=S.s[i],ai=i!==S.me;
+    if(isFbs(i)){const e=rec[i],cs=cl((e.opp/e.g)/60,.5,1.2);s.fb+=4*(e.w/(e.w+e.l)-.5)*cs+(champs[s.f]===i?1:0)+(po.includes(i)?1:0)+(champ===i?2:0);
+      const pm=mem(s.f,'f');if(!PSEUDO[s.f])s.fb+=.03*(mean(pm.map(x=>S.s[x].fb))-s.fb);}
+    if(ai)s.fb+=.15*(anchor(i,'fb',y+1)-s.fb);else if(!isFbs(i))s.fb=Math.max(s.fb,anchor(i,'fb',y+1));
+    s.fb=cl(s.fb,0,99);
+    if(s.b!=='NONE'){const e=brec[i];s.bb+=3*(e.w/(e.w+e.l)-.5)+Math.max(0,e.rounds)*.6+(bchamp===i?2:0);if(ai)s.bb+=.15*(anchor(i,'bb',y+1)-s.bb);s.bb=cl(s.bb,1,99);}
+    else if(anchor(i,'bb',y+1)>0&&ai){s.bb=anchor(i,'bb',y+1);}
+  });
+  ids.forEach(i=>{const t=S.s[i];let g=0;if(rec[i]){if(bowls[i])g+=1;if(champs[t.f]===i)g+=2;if(po.includes(i)&&y>=1998)g+=3;if(champ===i)g+=8;}
+    const e=brec[i];if(e&&e.rounds>=0){g+=1+e.rounds;if(f4.includes(i))g+=3;if(bchamp===i)g+=6;}t.pg=g;t.pr=t.pr*.95+g;});
+  S.hist[S.hist.length-1].f4=f4;S.hist[S.hist.length-1].run=po.find(i=>i!==champ)||null;
+  tally(se,revs,fbs);checkGoals(se);checkMission(se);
+  S.acc.yrs++;
+  // board review
+  const m=metrics();S.gradeHist.push(Math.round(m.total));
+  if(S.acc.yrs%5===0){news('Five-year review: '+m.grade+'.');}
+  if(y>=2040&&!S.over&&!S.endless)S.over={why:'retired',y};
+  S.phase=1;
+  return se;}
+function advance(){if(S.phase===0)play();else if(S.phase<3)S.phase++;else if(!S.over){S.y++;S.phase=0;openWindow();}}
+function finishYear(){if(S.phase===0)play();if(S.over){S.phase=3;return;}S.y++;S.phase=0;openWindow();}
+function tally(se,revs,fbs){const a=S.acc,y=S.y;
+  if(S.me){const i=S.me,s=S.s[i];
+    if(isFbs(i)){const e=se.rec[i];a.w+=e.w;a.l+=e.l;a.fy=(a.fy||0)+1;if(se.bowls[i])a.bowls++;else if(e.w>=6&&s.f==='IND')news(e.w+'-'+e.l+' and home for the holidays. No tie-in, no bowl bid.');
+      if(se.champs[s.f]===i){a.confT++;a.titles.push([y,'c']);}if(se.po.includes(i)&&y>=1998)a.playoff++;if(se.champ===i){a.natT++;a.titles.push([y,'n']);}}
+    if(s.b!=='NONE'){const e=se.brec[i];a.by=(a.by||0)+1;if(e.rounds>=0){a.bids++;a.rounds+=e.rounds;}if(se.f4.includes(i))a.f4++;if(se.bchamp===i){a.bT++;a.titles.push([y,'b']);}}
+    const pool=(isFbs(i)?fbs:S.ids.filter(x=>S.s[x].b!=='NONE')),r=revs[i];a.money+=pool.filter(x=>revs[x]<=r).length/pool.length;
+    const gm=isFbs(i)?(.8+.4*se.rec[i].w/(se.rec[i].w+se.rec[i].l)):1;const rr=rev(i);const bowl=se.bowls[i]?E()*(s.f==='IND'?.1:.02)*(se.po.includes(i)?2.5:1):0;
+    const tot=rr.tvF+rr.tvB+rr.gate*gm+bowl;S.reserve+=tot*.03;S.revHist.push({y,tot,tv:rr.tvF+rr.tvB,gate:rr.gate*gm,bowl,peer:median(S.peers.map(x=>revs[x]))});
+  }else{const c=S.conf,mf=mem(c,'f'),mb=mem(c,'b');
+    if(mf.includes(se.champ)){a.natT++;a.titles.push([y,'n']);}a.playoff+=se.po.filter(i=>mf.includes(i)).length;a.bowls+=mf.filter(i=>se.bowls[i]).length;
+    const bids=mb.filter(i=>se.brec[i]&&se.brec[i].rounds>=0).length;se.myBids=bids;a.bids+=bids;a.f4+=se.f4.filter(i=>mb.includes(i)).length;if(mb.includes(se.bchamp)){a.bT++;a.titles.push([y,'b']);}
+    const cs=(mf.length?fbConfs():allConfs()).map(x=>[x,pay(x).f+pay(x).b]);const mine=pay(c).f+pay(c).b;a.money+=cs.filter(x=>x[1]<=mine).length/cs.length;
+    const cut=pay(c).units*mb.length*.15+(pay(c).tgv*mf.length*.1);S.bank+=cut;
+    S.revHist.push({y,tot:mine,tv:pay(c).f,gate:pay(c).b,bowl:0,peer:median(cs.map(x=>x[1]))});
+    if(!mf.length&&!mb.length)S.over={why:'dissolved',y};
+    else if(mb.length+mf.length<4&&a.yrs>1)S.over={why:'dissolved',y};
+  }}
+
+// ---------- scorecard ----------
+const WT={money:{money:.4,fb:.2,bb:.1,stab:.1,geo:.05,soul:.15},banners:{money:.15,fb:.4,bb:.25,stab:.05,geo:.05,soul:.1},trad:{money:.1,fb:.1,bb:.1,stab:.2,geo:.2,soul:.3},bal:{money:1/6,fb:1/6,bb:1/6,stab:1/6,geo:1/6,soul:1/6}};
+function letter(x){return x>=94?'A+':x>=88?'A':x>=83?'A-':x>=78?'B+':x>=72?'B':x>=66?'B-':x>=60?'C+':x>=53?'C':x>=46?'C-':x>=38?'D':'F';}
+function travel(i){const d=D.S[i],s=S.s[i];const one=(c,sp)=>{if(c==='IND')return 950;if(PSEUDO[c])return 350;const m=mem(c,sp).filter(x=>x!==i);return m.length?mean(m.map(x=>miles(d,D.S[x]))):600;};
+  return isFbs(i)?(s.b==='NONE'?one(s.f,'f'):.5*one(s.f,'f')+.5*one(s.b,'b')):one(s.b,'b');}
+function confTravel(c){const m=mem(c,'f').length?mem(c,'f'):mem(c,'b');if(m.length<2)return 300;let t=0,n=0;for(let a=0;a<m.length;a++)for(let b=a+1;b<m.length;b++){t+=miles(D.S[m[a]],D.S[m[b]]);n++;}return t/n;}
+function metrics(){const a=S.acc,y=Math.max(1,a.yrs),o={};
+  if(S.me){const i=S.me,s=S.s[i],fbs=isFbs(i);
+    o.money=a.yrs?a.money/y*100:50;
+    const fy=Math.max(1,a.fy||0),by=Math.max(1,a.by||0);
+    o.fb=(a.fy||fbs)?cl(((a.w/Math.max(1,a.w+a.l))-.25)/.45*60,0,60)+Math.min(40,(a.bowls+a.confT*3+a.playoff*4+a.natT*10)/fy*20):null;
+    o.bb=s.b!=='NONE'||a.by?cl(a.bids/by*55+Math.min(45,(a.rounds+a.f4*2+a.bT*5)/by*15),0,100):null;
+    o.stab=cl(70-14*a.moves+3*Math.min(10,S.y-(S.lastMove||S.y0)),0,100);
+    o.miles=travel(i);o.geo=cl(100-(o.miles-250)/12,0,100);
+    const kept=S.rivals.filter(x=>{const t=S.s[x];return(fbs&&isFbs(x)&&(t.f===s.f&&s.f!=='IND'))||(t.b===s.b&&!PSEUDO[s.b]);}).length,indc=(fbs&&s.f==='IND')?.5:0;
+    o.rivals=kept;o.soul=cl((Math.max(kept/S.rivals.length,indc))*55+S.split[2]*1.5+(S.reserve<0?-10:0),0,100);
+  }else{const c=S.conf,mf=mem(c,'f'),mb=mem(c,'b');
+    o.money=a.yrs?a.money/y*100:50;
+    o.fb=mf.length||a.playoff||a.natT?cl((a.natT*10+a.playoff*3+a.bowls*.6)/y*12,0,100):null;
+    o.bb=cl((a.bids*1.5+a.f4*4+a.bT*8)/y*9,0,100);
+    o.stab=cl(78-10*a.lost-6*(S.expelled||0)+Math.min(22,a.yrs),0,100);
+    o.miles=confTravel(c);o.geo=cl(100-(o.miles-300)/12,0,100);
+    const all=new Set([...mf,...mb]);const kept=S.charter.filter(x=>all.has(x)).length;o.rivals=kept;
+    o.soul=cl(kept/Math.max(1,S.charter.length)*60+(hybrid().on?Math.min(S.fbSat,S.bbSat):70)*.4,0,100);}
+  const w=WT[S.mandate];let t=0,ws=0;for(const k in w){if(o[k]==null)continue;t+=w[k]*o[k];ws+=w[k];}
+  o.goalPts=Math.min(8,(S.goalsDone||0)*1.5);o.total=Math.min(100,t/ws+o.goalPts);o.grade=letter(o.total);return o;}
+function prRank(i){const v=S.s[i].pr;return S.ids.filter(x=>S.s[x].pr>v).length+1;}
+const LATCH={natl:1,fbnatl:1,bbnatl:1,f4:1,bids:1,bowls:1,ctitle:1,tg:1,banner:1};
+function setMission(m){const a=S.acc;S.mission={by:Math.min(2040,Math.max(S.y+2,m[0])),o:m.slice(1),got:[0,0,0],done:false,stars:0,y0:S.y,base:{natT:a.natT,bT:a.bT,f4:a.f4,bowls:a.bowls,confT:a.confT,bids:a.bids,lost:a.lost}};}
+function genMission(by){const y=S.y;by=by||y+8;if(S.me){const i=S.me,s=S.s[i],r=prRank(i),rr=rev(i).total,rk=S.ids.filter(x=>rev(x).total>rr).length+1,top=r<=6;
+    return[by,top?'natl:1':'pr:'+Math.max(3,Math.round(r*.7)),rk<=4?'revh:'+Math.max(rk,2):'rev:'+Math.max(3,Math.round(rk*.75)),top?'banner:3':(s.fb>75&&isFbs(i))||s.bb>80?'banner:2':'banner:1'];}
+  const c=S.conf,all=[...new Set([...mem(c,'f'),...mem(c,'b')])].sort((a,b)=>FV(b)+BV(b)-FV(a)-BV(a)),core=all.slice(0,Math.min(5,Math.max(1,all.length-1)));
+  return[by,'alive:'+Math.max(4,Math.ceil(all.length*.8)),'core:'+Math.max(1,core.length-1)+':'+core.join(','),'pay:'+Math.max(2,payRank())];}
+function jobOffers(st){if(st<1)return[];if(S.me){const v=i=>FV(i)+BV(i),fb=isFbs(S.me),pool=S.ids.filter(i=>isFbs(i)===fb||fb).sort((a,b)=>v(b)-v(a)),r=pool.indexOf(S.me);const lo=Math.max(0,r-(st*14+4)),c=pool.slice(lo,Math.max(lo,r-2)).filter(i=>i!==S.me);const out=[];while(c.length&&out.length<2){out.push(c.splice(R()*c.length|0,1)[0]);}return out.sort((a,b)=>v(b)-v(a));}
+  const cs=(mem(S.conf,'f').length?fbConfs():allConfs()).sort((a,b)=>pay(b).f+pay(b).b-pay(a).f-pay(a).b),r=cs.indexOf(S.conf);return cs.slice(Math.max(0,r-st-1),r).slice(-2);}
+function takeJob(id){if(S.me){S.me=id;S.rivals=nearRivals(id);S.peers=peerSet(id);S.reserve=rev(id).total*.05;S.split=!isFbs(id)?[0,50,50]:[60,20,20];S.coach=null;S.lastMove=S.y;S.sched=1;}
+  else{S.conf=id;S.charter=[...new Set([...mem(id,'f'),...mem(id,'b')])];S.bank=E()*.15;S.pol={gor:false,split:'equal'};S.tv=null;S.fbSat=S.bbSat=60;S.noFB=0;}
+  PC={};S.jobs.push([S.y,id]);S.offers=[];S.cards=[];S.goals=[];S.usedGoals={};setMission(genMission());fillGoals();news('New job: '+(S.me?D.S[id].name:cn(id))+'.','goal');}
+function renew(){S.offers=[];setMission(genMission());S.goals=[];fillGoals();}
+function objNow(t){const [k,a]=t.split(':'),me=S.me,ac=S.acc,b=(S.mission&&S.mission.base)||{},s=me&&S.s[me],c=S.conf;switch(k){
+ case 'full':return 'football: '+cn(s.f)+', basketball: '+cn(s.b);case 'ind':case 'inPower':return 'football in: '+cn(s.f);
+ case 'natl':return (ac.natT+ac.bT-(b.natT||0)-(b.bT||0))+' won';case 'fbnatl':return (ac.natT-(b.natT||0))+' won';case 'bbnatl':return (ac.bT-(b.bT||0))+' won';
+ case 'f4':return (ac.f4-(b.f4||0))+' so far';case 'bowls':return (ac.bowls-(b.bowls||0))+' so far';case 'bids':return (ac.bids-(b.bids||0))+' so far';case 'ctitle':return (ac.confT-(b.confT||0))+' won';
+ case 'banner':return (ac.confT+ac.f4+ac.natT+ac.bT-(b.confT||0)-(b.f4||0)-(b.natT||0)-(b.bT||0))+' so far';
+ case 'core':{const l=t.split(':')[2].split(',');return l.filter(i=>S.s[i].f===c||S.s[i].b===c).length+' of '+l.length+' here';}
+ case 'pr':return 'now #'+prRank(me);case 'revh':case 'rev':{const r=rev(me).total;return 'now #'+(S.ids.filter(i=>rev(i).total>r).length+1);}
+ case 'nf':return mem(c,'f').length+' now';case 'tg':return pay(c).tg?'yes':mem(c,'f').length+' of 12 members';case 'pay':return 'now #'+payRank();
+ case 'has':return a.split(',').filter(i=>S.s[i].f===c||S.s[i].b===c).length+' of '+a.split(',').length+' here';case 'pwr':return powerSet().includes(c)?'yes':'no';
+ case 'alive':return nMem()+' now';case 'trip':return Math.round(confTravel(c))+' miles now';case 'lost':return (ac.lost-(b.lost||0))+' lost';}return '';}
+function openings(){if(S.me!=null||S.role==='ad'){const v=i=>FV(i)+BV(i),fbs=S.ids.filter(isFbs).sort((a,b)=>v(b)-v(a)),bb=S.ids.filter(i=>!isFbs(i)&&S.s[i].b!=='NONE').sort((a,b)=>v(b)-v(a));const pick=(l,a,b)=>l[Math.min(l.length-1,a+(R()*(b-a)|0))];
+    return[pick(fbs,34,58),pick(fbs,62,105),pick(bb,3,22)].map(i=>({id:i,want:D.S[i].acad>=82?'T':S.s[i].fb>55||S.s[i].bb>62?'B':'M'}));}
+  const cs=(fbConfs().concat(allConfs().filter(c=>!mem(c,'f').length))).sort((a,b)=>pay(b).f+pay(b).b-pay(a).f-pay(a).b);const n=cs.length,ix=[Math.min(n-1,4+(R()*2|0)),Math.min(n-1,7+(R()*3|0)),Math.min(n-1,11+(R()*4|0))];
+  return[...new Set(ix)].map(k=>({id:cs[k],want:has(cs[k],'X')?'T':k<7?'B':'M'}));}
+
+function names(l){return l.split(',').map(i=>D.S[i]?D.S[i].name:cn(i)).join(l.split(',').length>2?', ':' and ');}
+function objText(t,isAd,yr){const [k,a]=t.split(':'),n=+a,me=isAd!=null?isAd:!!S.me,cn0=cn,cnY=c=>cn0(c,yr||(S&&S.y)||2026);{const cn=cnY;switch(k){
+ case 'full':return a==='*'?'Be a full member of a league: football and basketball under one roof':'Be a full member of the '+a.split(',').map(c=>cn(c)).join(' or ');
+ case 'ind':return 'Keep football independent';case 'inPower':return 'Play football in a power league';
+ case 'natl':return 'Win '+(n>1?n+' national titles':'a national title')+' in either sport';
+ case 'fbnatl':return 'Win '+(n>1?n+' football national titles':'a football national title');
+ case 'bbnatl':return 'Win '+(n>1?n+' basketball national titles':'a basketball national title');
+ case 'f4':return me?'Reach '+(n>1?n+' Final Fours':'a Final Four'):'Send '+n+' teams to the Final Four';
+ case 'bowls':return 'Play in '+n+' bowl games';case 'ctitle':return 'Win '+(n>1?n+' league football titles':'your league in football');
+ case 'bids':return me?'Make '+n+' NCAA tournaments':'Earn '+n+' NCAA tournament bids';
+ case 'banner':return n>1?'Hang '+n+' banners: league titles, Final Fours or national titles':'Hang a banner: a league title, a Final Four or a national title';
+ case 'core':{const l=t.split(':')[2].split(',');return 'Keep at least '+n+' of your biggest names: '+l.map(i=>D.S[i].name).join(', ');}
+ case 'revh':return 'Stay in the top '+n+' in revenue';
+ case 'pr':return 'Climb to the prestige top '+n;case 'rev':return 'Climb to the top '+n+' in revenue';
+ case 'nf':return 'Have '+n+' football members';case 'tg':return 'Stage a football title game';
+ case 'pay':return n===1?'Pay your schools more than any other league':'Hold a place in the top '+n+' for payout per school';
+ case 'pwr':return 'Hold power-league status';
+ case 'has':return 'Have '+a.split(',').map(i=>D.S[i].name).join(a.split(',').length>2?', ':' and ')+' as members';
+ case 'alive':return 'Still have '+n+' members';case 'trip':return 'Cut the average trip under '+n+' miles';case 'lost':return 'Lose no more than '+n+' members';}return t;}}
+function objOk(t){const [k,a]=t.split(':'),n=+a,me=S.me,ac=S.acc,s=me&&S.s[me],c=S.conf,b=(S.mission&&S.mission.base)||{};switch(k){
+ case 'full':return s.f===s.b&&!PSEUDO[s.f]&&(a==='*'||a.split(',').includes(s.f));
+ case 'ind':return s.f==='IND';case 'inPower':return isFbs(me)&&!PSEUDO[s.f]&&(powerSet().includes(s.f)||(S.y<1998&&has(s.f,'P')));
+ case 'natl':return ac.natT+ac.bT-(b.natT||0)-(b.bT||0)>=n;case 'fbnatl':return ac.natT-(b.natT||0)>=n;case 'bbnatl':return ac.bT-(b.bT||0)>=n;case 'f4':return ac.f4-(b.f4||0)>=n;case 'bowls':return ac.bowls-(b.bowls||0)>=n;case 'ctitle':return ac.confT-(b.confT||0)>=n;case 'bids':return ac.bids-(b.bids||0)>=n;
+ case 'banner':return ac.confT+ac.f4+ac.natT+ac.bT-(b.confT||0)-(b.f4||0)-(b.natT||0)-(b.bT||0)>=n;
+ case 'core':return t.split(':')[2].split(',').filter(i=>S.s[i].f===c||S.s[i].b===c).length>=n;
+ case 'pr':return prRank(me)<=n;case 'revh':case 'rev':{const r=rev(me).total;return S.ids.filter(i=>rev(i).total>r).length<n;}
+ case 'nf':return mem(c,'f').length>=n;case 'tg':return pay(c).tg;case 'pay':return payRank()<=n;
+ case 'has':return a.split(',').every(i=>S.s[i].f===c||S.s[i].b===c);case 'pwr':return powerSet().includes(c)||(S.y<1998&&payRank()<=6&&mem(c,'f').length>=7);
+ case 'alive':return nMem()>=n;case 'trip':return confTravel(c)<=n;case 'lost':return ac.lost-(b.lost||0)<=n;}return false;}
+function missionNow(){const m=S.mission;return m.o.map((t,i)=>({t:objText(t),now:objNow(t),ok:!!(m.got[i]||(!m.done&&objOk(t)))}));}
+function checkMission(se){const m=S.mission;if(m.done)return;m.o.forEach((t,i)=>{const k=t.split(':')[0];if((LATCH[k]||se.y>=m.by)&&objOk(t))m.got[i]=1;});
+  if(se.y>=m.by){m.done=true;m.stars=m.got.reduce((a,b)=>a+b,0);m.show=true;m.final=m.o.map(t=>objNow(t));(S.mlog=S.mlog||[]).push({y0:m.y0,y:se.y,id:S.me||S.conf,stars:m.stars});S.offers=jobOffers(m.stars);news('Mission over: '+m.stars+' of 3 stars.','goal');}}
+function payRank(){const c=S.conf,cs=(mem(c,'f').length?fbConfs():allConfs()).map(x=>pay(x).f+pay(x).b),m=pay(c).f+pay(c).b;return cs.filter(x=>x>m).length+1;}
+function nMem(){return new Set([...mem(S.conf,'f'),...mem(S.conf,'b')]).size;}
+const GOALS={ad:{
+ bowl:['Reach a bowl game',()=>isFbs(S.me),se=>!!se.bowls[S.me]],
+ win8:['Win 8 football games',()=>isFbs(S.me),se=>se.rec[S.me]&&se.rec[S.me].w>=8],
+ ctitle:['Win your league in football',()=>isFbs(S.me)&&!PSEUDO[S.s[S.me].f],se=>se.champs[se.sf[S.me]]===S.me],
+ top12:['Finish in the national top 12',()=>isFbs(S.me)&&S.s[S.me].fb>55,se=>se.rank.includes(S.me)],
+ bid:['Make the NCAA tournament',()=>S.s[S.me].b!=='NONE',se=>se.brec[S.me]&&se.brec[S.me].rounds>=0],
+ s16:['Reach the Sweet 16',()=>S.s[S.me].bb>55,se=>se.brec[S.me]&&se.brec[S.me].rounds>=2],
+ f4:['Reach the Final Four',()=>S.s[S.me].bb>72,se=>se.f4.includes(S.me)],
+ pw:['Play football in a power league',()=>isFbs(S.me)&&S.y>=1998&&!powerSet().includes(S.s[S.me].f),()=>powerSet().includes(S.s[S.me].f)],
+ pr40:['Climb into the prestige top 40',()=>prRank(S.me)>40,()=>prRank(S.me)<=40],
+ pr15:['Climb into the prestige top 15',()=>prRank(S.me)>15&&prRank(S.me)<=45,()=>prRank(S.me)<=15],
+ peers:['Top your peer schools in revenue',()=>S.peers.some(p=>rev(p).total>rev(S.me).total),()=>!S.peers.some(p=>rev(p).total>rev(S.me).total)],
+ natl:['Win a national title in either sport',()=>prRank(S.me)<=25,se=>se.champ===S.me||se.bchamp===S.me]},
+co:{
+ n12:['Reach 12 football members',()=>{const n=mem(S.conf,'f').length;return n>=6&&n<12&&S.y<2016;},()=>mem(S.conf,'f').length>=12],
+ bowls5:['Send 5 teams to bowls',()=>mem(S.conf,'f').length>=7,se=>mem(S.conf,'f').filter(i=>se.bowls[i]).length>=5],
+ bids4:['Put 4 teams in the NCAA tournament',()=>mem(S.conf,'b').length>=6,se=>(se.myBids||0)>=4],
+ bids6:['Put 6 teams in the NCAA tournament',()=>mem(S.conf,'b').length>=10,se=>(se.myBids||0)>=6],
+ cf4:['Get a team to the Final Four',()=>mem(S.conf,'b').length>=5,se=>se.f4.some(i=>se.sb[i]===S.conf)],
+ cnat:['Win a national title in either sport',()=>true,se=>se.sf[se.champ]===S.conf||(se.bchamp&&se.sb[se.bchamp]===S.conf)],
+ top3:['Reach the top 3 in payout per school',()=>payRank()>3&&payRank()<=7,()=>payRank()<=3],
+ top6:['Reach the top 6 in payout per school',()=>payRank()>6,()=>payRank()<=6],
+ grow:['Grow the league by one member',()=>true,(se,g)=>nMem()>g.n],
+ pwr:['Earn power-league status',()=>S.y>=1998&&mem(S.conf,'f').length>=7&&!powerSet().includes(S.conf),()=>powerSet().includes(S.conf)]}};
+function goalText(k){return GOALS[S.role][k][0];}
+function fillGoals(){const P=GOALS[S.role];let guard=0;while(S.goals.length<3&&guard++<6){let c=Object.keys(P).filter(k=>!S.goals.some(g=>g.k===k)&&!S.usedGoals[k]&&P[k][1]());if(!c.length){S.usedGoals={};c=Object.keys(P).filter(k=>!S.goals.some(g=>g.k===k)&&P[k][1]());}if(!c.length)break;const k=c[R()*c.length|0];S.goals.push({k,n:S.conf?nMem():0,y:S.y});}}
+function checkGoals(se){const P=GOALS[S.role];S.flash=[];S.goals=S.goals.filter(g=>{if(P[g.k][2](se,g)){S.flash.push(P[g.k][0]);S.goalsDone++;S.usedGoals[g.k]=1;S.cap=Math.min(8,S.cap+2);news('Goal met: '+P[g.k][0]+'. Two influence earned.','goal');return false;}return true;});fillGoals();}
+function makeRumors(){const y=S.y+1;S.rumors=(D.E[y]||[]).filter(e=>!PSEUDO[e.to]&&S.s[e.id].pin<=y&&!(S.s[e.id].f===e.to&&S.s[e.id].b===e.to)&&!(e.sp==='b'&&S.s[e.id].b===e.to)&&!(e.sp==='f'&&S.s[e.id].f===e.to)).sort((a,b)=>FV(b.id,1)+BV(b.id)-FV(a.id,1)-BV(a.id)).slice(0,5).map(e=>({id:e.id,to:e.to,sp:e.sp}));
+  S.rumors.forEach(r=>{if(r.id===S.me)news('Rumor: the '+cn(r.to)+' will come calling next spring.','alt');else if(S.conf&&(S.s[r.id].f===S.conf||S.s[r.id].b===S.conf)&&r.to!==S.conf)news('Rumor: '+D.S[r.id].name+' is talking to the '+cn(r.to)+'.','alt');});}
+function wooP(id){const r=S.rumors.find(x=>x.id===id);return r&&r.to!==S.conf?cl(fightP(r)+.1,.05,.95):.75;}
+function woo(id){if(S.cap<2||!S.conf)return;S.cap-=2;if(R()<wooP(id)){S.s[id].pin=S.y+4;news(D.S[id].name+' signs a four-year pledge to the '+cn(S.conf)+'.','alt');}else news(D.S[id].name+' will not commit.');}
+function load(st){S=st;PC={};return S;}
+function retire(){if(!S.over)S.over={why:'retired',y:S.season?S.season.y:S.y};S.phase=3;}
+function keepGoing(){S.over=null;S.endless=true;}
+return{D,takeJob,renew,openings,objNow,objText,missionNow,goalText,woo,wooP,payRank,prRank,start,load,play,advance,finishYear,resolve,cardInfo,lobby,goInd,setSplit,invite,expel,setPol,metrics,letter,retire,keepGoing,
+  get S(){return S;},pay,rev,mem,cn,FV,BV,wants,interest,isFbs,E,GT,exitFee,entryFee,hybrid,fbConfs,allConfs,powerSet,titleRule,travel,confTravel,miles,bonusCost,indF,squeeze,bowlBar,PSEUDO,has};
+})();
+
+</script><script>// FULL MEMBER — interface v2: board game
+(()=>{
+const D=G.D,$=s=>document.querySelector(s),app=$('#app'),modal=$('#modal');
+const U={main:'map',focus:null,hover:null,view:'f',low:false,tier:'all',ter:'mine',vb:null,modal:null,inv:'f',bonus:false,end:0,st:{step:'role',role:'ad',year:1980,id:'PSU',q:0,tr:{M:0,B:0,T:0},open:[]}};
+const KEY='fullmember-v4';
+const tc=h=>{const n=parseInt(h.slice(1),16),l=(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255));return l>150?'#141a26':'#fff';};
+const M=x=>(x<0?'-':'')+'$'+(Math.abs(x)>=100?Math.abs(x).toFixed(0):Math.abs(x).toFixed(1))+'M';
+const pct=p=>Math.round(p*100)+'%';
+const MAND={money:['Maximize revenue','Money counts 40%'],banners:['Win titles','Football 40%, basketball 25%'],trad:['Keep it regional','Rivals, travel and stability count 70%'],bal:['Balanced','All six measures count the same']};
+const RND=['—','First round','Second round','Sweet 16','Elite 8','Final Four','Runner-up','Champion'];
+const PH=['Spring meetings','Football season','Basketball season','The books'],NEXT=['Play the season','On to basketball','Close the books','Next year'];
+const cname=c=>G.cn(c);
+function mg(i,cls){const d=D.S[i],S=G.S;return `<button class="mg ${cls||''}${i===S.me?' me':''}${S.s[i].moved===S.y?' new':''}" style="--c:${d.col};--t:${tc(d.col)}" data-a="school:${i}" title="${d.name}">${i}</button>`;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(G.S));}catch(e){}}
+function saved(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.v===2&&s.jobs?s:null;}catch(e){return null;}}
+const nm=i=>`<i class="dot" style="--c:${D.S[i].col}"></i>${D.S[i].name}`;
+
+function stars(n,of){return '★'.repeat(n)+'☆'.repeat((of||3)-n);}
+const TRAIT={M:['money','a dealmaker'],B:['banners','a builder of winners'],T:['trad','a traditionalist']};
+function scCard(s){const c=s.r==='ad'?D.S[s.id].col:D.CONFS[s.id][1];return `<button class="sc" style="--c:${c}" data-a="play:${s.i}"><span class="yb">${s.y} · ${s.t.toUpperCase()}</span><b>${s.r==='ad'?D.S[s.id].name:G.cn(s.id,s.y)}</b><small>${s.x}</small><span class="obs">${(s.r==='ad'?['Climb the prestige table','Climb the revenue table','Hang a banner']:['Keep enough members','Keep your biggest names','Hold your place in the money table']).map(t=>`<span>★ ${t}</span>`).join('')}</span><span class="dl">${s.r==='ad'?'Grow the program':'Keep the league alive'} by ${s.m[0]} · difficulty <i>${'●'.repeat(s.d)}${'○'.repeat(5-s.d)}</i></span></button>`;}
+function renderStart(){document.body.className='';const st=U.st,sv=saved(),ad=st.role==='ad';let h='';
+  const back=st.step!=='role'?'<button class="back" data-a="sback">← Back</button>':'';
+  if(st.step==='role')h=`<h1>Whose job do you want?</h1><p class="sub">College realignment, 1980 to 2040. ${D.ids.length} real schools, every real move, and you in the middle of it.</p>
+    ${sv&&sv.s?`<p><button class="btn go" data-a="cont">Continue: ${sv.me?D.S[sv.me].name:D.CONFS[sv.conf][0]}, ${sv.y}</button></p>`:''}
+    <div class="tiles2"><button class="tile2" data-a="srole:ad"><kbd>1</kbd><b>Athletic director</b><span>Run one school. Chase bowls and banners, fight for a seat in a better league, and decide whether football and basketball live under the same roof.</span></button>
+    <button class="tile2" data-a="srole:co"><kbd>2</kbd><b>Commissioner</b><span>Run a whole league. Add and lose members, keep the football and basketball schools from walking out, and sell the TV deal.</span></button></div>`;
+  else if(st.step==='path')h=`<h1>How do you want in?</h1><p class="sub">${ad?'Athletic director':'Commissioner'}. Two ways to play.</p>
+    <div class="tiles2"><button class="tile2" data-a="spath:iv"><kbd>1</kbd><b>Interview for a job</b><span>A career. Pick an era, sit for three questions, and see who makes an offer. You start small. Hit your targets and bigger ${ad?'schools':'leagues'} call.</span></button>
+    <button class="tile2" data-a="spath:scen"><kbd>2</kbd><b>Play a scenario</b><span>Step into a real moment: Penn State with no league, the Southwest Conference coming apart, the Pac-12 emptying out. ${ad?'Grow the program':'Keep the league alive'} before the deadline.</span></button></div>`;
+  else if(st.step==='scen'){const scs=D.SCENARIOS.map((s,i)=>({...s,i})).filter(s=>s.r===st.role).sort((a,b)=>a.y-b.y||a.d-b.d);
+    const list=ad?D.ids.map(i=>[i,D.S[i].name]).sort((a,b)=>a[1].localeCompare(b[1])):Object.keys(D.CONFS).filter(c=>!G.PSEUDO[c]).map(c=>[c,D.CONFS[c][0]]);
+    h=`<h1>Pick your moment</h1><p class="sub">${ad?'As an athletic director your job is to grow the program: more prestige, more revenue, a banner.':'As a commissioner your job is to survive: keep your members, keep your biggest names, hold your place in the money.'} Each scenario is a real situation with a deadline. Click one to start.</p><div class="scs">${scs.map(scCard).join('')}</div>
+    <details class="custom"><summary>Or set up your own: any ${ad?'school':'league'}, any era</summary><div class="rowb"><select id="selyear" aria-label="Start year">${D.ERAS.map(e=>`<option value="${e[0]}" ${e[0]===st.year?'selected':''}>${e[0]} · ${e[1]}</option>`).join('')}</select>
+    <select id="selid" aria-label="School or conference">${list.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select><button class="btn go" data-a="go">Start</button></div></details>`;}
+  else if(st.step==='era')h=`<h1>When do you start?</h1><p class="sub">The job market depends on the year. Earlier starts mean a longer career.</p><div class="tiles2">${D.ERAS.map((e,k)=>`<button class="tile2" data-a="sera:${e[0]}"><kbd>${k+1}</kbd><b>${e[0]}</b><span>${e[1]}</span></button>`).join('')}</div>`;
+  else if(st.step==='iv'){const q=D.INTERVIEW[st.q];h=`<p class="wm" style="margin-top:16px">Interview · question ${st.q+1} of 3</p><h1 style="font-size:clamp(30px,5vw,54px)">${st.q===2&&!ad?'Your football schools want to keep football money. Your basketball schools want equal shares.':q[0]}</h1><div class="tiles2">${q.slice(1).map((a,k)=>`<button class="tile2" data-a="sans:${a[1]}"><kbd>${k+1}</kbd><span style="font-size:17px;color:#fff">${st.q===2&&!ad?['Football keeps it. They earn it.','Whoever is closest to a title gets the say.','Equal shares. One league, one check.'][k]:a[0]}</span></button>`).join('')}</div>`;}
+  else if(st.step==='offers'){const dom=Object.keys(st.tr).sort((a,b)=>st.tr[b]-st.tr[a])[0];
+    h=`<h1>The phone rings</h1><p class="sub">You came across as ${TRAIT[dom][1]}. ${st.open.filter(o=>o.offer).length} of ${st.open.length} ${ad?'schools':'leagues'} want you for ${st.year}.</p><div class="tiles2">${st.open.map((o,k)=>`<button class="tile2 ${o.offer?'':'off'}" ${o.offer?`data-a="shire:${k}"`:'disabled'} style="border-top-color:${o.col}"><b>${o.name}</b><span>${o.line}</span><span style="margin-top:8px;color:${o.offer?'#c9a227':'#9fb0cc'}">${o.offer?'Offer on the table. Click to accept.':'They went another way. The board wanted '+TRAIT[o.want][1]+'.'}</span></button>`).join('')}</div>`;}
+  app.innerHTML=`<div class="startw"><div class="st"><div class="wm">Full Member</div>${back}${h}</div></div>`;}
+
+function myConf(sp){const S=G.S;return S.me?S.s[S.me][sp]:S.conf;}
+function curView(){const S=G.S;if(S.phase===1)return 'f';if(S.phase===2)return 'b';let v=U.view;const c=myConf('f');if(v==='f'&&((S.me&&!G.isFbs(S.me))||(!S.me&&!G.mem(S.conf,'f').length))&&!U.forced)v='b';return v;}
+
+function render(){const S=G.S;if(!S){modal.className='';return renderStart();}
+  document.body.className='ingame';
+  const me=S.me,s=me&&S.s[me],p=S.conf&&G.pay(S.conf),ph=S.phase,ms=S.mission,mn=G.missionNow(),got=mn.filter(o=>o.ok).length;
+  if(ms.show&&ph===3&&!U.modal&&!U.end)U.modal='mission';
+  const who=me?`${D.S[me].name}<small>FB ${cname(s.f)} · BB ${cname(s.b)}</small>`:`${cname(S.conf)}<small>${p.nf} football · ${p.nb} basketball</small>`;
+  const sp=curView();
+  app.innerHTML=`<div class="hud"><div class="pan top"><div class="yr">${ph===0?S.y:S.season.y}</div><div class="who">${who}</div>
+   <button class="goalchip" data-a="menu" title="Your mission"><b>${stars(ms.done?ms.stars:got)}</b><span>${ms.done?'review done':(me?'grow':'survive')+' · by '+ms.by}</span></button>
+   <div class="track">${['Meetings','Football','Basketball','Books'].map((t,k)=>`<div class="${k===ph?'on':k<ph?'done':''}" title="${PH[k]}"><i>${k+1}</i>${t}</div>`).join('')}</div>
+   <button class="btn" data-a="sim" ${ph===0&&S.cards.length?'disabled title="Answer or pass your cards first"':''}>Skip ahead <kbd>Enter</kbd></button><button class="btn go" data-a="adv">${S.over&&ph===3?'See the verdict':ph===0&&S.cards.length?'Pass and play':NEXT[ph]} <kbd>Space</kbd></button></div>
+  <div class="sea" id="sea"><svg id="mapsvg" role="img" aria-label="Map of schools by conference"></svg>
+   ${U.main==='leagues'?`<div class="lboard">${leagueBoard()}</div>`:''}<div class="ctl"><span class="seg"><button class="${U.main==='map'?'on':''}" data-a="main:map">Map</button><button class="${U.main==='leagues'?'on':''}" data-a="main:leagues">Leagues <kbd>L</kbd></button></span><span class="seg"><button class="${sp==='f'?'on':''}" data-a="view:f">Football</button><button class="${sp==='b'?'on':''}" data-a="view:b">Basketball</button></span>
+    <span class="seg">${[['all','All'],['pw','Power'],['mid','Everyone else']].map(x=>`<button class="${U.tier===x[0]?'on':''}" data-a="tier:${x[0]}">${x[1]}</button>`).join('')}</span>
+    <button class="btn sm ${U.ter!=='off'?'ok':''}" data-a="ter" title="Shade league footprints: yours, all, or none">Footprints: ${({mine:'yours',all:'all',off:'off'})[U.ter]}</button><button class="btn sm ${U.low?'ok':''}" data-a="low">Small leagues</button></div>
+   <div class="leg" id="leg" ${U.main==='leagues'?'hidden':''}></div><div class="zoom"><button class="btn sm" data-a="zoom:in" aria-label="Zoom in">+</button><button class="btn sm" data-a="zoom:out" aria-label="Zoom out">−</button><button class="btn sm" data-a="zoom:mine">My league</button><button class="btn sm" data-a="zoom:fit">Whole map</button></div></div>
+  <div class="mid"><div class="lcol">${ph===1?recapFB():ph===2?recapBB():vBreak()}<div class="hand">${ph===0?vHand():''}</div></div>
+  <aside class="pan side">${U.focus?sideLeague(U.focus):[sideHome,sideFB,sideBB,sideBooks][ph]()}</aside></div>
+  <div class="tick"><span class="tools"><button data-a="main:leagues">Leagues</button><button data-a="honor">Honor roll</button><button data-a="time">Timeline</button><button data-a="career">Career</button><button data-a="menu">Menu</button></span>${S.news.slice(0,5).map(n=>`<span class="${n.k}"><b>${n.y}</b>${n.t}</span>`).join('')}</div></div>`;
+  drawMap();renderModal();}
+
+function hull(pts){pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);if(pts.length<3)return pts;const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
+  for(const p of pts){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p);}
+  for(const p of pts.slice().reverse()){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p);}
+  return lo.slice(0,-1).concat(up.slice(0,-1));}
+const VB0=[20,-58,930,800];
+function tierSet(sp){const S=G.S;if(sp==='f'&&S.y>=1998)return G.powerSet();const cs=sp==='f'?G.fbConfs():G.allConfs();return cs.sort((a,b)=>G.pay(b)[sp]-G.pay(a)[sp]).slice(0,6);}
+function drawMap(skipLeg){const S=G.S,svg=$('#mapsvg');if(!svg)return;const sp=curView(),mc=myConf(sp),se=S.phase>0?S.season:null,vb=U.vb||(U.vb=VB0.slice()),k=vb[2]/930,kk=Math.pow(k,.78);
+  svg.setAttribute('viewBox',vb.join(' '));
+  const conf=i=>se?(sp==='f'?se.sf[i]:se.sb[i]):S.s[i][sp],yr=se?se.y:S.y;
+  const ids=S.ids.filter(i=>{const c=conf(i);return c!=='NONE'&&c!=='FCS'&&(c!=='LOW'||U.low);});
+  const pw=tierSet(sp),fc=U.hover||U.focus,hl=U.focus||mc,dim=c=>fc?c!==fc:(U.tier!=='all'&&c!==mc&&((U.tier==='pw')!==(pw.includes(c)||c==='IND')));
+  const by={};ids.forEach(i=>{(by[conf(i)]=by[conf(i)]||[]).push(i);});
+  const cen=c=>{const m=by[c]||[];return m.length?[m.reduce((a,i)=>a+MAP.xy[i][0],0)/m.length,m.reduce((a,i)=>a+MAP.xy[i][1],0)/m.length]:null;};
+  let sv=`<defs><filter id="ds" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#3b4a63" flood-opacity=".35"/></filter></defs><path d="${MAP.nation}" fill="#f8f6f1" stroke="#141a26" stroke-width="${1.6*kk}" filter="url(#ds)"/><path d="${MAP.states}" fill="none" stroke="#c9ced6" stroke-width="${.9*kk}"/>`;
+  const real=Object.keys(by).filter(c=>!G.PSEUDO[c]);
+  // footprints: one bubble per school, merged per league, so a far-off member does not paint half the map
+  const boxes=[],hit=(x,y,w,h)=>boxes.some(b=>x<b[0]+b[2]&&x+w>b[0]&&y<b[1]+b[3]&&y+h>b[1]),R=21*Math.pow(k,.55);
+  const showT=U.ter==='all'?real:U.ter==='off'?(U.hover&&!G.PSEUDO[U.hover]?[U.hover]:[]):[...new Set([hl,U.hover].filter(c=>c&&by[c]&&!G.PSEUDO[c]))];
+  let ter=showT.map(c=>{const col=D.CONFS[c][1],strong=c===(fc||hl),op=strong?.34:dim(c)?.05:.17;
+    return `<g class="ter" data-a="focus:${c}" style="--o:${op}">${by[c].map(i=>`<circle cx="${MAP.xy[i][0]}" cy="${MAP.xy[i][1]}" r="${R}" fill="${col}"/>`).join('')}<title>${G.cn(c,yr)}: ${by[c].length} schools. Click for the roster.</title></g>`;}).join('');
+  let rum='';if(S.phase===0)rum=S.rumors.map(r=>{const t=cen(r.to),a=MAP.xy[r.id];if(!t||conf(r.id)===r.to)return '';const mx=(a[0]+t[0])/2,my=(a[1]+t[1])/2;return `<g data-a="school:${r.id}" style="cursor:pointer"><line x1="${a[0]}" y1="${a[1]}" x2="${t[0]}" y2="${t[1]}" stroke="#c8102e" stroke-width="${2.2*kk}" stroke-dasharray="${6*kk} ${5*kk}"/><circle cx="${mx}" cy="${my}" r="${7*kk}" fill="#c8102e" stroke="#fff" stroke-width="${1.2*kk}"/><text x="${mx}" y="${my+3.5*kk}" text-anchor="middle" font-size="${10*kk}" font-weight="800" fill="#fff">?</text><title>Rumor: ${D.S[r.id].name} to the ${G.cn(r.to,yr)} next year</title></g>`;}).join('');
+  const mine=ids.filter(i=>(conf(i)===hl&&(!G.PSEUDO[hl]||(U.focus==='IND'&&hl==='IND')))||i===S.me),rest=ids.filter(i=>!mine.includes(i));
+  // pills for the highlighted league, nudged apart
+  const pills=mine.sort((a,b)=>MAP.xy[a][1]-MAP.xy[b][1]).map(i=>{let [x,y]=MAP.xy[i];const d=D.S[i],t=S.s[i],tag=G.PSEUDO[hl]||conf(i)!==hl?'':(sp==='f'&&t.b!==hl&&t.b!=='NONE'?'FB':sp==='b'&&t.f!==hl&&G.mem(hl,'f').length?'BB':'');
+    const w=(i.length*7.4+12)*kk,tw=tag?15*kk:0,hh=17*kk;let g=0,dir=1,step=0;const y0=y;while(hit(x-w/2,y-hh/2,w+tw,hh)&&g++<16){step++;dir=-dir;y=y0+dir*Math.ceil(step/2)*hh;}boxes.push([x-w/2,y-hh/2,w+tw,hh]);
+    return `<g data-a="school:${i}" style="cursor:pointer"><line x1="${MAP.xy[i][0]}" y1="${MAP.xy[i][1]}" x2="${x}" y2="${y}" stroke="#141a26" stroke-width="${kk}"/><circle cx="${MAP.xy[i][0]}" cy="${MAP.xy[i][1]}" r="${2.2*kk}" fill="#141a26"/><rect x="${x-w/2}" y="${y-8*kk}" width="${w}" height="${16*kk}" rx="${3*kk}" fill="${d.col}" stroke="${i===S.me?'#c9a227':'#141a26'}" stroke-width="${(i===S.me?3:1.2)*kk}"/><text x="${x}" y="${y+3.8*kk}" text-anchor="middle" font-size="${10.5*kk}" font-weight="800" fill="${tc(d.col)}">${i}</text>${tag?`<text x="${x+w/2+3*kk}" y="${y+3.5*kk}" font-size="${8.5*kk}" font-weight="800" fill="#141a26" stroke="#f8f6f1" stroke-width="${2.5*kk}" paint-order="stroke">${tag}</text>`:''}<title>${d.name} · prestige #${G.prRank(i)}</title></g>`;}).join('');
+  // league names: highlighted league first, then by money, skipped when there is no room
+  const lnames=showT.slice().sort((a,b)=>(b===hl)-(a===hl)||(G.pay(b)[sp]||0)-(G.pay(a)[sp]||0)).filter(c=>!dim(c)).map(c=>{const p=cen(c),nm=G.cn(c,yr),fs=(c===(fc||hl)?15:11.5)*kk,w=nm.length*fs*.6,h=fs*1.15;let y=p[1]-R*.9,ok=false;for(const dy of [0,-h*1.3,h*1.6,-h*2.6,h*3]){if(!hit(p[0]-w/2,y+dy-h,w,h)){y+=dy;ok=true;break;}}if(!ok)return '';boxes.push([p[0]-w/2,y-h,w,h]);
+    return `<text class="tl" x="${p[0]}" y="${y}" text-anchor="middle" font-size="${fs}" fill="${D.CONFS[c][1]}" stroke="#ffffff" stroke-width="${3.4*kk}" paint-order="stroke">${nm}</text>`;}).join('');
+  // everyone else: dots, with a name only where it fits
+  const lab=k<.62;let dots='',dlab='';
+  rest.slice().sort((a,b)=>S.s[b].pr-S.s[a].pr).forEach(i=>{const [x,y]=MAP.xy[i],c=conf(i),t=S.s[i],r=(3.4+Math.min(4.6,t.pr/26))*kk,cc=G.PSEUDO[c]?'#141a26':D.CONFS[c][1],dm=dim(c);
+    dots=`<g data-a="school:${i}" class="sd" style="cursor:pointer" opacity="${dm?.22:1}">${t.moved===S.y&&!se?`<circle cx="${x}" cy="${y}" r="${r+3.5*kk}" fill="none" stroke="#c9a227" stroke-width="${2.2*kk}"/>`:''}<circle cx="${x}" cy="${y}" r="${r}" fill="${D.S[i].col}" stroke="${cc}" stroke-width="${2.3*kk}"/><title>${D.S[i].name} · ${G.cn(c,yr)} · prestige #${G.prRank(i)}</title></g>`+dots;
+    if(lab&&!dm){const fs=9.5*kk,w=i.length*fs*.66,h=fs*1.2,lx=x+r+2.5*kk;if(!hit(lx,y-h/2,w,h)){boxes.push([lx,y-h/2,w,h]);dlab+=`<text x="${lx}" y="${y+3.3*kk}" font-size="${fs}" font-weight="700" fill="#141a26" stroke="#f8f6f1" stroke-width="${2.6*kk}" paint-order="stroke" pointer-events="none">${i}</text>`;}}});
+  sv+=ter+rum+dots+dlab+lnames+pills;
+  svg.innerHTML=sv;
+  const used=Object.keys(by).sort((a,b)=>(G.pay(b)[sp]||0)-(G.pay(a)[sp]||0));
+  const lg=$('#leg');if(lg&&!skipLeg)lg.innerHTML='<div class="lab" style="margin:0 0 2px">Leagues · yours first · click to open</div>'+used.sort((a,b)=>(b===mc)-(a===mc)).map(c=>{const ps=G.PSEUDO[c];return `<button data-a="focus:${c}" data-h="${c}" class="${c===mc?'mine':''} ${c===U.focus?'foc':''}"><i class="dot" style="--c:${ps?'#141a26':D.CONFS[c][1]}"></i><span>${c==='IND'?'Independents':c==='LOW'?'Small leagues':G.cn(c,yr)}</span><em>${by[c].length}</em></button>`;}).join('');}
+function zoomBy(f,cx,cy){const v=U.vb;cx=cx==null?v[0]+v[2]/2:cx;cy=cy==null?v[1]+v[3]/2:cy;const w=Math.max(110,Math.min(1150,v[2]*f)),r=w/v[2];U.vb=[cx-(cx-v[0])*r,cy-(cy-v[1])*r,w,v[3]*r];drawMap();}
+function zoomMine(list){const S=G.S,sp=curView(),mc=myConf(sp);let m=list||(G.PSEUDO[mc]?[]:G.mem(mc,sp));if(!list&&S.me&&!m.includes(S.me))m=m.concat([S.me]);if(!m.length){U.vb=VB0.slice();return drawMap();}
+  const xs=m.map(i=>MAP.xy[i][0]),ys=m.map(i=>MAP.xy[i][1]);let w=Math.max(...xs)-Math.min(...xs)+150,h=Math.max(...ys)-Math.min(...ys)+150;const ar=VB0[2]/VB0[3];if(w/h<ar)w=h*ar;else h=w/ar;
+  U.vb=[(Math.max(...xs)+Math.min(...xs))/2-w/2,(Math.max(...ys)+Math.min(...ys))/2-h/2,w,h];drawMap();}
+function confetti(){const c=document.createElement('div');c.className='conf';const cols=['#c9a227','#c8102e','#1f4fbf','#fffdf7'];for(let i=0;i<70;i++)c.innerHTML+=`<i style="left:${Math.random()*100}%;background:${cols[i%4]};animation-delay:${Math.random()*1.2}s"></i>`;document.body.appendChild(c);setTimeout(()=>c.remove(),4800);}
+
+function gline(rd,a,b,w,sa,sb){const n=i=>i?D.S[i].name:'a school off this board',l=w===a?b:a,sw=w===a?sa:sb,sl=w===a?sb:sa;return `<div class="g"><i>${rd}</i><span><b>${sw?'('+sw+') ':''}${n(w)}</b> over ${sl?'('+sl+') ':''}${n(l)}</span></div>`;}
+function recapFB(){const S=G.S,se=S.season,me=S.me,ch=se.champ,c=D.S[ch];let how,games='';
+  if(se.poll){how=`Voted No. 1 after the bowls, ahead of ${se.poll.filter(i=>i!==ch).slice(0,2).map(i=>D.S[i].name).join(' and ')}. No title game existed yet.`;games=se.poll.map((i,k)=>`<div class="g"><i>Final poll</i><span><b>${k+1}. ${D.S[i].name}</b> ${se.rec[i].w}-${se.rec[i].l} · ${G.cn(se.sf[i],se.y)}</span></div>`).join('');}
+  else{const f=se.poG[se.poG.length-1],l=f[1]===ch?f[2]:f[1];how=`Beat ${D.S[l].name} in the ${f[0]==='Title game'?'BCS title game':'final'}. ${se.rec[ch].w}-${se.rec[ch].l}, ${G.cn(se.sf[ch],se.y)}.`;games=se.poG.filter(g=>g[0]!=='First round').slice(-7).map(g=>gline(g[0],g[1],g[2],g[3])).join('');}
+  let you='';if(me&&se.rec[me]){const e=se.rec[me],fc=se.sf[me],m=S.ids.filter(i=>se.sf[i]===fc&&se.rec[i]).sort((a,b)=>(se.rec[b].cw-se.rec[b].cl)-(se.rec[a].cw-se.rec[a].cl)),pos=m.indexOf(me)+1,rk=se.rank.indexOf(me);
+    you=`${D.S[me].name}: ${e.w}-${e.l}${fc==='IND'?' as an independent':`, ${pos}${['th','st','nd','rd'][pos<4?pos:0]} of ${m.length} in the ${G.cn(fc,se.y)}`}. ${se.champ===me?'National champions.':se.bowls[me]?'Bowl game'+(rk>=0?', finished No. '+(rk+1):'')+'.':e.w>=6?'Six wins and no bowl bid. No tie-in.':'No bowl.'} Prestige +${S.s[me].pg||0} this year so far.`;}
+  else if(me)you=`${D.S[me].name} does not play major football. Basketball is next.`;
+  else{const mf=S.ids.filter(i=>se.sf[i]===S.conf&&se.rec[i]);you=mf.length?`${G.cn(S.conf,se.y)}: champion ${se.champs[S.conf]?D.S[se.champs[S.conf]].name:'none'}. ${mf.filter(i=>se.bowls[i]).length} bowl teams, ${se.rank.filter(i=>mf.includes(i)).length} in the top 12${se.y>=1998?', '+se.po.filter(i=>mf.includes(i)).length+' in the title hunt':''}.`:`${G.cn(S.conf,se.y)} does not sponsor football. Your members who play it do so elsewhere.`;}
+  return `<div class="recap" style="--c:${c.col}"><div class="kick">${se.y} football · ${se.fmt}</div><h2>${c.name}</h2><div class="how">${how}</div><div class="cols2">${games}</div><div class="you">${you}</div></div>`;}
+function recapBB(){const S=G.S,se=S.season,me=S.me,ch=se.bchamp,c=ch?D.S[ch]:{name:'An outsider',col:'#5b6472'};
+  const f=se.bbG[se.bbG.length-1],l=f[1]===f[3]?f[2]:f[1];const how=ch?`${se.brec[ch].seed} seed out of the ${G.cn(se.sb[ch],se.y)}. Beat ${l?D.S[l].name:'a school off this board'} in the final.`:'A school from outside this board won it all.';
+  const games=se.bbG.filter(g=>g[0]!=='Elite 8').map(g=>gline(g[0],g[1],g[2],g[3],g[4],g[5])).join('')+se.bbG.filter(g=>g[0]==='Elite 8').map(g=>gline('Elite 8',g[1],g[2],g[3],g[4],g[5])).join('');
+  let you;if(me){const e=se.brec[me];you=e?`${D.S[me].name}: ${e.w}-${e.l}. ${e.rounds<0?'Missed the tournament.':e.seed+' seed. '+RND[e.rounds+1]+'.'} Prestige +${S.s[me].pg||0} for the year.`:`${D.S[me].name} has no basketball program.`;}
+  else{const mb=S.ids.filter(i=>se.sb[i]===S.conf&&se.brec[i]),in_=mb.filter(i=>se.brec[i].rounds>=0).sort((a,b)=>se.brec[b].rounds-se.brec[a].rounds);you=`${G.cn(S.conf,se.y)}: ${in_.length} bids${in_.length?'. Deepest run: '+D.S[in_[0]].name+', '+RND[se.brec[in_[0]].rounds+1].toLowerCase():''}. Every tournament game paid the league a unit.`;}
+  return `<div class="recap" style="--c:${c.col}"><div class="kick">${se.y} basketball · NCAA tournament</div><h2>${c.name}</h2><div class="how">${how}</div><div class="cols2">${games}</div><div class="you">${you}</div></div>`;}
+function vBreak(){const S=G.S,ph=S.phase,se=S.season,me=S.me;let tag='Breaking',h,x='';
+  if(ph===0){const n=S.notes[0];const top=S.news.find(a=>a.y===S.y&&a.k);
+    if(S.cards.length){const o=G.cardInfo(S.cards[0]);h=o.t;x=S.cards.length>1?`${S.cards.length} items on the table this spring.`:'One item on the table this spring.';}
+    else if(n&&n.y===S.y){tag='On this date';h=n.t;x=n.x;}else if(top){h=top.t;x='A quiet spring otherwise. Make calls or play the season.';}else{tag=S.y+'';h='A quiet spring';x='Nothing on the table. Make calls or play the season.';}}
+  else if(ph===1){tag='Final';h=D.S[se.champ].name+' wins the '+se.y+' national title';const i=me&&se.rec[me]?me:null;x=se.fmt+'. '+(i?`${D.S[i].name} finished ${se.rec[i].w}-${se.rec[i].l}${se.bowls[i]?' and went bowling':se.rec[i].w>=6?' and got no bowl bid':''}.`:!me?`${G.mem(S.conf,'f').filter(k=>se.bowls[k]).length} of your teams went to bowls.`:'');}
+  else if(ph===2){tag='Final';h=(se.bchamp?D.S[se.bchamp].name:'An outsider')+' cuts down the nets';const e=me&&se.brec[me];x=me?(e?(e.rounds<0?`${D.S[me].name} missed the tournament at ${e.w}-${e.l}.`:`${D.S[me].name}: ${e.seed} seed, ${RND[e.rounds+1].toLowerCase()}.`):''):`${se.myBids||0} of your teams made the field.`;}
+  else if(S.flash&&S.flash.length&&!S.over){tag='Goal met';h=S.flash.join(' · ');x='Two influence for each. New goals are on your list.';}
+  else{const m=G.metrics();tag=S.over?'Verdict':'The books';const r=S.revHist[S.revHist.length-1];h=S.over?(S.over.why==='fired'?'The board votes you out':S.over.why==='dissolved'?'The league folds':'Time to retire'):(S.acc.yrs%5===0?'Five-year review: '+m.grade:'Books closed on '+se.y+': grade '+m.grade);x=r?`${me?'Revenue':'Payout per school'} ${M(r.tot)}, against ${M(r.peer)} for ${me?'your peers':'the median league'}.`:'';}
+  return `<div class="brk"><div class="tag">${tag}</div><div class="hl"><b>${h}</b><span>${x}</span></div></div>`;}
+function vHand(){const S=G.S;return S.cards.map((c,ci)=>{const o=G.cardInfo(c);return `<div class="card"><h4>${o.t}</h4><p>${o.x}</p>${o.hist?`<p class="hist">${o.hist}</p>`:''}<div class="ops">${o.opts.map((l,oi)=>`<button class="btn sm ${oi===0?'ok':''}" data-a="card:${ci}:${oi}" ${o.dis&&o.dis[oi]?'disabled':''}>${l}${ci===0?` <kbd>${oi+1}</kbd>`:''}</button>`).join('')}</div></div>`;}).join('');}
+
+function chipsFor(c){const S=G.S,mf=G.mem(c,'f'),mb=G.mem(c,'b'),full=mf.filter(i=>mb.includes(i)),fo=mf.filter(i=>!mb.includes(i)),bo=mb.filter(i=>!mf.includes(i));
+  const row=(l,a,k)=>a.length?`<div class="lab">${l} (${a.length})</div><div class="mgs">${a.map(i=>mg(i,k)).join('')}</div>`:'';
+  return row(mf.length?'Full members':'Members',mf.length?full:mb,'')+row('Football only',fo,'fo')+(mf.length?row('Basketball only',bo,'bo'):'');}
+function pips(){const S=G.S;return `<span class="pips">${Array.from({length:8},(_,i)=>`<i class="${i<S.cap?'on':''}"></i>`).join('')}</span>`;}
+function memType(i,c){const s=G.S.s[i],hasF=G.mem(c,'f').length;if(c==='IND')return s.f==='IND'&&s.b==='IND'?'Both sports':s.f==='IND'?'Football':'Basketball';return s.f===c&&(s.b===c||s.b==='NONE')?'Full':s.f===c?'Football only':hasF?'Basketball only':'Member';}
+function leagueTable(c){const S=G.S,all=S.ids.filter(i=>S.s[i].f===c||S.s[i].b===c).sort((a,b)=>S.s[b].pr-S.s[a].pr);
+  return `<table><tr><th></th><th>School</th><th>Member</th><th class="n">Prs</th><th class="n">FB</th><th class="n">BB</th></tr>${all.map(i=>{const s=S.s[i];return `<tr class="${i===S.me?'me':''}" data-a="school:${i}" style="cursor:pointer"><td>${mg(i)}</td><td>${D.S[i].name}</td><td>${memType(i,c)}</td><td class="n">#${G.prRank(i)}</td><td class="n">${G.isFbs(i)?Math.round(s.fb):'—'}</td><td class="n">${s.b==='NONE'?'—':Math.round(s.bb)}</td></tr>`;}).join('')}</table>`;}
+function sideLeague(c){const S=G.S,ps=G.PSEUDO[c],p=G.pay(c),y=S.y,all=S.ids.filter(i=>S.s[i].f===c||S.s[i].b===c).sort((a,b)=>S.s[b].pr-S.s[a].pr),col=ps?'#141a26':D.CONFS[c][1];
+  const cnt={};all.forEach(i=>{const t=memType(i,c);cnt[t]=(cnt[t]||0)+1;});
+  let bd='';if(!ps){if(p.pw)bd+=`<span class="bdg p">${y<2014?'BCS automatic bid':'Power league'}</span>`;if(p.tg)bd+='<span class="bdg t">Title game</span>';else if(y>=1987&&y<2016&&p.nf>=8)bd+=`<span class="bdg n">${p.nf} of 12 for a title game</span>`;}
+  let h=`<button class="btn sm" data-a="unfocus">← Back to my desk <kbd>Esc</kbd></button><h2 style="color:${col};margin-top:8px">${c==='IND'?'Independents':c==='LOW'?'Small leagues':cname(c)}</h2>${bd}
+  <p>${Object.keys(cnt).map(k=>cnt[k]+' '+({Full:'full members',Member:'members','Football only':'football only','Basketball only':'basketball only','Both sports':'independent in both',Football:'football independents',Basketball:'basketball independents'})[k]).join(' · ')}</p>`;
+  if(!ps)h+=`<div class="tiles"><div class="tile"><b>${M(p.f+p.b)}</b><span>per school: FB ${M(p.f)}, BB ${M(p.b)}</span></div><div class="tile"><b>${Math.round(G.confTravel(c))} mi</b><span>average trip</span></div></div>`;
+  else h+=`<p class="cm">${c==='IND'?'No league. They sell their own TV, fill their own schedule and find their own bowl.':'Leagues the game does not track one by one.'}</p>`;
+  if(S.me&&S.phase===0&&!ps)h+=`<h3>Work the phones</h3>${lobbyRow(c)}`;
+  h+=`<h3>Who is in it · by prestige</h3><table><tr><th></th><th>School</th><th>Member</th><th class="n">Prs</th><th class="n">FB</th><th class="n">BB</th></tr>${all.slice(0,70).map(i=>{const s=S.s[i];return `<tr class="${i===S.me?'me':''}" data-a="school:${i}" style="cursor:pointer"><td>${mg(i)}</td><td>${D.S[i].name}</td><td>${memType(i,c)}</td><td class="n">#${G.prRank(i)}</td><td class="n">${G.isFbs(i)?Math.round(s.fb):'—'}</td><td class="n">${s.b==='NONE'?'—':Math.round(s.bb)}</td></tr>`;}).join('')}</table>`;
+  return h;}
+function leagueBoard(){const S=G.S,y=S.y,fc=G.fbConfs().sort((a,b)=>G.pay(b).f-G.pay(a).f),bc=G.allConfs().filter(c=>!fc.includes(c)).sort((a,b)=>G.pay(b).b-G.pay(a).b),mycs=S.me?[S.s[S.me].f,S.s[S.me].b]:[S.conf];
+  return `<div class="lb">${[...fc,...bc,'IND'].sort((a,b)=>mycs.includes(b)-mycs.includes(a)).map(c=>{const p=G.pay(c),ps=G.PSEUDO[c],all=S.ids.filter(i=>S.s[i].f===c||S.s[i].b===c).sort((a,b)=>S.s[b].pr-S.s[a].pr);if(!all.length)return '';
+    const order=c==='IND'?['Both sports','Football','Basketball']:['Full','Member','Football only','Basketball only'],lab={Full:'Full members',Member:'Members','Football only':'Football only','Basketball only':'Basketball only','Both sports':'Independent in both',Football:'Football independents',Basketball:'Basketball independents'};
+    const grp=t=>{const a=all.filter(i=>memType(i,c)===t);return a.length?`<div class="lab">${lab[t]} · ${a.length}</div>${a.map(i=>`<button class="lr ${i===S.me?'me':''}" data-a="school:${i}"><i class="sw" style="background:${D.S[i].col}"></i><span>${D.S[i].name}</span><em>#${G.prRank(i)}</em></button>`).join('')}`:'';};
+    let bd='';if(!ps){if(p.pw)bd+=`<span class="bdg p">${y<2014?'BCS bid':'Power'}</span>`;if(p.tg)bd+='<span class="bdg t">Title game</span>';}
+    return `<section class="lc ${mycs.includes(c)&&!ps?'mine':''}" style="--cc:${ps?'#141a26':D.CONFS[c][1]}"><button class="lh" data-a="focus:${c}" title="Show on the map"><b>${c==='IND'?'Independents':cname(c)}</b><span>${ps?'No league':(p.nf?M(p.f)+' football':'')+(p.nf&&p.nb?' · ':'')+(p.nb?M(p.b)+' hoops':'')+' per school'}</span>${bd}</button>${order.map(grp).join('')}</section>`;}).join('')}</div>`;}
+function missionBox(){const S=G.S,ms=S.mission,mn=G.missionNow();return `<div class="mission"><div class="lab">${ms.done?'Review done: '+stars(ms.stars)+'. Play on for your career grade.':(S.me?'Your job: grow the program':'Your job: keep the league alive')+' · by '+ms.by}</div>${mn.map((o,i)=>`<div class="ob ${o.ok?'ok':''}"><b>${o.ok?'★':'☆'}</b><span>${o.t}</span><small>${ms.done?(ms.final?ms.final[i]:''):o.now}</small></div>`).join('')}</div>`;}
+function extras(){const S=G.S;let h=`<h3>Side goals · 2 influence each</h3>${S.goals.map(g=>`<div class="ob"><b>◇</b>${G.goalText(g.k)}</div>`).join('')}`;
+  if(S.rumors.length)h+=`<h3>Rumor mill · next spring</h3>${S.rumors.map(r=>`<div class="ob">${mg(r.id)}<span>→ ${cname(r.to)}${r.sp==='f'?' (football)':r.sp==='b'?' (basketball)':''}</span></div>`).join('')}<p class="cm">Red dashed lines on the map. You have this spring to get in the way.</p>`;return h;}
+function sideHome(){const S=G.S,me=S.me,y=S.y,m=G.metrics();let h=missionBox();
+  if(me){const s=S.s[me],r=G.rev(me),fbs=G.isFbs(me);
+    h+=`<h2 style="color:${D.S[me].col}">${D.S[me].name}</h2><p><b>Football:</b> ${cname(s.f)}${fbs&&s.f!=='IND'&&s.b!==s.f?' (football only)':''} · <b>Basketball:</b> ${cname(s.b)}</p>
+    <div class="tiles"><div class="tile"><b>${M(r.total)}</b><span>revenue: TV ${M(r.tvF+r.tvB)}, gate ${M(r.gate)}</span></div><div class="tile"><b>#${G.prRank(me)}</b><span>prestige of ${S.ids.length} (${Math.round(s.pr)} pts)</span></div><div class="tile"><b>${M(S.reserve)}</b><span>reserve for fees</span></div><div class="tile"><b>${pips()}</b><span>influence · calls cost 2</span></div></div>
+    <div class="rowb"><button class="btn sm ok" data-a="phones" ${S.cap<2?'disabled':''}>Work the phones</button>${s.f!=='IND'&&s.f!=='NONE'?`<button class="btn sm" data-a="ind">${s.f==='FCS'?'Move up as an independent ('+M(G.GT()*.5)+')':'Go independent in football ('+M(G.exitFee(me,'f'))+' fee)'}</button>`:''}</div>`;
+    h+=extras();
+    const lgBtn=c=>`<button class="btn sm" data-a="focus:${c}" style="float:right;margin-top:-4px">Show on map</button>`;
+    if(!G.PSEUDO[s.f])h+=`<h3>Your league: ${cname(s.f)}${s.b!==s.f&&s.b!=='NONE'?' (football)':''} ${lgBtn(s.f)}</h3>${leagueTable(s.f)}`;
+    else if(fbs)h+=`<h3>Your football: independent ${lgBtn('IND')}</h3><p class="cm">No league. See the other independents on the map.</p>`;
+    if(!G.PSEUDO[s.b]&&s.b!==s.f)h+=`<h3>Your ${fbs?'basketball ':''}league: ${cname(s.b)} ${lgBtn(s.b)}</h3>${leagueTable(s.b)}`;
+    if(fbs&&s.f==='IND'){h+=`<h3>Life as an independent</h3><p><b>TV:</b> you sell your own games and keep ${pct(G.indF(me))} of full value.<br><b>Schedule:</b> ${G.squeeze(me)?'leagues fill their own Novembers. Open dates cost you '+pct(G.squeeze(me))+' of your gate.':'plenty of open dates. No penalty yet.'}<br><b>Bowls:</b> no tie-in. Six wins plus a football brand of ${G.bowlBar(y)} (yours ${Math.round(s.fb)}) or a top-20 finish. You keep the whole check.</p>
+      <div class="seg">${['Soft schedule','Balanced','National'].map((l,k)=>`<button class="${S.sched===k?'on':''}" data-a="sched:${k}">${l}</button>`).join('')}</div>`;}
+    {const noF=!fbs;h+=`<h3>Budget</h3>${['Football','Basketball','Mission: academics, other sports'].map((l,k)=>noF&&k===0?'':`<label class="cm" for="sl${k}">${l} <b id="sv${k}">${S.split[k]}%</b></label><input type="range" id="sl${k}" min="5" max="${noF?90:80}" value="${S.split[k]}" data-k="${k}">`).join('')}${noF?'<p class="cm">No major football here, so there is no football line.</p>':''}`;}
+    const pr=[me,...S.peers].map(i=>[i,G.rev(i).total]).sort((a,b)=>b[1]-a[1]);
+    h+=`<h3>Scoreboard: peer schools</h3><table>${pr.map((x,k)=>`<tr class="${x[0]===me?'me':''}"><td>${k+1}</td><td>${D.S[x[0]].name}</td><td class="n">#${G.prRank(x[0])}</td><td class="n">${M(x[1])}</td></tr>`).join('')}</table><p class="cm">Columns: prestige rank, revenue.</p>`;
+  }else{const c=S.conf,p=G.pay(c),hy=G.hybrid();
+    h+=`<h2 style="color:${D.CONFS[c][1]}">${cname(c)}</h2>
+    <div class="tiles"><div class="tile"><b>${M(p.f+p.b)}</b><span>per school: FB ${M(p.f)}, BB ${M(p.b)}</span></div><div class="tile"><b>${M(S.bank)}</b><span>league fund: fees + NCAA units</span></div><div class="tile"><b>${p.tg?'Yes':(y<2016?p.nf+' of 12':'No')}</b><span>${p.tg?'title game, '+M(p.tgv)+' each':'for a football title game'}</span></div><div class="tile"><b>${pips()}</b><span>influence · calls cost 2</span></div></div>
+    <p class="cm">${p.pw?(y<2014?'BCS automatic bid':'Power league')+': '+M(p.pwv)+' a school. ':''}NCAA tournament units: ${M(p.units)} a school. Bonuses cost ${M(G.bonusCost())} from the fund.</p>
+    <div class="rowb"><button class="btn sm ok" data-a="invite" ${S.cap<2?'disabled':''}>Invite a school</button></div>`;
+    h+=extras();
+    h+=`<h3>Your league: who is in it <button class="btn sm" data-a="focus:${c}" style="float:right;margin-top:-4px">Show on map</button></h3>${leagueTable(c)}`;
+    if(hy.on)h+=`<h3>The two blocs</h3><div class="mrow"><span>Football (${hy.f.length})</span><div class="bar"><i style="width:${S.fbSat}%;background:${S.fbSat<35?'#c8102e':'#1b6e4b'}"></i></div><span></span></div><div class="mrow"><span>Hoops-only (${hy.bo.length})</span><div class="bar"><i style="width:${S.bbSat}%;background:${S.bbSat<35?'#c8102e':'#1b6e4b'}"></i></div><span></span></div><p class="cm">Either bloc below a quarter forces a showdown.</p>`;
+    h+=`<h3>Policies</h3><div class="seg"><button class="${S.pol.split==='equal'?'on':''}" data-a="pol:split:equal">Equal shares</button><button class="${S.pol.split==='football'?'on':''}" data-a="pol:split:football">Football keeps its money</button></div>
+    ${y>=2012?`<div class="seg" style="margin-top:6px"><button class="${!S.pol.gor?'on':''}" data-a="pol:gor:0">No grant of rights</button><button class="${S.pol.gor?'on':''}" data-a="pol:gor:1">Grant of rights</button></div>`:''}`;
+    const rv=(p.nf>0?G.fbConfs():G.allConfs()).map(x=>[x,G.pay(x).f+G.pay(x).b,G.pay(x)]).sort((a,b)=>b[1]-a[1]);
+    h+=`<h3>Scoreboard: rival leagues</h3><table>${rv.map((x,k)=>`<tr class="${x[0]===c?'me':''}"><td>${k+1}</td><td>${cname(x[0])}</td><td class="n">${x[2].nf||x[2].nb}</td><td class="n">${M(x[1])}</td></tr>`).join('')}</table>`;}
+  const n=S.notes[0];if(n)h+=`<div class="note"><b>${n.y}: ${n.t}</b>${n.x}</div>`;
+  return h;}
+function sideFB(){const S=G.S,se=S.season,me=S.me,fc=me?se.sf[me]:S.conf;
+  const fm=S.ids.filter(i=>se.sf[i]===fc&&se.rec[i]).sort((a,b)=>(se.rec[b].cw-se.rec[b].cl)-(se.rec[a].cw-se.rec[a].cl)||se.rec[b].w-se.rec[a].w),ind=fc==='IND';
+  const post=i=>se.champ===i?'Champion':se.po.includes(i)&&se.y>=1998?'Playoff':se.bowls[i]?'Bowl':se.rec[i].w>=6?'No bid':'';
+  return `<h2>${se.y} football</h2><div class="big">${D.S[se.champ].name}, national champion</div><p class="cm">${se.fmt}</p>
+  ${fm.length?`<h3>${ind?'Independents':G.cn(fc,se.y)}</h3><table><tr><th>Team</th>${ind?'':'<th class="n">Lg</th>'}<th class="n">All</th><th></th></tr>${fm.map(i=>{const e=se.rec[i];return `<tr class="${i===me?'me':''}"><td>${nm(i)}${se.champs[fc]===i?' ★':''}</td>${ind?'':`<td class="n">${e.cw}-${e.cl}</td>`}<td class="n">${e.w}-${e.l}</td><td>${post(i)}</td></tr>`;}).join('')}</table>`:'<p>No football here. The national race is below.</p>'}
+  <h3>National top 12</h3><table>${se.rank.map((i,k)=>`<tr class="${i===me||(!me&&se.sf[i]===S.conf)?'me':''}"><td>${k+1}</td><td>${nm(i)}</td><td>${G.cn(se.sf[i],se.y)}</td><td class="n">${se.rec[i].w}-${se.rec[i].l}</td></tr>`).join('')}</table>
+  <p class="cm">Prestige: bowl 1, league title 2, title game or playoff 3, national title 8.</p>`;}
+function sideBB(){const S=G.S,se=S.season,me=S.me,bc=me?se.sb[me]:S.conf;
+  const bm=S.ids.filter(i=>se.sb[i]===bc&&se.brec[i]).sort((a,b)=>se.brec[b].w-se.brec[a].w).slice(0,20);
+  const deep=se.field.filter(i=>se.brec[i].rounds>=3).sort((a,b)=>se.brec[b].rounds-se.brec[a].rounds);
+  return `<h2>${se.y} basketball</h2><div class="big">${se.bchamp?D.S[se.bchamp].name:'A school off this board'}, national champion</div>
+  <h3>Elite 8 and beyond</h3><table>${deep.map(i=>`<tr class="${i===me||(!me&&se.sb[i]===S.conf)?'me':''}"><td>${nm(i)}</td><td>${G.cn(se.sb[i],se.y)}</td><td>${RND[se.brec[i].rounds+1]}</td></tr>`).join('')}</table>
+  ${bm.length&&bc!=='NONE'?`<h3>${G.cn(bc,se.y)}</h3><table><tr><th>Team</th><th class="n">Rec</th><th>Tournament</th></tr>${bm.map(i=>{const e=se.brec[i];return `<tr class="${i===me?'me':''}"><td>${nm(i)}${se.bch[bc]===i?' ★':''}</td><td class="n">${e.w}-${e.l}</td><td>${e.rounds<0?'—':e.seed+' seed · '+RND[e.rounds+1]}</td></tr>`;}).join('')}</table>`:''}
+  <p class="cm">Prestige: bid 1, each win 1, Final Four 3 more, title 6 more. Every tournament game also earns the league a unit.</p>`;}
+function scoreRows(){const S=G.S,m=G.metrics(),a=S.acc,me=S.me;
+  const rows=[['money','Money',me?'Revenue rank at your level':'Payout per school against other leagues'],['fb','Football',me?`${a.w}-${a.l}, ${a.bowls} bowls, ${a.confT} league, ${a.natT} national`:`${a.natT} national, ${a.playoff} playoff teams, ${a.bowls} bowl teams`],['bb','Basketball',`${a.bids} bids, ${a.f4} Final Fours, ${a.bT} titles`],['stab','Stability',me?`${a.moves} moves`:`${a.lost} lost, ${a.added} added`],['geo','Geography',`Average trip ${Math.round(m.miles)} miles`],['soul','Tradition',me?`${m.rivals} of ${S.rivals.length} old rivals share your league`:`${m.rivals} of ${S.charter.length} charter members remain`]];
+  return rows.map(r=>m[r[0]]==null?`<div class="mrow"><span>${r[1]}</span><span class="cm">Not sponsored</span><span>—</span></div>`:`<div class="mrow"><span>${r[1]}</span><div><div class="bar"><i style="width:${m[r[0]]}%"></i></div><div class="cm">${r[2]}</div></div><span>${a.yrs?G.letter(m[r[0]]):'—'}</span></div>`).join('');}
+function chart(){const S=G.S,h=S.revHist,me=S.me;if(h.length<2)return '';const mx=Math.max(1,...h.map(r=>Math.max(r.tot,r.peer)));const X=k=>10+k*(300/(h.length-1)),Y=v=>100-v/mx*88;
+  return `<svg viewBox="0 0 320 118" style="width:100%;height:auto"><line x1="10" y1="100" x2="310" y2="100" stroke="#5b6472"/><polyline fill="none" stroke="#5b6472" stroke-width="2" stroke-dasharray="5 4" points="${h.map((r,k)=>X(k)+','+Y(r.peer)).join(' ')}"/><polyline fill="none" stroke="#c8102e" stroke-width="3" points="${h.map((r,k)=>X(k)+','+Y(r.tot)).join(' ')}"/><text x="10" y="114" font-size="10">${h[0].y}</text><text x="310" y="114" font-size="10" text-anchor="end">${h[h.length-1].y}</text></svg><p class="cm">Red: ${me?'your revenue':'your payout per school'}. Dashed: ${me?'peer schools':'median league'}.</p>`;}
+function sideBooks(){const S=G.S,m=G.metrics(),a=S.acc,me=S.me,se=S.season,r=S.revHist[S.revHist.length-1];
+  const g=me?S.s[me].pg:G.mem(S.conf,'b').concat(G.mem(S.conf,'f').filter(i=>S.s[i].b!==S.conf)).reduce((t,i)=>t+(S.s[i].pg||0),0);
+  return missionBox()+`<h2 style="margin-top:10px">${se.y} books</h2><div style="display:flex;gap:12px;align-items:center"><div class="grade">${m.grade}</div><div>${a.yrs} seasons in the chair.<br><span class="cm">Career grade. Side goals have added ${m.goalPts.toFixed(1)} points.</span></div></div>
+  <div class="tiles"><div class="tile"><b>${M(r.tot)}</b><span>${me?'revenue this year':'per school this year'}</span></div><div class="tile"><b>+${g||0}</b><span>prestige earned${me?' · now #'+G.prRank(me):' by your members'}</span></div><div class="tile"><b>${M(me?S.reserve:S.bank)}</b><span>${me?'reserve':'league fund'}</span></div><div class="tile"><b>${M(a.fees)}</b><span>fees ${me?'paid':'collected'} to date</span></div></div>
+  <h3>Scorecard</h3>${scoreRows()}<h3>Money</h3>${chart()}
+  <h3>Banners</h3><p>${a.titles.length?a.titles.map(t=>t[0]+' '+({n:'football national',c:'league football',b:'basketball national'})[t[1]]).join(' · '):'None yet.'}</p>`;}
+
+// ---------- modals ----------
+function whyHtml(w){return `<div class="why">${w.why.map(a=>`<div class="${a[0]?'y':'nn'}">${a[0]?'+':'–'} ${a[1]}</div>`).join('')}</div>`;}
+function allLeagues(){const S=G.S,y=S.y;const fc=G.fbConfs().sort((a,b)=>G.pay(b).f-G.pay(a).f),bc=G.allConfs().filter(c=>!fc.includes(c)).sort((a,b)=>G.pay(b).b-G.pay(a).b);
+  const mycs=S.me?[S.s[S.me].f,S.s[S.me].b]:[S.conf];
+  return `<div class="cols">${[...fc,...bc,'IND','LOW'].map(c=>{const p=G.pay(c),ps=G.PSEUDO[c];const ids=S.ids.filter(i=>S.s[i].f===c||S.s[i].b===c).sort((a,b)=>S.s[b].pr-S.s[a].pr);if(!ids.length)return '';
+    const cls=i=>{const s=S.s[i];if(c==='LOW')return '';return s.f===c&&s.b===c?'':s.f===c?(s.b==='NONE'?'':'fo'):(p.nf||c==='IND'?'bo':'');};
+    let bd='';if(!ps){if(p.pw)bd+=`<span class="bdg p">${y<2014?'BCS automatic bid':'Power league'}</span>`;if(p.tg)bd+='<span class="bdg t">Title game</span>';else if(y>=1987&&y<2016&&p.nf>=8)bd+=`<span class="bdg n">${p.nf} of 12 for a title game</span>`;}
+    return `<div class="col ${mycs.includes(c)&&!ps?'mine':''}" style="--cc:${D.CONFS[c][1]}"><button class="ch" ${ps?'':`data-a="conf:${c}"`}><div class="cn">${c==='IND'?'Independents':cname(c)}</div><div class="cm">${ps?(c==='IND'?'Own TV, own schedule':'Leagues not on the board'):(p.nf?M(p.f)+' FB ':'')+(p.nb?M(p.b)+' BB':'')}</div>${bd}</button><div class="mgs">${ids.map(i=>mg(i,cls(i))).join('')}</div></div>`;}).join('')}</div>`;}
+function timeline(){const S=G.S,by={};S.log.forEach(l=>{(by[l.y]=by[l.y]||{m:[]}).m.push(l);});S.notes.forEach(n=>{(by[n.y]=by[n.y]||{m:[]}).n=n;});
+  const line=l=>{const d=D.S[l.id].name;let t;if(l.tf!==l.ff&&l.tb!==l.fb)t=l.tf===l.tb?`${d} to the ${G.cn(l.tf,l.y)}`:`${d}: football to ${G.cn(l.tf,l.y)}, basketball to ${G.cn(l.tb,l.y)}`;else if(l.tf!==l.ff)t=`${d} football: ${G.cn(l.ff,l.y)} to ${G.cn(l.tf,l.y)}`;else t=`${d} basketball: ${G.cn(l.fb,l.y)} to ${G.cn(l.tb,l.y)}`;return `<li>${t}<span class="tag2 ${l.real?'':'alt'}">${l.real?'as it happened':'your timeline'}</span></li>`;};
+  return `<div class="tl">${Object.keys(by).sort((a,b)=>b-a).map(y=>`<div class="yy">${y}</div>${by[y].n?`<div class="note"><b>${by[y].n.t}</b>${by[y].n.x}</div>`:''}<ul>${by[y].m.map(line).join('')}</ul>`).join('')}</div>`;}
+function honor(){const S=G.S,top=[...S.ids].sort((a,b)=>S.s[b].pr-S.s[a].pr).slice(0,25);
+  return `<p>Prestige comes from results: bowls, league titles, playoff trips and national titles in football; bids, wins, Final Fours and titles in basketball. It fades about 5% a year, so you have to keep earning it.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px"><div><h3>Prestige top 25</h3><table>${top.map((i,k)=>`<tr class="${i===S.me||(S.conf&&(S.s[i].f===S.conf||S.s[i].b===S.conf))?'me':''}"><td>${k+1}</td><td>${nm(i)}</td><td>${G.isFbs(i)?cname(S.s[i].f):cname(S.s[i].b)}</td><td class="n">${Math.round(S.s[i].pr)}</td></tr>`).join('')}</table></div>
+  <div><h3>Champions</h3>${S.hist.length?`<table><tr><th>Year</th><th>Football</th><th>Basketball</th><th>Final Four</th></tr>${[...S.hist].reverse().map(h=>`<tr><td>${h.y}</td><td>${D.S[h.champ].name}</td><td>${h.bchamp?D.S[h.bchamp].name:'—'}</td><td class="cm">${(h.f4||[]).filter(i=>i!==h.bchamp).join(', ')}</td></tr>`).join('')}</table>`:'<p>No seasons played yet.</p>'}</div></div>`;}
+function renderModal(){const S=G.S,u=U.modal;if(S&&U.end&&!u)return showEnd();if(!u){modal.className='';modal.innerHTML='';return;}
+  let h='',wide=false;const [k,id]=u.split(':');const X='<button class="btn sm x" data-a="close">Close <kbd>Esc</kbd></button>';
+  if(k==='school'){const d=D.S[id],s=S.s[id],r=G.rev(id);
+    h=`${X}<h2><i class="dot" style="--c:${d.col};width:15px;height:15px"></i>${d.name}</h2><p><b>Football:</b> ${cname(s.f)} · <b>Basketball:</b> ${cname(s.b)} · <b>Prestige:</b> #${G.prRank(id)} (${Math.round(s.pr)} pts)</p>
+    <div class="mrow"><span>Football</span><div class="bar"><i style="width:${s.fb}%"></i></div><span>${Math.round(s.fb)}</span></div><div class="mrow"><span>Basketball</span><div class="bar"><i style="width:${s.bb}%"></i></div><span>${Math.round(s.bb)}</span></div><div class="mrow"><span>TV market</span><div class="bar"><i style="width:${d.mkt}%;background:#5b6472"></i></div><span>${d.mkt}</span></div>
+    <p>Revenue ${M(r.total)}: football TV ${M(r.tvF)}, hoops TV ${M(r.tvB)}, gate and gifts ${M(r.gate)}</p>
+    <h3>Membership trail</h3><div class="path">${s.path.map(p=>`<span><b>${p[0]}</b> FB ${G.cn(p[1],p[0])} · BB ${G.cn(p[2],p[0])}</span>`).join('')}</div>`;
+    if(S.conf&&S.phase===0){const c=S.conf,inF=s.f===c,inB=s.b===c;h+=`<h3>Your options</h3>`;
+      if(inF||inB)h+=`<div class="rowb"><button class="btn sm ok" data-a="woo:${id}" ${S.cap<2||s.pin>S.y?'disabled':''}>${s.pin>S.y?'Pledged through '+s.pin:'Ask for a four-year pledge '+pct(G.wooP(id))}</button><button class="btn sm" data-a="expel:${id}">Expel from the ${cname(c)}</button>${inF&&!inB&&s.b!=='NONE'?`<button class="btn sm ok" data-a="inv:${id}:b" ${S.cap<2?'disabled':''}>Offer full membership ${pct(G.interest(id,c,'b'))}</button>`:''}${inB&&!inF&&!G.has(c,'X')&&s.f!=='NONE'?`<button class="btn sm ok" data-a="inv:${id}:f" ${S.cap<2?'disabled':''}>Bring football in ${pct(G.interest(id,c,'f'))}</button>`:''}</div>`;
+      else h+=invBtns(id)+whyHtml(G.wants(c,id,'A'));}}
+  else if(k==='conf'){const p=G.pay(id);
+    h=`${X}<h2 style="color:${D.CONFS[id][1]}">${cname(id)}</h2><p>Per school: football ${M(p.f)} · basketball ${M(p.b)}. Average trip ${Math.round(G.confTravel(id))} miles.</p>
+    <p class="cm">Title game ${p.tg?M(p.tgv)+' a school':'no'} · ${p.pw?(S.y<2014?'BCS automatic bid':'power league')+' '+M(p.pwv)+' a school':'no automatic bid'} · NCAA units ${M(p.units)} a school</p>${chipsFor(id)}`;
+    if(S.me&&S.phase===0)h+=`<h3>Work the phones</h3>${lobbyRow(id)}`;}
+  else if(k==='phones'){h=`${X}<h2>Work the phones</h2><p>Each call costs 2 influence. A yes puts an invitation card in your hand with the fees shown.</p>`+G.allConfs().sort((a,b)=>(G.pay(b).f+G.pay(b).b)-(G.pay(a).f+G.pay(a).b)).map(c=>`<div class="note" style="border-style:solid"><b style="color:${D.CONFS[c][1]}">${cname(c)} <span class="cm">${M(G.pay(c).f)} football · ${M(G.pay(c).b)} hoops</span></b>${lobbyRow(c)}</div>`).join('');}
+  else if(k==='invite'){const c=S.conf,key=U.inv;let ids=S.ids.filter(i=>!(S.s[i].f===c&&S.s[i].b===c)&&!(G.has(c,'X')&&S.s[i].b===c));
+    ids.sort(key==='f'?(a,b)=>G.FV(b,1)-G.FV(a,1):key==='b'?(a,b)=>G.BV(b)-G.BV(a):key==='p'?(a,b)=>S.s[b].pr-S.s[a].pr:(a,b)=>G.interest(b,c,'A')+G.interest(b,c,'b')-G.interest(a,c,'A')-G.interest(a,c,'b'));
+    h=`${X}<h2>Invite a school</h2><p>2 influence a call. The percentage is how likely they say yes.</p><div class="rowb"><span class="seg">${[['f','Best football'],['b','Best basketball'],['p','Most prestige'],['i','Most interested']].map(x=>`<button class="${key===x[0]?'on':''}" data-a="invsort:${x[0]}">${x[1]}</button>`).join('')}</span>
+    <button class="chip ${U.bonus?'on':''}" data-a="bonus">${U.bonus?'✓ ':''}Signing bonus (${M(G.bonusCost())}, +20%)</button></div>
+    <table>${ids.slice(0,50).map(i=>`<tr><td>${mg(i)}</td><td>${D.S[i].name}<div class="cm">FB ${cname(S.s[i].f)} · BB ${cname(S.s[i].b)} · prestige #${G.prRank(i)}</div></td><td>${invBtns(i)}</td></tr>`).join('')}</table>`;}
+  else if(k==='board'){wide=true;h=`${X}<h2>All leagues, ${S.y}</h2><p class="cm">Whole chip: full member. FB tag: football only. BB tag: basketball only. Click a league name for details.</p>${allLeagues()}`;}
+  else if(k==='time'){h=`${X}<h2>Timeline</h2><p class="cm">Green moves happened in real life that year. Orange moves exist only in this game.</p>${timeline()}`;}
+  else if(k==='honor'){wide=true;h=`${X}<h2>Honor roll</h2>${honor()}`;}
+  else if(k==='mission'){const ms=S.mission,who=S.me?D.S[S.me].name:cname(S.conf),a=S.acc,mn=G.missionNow();
+    const mv=S.log.filter(l=>l.y>=ms.y0&&l.y<=ms.by+1&&(S.me?l.id===S.me:(l.tf===S.conf||l.tb===S.conf||l.ff===S.conf||l.fb===S.conf)));
+    const tit=a.titles.filter(t=>t[0]>=ms.y0);
+    h=`<div class="lab">${S.me?'Growth':'Survival'} review · ${ms.y0} to ${ms.by}</div><h2>${who}</h2><div class="bigstars">${stars(ms.stars)}</div><p style="font-size:15px">${(S.me?['No stars. The program is no bigger than you found it.','One star. Some growth.','Two stars. The program is clearly bigger than you found it.','Three stars. More prestige, more money and a banner.']:['No stars. The league did not hold together.','One star. Still standing, with damage.','Two stars. You held most of it together.','Three stars. Everyone stayed and the money held.'])[ms.stars]}</p>
+    <table class="rv">${mn.map((o,i)=>`<tr class="${o.ok?'ok':''}"><td>${o.ok?'★':'☆'}</td><td>${o.t}</td><td>${ms.final?ms.final[i]:''}</td></tr>`).join('')}</table>
+    <h3>What you did</h3><p>${mv.length?mv.map(l=>`${l.y}: ${D.S[l.id].name} ${l.tf!==l.ff?'football to '+G.cn(l.tf,l.y):''}${l.tf!==l.ff&&l.tb!==l.fb?', ':''}${l.tb!==l.fb?'basketball to '+G.cn(l.tb,l.y):''}`).join('<br>'):'No membership changes on your watch.'}</p>
+    <p>${tit.length?'Banners: '+tit.map(t=>t[0]+' '+({n:'football national',c:'league football',b:'basketball national'})[t[1]]).join(' · ')+'.':'No banners in this stretch.'} Career grade so far: <b>${G.metrics().grade}</b>.</p>
+    <h3>${S.offers.length?'Your phone is ringing':'What next'}</h3>
+    ${S.offers.map(id=>S.me?`<div class="offer" style="--c:${D.S[id].col}"><div><b>${D.S[id].name}</b>FB ${cname(S.s[id].f)} · BB ${cname(S.s[id].b)} · prestige #${G.prRank(id)} · revenue ${M(G.rev(id).total)}</div><button class="btn ok" data-a="job:${id}">Take the job</button></div>`:`<div class="offer" style="--c:${D.CONFS[id][1]}"><div><b>${cname(id)}</b>${G.pay(id).nf} football · ${G.pay(id).nb} basketball · ${M(G.pay(id).f+G.pay(id).b)} per school</div><button class="btn ok" data-a="job:${id}">Take the job</button></div>`).join('')}
+    ${!S.offers.length&&ms.stars<1?'<p class="cm">One star gets you a look from bigger jobs. Three gets you the best ones.</p>':''}
+    <div class="rowb"><button class="btn ${S.offers.length?'':'ok'}" data-a="renew">Stay, with new targets</button><button class="btn" data-a="mok">Stay and play it out to 2040</button><button class="btn" data-a="new">Start over</button></div>`;}
+  else if(k==='career'){const jobs=S.jobs||[],ml=S.mlog||[];h=`${X}<h2>Career</h2><h3>Jobs</h3><div class="path">${jobs.map(j=>`<span><b>${j[0]}</b> ${D.S[j[1]]?D.S[j[1]].name:G.cn(j[1],j[0])}</span>`).join('')}</div><h3>Missions</h3>${ml.length?`<table>${ml.map(m=>`<tr><td>${m.y0} to ${m.y}</td><td>${D.S[m.id]?D.S[m.id].name:G.cn(m.id,m.y)}</td><td style="color:#c9a227;letter-spacing:2px">${stars(m.stars)}</td></tr>`).join('')}</table>`:'<p>None finished yet.</p>'}<h3>Scorecard</h3>${scoreRows()}<h3>Banners</h3><p>${S.acc.titles.length?S.acc.titles.map(t=>t[0]+' '+({n:'football national',c:'league football',b:'basketball national'})[t[1]]).join(' · '):'None yet.'}</p>`;}
+  else if(k==='menu'){h=`${X}<h2>Full Member</h2><p><b>The goal.</b> ${S.me?'Grow the program: climb in prestige, climb in revenue, hang a banner.':'Keep the league alive: keep your members, keep your biggest names, hold your place in the money.'} Three stars to earn before the deadline. Stars bring job offers from bigger ${S.me?'schools':'leagues'}. Your career grade at retirement covers everything.</p>${missionBox()}<p class="cm">Side goals pay 2 influence each and nudge your career grade.</p>
+    <p><b>A year.</b> 1 Spring meetings: play or pass your cards and make calls. 2 Football season. 3 Basketball season. 4 The books. Real moves from history arrive in the year they happened unless you have changed things.</p>
+    <p><b>Membership.</b> Full member, football-only, basketball-only, or independent. A league needs 12 football members for a title game until 2016. Leaving costs an exit fee; from 2000, moving up costs an entry fee.</p>
+    <p><b>Keys.</b> Space ends the phase. Enter skips to the next decision. 1, 2, 3 answer the first card.</p>
+    <div class="rowb"><button class="btn" data-a="retire">Retire now</button><button class="btn" data-a="new">New game</button></div>`;}
+  modal.innerHTML=`<div class="mb ${wide?'wide':''}">${h}</div>`;modal.className='on';}
+function invBtns(i){const S=G.S,c=S.conf,s=S.s[i],x=G.has(c,'X'),b=U.bonus&&S.bank>=G.bonusCost()?.2:0,P=sp=>pct(Math.min(.97,G.interest(i,c,sp)*(S.pol.gor?.9:1)+b)),dis=S.cap<2?'disabled':'';
+  const hasF=s.f!=='NONE',o=[];
+  if(!x&&hasF&&s.f!==c&&s.b!==c&&s.b!=='NONE')o.push(`<button class="btn sm ok" data-a="inv:${i}:A" ${dis}>Full ${P('A')}</button>`);
+  if(!x&&hasF&&s.f!==c)o.push(`<button class="btn sm" data-a="inv:${i}:f" ${dis}>Football only ${P('f')}</button>`);
+  if(s.b!==c&&s.b!=='NONE')o.push(`<button class="btn sm" data-a="inv:${i}:b" ${dis}>${s.f===c?'Full':'Basketball only'} ${P('b')}</button>`);
+  return `<div class="rowb">${o.join('')}</div>`;}
+function lobbyRow(c){const S=G.S,me=S.me,s=S.s[me],x=G.has(c,'X'),hasF=s.f!=='NONE',dis=S.cap<2?'disabled':'',o=[];let w=null;
+  const B=(sp,l)=>{const r=G.wants(c,me,sp);if(!w)w=r;o.push(`<button class="btn sm" data-a="lobby:${c}:${sp}" ${dis||r.p<=0?'disabled':''}>${l} ${pct(r.p)}</button>`);};
+  if(!x&&hasF&&!(s.f===c&&s.b===c))B(s.f===c?'b':s.b===c?'f':'A','Full member');
+  if(!x&&hasF&&s.f!==c&&s.b!==c)B('f','Football only');
+  if(s.b!==c&&s.f!==c)B('b','Basketball only');
+  if(!o.length)return '<p class="cm">You are already a full member here.</p>';
+  return `<div class="rowb">${o.join('')}</div>${whyHtml(w)}`;}
+function showEnd(){const S=G.S,m=G.metrics(),a=S.acc,me=S.me,o=S.over;
+  const head=o.why==='fired'?'The board lets you go':o.why==='dissolved'?'The league folds':'Retirement dinner';
+  const trail=me?S.s[me].path.map(p=>`<span><b>${p[0]}</b> FB ${G.cn(p[1],p[0])} · BB ${G.cn(p[2],p[0])}</span>`).join(''):`<span>${G.mem(S.conf,'f').length} football · ${G.mem(S.conf,'b').length} basketball members at the end</span><span>${m.rivals} of ${S.charter.length} charter members kept</span>`;
+  const real=me?(()=>{const d=D.S[me],r=[[1980,d.f0,d.b0]];let f=d.f0,b=d.b0;for(const y in D.E)D.E[y].forEach(e=>{if(e.id!==me)return;if(e.sp!=='b'&&!G.has(e.to,'X'))f=e.to;if(e.sp!=='f'&&e.to!=='FCS'&&e.to!=='NONE')b=e.to;r.push([+y,f,b]);});return r.map(p=>`<span><b>${p[0]}</b> FB ${G.cn(p[1],p[0])} · BB ${G.cn(p[2],p[0])}</span>`).join('');})():'';
+  modal.innerHTML=`<div class="mb"><h2>${head}, ${o.y}</h2><div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><div class="grade">${m.grade}</div><div><b>${me?D.S[me].name:cname(S.conf)}</b>, ${S.y0} to ${o.y}<br>Mission: ${stars(S.mission.done?S.mission.stars:G.missionNow().filter(o=>o.ok).length)}${me?'<br>Final prestige rank: #'+G.prRank(me)+' of '+S.ids.length:''}</div></div>
+  <p>${me?`Football ${a.w}-${a.l}, ${a.bowls} bowls, ${a.confT} league titles, ${a.natT} national titles. Basketball ${a.bids} tournament bids, ${a.f4} Final Fours, ${a.bT} titles. ${a.moves} conference moves and ${M(a.fees)} in fees paid.`:`${a.natT} football national titles and ${a.playoff} title-game or playoff teams. ${a.bids} tournament bids, ${a.f4} Final Four teams, ${a.bT} basketball titles. ${a.added} members added, ${a.lost} lost, ${M(a.fees)} in fees collected.`}</p>
+  ${scoreRows()}<h3>Your trail</h3><div class="path">${trail}</div>${real?`<h3>What really happened</h3><div class="path">${real}</div>`:''}
+  <div class="rowb" style="margin-top:10px">${o.why==='retired'?'<button class="btn" data-a="keep">Keep playing</button>':''}<button class="btn go" data-a="new">New game</button><button class="btn" data-a="peek">Look at the board</button></div></div>`;
+  modal.className='on';
+  if(o.why==='retired'&&!U.conf){U.conf=1;confetti();}}
+
+function act(a){const S=G.S,p=a.split(':');
+  switch(p[0]){
+   case 'srole':U.st.role=p[1];U.st.step='path';break;
+   case 'spath':U.st.step=p[1]==='iv'?'era':'scen';U.st.id=U.st.role==='ad'?D.ids.slice().sort((a,b)=>D.S[a].name.localeCompare(D.S[b].name))[0]:'B10';break;
+   case 'sback':U.st.step={path:'role',scen:'path',era:'path',iv:'era',offers:'era'}[U.st.step]||'role';break;
+   case 'sera':{const st=U.st;st.year=+p[1];G.start({role:st.role,year:st.year,id:st.role==='ad'?'ND':'B10'});const T=G.S;st.open=G.openings().map(o=>st.role==='ad'?{...o,name:D.S[o.id].name,col:D.S[o.id].col,line:`Football: ${G.cn(T.s[o.id].f)} · Basketball: ${G.cn(T.s[o.id].b)} · prestige #${G.prRank(o.id)} of ${T.ids.length}`}:{...o,name:G.cn(o.id),col:D.CONFS[o.id][1],line:`${G.pay(o.id).nf} football · ${G.pay(o.id).nb} basketball members · ${M(G.pay(o.id).f+G.pay(o.id).b)} per school`});G.load(null);st.q=0;st.tr={M:0,B:0,T:0};st.step='iv';break;}
+   case 'sans':{const st=U.st;st.tr[p[1]]++;st.q++;if(st.q>=3){const dom=Object.keys(st.tr).sort((a,b)=>st.tr[b]-st.tr[a])[0];st.dom=dom;st.open.forEach((o,k)=>{o.offer=o.want===dom||st.tr[o.want]>0&&k>0||k===st.open.length-1;});st.step='offers';}break;}
+   case 'shire':{U.focus=null;U.main='map';const st=U.st,o=st.open[+p[1]];G.start({role:st.role,year:st.year,id:o.id,mandate:TRAIT[st.dom][0],career:true});U.modal=null;U.conf=0;U.end=0;U.view='f';U.forced=0;U.vb=null;save();break;}
+   case 'job':U.focus=null;G.takeJob(p[1]);S.mission.show=false;U.modal=null;U.vb=null;U.forced=0;save();break;
+   case 'renew':G.renew();U.modal=null;save();break;
+   case 'sc':{const s=D.SCENARIOS[+p[1]];U.st.sc=+p[1];U.st.year=s.y;U.st.id=s.id;}break;
+   case 'play':{U.focus=null;U.main='map';const sc=D.SCENARIOS[+p[1]];G.start({role:sc.r,year:sc.y,id:sc.id,mandate:'bal',m:sc.m});U.modal=null;U.conf=0;U.end=0;U.view='f';U.forced=0;U.vb=null;save();break;}
+   case 'main':U.main=p[1];if(p[1]==='leagues')U.focus=null;break;
+   case 'focus':case 'conf':{const c=p[1];U.modal=null;U.hover=null;if(U.focus===c&&p[0]==='focus'){U.focus=null;U.vb=VB0.slice();}else{U.focus=c;U.main='map';if(c==='LOW')U.low=true;render();const sp=curView(),m=G.S.ids.filter(i=>G.S.s[i][sp]===c);if(m.length>1&&c!=='LOW'&&c!=='IND')zoomMine(m);else{U.vb=VB0.slice();drawMap();}return;}break;}
+   case 'unfocus':U.focus=null;U.vb=VB0.slice();break;
+   case 'tier':U.tier=p[1];break;case 'ter':U.ter={mine:'all',all:'off',off:'mine'}[U.ter];break;
+   case 'zoom':if(p[1]==='in')zoomBy(.7);else if(p[1]==='out')zoomBy(1.4);else if(p[1]==='fit'){U.vb=VB0.slice();drawMap();}else zoomMine();return;
+   case 'woo':G.woo(p[1]);save();break;
+   case 'mok':S.mission.show=false;U.modal=null;save();break;
+   case 'go':{const e=document.getElementById('selid');if(e)U.st.id=e.value;}G.start({role:U.st.role,year:U.st.year,id:U.st.id,mandate:'bal'});U.modal=null;U.conf=0;U.end=0;U.view='f';U.forced=0;U.vb=null;save();break;
+   case 'cont':G.load(saved());break;
+   case 'view':U.view=p[1];U.forced=1;break;case 'low':U.low=!U.low;break;
+   case 'adv':if(S.over&&S.phase===3)U.end=1;else{G.advance();save();}break;
+   case 'sim':{if(S.phase===0&&S.cards.length)break;if(S.over){S.phase=3;U.end=1;break;}let n=0;do{G.finishYear();n++;}while(!G.S.over&&!G.S.cards.length&&n<12);if(G.S.over)U.end=1;save();}break;
+   case 'card':G.resolve(+p[1],+p[2]);save();break;
+   case 'school':U.modal=a;break;
+   case 'phones':case 'invite':case 'menu':case 'board':case 'time':case 'honor':case 'career':U.modal=p[0];break;
+   case 'close':if(U.modal==='mission')S.mission.show=false;U.modal=null;break;
+   case 'lobby':G.lobby(p[1],p[2]);U.modal=null;save();break;
+   case 'inv':G.invite(p[1],p[2],U.bonus);U.modal=U.modal==='invite'?'invite':null;save();break;
+   case 'invsort':U.inv=p[1];break;case 'bonus':U.bonus=!U.bonus;break;
+   case 'expel':G.expel(p[1]);U.modal=null;save();break;
+   case 'ind':G.goInd();save();break;
+   case 'sched':S.sched=+p[1];break;
+   case 'pol':G.setPol(p[1],p[1]==='gor'?p[2]==='1':p[2]);break;
+   case 'retire':G.retire();U.modal=null;U.end=1;break;
+   case 'keep':G.keepGoing();U.modal=null;U.end=0;break;
+   case 'peek':U.end=0;modal.className='';render();return;
+   case 'new':try{localStorage.removeItem(KEY);}catch(e){}G.load(null);U.modal=null;U.end=0;U.st.step='role';break;
+  }
+  render();}
+function svgPt(e){const svg=$('#mapsvg'),r=svg.getBoundingClientRect(),v=U.vb,sc=Math.max(v[2]/r.width,v[3]/r.height),ox=(r.width-v[2]/sc)/2,oy=(r.height-v[3]/sc)/2;return[v[0]+(e.clientX-r.left-ox)*sc,v[1]+(e.clientY-r.top-oy)*sc,sc];}
+document.addEventListener('wheel',e=>{if(!e.target.closest||!e.target.closest('#mapsvg'))return;e.preventDefault();const p=svgPt(e);zoomBy(e.deltaY>0?1.18:.85,p[0],p[1]);},{passive:false});
+document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('[data-h]');if(t){if(U.hover!==t.dataset.h){U.hover=t.dataset.h;drawMap(true);}}else if(U.hover){U.hover=null;drawMap(true);}});
+let drag=null;
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#mapsvg')&&e.button===0)drag={x:e.clientX,y:e.clientY,v:U.vb.slice(),sc:svgPt(e)[2],moved:false};});
+document.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.abs(dx)+Math.abs(dy)<5)return;drag.moved=true;U.vb=[drag.v[0]-dx*drag.sc,drag.v[1]-dy*drag.sc,drag.v[2],drag.v[3]];const s=$('#mapsvg');if(s)s.setAttribute('viewBox',U.vb.join(' '));});
+document.addEventListener('pointerup',()=>{if(drag&&drag.moved)U.dragT=Date.now();drag=null;});
+document.addEventListener('click',e=>{if(U.dragT&&Date.now()-U.dragT<250)return;const t=e.target.closest('[data-a]');if(t&&!t.disabled){act(t.dataset.a);return;}if(e.target===modal&&U.modal)act('close');});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='selyear'){U.st.year=+t.value;U.st.sc=-1;}else if(t.id==='selid'){U.st.id=t.value;U.st.sc=-1;}
+  else if(t.dataset.k!=null){const S=G.S,k=+t.dataset.k,v=+t.value,o=[0,1,2].filter(x=>x!==k),rest=100-v,sum=S.split[o[0]]+S.split[o[1]]||1;let a=Math.max(5,Math.round(S.split[o[0]]/sum*rest));a=Math.min(a,rest-5);const n=[0,0,0];n[k]=v;n[o[0]]=a;n[o[1]]=rest-a;if(!G.isFbs(S.me)){n[0]=0;n[k]=v;n[k===1?2:1]=100-v;}G.setSplit(n);[0,1,2].forEach(x=>{const sv=document.getElementById('sv'+x),sl=document.getElementById('sl'+x);if(sv)sv.textContent=n[x]+'%';if(sl&&x!==k)sl.value=n[x];});}});
+document.addEventListener('change',e=>{if(e.target.dataset.k!=null)save();});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea')||e.metaKey||e.ctrlKey)return;const k=e.key;
+  if(!G.S){if(/^[1-8]$/.test(k)){const t=document.querySelectorAll('.tile2[data-a]')[+k-1];if(t)act(t.dataset.a);}else if(k==='Escape'&&U.st.step!=='role')act('sback');return;}
+  if(k==='Escape'&&U.modal)return act('close');if(U.modal||U.end)return;
+  if(k==='Escape'&&U.focus)return act('unfocus');if(k==='l'||k==='L')return act('main:'+(U.main==='leagues'?'map':'leagues'));
+  if(k===' '){e.preventDefault();act('adv');}else if(k==='Enter'){e.preventDefault();act('sim');}
+  else if('123'.includes(k)&&G.S.phase===0&&G.S.cards.length){const o=G.cardInfo(G.S.cards[0]);const i=+k-1;if(i<o.opts.length&&!(o.dis&&o.dis[i]))act('card:0:'+i);}});
+function boot(d){if(document.documentElement.dataset.layout!=='phone'&&window.innerWidth<860)document.documentElement.dataset.layout='phone';if(d&&d.s&&d.v===2&&d.jobs)G.load(d);render();}
+try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(()=>G.S||{});}catch(e){}
+if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);else boot((window.claude&&window.claude.hot&&window.claude.hot.data)||{});
+})();
+</script>
+</body></html>

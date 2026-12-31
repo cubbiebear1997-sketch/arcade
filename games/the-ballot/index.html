@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Ballot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=League+Gothic&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout idea: one sheet of mint ballot stock lying on a dark desk; a pink stub on top, a tally strip pinned to the bottom of the screen. Single theme on purpose. */
+  color-scheme: light;
+  --desk:#1e2a27;
+  --desk-ink:#d5e0d8;
+  --paper:#e2ece3;
+  --paper-shade:#d3dfd5;
+  --ink:#141c19;
+  --ink-soft:#4a5a53;
+  --stub:#ecc6c0;
+  --graphite:#33383d;
+  --stamp-red:#b3261e;
+  --stamp-blue:#27407f;
+  --stamp-grey:#6d7a74;
+  --display:"League Gothic","Oswald","Arial Narrow","Roboto Condensed",Impact,sans-serif;
+  --type:"Courier Prime","Courier New",Courier,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--desk);color:var(--ink);font-family:var(--type);font-size:15px;line-height:1.35;padding:0 16px 120px;
+  background-image:radial-gradient(ellipse at 50% 0,#2a3a35 0,var(--desk) 60%)}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.wrap{max-width:900px;margin:0 auto}
+
+/* masthead on the desk */
+.mast{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px;padding:22px 0 14px;color:var(--desk-ink)}
+.mast h1{font-family:var(--display);font-weight:400;font-size:64px;line-height:.85;letter-spacing:.01em;margin:0;text-transform:uppercase}
+.mast p{margin:6px 0 0;max-width:46ch;font-size:13.5px;color:#a9b9b0}
+.nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nav button,.nav select{background:transparent;border:1.5px solid #6f837a;color:var(--desk-ink);padding:8px 12px;border-radius:2px;cursor:pointer;min-height:40px}
+.nav select{background:var(--desk);padding-right:8px}
+.nav button:hover,.nav select:hover{border-color:var(--desk-ink)}
+.nav button.on{background:var(--desk-ink);color:var(--desk);border-color:var(--desk-ink);font-weight:700}
+.record{color:#a9b9b0;font-size:13px;margin:0 0 12px}
+.record b{color:var(--desk-ink)}
+
+/* the sheet */
+.sheet{background:var(--paper);box-shadow:0 2px 0 #0d1412,0 18px 40px rgba(0,0,0,.45);position:relative;
+  background-image:repeating-linear-gradient(0deg,rgba(20,28,25,.022) 0 1px,transparent 1px 3px)}
+.stub{background:var(--stub);padding:10px 20px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;border-bottom:2px dashed var(--ink)}
+.head{padding:22px 20px 0;text-align:left;display:grid;gap:10px}
+.head .kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft)}
+.head h2{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(46px,11vw,92px);line-height:.86;margin:0;text-wrap:balance}
+.head h2 span{display:block;font-size:.42em;letter-spacing:.04em;margin-top:6px}
+.instr{border:2px solid var(--ink);padding:10px 12px;font-size:13.5px;display:grid;gap:4px}
+.instr b{letter-spacing:.1em;text-transform:uppercase}
+.rule{height:6px;border-top:3px solid var(--ink);border-bottom:1px solid var(--ink);margin:18px 20px 0}
+
+/* result block */
+.result{margin:18px 20px 0;border:3px double var(--ink);padding:16px;display:grid;gap:16px;grid-template-columns:1fr;background:var(--paper-shade)}
+.result h3{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:44px;line-height:.9;margin:0}
+.result .score{font-family:var(--display);font-size:84px;line-height:.8}
+.result .score small{font-size:.4em;color:var(--ink-soft)}
+.result ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:14px}
+.result li b{font-weight:700}
+.result .acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn{background:var(--ink);color:var(--paper);border:2px solid var(--ink);padding:10px 14px;cursor:pointer;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:13px;min-height:44px;border-radius:2px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:hover{filter:brightness(1.15)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.card{display:block;width:100%;max-width:360px;height:auto;box-shadow:0 6px 18px rgba(0,0,0,.3);justify-self:center}
+.cardnote{font-size:12px;color:var(--ink-soft);text-align:center;margin:6px 0 0}
+@media(min-width:720px){.result{grid-template-columns:1fr 320px;align-items:start}}
+
+/* candidates */
+.cands{padding:14px 20px 6px;columns:2 330px;column-gap:28px;column-rule:1px solid var(--ink)}
+.row{break-inside:avoid;display:grid;grid-template-columns:34px 1fr auto;gap:2px 10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px dotted #7d8d85;padding:9px 2px;cursor:pointer;min-height:54px;position:relative}
+.row:hover:not(:disabled) .oval{border-color:var(--ink);box-shadow:0 0 0 3px rgba(20,28,25,.12)}
+.row:disabled{cursor:default;color:var(--ink)}
+.oval{grid-row:1/3;width:30px;height:18px;border:1.8px solid var(--ink-soft);border-radius:50%;position:relative;overflow:hidden}
+.row[aria-pressed="true"] .oval{border-color:var(--graphite)}
+.row[aria-pressed="true"] .oval::after{content:"";position:absolute;inset:-4px;background:
+  repeating-linear-gradient(118deg,var(--graphite) 0 2.2px,#565c62 2.2px 3.1px,var(--graphite) 3.1px 5px);transform:rotate(var(--tilt,-3deg));animation:scrib .16s ease-out}
+@keyframes scrib{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.nm{font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.02em}
+.meta{grid-column:2;font-size:12.5px;color:var(--ink-soft)}
+.out{grid-row:1/3;grid-column:3;text-align:right;display:grid;justify-items:end;gap:2px}
+.pct{font-size:12px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.stamp{font-family:var(--display);font-size:19px;letter-spacing:.06em;text-transform:uppercase;border:2.5px solid currentColor;padding:1px 7px 0;line-height:1.15;border-radius:3px;transform:rotate(var(--rot,-5deg));mix-blend-mode:multiply;filter:url(#rough);white-space:nowrap;opacity:.9}
+.stamp.e{color:var(--stamp-red)} .stamp.i{color:var(--stamp-blue)} .stamp.n{color:var(--stamp-grey);border-style:dashed}
+.revealed .row:not([aria-pressed="true"]) .stamp{border:0;font-size:15px;opacity:.75;padding:0}
+.revealed .row:not([aria-pressed="true"]) .nm{font-weight:400}
+.revealed .stamp{animation:thunk .28s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(var(--i)*38ms)}
+@keyframes thunk{from{opacity:0;transform:rotate(var(--rot,-5deg)) scale(2.2)}to{opacity:.9;transform:rotate(var(--rot,-5deg)) scale(1)}}
+.foot{padding:12px 20px 22px;font-size:12px;color:var(--ink-soft);display:grid;gap:8px;border-top:1px solid var(--ink);margin-top:10px}
+.foot .key{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--ink)}
+.sponsor{font-size:12px;text-align:center;color:#a9b9b0;margin:14px 0 0}
+.sponsor a{color:var(--desk-ink)}
+
+/* tally strip */
+.tally{position:fixed;left:0;right:0;bottom:0;background:#101816;color:var(--desk-ink);border-top:2px solid #6f837a;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));z-index:5}
+.tally .in{max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pips{display:flex;gap:4px;align-items:center}
+.pip{width:17px;height:11px;border:1.5px solid #8ea198;border-radius:50%}
+.pip.f{background:var(--desk-ink);border-color:var(--desk-ink)}
+.tally .lbl{font-size:13px;margin-top:4px}
+.tally .lbl.warn{color:#f2b632}
+.tally .btn{background:#f2b632;border-color:#f2b632;color:#101816}
+.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.load{padding:60px 20px;text-align:center}
+@media(max-width:480px){.mast h1{font-size:52px}.head,.cands,.foot{padding-left:14px;padding-right:14px}.result,.rule{margin-left:14px;margin-right:14px}.nm{font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter></svg>
+<div class="wrap">
+  <header class="mast">
+    <div>
+      <h1>The Ballot</h1>
+      <p>You hold a Hall of Fame vote. Real baseball writers' ballots, 1936 to 2025. Mark up to ten names, then see who history let in.</p>
+    </div>
+    <nav class="nav" aria-label="Choose a ballot">
+      <button id="bToday" type="button">Today's ballot</button>
+      <button id="bPrev" type="button" aria-label="Earlier ballot">&#9664;</button>
+      <select id="selYear" aria-label="Election year"></select>
+      <button id="bNext" type="button" aria-label="Later ballot">&#9654;</button>
+      <button id="bRand" type="button">Random</button>
+    </nav>
+  </header>
+  <p class="record" id="record"></p>
+  <main class="sheet" id="sheet"><div class="load">Unfolding the ballot&hellip;</div></main>
+  <p class="sponsor" id="sponsor" hidden></p>
+</div>
+<div class="tally" id="tally" hidden><div class="in">
+  <div><div class="pips" id="pips"></div><div class="lbl" id="lbl" aria-live="polite"></div></div>
+  <button class="btn" id="bCast" type="button">Cast ballot</button>
+</div></div>
+
+<script>
+/* ---------- config: the flippable surfaces ---------- */
+const CONFIG = {
+  shareUrl: "",                 // set to the public link once hosted; appended to copied results and printed on the card
+  sponsor: { on:false, text:"", href:"" }, // one sponsor line under the sheet and on the share card
+  dataUrl: "ballots.json"
+};
+/* scoring */
+const PTS = { elected:15, writersLater:12, committeeLater:10, longshot:3, longshotUnder:0.10 };
+const RANKS = [[.95,"First-ballot voter"],[.82,"Veteran scribe"],[.65,"Beat writer"],[.45,"Stringer"],[0,"Press card revoked"]];
+const HOW = { W:"writers", C:"committee", S:"special election", N:"committee" };
+
+let DATA=null, YEARS=[], S={year:0,picks:[],revealed:false}, STORE={rec:{},streak:0,lastDay:0};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+try{ const j=JSON.parse(localStorage.getItem("ballot.v1")||"null"); if(j&&j.rec) STORE=j; }catch(e){}
+const save=()=>{ try{ localStorage.setItem("ballot.v1",JSON.stringify(STORE)); }catch(e){} };
+
+const dayNum=()=>{ const d=new Date(); return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5); };
+const dailyYear=()=>YEARS[(dayNum()*7919)%YEARS.length];
+
+/* candidate tuple: [name,pos,y1,y2,stat,votes,electedThatYear,inductYear,how,category] */
+function value(c,ballots){
+  if(!c[7]) return 0;
+  let v = c[6] ? PTS.elected : (c[8]==="W" ? PTS.writersLater : PTS.committeeLater);
+  if(!c[6] && c[5]/ballots < PTS.longshotUnder) v += PTS.longshot;
+  return v;
+}
+function tally(year,picks){
+  const b=DATA[year], vals=b.c.map(c=>value(c,b.b));
+  const max=[...vals].sort((x,y)=>y-x).slice(0,10).reduce((a,x)=>a+x,0);
+  const score=picks.reduce((a,i)=>a+vals[i],0);
+  const pct=max?score/max:0;
+  return {score,max,pct,rank:RANKS.find(r=>pct>=r[0])[1],vals};
+}
+function status(c,year){
+  if(c[6]) return {k:"e",t:"Elected"};
+  if(c[7]) return {k:"i",t:"In "+c[7]};
+  return {k:"n",t:year>=2016?"Not yet":"Not in"};
+}
+
+/* ---------- render ---------- */
+function render(){
+  const y=S.year, b=DATA[y], rev=S.revealed;
+  $("selYear").value=y;
+  $("bToday").classList.toggle("on", y===dailyYear());
+  const done=Object.keys(STORE.rec).length;
+  const avg=done?Math.round(100*Object.values(STORE.rec).reduce((a,r)=>a+r.s/r.m,0)/done):0;
+  $("record").innerHTML = done
+    ? `Your voting record: <b>${done}</b> of ${YEARS.length} ballots cast, <b>${avg}%</b> of the points available`+(STORE.streak>1?`, <b>${STORE.streak}</b> days running on the daily ballot.`:".")
+    : `No ballots cast yet. Today's is the election of <b>${dailyYear()}</b>.`;
+  const serial=String(y)+"-"+String(b.b).padStart(4,"0");
+  let h=`<div class="stub"><span>Stub No. ${serial}</span><span>Detach before depositing</span></div>
+  <div class="head"><div class="kicker">Baseball writers' vote &middot; Players' ballot</div>
+  <h2>Official Ballot<span>Hall of Fame Election of ${y}</span></h2>
+  <div class="instr"><b>Instructions to voters</b><span>Fill the oval beside no more than ten (10) names. ${b.b} writers voted this year. A man needed ${b.n} of them to get in.</span></div></div>`;
+  if(rev) h+=resultHTML();
+  h+=`<div class="rule"></div><div class="cands${rev?" revealed":""}" id="cands">`;
+  b.c.forEach((c,i)=>{
+    const on=S.picks.includes(i), span=c[2]?`${c[2]}&ndash;${String(c[3]).slice(2)}`:"";
+    const pos=c[1]||(c[9]?c[9].slice(0,3).toUpperCase():"");
+    const meta=[pos,span,esc(c[4])].filter(Boolean).join(" &middot; ");
+    let out="";
+    if(rev){ const st=status(c,y), p=(100*c[5]/b.b).toFixed(1);
+      const sub=c[7]&&!c[6]?` <span class="pct">${HOW[c[8]]}${c[9]?", as "+c[9].toLowerCase():""}</span>`:"";
+      out=`<span class="out"><span class="stamp ${st.k}" style="--rot:${(i*37%9)-5}deg;--i:${i}">${st.t}</span><span class="pct">${p}% in ${y}</span>${sub}</span>`; }
+    h+=`<button type="button" class="row" data-i="${i}" aria-pressed="${on}" ${rev?"disabled":""} style="--tilt:${(i*53%11)-5}deg">
+      <span class="oval"></span><span class="nm">${esc(c[0])}</span>${out}<span class="meta">${meta}</span></button>`;
+  });
+  h+=`</div><div class="foot">`;
+  if(b.t>b.c.length) h+=`<span>There was no fixed list in ${y}: writers named ${b.t} different men. Shown are the ${b.c.length} who drew the most votes, in alphabetical order.</span>`;
+  h+=`<div class="key"><span>Elected that year: ${PTS.elected}</span><span>Elected later by the writers: ${PTS.writersLater}</span><span>Put in later by a committee: ${PTS.committeeLater}</span><span>Under 10% that year but in today: +${PTS.longshot}</span><span>Not in the Hall: 0</span></div>
+  <span>A game. Not affiliated with the BBWAA, Major League Baseball or the National Baseball Hall of Fame. Vote totals from the Lahman Baseball Database; Hall membership as of the class of 2026.</span></div>`;
+  $("sheet").innerHTML=h;
+  renderTally();
+  if(rev) drawCard();
+}
+function renderTally(){
+  const n=S.picks.length, rev=S.revealed;
+  $("tally").hidden=false;
+  if(rev){ const t=tally(S.year,S.picks);
+    $("pips").innerHTML=S.picks.map(i=>`<span class="pip ${t.vals[i]?"f":""}"></span>`).join("");
+    $("lbl").className="lbl"; $("lbl").textContent=`${t.score} of ${t.max} points. ${t.rank}.`;
+    $("bCast").textContent="Next ballot"; $("bCast").disabled=false; return; }
+  $("pips").innerHTML=Array.from({length:10},(_,i)=>`<span class="pip ${i<n?"f":""}"></span>`).join("");
+  $("lbl").className="lbl"; $("lbl").textContent= n?`${n} of 10 marked`:"Mark up to ten names";
+  $("bCast").textContent="Cast ballot"; $("bCast").disabled=n===0;
+}
+function resultHTML(){
+  const y=S.year,b=DATA[y],t=tally(y,S.picks);
+  const mine=S.picks.map(i=>b.c[i]);
+  const inHall=mine.filter(c=>c[7]).length, agreed=mine.filter(c=>c[6]).length;
+  const cls=b.c.filter(c=>c[6]).map(c=>c[0]);
+  const missed=b.c.filter((c,i)=>c[7]&&!S.picks.includes(i));
+  const missedTop=[...missed].sort((a,c)=>c[5]-a[5]).slice(0,4).map(c=>c[0].split(" ").slice(-1)[0]);
+  const blanks=mine.filter(c=>!c[7]).map(c=>c[0]);
+  return `<section class="result" id="result" aria-label="Your result">
+   <div style="display:grid;gap:12px">
+    <h3>${esc(t.rank)}</h3>
+    <div class="score">${t.score}<small> / ${t.max}</small></div>
+    <ul>
+     <li><b>${inHall} of your ${mine.length}</b> ${mine.length===1?"pick is":"picks are"} in the Hall today.</li>
+     <li>The writers elected ${cls.length?"<b>"+cls.map(esc).join(", ")+"</b>":"<b>no one</b>"} in ${y}. You had ${agreed} of ${cls.length}.</li>
+     ${blanks.length?`<li>History passed on ${blanks.map(esc).join(", ")}.</li>`:""}
+     ${missed.length?`<li>You left off ${missed.length} who got in${missedTop.length?", among them "+missedTop.map(esc).join(", "):""}.</li>`:"<li>Nobody you left off ever got in.</li>"}
+    </ul>
+    <div class="acts">
+     <button class="btn" type="button" id="bCopy">Copy result</button>
+     <button class="btn ghost" type="button" id="bAgain">Erase and re-vote</button>
+    </div>
+   </div>
+   <div><img class="card" id="card" alt="Shareable card: ${y} ballot, ${t.score} of ${t.max} points, ${esc(t.rank)}"><p class="cardnote">Your marked ballot. Press and hold, or right-click, to save the image.</p></div>
+  </section>`;
+}
+function shareText(){
+  const y=S.year,b=DATA[y],t=tally(y,S.picks);
+  const marks=S.picks.map(i=>{const c=b.c[i];return c[6]?"●":c[7]?"◐":"○";}).join("");
+  return `THE BALLOT · ${y}\n${marks}\n${t.score}/${t.max} · ${t.rank}\n● elected that year  ◐ got in later  ○ still out`+(CONFIG.shareUrl?`\n${CONFIG.shareUrl}`:"");
+}
+
+/* ---------- share card (canvas -> image) ---------- */
+async function drawCard(){
+  const img=$("card"); if(!img) return;
+  try{ await Promise.all([document.fonts.load('80px "League Gothic"'),document.fonts.load('700 30px "Courier Prime"'),document.fonts.load('30px "Courier Prime"')]); }catch(e){}
+  const y=S.year,b=DATA[y],t=tally(y,S.picks), W=1080,H=1350, cs=getComputedStyle(document.documentElement);
+  const col=n=>cs.getPropertyValue(n).trim(), DISP=col("--display"), TYPE=col("--type");
+  const cv=document.createElement("canvas"); cv.width=W; cv.height=H; const g=cv.getContext("2d");
+  g.fillStyle=col("--paper"); g.fillRect(0,0,W,H);
+  g.fillStyle="rgba(20,28,25,.03)"; for(let yy=0;yy<H;yy+=4) g.fillRect(0,yy,W,1);
+  g.fillStyle=col("--stub"); g.fillRect(0,0,W,74);
+  g.strokeStyle=col("--ink"); g.lineWidth=3; g.setLineDash([14,10]); g.beginPath(); g.moveTo(0,74); g.lineTo(W,74); g.stroke(); g.setLineDash([]);
+  g.fillStyle=col("--ink"); g.textBaseline="alphabetic";
+  g.font=`700 24px ${TYPE}`; g.fillText(`STUB NO. ${y}-${String(b.b).padStart(4,"0")}`,56,47);
+  g.textAlign="right"; g.fillText("THE BALLOT",W-56,47); g.textAlign="left";
+  const fit=(txt,px,x,yy)=>{ g.font=`${px}px ${DISP}`; const w=g.measureText(txt).width; if(w>W-112) g.font=`${Math.floor(px*(W-112)/w)}px ${DISP}`; g.fillText(txt,x,yy); };
+  fit("OFFICIAL BALLOT",170,54,222);
+  fit(`HALL OF FAME ELECTION OF ${y}`,66,56,292);
+  g.fillRect(56,316,W-112,6); g.fillRect(56,328,W-112,2);
+  const picks=S.picks.map(i=>b.c[i]).sort((a,c)=>(c[6]-a[6])||((c[7]?1:0)-(a[7]?1:0))||a[0].localeCompare(c[0]));
+  const top=366, rh=62;
+  for(let k=0;k<10;k++){
+    const c=picks[k], cy=top+k*rh+34;
+    g.strokeStyle=col("--ink-soft"); g.lineWidth=3; g.beginPath(); g.ellipse(88,cy-9,26,15,0,0,Math.PI*2); g.stroke();
+    if(!c){ g.fillStyle=col("--ink-soft"); g.font=`28px ${TYPE}`; g.fillText("left blank",140,cy); continue; }
+    g.save(); g.beginPath(); g.ellipse(88,cy-9,26,15,0,0,Math.PI*2); g.clip(); g.strokeStyle=col("--graphite"); g.lineWidth=5;
+    for(let x=40;x<150;x+=7){ g.beginPath(); g.moveTo(x,cy+12); g.lineTo(x+16,cy-30); g.stroke(); } g.restore();
+    g.fillStyle=col("--ink"); g.font=`700 34px ${TYPE}`; g.fillText(c[0].toUpperCase(),140,cy);
+    const st=status(c,y), ink=st.k==="e"?col("--stamp-red"):st.k==="i"?col("--stamp-blue"):col("--stamp-grey");
+    g.font=`40px ${DISP}`; const label=st.t.toUpperCase(), tw=g.measureText(label).width;
+    g.save(); g.translate(W-70-tw/2,cy-12); g.rotate(((k*37%9)-4)*Math.PI/180); g.strokeStyle=ink; g.fillStyle=ink; g.lineWidth=3.5;
+    if(st.k==="n") g.setLineDash([8,6]); g.strokeRect(-tw/2-12,-25,tw+24,50); g.setLineDash([]);
+    g.textAlign="center"; g.fillText(label,0,15); g.restore(); g.textAlign="left";
+    g.strokeStyle="rgba(20,28,25,.35)"; g.lineWidth=1; g.setLineDash([2,5]); g.beginPath(); g.moveTo(56,cy+19); g.lineTo(W-56,cy+19); g.stroke(); g.setLineDash([]);
+  }
+  const by=top+10*rh+30;
+  g.fillStyle=col("--ink"); g.fillRect(56,by,W-112,4);
+  g.font=`230px ${DISP}`; g.fillText(String(t.score),56,by+212);
+  const sw=g.measureText(String(t.score)).width;
+  g.fillStyle=col("--ink-soft"); g.font=`84px ${DISP}`; g.fillText(`/ ${t.max}`,56+sw+18,by+212);
+  g.fillStyle=col("--ink"); g.textAlign="right"; g.font=`84px ${DISP}`; g.fillText(t.rank.toUpperCase(),W-56,by+110);
+  const cls=b.c.filter(c=>c[6]).length, hall=picks.filter(c=>c[7]).length;
+  g.font=`28px ${TYPE}`; g.fillText(`${hall} of ${picks.length} in the Hall today`,W-56,by+158);
+  g.fillText(`writers elected ${cls||"no one"} that year`,W-56,by+196);
+  g.textAlign="left"; g.fillStyle=col("--ink-soft"); g.font=`22px ${TYPE}`;
+  const footL = CONFIG.sponsor.on&&CONFIG.sponsor.text ? CONFIG.sponsor.text : "Who would you have voted for?";
+  g.fillText(footL,56,H-36); g.textAlign="right"; g.fillText(CONFIG.shareUrl.replace(/^https?:\/\//,"")||"THE BALLOT",W-56,H-36);
+  try{ img.src=cv.toDataURL("image/png"); }catch(e){}
+}
+
+/* ---------- actions ---------- */
+function go(year,keep){
+  S.year=year; const r=STORE.rec[year];
+  if(!keep){ if(r){ S.picks=r.p.slice(); S.revealed=true; } else { S.picks=[]; S.revealed=false; } }
+  try{ history.replaceState(null,"","#y"+year); }catch(e){ location.hash="y"+year; }
+  render(); if(!keep) window.scrollTo({top:0});
+}
+function cast(){
+  const y=S.year,t=tally(y,S.picks);
+  S.revealed=true; STORE.rec[y]={s:t.score,m:t.max,p:S.picks.slice()};
+  if(y===dailyYear()){ const d=dayNum(); if(STORE.lastDay!==d){ STORE.streak=(STORE.lastDay===d-1?STORE.streak:0)+1; STORE.lastDay=d; } }
+  save(); render();
+  const r=$("result"); if(r) r.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});
+}
+function nextBallot(){
+  const open=YEARS.filter(y=>!STORE.rec[y]&&y!==S.year);
+  const pool=open.length?open:YEARS.filter(y=>y!==S.year);
+  go(pool[Math.floor(Math.random()*pool.length)]);
+}
+document.addEventListener("click",e=>{
+  const row=e.target.closest(".row");
+  if(row&&!S.revealed){ const i=+row.dataset.i, at=S.picks.indexOf(i);
+    if(at>=0) S.picks.splice(at,1);
+    else if(S.picks.length>=10){ const l=$("lbl"); l.textContent="Ten is the limit. Erase one first."; l.className="lbl warn shake"; return; }
+    else S.picks.push(i);
+    row.setAttribute("aria-pressed",at<0); renderTally(); return; }
+  const id=e.target.id;
+  if(id==="bCast"){ S.revealed?nextBallot():cast(); }
+  else if(id==="bAgain"){ delete STORE.rec[S.year]; save(); S.picks=[]; S.revealed=false; render(); }
+  else if(id==="bCopy"){ const btn=e.target, txt=shareText();
+    const ok=()=>{btn.textContent="Copied";setTimeout(()=>btn.textContent="Copy result",1600);};
+    const fb=()=>{ const ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");ok();}catch(_){btn.textContent="Copy blocked";} ta.remove(); };
+    try{ navigator.clipboard.writeText(txt).then(ok,fb); }catch(_){ fb(); } }
+  else if(id==="bToday") go(dailyYear());
+  else if(id==="bRand") nextBallot();
+  else if(id==="bPrev"||id==="bNext"){ const k=YEARS.indexOf(S.year)+(id==="bPrev"?-1:1); if(YEARS[k]) go(YEARS[k]); }
+});
+$("selYear").addEventListener("change",e=>go(+e.target.value));
+window.addEventListener("hashchange",()=>{ const m=/^#y(\d{4})$/.exec(location.hash); if(m&&DATA[+m[1]]&&+m[1]!==S.year) go(+m[1]); });
+
+function start(snap){
+  fetch(CONFIG.dataUrl).then(r=>r.json()).then(d=>{
+    DATA=d; YEARS=Object.keys(d).map(Number).sort((a,b)=>a-b);
+    $("selYear").innerHTML=YEARS.map(y=>`<option value="${y}">${y}</option>`).join("");
+    if(CONFIG.sponsor.on&&CONFIG.sponsor.text){ const s=$("sponsor"); s.hidden=false; s.innerHTML=CONFIG.sponsor.href?`<a href="${esc(CONFIG.sponsor.href)}">${esc(CONFIG.sponsor.text)}</a>`:esc(CONFIG.sponsor.text); }
+    const m=/^#y(\d{4})$/.exec(location.hash);
+    if(snap&&snap.year&&DATA[snap.year]){ S=snap; go(S.year,true); }
+    else go(m&&DATA[+m[1]]?+m[1]:dailyYear());
+  }).catch(()=>{ $("sheet").innerHTML='<div class="load">The ballot data did not load. Reload the page to try again.</div>'; });
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>

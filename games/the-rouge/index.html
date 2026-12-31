@@ -1,0 +1,1379 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Rouge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Limelight&family=Work+Sans:wght@400;500;600&family=Azeret+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: masthead ticker + supply-chain rail across the top; Michigan map left, control desk right; run bar pinned at the foot.
+   Art direction: Detroit Art Deco at night — Guardian Building brick-orange, brass leaf, Pewabic tile green on soot black. */
+:root{
+  --ink:#121412; --ink2:#1a1d1a; --ink3:#242822; --line:#383d35;
+  --paper:#efe6d0; --muted:#a49e8a; --faint:#6f6b5e;
+  --brass:#d6ab52; --brass2:#7d6430;
+  --brick:#d2663b; --pewabic:#4aa596; --bad:#e0624f; --good:#9cc56f;
+  --water:#0f1918; --waterline:#172726; --land:#262a23; --nbr:#161915;
+  --f-title:'Limelight', Georgia, 'Times New Roman', serif;
+  --f-head:'Big Shoulders Display', 'Arial Narrow', Impact, sans-serif;
+  --f-body:'Work Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-mono:'Azeret Mono', ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--ink)}
+body{margin:0;color:var(--paper);font-family:var(--f-body);font-size:14px;line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.mono{font-family:var(--f-mono)}
+.up{color:var(--good)} .dn{color:var(--bad)}
+.muted{color:var(--muted)}
+#app{display:flex;flex-direction:column;min-height:100%;padding-inline:16px}
+
+/* masthead */
+.mast{display:flex;align-items:stretch;gap:16px;padding-block:12px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;justify-content:center;padding-right:6px}
+.brand b{font-family:var(--f-title);font-weight:400;font-size:30px;letter-spacing:.05em;color:var(--brass);line-height:1}
+.brand small{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.2em;color:var(--muted);margin-top:5px;text-transform:uppercase}
+.tick{display:flex;flex:1;flex-wrap:wrap;min-width:0}
+.stat{padding:2px 14px;border-left:1px solid var(--line);min-width:104px}
+.stat .k{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.stat .v{font-family:var(--f-head);font-weight:800;font-size:27px;line-height:1.08;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat .s{font-size:11px;color:var(--muted);font-family:var(--f-mono);white-space:nowrap}
+.stat.yr .v{color:var(--brass);font-size:34px;letter-spacing:.02em}
+@media (max-width:640px){.brand{flex-direction:row;align-items:baseline;gap:10px;width:100%}.tick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:8px}.stat{min-width:0;padding:2px 10px}.stat .v{font-size:23px}.stat.yr .v{font-size:28px}.mast{position:relative}.icon-btn{position:absolute;top:12px;right:0}.brand small{display:none}}
+.road{display:flex;gap:2px;margin-top:3px}
+.road i{width:15px;height:5px;background:var(--ink3)}
+.road i.on{background:var(--brass)}
+.road i.half{background:linear-gradient(90deg,var(--brass) 50%,var(--ink3) 50%)}
+.icon-btn{background:none;border:1px solid var(--line);padding:4px 9px;font-family:var(--f-mono);font-size:11px;color:var(--muted);align-self:center}
+.icon-btn:hover{color:var(--brass);border-color:var(--brass)}
+
+/* chain rail */
+.chainwrap{padding-block:10px 4px}
+.chainlab{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.chain{display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.lnk{flex:1 0 88px;background:var(--ink2);border:1px solid var(--line);padding:6px 9px 7px;text-align:left;position:relative;
+  clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px)}
+.lnk:hover{background:var(--ink3)}
+.lnk.on{border-color:var(--brass);background:var(--ink3)}
+.lnk .lk{font-family:var(--f-mono);font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.lnk .lv{font-family:var(--f-head);font-weight:800;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
+.lnk .lc{font-family:var(--f-mono);font-size:9.5px;color:var(--muted);white-space:nowrap}
+.gauge{height:4px;background:var(--ink3);margin-top:3px;position:relative}
+.gauge i{position:absolute;inset:0 auto 0 0;background:var(--brass)}
+.lnk.full .lv{color:var(--brass)}
+.flag{position:absolute;top:5px;right:6px;font-family:var(--f-mono);font-size:8.5px;letter-spacing:.08em;padding:1px 4px}
+.flag.corner{background:var(--brick);color:var(--ink)}
+.flag.mkt{color:var(--brick);border:1px solid var(--brick)}
+.lnk.sep{flex:0 0 auto;min-width:96px;border-color:var(--brass2)}
+
+/* main */
+.main{display:grid;gap:14px;padding-block:8px 10px;flex:1;min-height:0}
+.mapwrap{position:relative;background:var(--nbr);border:1px solid var(--line);min-width:0;aspect-ratio:790/600;max-width:100%}
+#map{width:100%;height:100%;display:block}
+.side{min-width:0;display:flex;flex-direction:column}
+@media (min-width:1080px){
+  html,body{height:100%}
+  #app{height:100%}
+  .main{grid-template-columns:minmax(0,1.45fr) minmax(380px,1fr);overflow:hidden}
+  .mapwrap{aspect-ratio:auto;height:100%}
+  .side{overflow:auto}
+}
+
+/* map svg classes */
+.w-bg{fill:var(--water)} .w-ln{stroke:var(--waterline);stroke-width:1}
+.nbr{fill:var(--nbr)}
+.land{fill:var(--land);stroke:var(--brass2);stroke-width:1.2;stroke-linejoin:round}
+.lakelab{font-family:var(--f-head);font-weight:700;font-size:13px;letter-spacing:.35em;fill:#3d5551}
+.citylab{font-family:var(--f-mono);font-size:8px;fill:var(--faint);letter-spacing:.06em}
+.city{fill:var(--faint)}
+.inset{fill:var(--ink);stroke:var(--brass2);stroke-width:1}
+.insetlab{font-family:var(--f-head);font-weight:800;font-size:11px;letter-spacing:.22em;fill:var(--brass)}
+.river{fill:none;stroke:#24413d;stroke-width:5;stroke-linecap:round}
+.leader{stroke:var(--brass2);stroke-dasharray:2 3;fill:none}
+.route{fill:none;stroke:var(--brass);stroke-width:1.6;stroke-dasharray:3 6;opacity:.75;animation:flow 1.6s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-18}}
+.node{cursor:pointer}
+.node .shape{stroke-width:1.4}
+.n-own .shape{fill:var(--brass);stroke:var(--brass)}
+.n-own text{fill:var(--ink)}
+.n-avail .shape{fill:var(--ink);stroke:var(--paper)}
+.n-avail text{fill:var(--paper)}
+.n-rival .shape{fill:var(--ink);stroke:var(--brick);stroke-dasharray:2 2}
+.n-rival text{fill:var(--brick)}
+.n-future .shape{fill:var(--ink2);stroke:var(--faint)}
+.n-future text{fill:var(--faint)}
+.n-closed{opacity:.35}
+.node text{font-family:var(--f-mono);font-size:7.5px;font-weight:600;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.node .nl{font-size:8.5px;font-weight:400;text-anchor:start;fill:var(--muted)}
+.n-own .nl{fill:var(--brass)}
+.node.dim{opacity:.18}
+.node:hover .shape{stroke-width:2.4}
+.selring{fill:none;stroke:var(--brass);stroke-width:1.4}
+@media (prefers-reduced-motion:reduce){.route{animation:none}.car{animation:none!important}}
+
+/* site card on map */
+.sitecard{position:absolute;left:10px;bottom:10px;width:min(330px,calc(100% - 20px));background:var(--ink2);border:1px solid var(--brass);padding:12px 14px 13px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.sitecard h4{margin:0;font-family:var(--f-head);font-weight:800;font-size:21px;line-height:1.05;letter-spacing:.02em;text-wrap:balance;padding-right:22px}
+.sitecard .where{font-family:var(--f-mono);font-size:10px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin:3px 0 8px}
+.sitecard p{margin:0 0 8px;font-size:12.5px;color:var(--paper)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:12px;margin-bottom:10px}
+.kv dt{color:var(--muted);font-family:var(--f-mono);font-size:10.5px}
+.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.x{position:absolute;top:6px;right:8px;background:none;border:0;color:var(--muted);font-size:18px;line-height:1;padding:4px}
+
+/* side tabs */
+.tabs{display:flex;border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);background:var(--ink);z-index:3}
+.tab{flex:1;background:none;border:0;border-bottom:2px solid transparent;padding:10px 2px 8px;font-family:var(--f-head);font-weight:800;font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tab.on{color:var(--paper);border-bottom-color:var(--brass)}
+.panel{padding-block:12px 18px;display:flex;flex-direction:column;gap:12px}
+.sec{border:1px solid var(--line);background:var(--ink2);padding:12px 14px}
+.sec h3{margin:0 0 9px;font-family:var(--f-head);font-weight:800;font-size:16px;letter-spacing:.09em;text-transform:uppercase;color:var(--brass);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sec h3 small{font-family:var(--f-mono);font-weight:400;font-size:10px;color:var(--muted);letter-spacing:.06em;text-transform:none}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}
+.row:first-of-type{border-top:0}
+.row .nm{min-width:0}
+.row .nm b{display:block;font-weight:600;font-size:13px}
+.row .nm span{display:block;font-size:11.5px;color:var(--muted)}
+.btn{background:var(--ink3);border:1px solid var(--line);padding:6px 10px;font-family:var(--f-mono);font-size:11px;letter-spacing:.03em;white-space:nowrap}
+.btn:hover:not(:disabled){border-color:var(--brass);color:var(--brass)}
+.btn.gold{background:var(--brass);border-color:var(--brass);color:var(--ink);font-weight:600}
+.btn.gold:hover:not(:disabled){background:#e6bf6a;color:var(--ink)}
+.btn.warn{border-color:var(--brick);color:var(--brick)}
+.btn:disabled{opacity:.38;cursor:not-allowed}
+.tag{font-family:var(--f-mono);font-size:10px;padding:2px 6px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.own{border-color:var(--brass);color:var(--brass)}
+.tag.riv{border-color:var(--brick);color:var(--brick)}
+.fc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.fig .k{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.fig .v{font-family:var(--f-head);font-weight:800;font-size:25px;line-height:1.1;font-variant-numeric:tabular-nums}
+.warnline{font-size:12px;padding:6px 9px;border-left:3px solid var(--brick);background:rgba(210,102,59,.08);margin-top:6px}
+.goodline{font-size:12px;padding:6px 9px;border-left:3px solid var(--pewabic);background:rgba(74,165,150,.08);margin-top:6px}
+.slider{display:grid;gap:3px;padding:6px 0}
+.slider .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.slider label{font-size:12px;color:var(--muted)}
+.slider .big{font-family:var(--f-head);font-weight:800;font-size:24px;font-variant-numeric:tabular-nums}
+.slider .hint{font-size:11.5px;color:var(--muted);font-family:var(--f-mono)}
+input[type=range]{width:100%;accent-color:var(--brass)}
+.news{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.news li{font-size:12.5px;padding-left:12px;position:relative}
+.news li::before{content:'';position:absolute;left:0;top:7px;width:6px;height:6px;background:var(--brass);transform:rotate(45deg)}
+.news li.bad::before{background:var(--brick)}
+.news li b{font-weight:600}
+.bar{height:8px;background:var(--ink3);position:relative;margin-top:3px}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--muted)}
+.bar i.you{background:var(--brass)}
+.rich{display:grid;gap:7px}
+.rich .r{display:grid;grid-template-columns:22px 1fr auto;gap:4px 10px;align-items:baseline;font-size:12.5px}
+.rich .r .n{font-family:var(--f-head);font-weight:800;font-size:16px;color:var(--muted)}
+.rich .r.you .n,.rich .r.you .who{color:var(--brass)}
+.rich .r.ghost{opacity:.75}
+.rich .r.ghost .who{font-style:italic}
+.rich .r .amt{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-size:11.5px}
+.rich .r .bar{grid-column:2/4;margin-top:0}
+.stmt{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.stmt td{padding:4px 0;border-top:1px dashed var(--line)}
+.stmt td:last-child{text-align:right;font-family:var(--f-mono);font-size:11.5px}
+.stmt tr.tot td{border-top:1px solid var(--brass2);font-weight:600}
+.chartbox{overflow-x:auto}
+.chartbox svg{display:block;width:100%;min-width:320px;height:auto}
+.ax{font-family:var(--f-mono);font-size:9px;fill:var(--muted)}
+.grid{stroke:var(--line);stroke-width:1}
+.book details{border-top:1px dashed var(--line);padding:8px 0}
+.book details:first-of-type{border-top:0}
+.book summary{cursor:pointer;font-weight:600;font-size:13px;list-style:none;display:flex;gap:10px;align-items:baseline}
+.book summary::-webkit-details-marker{display:none}
+.book summary .y{font-family:var(--f-mono);font-size:10.5px;color:var(--brass)}
+.book p{font-size:12.5px;margin:6px 0 0;color:var(--paper)}
+.book .yc{font-size:11.5px;color:var(--muted);margin-top:6px}
+
+/* run bar */
+.runbar{display:flex;align-items:center;gap:14px;padding-block:10px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--ink);position:sticky;bottom:0;z-index:6;flex-wrap:wrap}
+.ticker{flex:1;min-width:0;font-size:12.5px;color:var(--muted);display:flex;gap:8px;align-items:baseline}
+.ticker b{font-family:var(--f-mono);font-size:10px;letter-spacing:.14em;color:var(--brass);text-transform:uppercase;white-space:nowrap}
+.ticker span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.run{font-family:var(--f-head);font-weight:900;font-size:21px;letter-spacing:.1em;text-transform:uppercase;background:var(--brick);color:var(--ink);border:0;padding:10px 30px;
+  clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.run:hover{background:#e3784d}
+.run small{display:block;font-family:var(--f-mono);font-size:9px;letter-spacing:.14em;font-weight:600}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(6,8,7,.82);display:flex;align-items:flex-start;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px 24px;z-index:50;overflow:auto}
+.card{width:min(640px,100%);background:var(--ink2);border:1px solid var(--brass);position:relative;padding:26px 26px 22px;margin-block:auto}
+.card::before{content:'';position:absolute;inset:6px;border:1px solid var(--brass2);pointer-events:none}
+.card .yr{font-family:var(--f-title);color:var(--brass);font-size:14px;letter-spacing:.24em;display:flex;justify-content:space-between;gap:10px}
+.card .yr span{font-family:var(--f-mono);font-size:10px;letter-spacing:.16em;color:var(--muted);align-self:center}
+.card h2{font-family:var(--f-head);font-weight:900;font-size:clamp(28px,6vw,42px);line-height:.98;margin:.25em 0 .35em;text-transform:uppercase;letter-spacing:.01em;text-wrap:balance}
+.card p.body{font-size:14.5px;line-height:1.55;margin:0 0 14px;max-width:62ch}
+.opt{display:block;width:100%;text-align:left;background:var(--ink3);border:1px solid var(--line);padding:10px 14px;margin-top:8px;position:relative}
+.opt:hover{border-color:var(--brass)}
+.opt b{font-family:var(--f-head);font-size:19px;font-weight:800;letter-spacing:.02em;display:block}
+.opt span{display:block;font-size:12.5px;color:var(--muted)}
+.opt.picked{border-color:var(--brass);background:#2c2a20}
+.opt.hist::after{content:'Ford\'s choice';position:absolute;top:9px;right:10px;font-family:var(--f-mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--pewabic);border:1px solid var(--pewabic);padding:1px 5px}
+.opt:disabled{cursor:default}
+.opt:disabled:not(.picked){opacity:.5}
+.result{margin-top:14px;padding:10px 12px;background:var(--ink);border-left:3px solid var(--brass);font-size:13.5px}
+.real{margin-top:14px;padding-top:12px;border-top:1px solid var(--brass2)}
+.real .k{font-family:var(--f-mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--pewabic);margin-bottom:5px}
+.real p{margin:0;font-size:13.5px;line-height:1.55;max-width:64ch}
+.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;flex-wrap:wrap}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.figs .v{font-size:26px}
+@media (max-width:560px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:22px 18px 18px}}
+.line{position:relative;height:46px;border-top:1px solid var(--brass2);border-bottom:1px solid var(--brass2);overflow:hidden;margin:12px 0 4px;
+  background:repeating-linear-gradient(90deg,transparent 0 22px,var(--ink3) 22px 24px)}
+.car{position:absolute;bottom:7px;left:-50px;width:40px;height:24px;animation:roll 1.5s linear forwards}
+@keyframes roll{to{transform:translateX(calc(min(640px,100vw) + 60px))}}
+.car svg{width:100%;height:100%}
+.bigcount{font-family:var(--f-head);font-weight:900;font-size:clamp(40px,8vw,64px);line-height:1;color:var(--brass);font-variant-numeric:tabular-nums}
+.grade{font-family:var(--f-title);font-size:96px;line-height:1;color:var(--brass);text-align:center}
+
+/* title screen */
+.titlescr{position:fixed;inset:0;z-index:60;overflow:auto;display:flex;align-items:center;justify-content:center;padding:24px 16px;
+  background:repeating-conic-gradient(from -90deg at 50% 105%, #161814 0deg 3deg, #1c1f19 3deg 6deg)}
+.tcard{width:min(680px,100%);text-align:center;position:relative;padding:34px 26px 26px;background:rgba(18,20,18,.88);border:1px solid var(--brass)}
+.tcard::before{content:'';position:absolute;inset:7px;border:1px solid var(--brass2);pointer-events:none}
+.tcard .kick{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.3em;color:var(--muted);text-transform:uppercase}
+.tcard h1{font-family:var(--f-title);font-weight:400;font-size:clamp(58px,14vw,112px);line-height:.9;color:var(--brass);margin:.18em 0 .1em;letter-spacing:.03em}
+.tcard .sub{font-family:var(--f-head);font-weight:700;font-size:clamp(18px,4vw,24px);letter-spacing:.14em;text-transform:uppercase;margin-bottom:18px}
+.rule{display:flex;align-items:center;gap:10px;justify-content:center;color:var(--brass);margin:6px 0 16px}
+.rule::before,.rule::after{content:'';height:1px;width:80px;background:var(--brass2)}
+.how{text-align:left;display:grid;gap:10px;margin:0 auto 22px;max-width:520px;padding:0;list-style:none}
+.how li{display:grid;grid-template-columns:34px 1fr;gap:10px;font-size:14px;align-items:start}
+.how li b{font-family:var(--f-head);font-weight:900;font-size:24px;color:var(--brick);line-height:1}
+.tbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.tbtns .run{font-size:22px}
+.tfoot{font-size:11.5px;color:var(--muted);margin-top:16px}
+
+/* toasts */
+.toasts{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:70;display:grid;gap:8px;width:min(320px,calc(100vw - 24px))}
+.toast{background:var(--ink2);border:1px solid var(--brass);padding:10px 12px;font-size:13px;animation:tin .35s ease-out}
+.toast b{display:block;font-family:var(--f-head);font-weight:800;font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--brass)}
+.toast.err{border-color:var(--brick)} .toast.err b{color:var(--brick)}
+@keyframes tin{from{transform:translateY(-8px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}}
+</style>
+
+<div id="app">
+  <header class="mast">
+    <div class="brand"><b>THE ROUGE</b><small>Dearborn · Michigan</small></div>
+    <div class="tick" id="tick"></div>
+    <button class="icon-btn" id="sndBtn" data-act="sound" aria-label="Toggle sound">Sound off</button>
+  </header>
+  <section class="chainwrap" aria-label="Supply chain">
+    <div class="chainlab"><span>The chain · share of each input you make yourself</span><span id="chainSum"></span></div>
+    <div class="chain" id="chain"></div>
+  </section>
+  <main class="main">
+    <div class="mapwrap" id="mapwrap">
+      <svg id="map" viewBox="0 0 790 600" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Map of Michigan with mines, mills, fleets and plants"></svg>
+      <div id="siteCard" hidden></div>
+    </div>
+    <aside class="side">
+      <nav class="tabs" id="tabs"></nav>
+      <div class="panel" id="panel"></div>
+    </aside>
+  </main>
+  <footer class="runbar">
+    <div class="ticker" id="ticker"></div>
+    <button class="run" id="runBtn" data-act="run"></button>
+  </footer>
+</div>
+<div id="modal" class="modal" hidden></div>
+<div id="title" class="titlescr" hidden></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* ============ CONFIG (monetization + sharing hooks) ============ */
+const CONFIG = {
+  supportUrl: '',            // e.g. your Substack or tip link — shows a button on the title and end screens when set
+  supportLabel: 'Support the game',
+  shareUrl: ''               // public URL of the game, appended to the share text
+};
+
+/* ============ helpers ============ */
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function interp(kf,y){if(y<=kf[0][0])return kf[0][1];for(let i=1;i<kf.length;i++){if(y<=kf[i][0]){const a=kf[i-1],b=kf[i];return a[1]+(b[1]-a[1])*(y-a[0])/(b[0]-a[0]);}}return kf[kf.length-1][1];}
+function stepv(kf,y){let v=kf[0][1];for(const k of kf){if(y>=k[0])v=k[1];else break;}return v;}
+function money(v){if(!isFinite(v))return '—';const a=Math.abs(v),s=v<0?'−':'';
+  if(a>=1e9)return s+'$'+(a/1e9).toFixed(a>=1e10?1:2)+'B';
+  if(a>=1e6)return s+'$'+(a/1e6).toFixed(a>=1e8?0:a>=1e7?1:2)+'M';
+  if(a>=1e3)return s+'$'+(a/1e3).toFixed(a>=1e5?0:a>=1e4?1:1)+'K';
+  return s+'$'+Math.round(a);}
+function num(v){return Math.round(v).toLocaleString('en-US');}
+function pct(v,d=0){return (v*100).toFixed(d)+'%';}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+/* ============ history tables ============ */
+const KF={
+  market:[[1903,11],[1904,22],[1905,25],[1906,33],[1907,43],[1908,64],[1909,124],[1910,181],[1911,199],[1912,356],[1913,462],[1914,548],[1915,896],[1916,1530],[1917,1750],[1918,940],[1919,1650],[1920,1900],[1921,1470],[1922,2270],[1923,3600],[1924,3200],[1925,3700],[1926,3700],[1927,2900],[1928,3800],[1929,4500],[1930,2800],[1931,1900],[1932,1100],[1933,1600],[1934,2200],[1935,3300],[1936,3700],[1937,3900],[1938,2000],[1939,2900],[1940,3700],[1941,3800],[1942,220],[1943,70],[1944,70],[1945,140],[1946,2100],[1947,3500],[1948,3900],[1949,5100],[1950,6700]],
+  pl:[[1903,1],[1915,1],[1916,1.12],[1917,1.4],[1918,1.7],[1919,1.9],[1920,2.1],[1921,1.65],[1922,1.55],[1929,1.55],[1930,1.5],[1931,1.35],[1932,1.2],[1933,1.15],[1937,1.3],[1940,1.3],[1941,1.4],[1942,1.55],[1945,1.7],[1946,1.85],[1947,2.1],[1948,2.3],[1950,2.4],[1960,2.9],[1970,3.8],[1990,10]],
+  hprice:[[1903,850],[1905,800],[1906,600],[1907,600],[1908,850],[1909,950],[1910,780],[1911,690],[1912,600],[1913,550],[1914,490],[1915,440],[1916,360],[1917,360],[1918,450],[1919,525],[1920,500],[1921,415],[1922,348],[1923,295],[1924,290],[1925,290],[1926,330],[1927,380],[1928,495],[1929,450],[1930,435],[1931,430],[1932,500],[1935,510],[1937,590],[1940,700],[1941,750],[1942,850],[1946,1100],[1948,1250],[1950,1400],[1960,2100],[1970,2900],[1990,9000]],
+  mwage:[[1903,1.9],[1913,2.34],[1916,3.0],[1919,4.5],[1920,5.2],[1922,4.6],[1929,5.5],[1932,4.0],[1935,5.0],[1937,6.0],[1941,8.0],[1946,10],[1950,12],[1970,30],[1990,90]],
+  hwage:[[1903,2.0],[1913,2.34],[1914,5],[1919,6],[1929,7],[1932,4],[1935,6],[1941,8.5],[1946,11],[1950,13],[1970,32]],
+  hF:[[1903,.15],[1904,.12],[1905,.08],[1906,.25],[1907,.33],[1908,.16],[1909,.14],[1910,.18],[1911,.2],[1912,.22],[1913,.39],[1914,.45],[1916,.45],[1918,.42],[1920,.45],[1921,.55],[1923,.5],[1925,.42],[1926,.34],[1927,.28],[1928,.3],[1929,.33],[1930,.4],[1931,.28],[1932,.24],[1933,.21],[1935,.28],[1937,.22],[1939,.21],[1941,.19],[1946,.2],[1950,.24],[1970,.25]],
+  hdealer:[[1903,0],[1905,1],[1907,2],[1909,3],[1912,4],[1917,5],[1925,6]],
+  ctax:[[1903,0],[1909,.01],[1916,.02],[1917,.22],[1918,.35],[1919,.25],[1921,.12],[1922,.125],[1932,.14],[1936,.22],[1940,.35],[1942,.6],[1946,.38],[1950,.47],[1952,.52],[1964,.48]],
+  ptax:[[1903,0],[1913,.07],[1916,.15],[1917,.67],[1922,.56],[1925,.25],[1932,.63],[1936,.79],[1944,.94],[1946,.86],[1951,.91],[1965,.70]],
+  fordPar:[[1903,.25],[1904,.5],[1905,1],[1906,2],[1908,6],[1910,15],[1912,30],[1914,80],[1916,150],[1919,300],[1921,400],[1923,700],[1925,1000],[1927,900],[1929,1200],[1932,600],[1935,700],[1937,750],[1941,800],[1947,700],[1950,800],[1956,1200],[1970,2000]]
+};
+function PL(y){return interp(KF.pl,y);}
+function marketSize(y){
+  if(y<=1950)return interp(KF.market,y)*1000;
+  const dip=[1954,1958,1961,1970].includes(y)?0.86:1;
+  return 6.7e6*Math.pow(1.022,y-1950)*dip;
+}
+function fordPar(y){return interp(KF.fordPar,y)*1e6;}
+function linkMkt(y,id){
+  let m=1;
+  if(y===1920)m*=1.15;
+  if(id==='steel'){if(y>=1916&&y<=1918)m*=1.5;if(y>=1941&&y<=1946)m*=1.2;}
+  if(id==='coal'){if(y===1919)m*=1.5;if(y===1922)m*=1.7;if(y===1943)m*=1.3;}
+  if(id==='rubber')m*=interp([[1903,1],[1921,1],[1922,1.3],[1925,2.5],[1926,1.9],[1927,1.4],[1929,1],[1941,1],[1942,2.4],[1945,1.9],[1947,1]],y);
+  return m;
+}
+
+/* ============ supply chain ============ */
+const LINKS=[
+  {id:'ore',name:'Iron ore',short:'Ore',base:40,code:'Fe'},
+  {id:'coal',name:'Coal',short:'Coal',base:24,code:'C'},
+  {id:'fleet',name:'Lake fleet',short:'Fleet',base:22,code:'F'},
+  {id:'rail',name:'Railroad',short:'Rail',base:19,code:'R'},
+  {id:'steel',name:'Steel mill',short:'Steel',base:88,code:'St'},
+  {id:'timber',name:'Timber',short:'Timber',base:35,code:'Ti'},
+  {id:'glass',name:'Glass',short:'Glass',base:19,code:'G'},
+  {id:'rubber',name:'Rubber',short:'Rubber',base:80,code:'Ru'},
+  {id:'parts',name:'Engines & parts',short:'Parts',base:225,code:'P'}
+];
+const INH=0.7; // in-house cost as a share of market price
+const LINK_BY={};LINKS.forEach(l=>LINK_BY[l.id]=l);
+
+const SITES=[
+  // assembly plants
+  {id:'mack',name:'Mack Avenue plant',place:'Detroit',link:'plant',where:'det',fx:.80,fy:.40,cap:2500,cost:10e3,year:1903,blurb:'A rented wagon shop. A dozen men bolt bodies and wheels onto chassis the Dodge brothers build.'},
+  {id:'piquette',name:'Piquette Avenue plant',place:'Detroit',link:'plant',where:'det',fx:.57,fy:.30,cap:15000,cost:90e3,year:1904,blurb:'Three stories of brick mill. The Model T was designed in a locked room on the third floor.'},
+  {id:'highland',name:'Highland Park',place:'Highland Park',link:'plant',where:'det',fx:.45,fy:.15,cap:120000,cost:4e6,year:1909,lineable:true,blurb:'Albert Kahn\'s "Crystal Palace": acres of glass and steel, and home of the first moving assembly line.'},
+  {id:'branch1',name:'Branch assembly plants',place:'24 U.S. cities',label:'Branch plants',link:'plant',where:'far',fx:.08,fy:.79,cap:200000,cost:8e6,year:1912,lineable:true,blurb:'Ship parts knocked-down by rail and assemble near the buyer. Freight gets cheaper and output climbs.'},
+  {id:'rouge',name:'River Rouge Complex',place:'Dearborn',link:'plant',where:'det',fx:.31,fy:.60,cap:400000,cost:25e6,year:1917,lineable:true,blurb:'Ore in one end, cars out the other. At its peak, 93 buildings and about 100,000 workers. Unlocks the Rouge mill, glass, motor and tire plants.'},
+  {id:'branch2',name:'Overseas assembly',place:'Dagenham & Cologne',label:'Overseas plants',link:'plant',where:'far',fx:.55,fy:.79,cap:200000,cost:15e6,year:1925,lineable:true,blurb:'Ford of Britain and Ford-Werke build for Europe behind its tariff walls.'},
+  {id:'willow',name:'Willow Run',place:'Ypsilanti',tag:'Willow Run',lp:'l',link:'plant',where:'mi',lon:-83.62,lat:42.24,cap:0,cost:20e6,year:1941,war:true,blurb:'A bomber plant nearly a mile long. Builds no cars, but war contracts flow through it from 1942 to 1945.'},
+  {id:'dearborn_assy',name:'Dearborn Assembly expansion',place:'Dearborn',link:'plant',where:'det',fx:.10,fy:.42,cap:500000,cost:60e6,year:1946,lineable:true,req:'rouge',blurb:'Postwar lines for the car-hungry 1950s.'},
+  // parts
+  {id:'dodge_shop',name:'Dodge Brothers machine shop',place:'Hamtramck',link:'parts',where:'det',fx:.75,fy:.17,cap:60000,cost:1.2e6,year:1903,until:1914,owner:'John & Horace Dodge',blurb:'The Dodges build your engines and chassis. Buy their shop and there will never be a Dodge car.'},
+  {id:'fordmfg',name:'Ford Manufacturing Co.',place:'Bellevue Ave, Detroit',link:'parts',where:'det',fx:.62,fy:.46,cap:40000,cost:150e3,year:1905,blurb:'Your own engine shop. Every engine you make is one you don\'t buy at a markup.'},
+  {id:'hp_machine',name:'Highland Park machine shop',place:'Highland Park',link:'parts',where:'det',fx:.27,fy:.11,cap:600000,cost:5e6,year:1910,req:'highland',blurb:'Thousands of specialized machine tools, packed in the order the work flows.'},
+  {id:'village',name:'Village industries',place:'Northville, Plymouth, Milan',tag:'Village shops',lp:'l',link:'parts',where:'mi',lon:-83.48,lat:42.43,cap:200000,cost:2e6,year:1919,blurb:'Small water-powered plants on rural rivers. Farmers work the line in winter and the fields in summer.'},
+  {id:'rouge_motor',name:'Rouge motor building',place:'Dearborn',link:'parts',where:'det',fx:.12,fy:.58,cap:1200000,cost:16e6,year:1921,req:'rouge',blurb:'Engines cast from Rouge iron, machined next door.'},
+  // steel
+  {id:'zug',name:'Zug Island furnaces',place:'River Rouge',link:'steel',where:'det',fx:.48,fy:.82,cap:300000,cost:6e6,year:1910,owner:'Detroit Iron & Steel',blurb:'Blast furnaces on an island cut off by a canal. Pig iron next door to Detroit.'},
+  {id:'rouge_furnace',name:'Rouge blast furnaces & mill',place:'Dearborn',link:'steel',where:'det',fx:.17,fy:.74,cap:900000,cost:22e6,year:1919,req:'rouge',blurb:'Ore boats unload straight into the furnaces. Hot iron goes to the foundry without cooling.'},
+  {id:'ecorse',name:'Great Lakes Steel',place:'Ecorse',link:'steel',where:'det',fx:.64,fy:.89,cap:700000,cost:20e6,year:1930,owner:'National Steel',blurb:'A modern strip mill downriver, built for auto body steel.'},
+  // glass
+  {id:'wyandotte',name:'Wyandotte glass works',place:'Wyandotte',link:'glass',where:'det',fx:.84,fy:.95,cap:150000,cost:900e3,year:1906,owner:'J.B. Ford family',blurb:'The J.B. Ford plate-glass interests. Same name, no relation.'},
+  {id:'glassmere',name:'Glassmere works',place:'Pennsylvania',label:'Glassmere, PA',link:'glass',where:'far',fx:.55,fy:.56,cap:600000,cost:3e6,year:1920,blurb:'A Pennsylvania plate-glass plant with its own sand and gas.'},
+  {id:'rouge_glass',name:'Rouge glass plant',place:'Dearborn',link:'glass',where:'det',fx:.40,fy:.71,cap:800000,cost:5e6,year:1923,req:'rouge',blurb:'A continuous ribbon of glass, rolled and ground on a line like the cars.'},
+  // rubber
+  {id:'akron',name:'Akron tire works',place:'Ohio',label:'Akron, OH',link:'rubber',where:'far',fx:.08,fy:.56,cap:500000,cost:9e6,year:1910,owner:'Independent tire men',blurb:'Tires from the Rubber Capital of the World.'},
+  {id:'fordlandia',name:'Fordlândia',place:'Tapajós River, Brazil',label:'Fordlândia, BR',link:'rubber',where:'far',fx:.55,fy:.35,cap:600000,cost:12e6,year:1928,risky:true,blurb:'Your own rubber plantation in the Amazon. Leaf blight thrives when trees grow close together.'},
+  {id:'rouge_tire',name:'Rouge tire plant',place:'Dearborn',link:'rubber',where:'det',fx:.27,fy:.86,cap:700000,cost:8e6,year:1937,req:'rouge',blurb:'Tires built on site from crude rubber off the boats.'},
+  // ore
+  {id:'negaunee',name:'Marquette Range mines',place:'Negaunee',tag:'Negaunee',lp:'b',link:'ore',where:'mi',lon:-87.72,lat:46.47,cap:300000,cost:6e6,year:1909,owner:'Cleveland-Cliffs',blurb:'Hard hematite from the oldest iron range in the Upper Peninsula.'},
+  {id:'imperial',name:'Imperial Mine',place:'Michigamme',tag:'Imperial',lp:'l',link:'ore',where:'mi',lon:-88.17,lat:46.6,cap:200000,cost:3e6,year:1920,blurb:'Deep shafts west of Marquette. Ford ran the Imperial in the 1920s.'},
+  {id:'gogebic',name:'Gogebic Range',place:'Ironwood',tag:'Gogebic',link:'ore',where:'mi',lon:-90.15,lat:46.45,cap:250000,cost:5e6,year:1909,blurb:'Soft ore on the Wisconsin border, shipped from Ashland.'},
+  {id:'mesabi',name:'Mesabi Range',place:'Minnesota',label:'Mesabi, MN',link:'ore',where:'far',fx:.08,fy:.15,cap:900000,cost:25e6,year:1909,owner:'U.S. Steel',blurb:'The biggest iron deposit in America, mined from open pits. Expensive and enormous.'},
+  // coal
+  {id:'saginaw_coal',name:'Saginaw coal field',place:'Saginaw Valley',tag:'Saginaw coal',link:'coal',where:'mi',lon:-83.95,lat:43.55,cap:150000,cost:1.2e6,year:1903,blurb:'Michigan\'s own soft coal. Dirty, thin seams, but close to Detroit.'},
+  {id:'pondcreek',name:'Pond Creek mines',place:'Kentucky',label:'Pond Creek, KY',link:'coal',where:'far',fx:.55,fy:.15,cap:600000,cost:8e6,year:1920,blurb:'Appalachian coal that Ford bought outright in the 1920s.'},
+  {id:'twinbranch',name:'Twin Branch mines',place:'West Virginia',label:'Twin Branch, WV',link:'coal',where:'far',fx:.08,fy:.35,cap:500000,cost:7e6,year:1922,blurb:'More Appalachian coal, rolled north on your own rails.'},
+  // fleet
+  {id:'escanaba',name:'Escanaba ore docks & boats',place:'Escanaba',tag:'Escanaba',link:'fleet',where:'mi',lon:-87.06,lat:45.75,cap:300000,cost:3e6,year:1909,blurb:'Ore docks on Little Bay de Noc. Ice-free longer than Lake Superior ports.'},
+  {id:'marq_dock',name:'Marquette ore dock & boats',place:'Marquette',tag:'Marquette dock',link:'fleet',where:'mi',lon:-87.35,lat:46.62,cap:300000,cost:3e6,year:1912,blurb:'Pocket docks on Lake Superior. Boats down through the Soo Locks to Detroit.'},
+  {id:'straits',name:'Great Lakes fleet',place:'Straits of Mackinac',tag:'Lake fleet',link:'fleet',where:'mi',lon:-84.73,lat:45.8,cap:500000,cost:6e6,year:1924,blurb:'Your own 600-foot freighters, the Benson Ford and the Henry Ford II.'},
+  // rail
+  {id:'annarbor',name:'Ann Arbor RR car ferries',place:'Frankfort',tag:'Ann Arbor RR',link:'rail',where:'mi',lon:-86.24,lat:44.63,cap:300000,cost:2.5e6,year:1910,blurb:'Railroad cars ride ferries straight across Lake Michigan.'},
+  {id:'pere',name:'Pere Marquette Railway',place:'Ludington',tag:'Pere Marquette',link:'rail',where:'mi',lon:-86.45,lat:43.95,cap:400000,cost:4e6,year:1912,blurb:'Lumber, salt and fruit across the Lower Peninsula.'},
+  {id:'dti',name:'Detroit, Toledo & Ironton RR',place:'Flat Rock to Ironton, Ohio',tag:'DT&I',link:'rail',where:'mi',lon:-83.32,lat:41.97,cap:800000,cost:6e6,year:1920,blurb:'A rundown line that could haul Appalachian coal straight to the Rouge.'},
+  // timber
+  {id:'cadillac',name:'Cadillac hardwood mills',place:'Cadillac',tag:'Cadillac mills',link:'timber',where:'mi',lon:-85.4,lat:44.25,cap:200000,cost:900e3,year:1905,blurb:'Maple and ash for wooden wheels and body frames.'},
+  {id:'bigbay',name:'Big Bay lumber town',place:'Big Bay',tag:'Big Bay',link:'timber',where:'mi',lon:-87.73,lat:46.83,cap:200000,cost:1e6,year:1910,blurb:'A company town on Lake Independence, deep in the hardwoods.'},
+  {id:'kingsford',name:'Iron Mountain mill',place:'Kingsford',tag:'Kingsford',link:'timber',where:'mi',lon:-88.07,lat:45.8,cap:500000,cost:4e6,year:1920,blurb:'Sawmill and body plant. The scraps can become charcoal briquets.'},
+  {id:'pequaming',name:'Pequaming sawmill',place:'L\'Anse',tag:'Pequaming',lp:'l',link:'timber',where:'mi',lon:-88.4,lat:46.87,cap:250000,cost:1.5e6,year:1923,blurb:'A whole lumber village on Keweenaw Bay, bought mill, houses and all.'}
+];
+const SITE_BY={};SITES.forEach(s=>SITE_BY[s.id]=s);
+
+const MODELS={
+  A03:{name:'Model A',year:1903,appeal:1.0,cost:0.85,retool:0,months:0,desc:'Two cylinders, eight horsepower.'},
+  N:{name:'Model N',year:1906,appeal:1.18,cost:0.72,retool:60e3,months:1,desc:'Four cylinders for $600. The first real hit.'},
+  T:{name:'Model T',year:1908,appeal:1.48,cost:0.95,retool:300e3,months:2,desc:'Vanadium steel, high clearance, easy to drive. The Tin Lizzie.'},
+  A28:{name:'Model A (new)',year:1926,appeal:1.65,cost:1.6,retool:25e6,months:5,desc:'Safety glass, real brakes, colors. A whole new car.'},
+  V8:{name:'Ford V8',year:1932,appeal:1.8,cost:1.9,retool:10e6,months:2,desc:'A V8 engine cast in one block, in a cheap car.'},
+  F41:{name:'1941 Ford',year:1940,appeal:1.9,cost:2.4,retool:15e6,months:1,desc:'Bigger, wider, smoother.'},
+  F49:{name:'1949 Ford',year:1948,appeal:2.1,cost:3.4,retool:72e6,months:2,desc:'Slab-sided postwar design. The car that saved the company.'},
+  F55:{name:'Thunderbird era',year:1954,appeal:2.3,cost:3.9,retool:120e6,months:1,desc:'Tailfins, V8s, chrome.'},
+  F65:{name:'Mustang era',year:1963,appeal:2.55,cost:4.4,retool:200e6,months:1,desc:'The pony car.'}
+};
+const MODEL_ORDER=['A03','N','T','A28','V8','F41','F49','F55','F65'];
+function histModelAt(y){if(y<1906)return['A03',1903];if(y<1909)return['N',1906];if(y<1928)return['T',1908];if(y<1932)return['A28',1928];if(y<1941)return['V8',1932];if(y<1949)return['F41',1941];if(y<1955)return['F49',1949];if(y<1965)return['F55',1955];return['F65',1965];}
+function appealOf(id,age,annual){const m=MODELS[id];const r=annual?0.985:0.955;const f=age<=3?1:Math.max(0.3,Math.pow(r,age-3));return m.appeal*f;}
+
+const TECHS={
+  gauges:{name:'Interchangeable parts',year:1906,cost:40e3,desc:'Precision gauges. Labor hours −20%.'},
+  vanadium:{name:'Vanadium steel',year:1907,cost:60e3,desc:'Lighter, tougher frames. Appeal +6%.'},
+  line:{name:'Moving assembly line',year:1912,cost:1.5e6,desc:'Plants from 1909 on build 2.4× as many cars. Labor hours −55%.'},
+  byprod:{name:'By-products: Kingsford charcoal',year:1919,cost:1e6,needLink:'timber',desc:'Scrap wood becomes charcoal. Timber you own costs 40% less.'},
+  credit:{name:'Universal Credit Co.',year:1919,cost:5e6,desc:'Buyers pay in installments. Appeal +7%.'},
+  trimotor:{name:'Ford Airport & Trimotor',year:1925,cost:5e6,desc:'The "Tin Goose." Prestige: appeal +3%.'},
+  annual:{name:'Annual model program',year:1925,cost:12e6,desc:'Yearly styling changes, GM-style. Your model ages far slower.'},
+  soy:{name:'Soybean plastics lab',year:1932,cost:2e6,desc:'Soy-based parts and paint. Rubber and parts costs −5%.'}
+};
+const DEALERS=[
+  {name:'Factory showroom',cost:0,up:5e3},
+  {name:'Michigan agents',cost:25e3,up:20e3},
+  {name:'Midwest dealers',cost:120e3,up:80e3},
+  {name:'National network',cost:600e3,up:300e3},
+  {name:'Branch houses',cost:3e6,up:1.2e6},
+  {name:'Coast to coast',cost:10e6,up:3e6},
+  {name:'Export: 30 countries',cost:30e6,up:6e6}
+];
+const LEGACY={
+  fairlane:{name:'Fair Lane estate',year:1914,cost:2e6,pts:5,desc:'A limestone house on the Rouge with its own powerhouse.'},
+  hospital:{name:'Henry Ford Hospital',year:1915,cost:3e6,pts:10,desc:'A Detroit hospital. Labor unrest builds more slowly.'},
+  tradeschool:{name:'Henry Ford Trade School',year:1916,cost:1e6,pts:8,desc:'Boys learn machining on real work. Labor hours −3%.'},
+  greenfield:{name:'Greenfield Village & museum',year:1929,cost:10e6,pts:20,desc:'Edison\'s lab, the Wright cycle shop, a whole old America moved to Dearborn.'},
+  dearborninn:{name:'Dearborn Inn',year:1931,cost:1e6,pts:4,desc:'The first airport hotel in the country.'}
+};
+const RIVALS=[
+  {id:'olds',name:'Olds Motor Works',kf:[[1903,.30],[1904,.25],[1905,.2],[1906,.12],[1907,.08],[1908,0]]},
+  {id:'cad',name:'Cadillac',kf:[[1903,.18],[1905,.12],[1907,.05],[1909,0]]},
+  {id:'gm',name:'General Motors',kf:[[1903,0],[1904,.01],[1905,.03],[1907,.09],[1908,.2],[1909,.21],[1910,.2],[1912,.11],[1915,.1],[1918,.14],[1920,.17],[1923,.2],[1925,.2],[1926,.28],[1927,.4],[1929,.32],[1931,.43],[1933,.41],[1937,.42],[1940,.47],[1946,.38],[1950,.45],[1970,.45]]},
+  {id:'reo',name:'REO',kf:[[1904,0],[1905,.08],[1910,.04],[1920,.02],[1930,.01],[1936,0]]},
+  {id:'dodge',name:'Dodge Brothers',kf:[[1913,0],[1914,.01],[1915,.05],[1920,.08],[1925,.07],[1927,.06],[1928,0]]},
+  {id:'chrysler',name:'Chrysler',kf:[[1923,0],[1924,.01],[1925,.04],[1927,.06],[1928,.07],[1929,.085],[1933,.25],[1937,.25],[1946,.24],[1950,.18],[1970,.16]]}
+];
+const FORTUNES=[
+  {id:'rock',name:'John D. Rockefeller',from:1903,to:1936,kf:[[1903,400],[1913,900],[1916,1000],[1920,500],[1925,300],[1930,100],[1936,30]],note:'Standard Oil'},
+  {id:'mellon',name:'Andrew Mellon',from:1903,to:1936,kf:[[1903,50],[1913,200],[1925,400],[1929,500],[1936,450]],note:'Banking, Alcoa, Gulf Oil'},
+  {id:'durant',name:'Billy Durant',from:1903,to:1946,kf:[[1903,1],[1908,5],[1910,3],[1915,20],[1918,80],[1919,120],[1920,90],[1921,5],[1922,30],[1926,40],[1929,20],[1931,5],[1936,0.1],[1946,0.05]],note:'Founder of GM'},
+  {id:'dodge',name:'The Dodge brothers',from:1903,to:1925,kf:[[1903,.1],[1910,2],[1914,8],[1919,40],[1925,60]],note:'Machinists, then carmakers'},
+  {id:'olds',name:'Ransom E. Olds',from:1903,to:1950,kf:[[1903,3],[1910,6],[1920,10],[1929,12],[1950,10]],note:'Oldsmobile, REO'},
+  {id:'chrysler',name:'Walter Chrysler',from:1916,to:1940,kf:[[1916,1],[1920,5],[1925,20],[1929,50],[1936,70],[1940,70]],note:'Chrysler Corp.'},
+  {id:'sloan',name:'Alfred P. Sloan',from:1918,to:1966,kf:[[1918,10],[1925,30],[1929,60],[1937,70],[1950,100],[1966,150]],note:'President of GM'},
+  {id:'hughes',name:'Howard Hughes',from:1925,to:1975,kf:[[1925,15],[1935,40],[1950,200],[1960,700],[1968,1300],[1975,1500]],note:'Tools, aircraft, Las Vegas'},
+  {id:'getty',name:'J. Paul Getty',from:1930,to:1975,kf:[[1930,10],[1940,50],[1950,200],[1957,1000],[1970,1500],[1975,2000]],note:'Getty Oil'}
+];
+
+/* ============ state ============ */
+let S=null;
+const SAVE_KEY='the-rouge-v1';
+function newGame(){
+  S={v:1,year:1903,
+    company:{cash:28000,debt:0,price:850,wage:2.0,payout:0.3,dealer:0,model:'A03',modelYear:1903,black:false,retool:0,techs:{},cum:0},
+    owned:{mack:{paid:10e3,year:1903}},rivalOwned:{},
+    stakes:{you:25.5,malcomson:25.5,dodge:10,couzens:11,others:28},
+    personal:{cash:5000,debt:0},legacy:{},
+    heat:{anti:0,union:0},flags:{},shocks:{},news:[],queue:[],seen:{},book:[],hist:[],ach:{},nets:[],corners:{},dodgeCash:0,peak:0,peakInteg:0,ended:null
+  };
+  beginYear();
+}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
+function load(){try{const t=localStorage.getItem(SAVE_KEY);if(!t)return null;const o=JSON.parse(t);return o&&o.v===1?o:null;}catch(e){return null;}}
+
+/* ============ economy core ============ */
+function siteYield(s){const sh=S.shocks||{};let y=1;if(s.id==='fordlandia')y*=sh.fl==null?0.3:sh.fl;if(sh.yield&&sh.yield[s.link])y*=sh.yield[s.link];return y;}
+function ownedCap(link){let t=0;for(const id in S.owned){const s=SITE_BY[id];if(s&&s.link===link)t+=s.cap*siteYield(s);}return t;}
+function plantCap(){let t=0;for(const id in S.owned){const s=SITE_BY[id];if(s&&s.link==='plant'&&!s.war)t+=s.cap*(S.company.techs.line&&s.lineable?2.4:1);}return t;}
+function ownsLink(link){for(const id in S.owned){const s=SITE_BY[id];if(s&&s.link===link)return true;}return false;}
+function playerMods(y){const c=S.company,t=c.techs;let m=1;
+  if(t.vanadium)m*=1.06; if(t.credit)m*=1.07; if(t.trimotor)m*=1.03; if(S.flags.lincoln)m*=1.03;
+  if(c.black&&y>=1923)m*=0.93; return m;}
+function histMods(y){let m=1;if(y>=1908)m*=1.06;if(y>=1928)m*=1.07;if(y>=1925&&y<=1932)m*=1.03;if(y>=1922)m*=1.03;if(y>=1923&&y<=1925)m*=0.93;return m;}
+function avgNet(){if(!S.nets.length)return 0;const a=S.nets.slice(-2);return a.reduce((x,y)=>x+y,0)/a.length;}
+function bookValue(){let b=0;for(const id in S.owned)b+=S.owned[id].paid*0.85;return b;}
+function companyValue(){return Math.max(0,S.company.cash-S.company.debt+bookValue()+7*Math.max(0,avgNet()));}
+function fortune(){return S.stakes.you/100*companyValue()+S.personal.cash-S.personal.debt;}
+function creditLimit(){return Math.max(60e3,0.6*(bookValue()+5*Math.max(0,avgNet())));}
+function creditLeft(){return Math.max(0,creditLimit()-S.company.debt);}
+
+function computeYear(preview){
+  const y=S.year,c=S.company,sh=S.shocks||{},P=PL(y),Pm=1+(P-1)*0.55;
+  const M=marketSize(y)*(sh.demand||1);
+  const hp=interp(KF.hprice,y),rp=c.price/hp;
+  const [hm,hy]=histModelAt(y);
+  const pApp=appealOf(c.model,y-c.modelYear,!!c.techs.annual)*playerMods(y);
+  const hApp=appealOf(hm,y-hy,y>=1935)*histMods(y);
+  const appR=pApp/hApp;
+  const dealerF=clamp(1+0.14*(c.dealer-stepv(KF.hdealer,y)),0.4,1.6);
+  const hFy=interp(KF.hF,y);
+  const pubF=(sh.pub||1)*(S.flags.bully&&y<=1921?0.96:1)*(S.flags.dealerAnger&&y<=1922?0.94:1)*(S.flags.luxury&&y<=1908?0.9:1);
+  const playerFactor=Math.pow(rp,-2)*Math.pow(appR,1.2)*dealerF*pubF;
+  let aP=hFy*playerFactor;
+  const nCorner=Object.keys(S.corners||{}).length;
+  const squeeze=Math.max(0.6,1-0.05*nCorner);
+  const rv=[];let sumH=0;
+  for(const r of RIVALS){
+    const h=interp(r.kf,y);sumH+=h;
+    let a=h*squeeze*(sh.rival||1);
+    if(r.id==='dodge'){if(S.flags.dodgeCo){aP+=h*0.9*Math.min(1.3,playerFactor);a=0;}else if(S.flags.noDodge)a=0;}
+    if(r.id==='chrysler'&&S.flags.dodgeCo&&y>=1928){const t=a*0.35;a-=t;aP+=t*0.8*Math.min(1.3,playerFactor);}
+    rv.push({id:r.id,name:r.name,a});
+  }
+  const others=Math.max(0.03,1-hFy-sumH);
+  const total=aP+rv.reduce((s,r)=>s+r.a,0)+others;
+  const shareD=aP/total;
+  const mExp=clamp(1+0.6*hFy*(1/rp-1),0.75,1.5);
+  const Meff=M*mExp;
+  const noise=preview?1:1+(Math.random()-0.5)*0.08;
+  const demand=Math.max(0,shareD*Meff*noise);
+  const capacity=plantCap()*(1-(c.retool||0)/12)*(sh.cap||1);
+  const built=Math.floor(Math.max(0,Math.min(demand,capacity)));
+  const cum=c.cum+built/2;
+  const age=y-c.modelYear;
+  const newModel=age<1?1.1:(age<2?1.04:1);
+  const Lf=clamp(Math.pow(Math.max(cum,1500)/10000,-0.2),0.3,1.0)*newModel;
+  const pm=MODELS[c.model];
+  const blackF=c.black?0.97:1, soyF=c.techs.soy?0.95:1;
+  const links={};let mat=0,surplusProfit=0,iN=0,iD=0;const corners={};
+  for(const L of LINKS){
+    const need=built, own=ownedCap(L.id);
+    const mkt=linkMkt(y,L.id)*((sh.mkt&&sh.mkt[L.id])||1);
+    const unit=L.base*pm.cost*Pm*Lf*blackF*((L.id==='rubber'||L.id==='parts')?soyF:1);
+    const ownMult=(L.id==='timber'&&c.techs.byprod)?0.6:1;
+    const s=need>0?Math.min(1,own/need):(own>0?1:0);
+    const cost=need*unit*(s*INH*ownMult+(1-s)*mkt);
+    const corner=own>0&&own>=0.5*Math.max(Meff,400000);
+    if(corner)corners[L.id]=1;
+    const surplus=Math.max(0,own-need);
+    const sellable=Math.max(0,Math.min(surplus,(Meff-need)*(corner?0.45:0.2)));
+    const sUnit=L.base*Pm*Math.max(Lf,0.5);
+    const sp=sellable*sUnit*(mkt*0.9*(corner?1.3:1)-INH*ownMult);
+    mat+=cost;surplusProfit+=sp;iN+=L.base*s;iD+=L.base;
+    links[L.id]={own,need,s,mkt,unit,cost,perCar:need?cost/need:unit*mkt,corner,surplus,sp};
+  }
+  const integ=iN/iD;
+  const mw=interp(KF.mwage,y);
+  const hours=120*(c.techs.gauges?0.8:1)*(c.techs.line?0.45:1)*Math.sqrt(Lf)*(S.legacy.tradeschool?0.97:1);
+  const eff=clamp(0.62+0.38*Math.pow(c.wage/mw,0.9),0.62,1.22);
+  const laborPer=hours/eff*c.wage/8*(S.flags.union?1.08:1);
+  const labor=built*laborPer;
+  const workers=Math.round(built*hours/eff/2300);
+  const revenue=built*c.price*0.82;
+  let upkeep=plantCap()*20*P;for(const id in S.owned)upkeep+=S.owned[id].paid*0.03;
+  const dealerCost=DEALERS[c.dealer].up*P;
+  const interest=c.debt*0.06;
+  const ovRate=0.03*(S.flags.whiz?0.7:1)*(S.flags.bennett?1.25:1)*(S.flags.hf2?0.9:1);
+  const overhead=revenue*ovRate;
+  const royalty=sh.royalty?revenue*0.0125:0;
+  let war=0;
+  if((y===1917||y===1918)&&S.flags.war1)war=60e6*P*0.12;
+  if(y>=1942&&y<=1945){war=(plantCap()*300*P+(S.owned.willow?900e6:0))*0.06;}
+  let side=0;
+  if(S.flags.lincoln)side+=2e6*P;
+  if(S.flags.modelK&&y<=1908)side+=150e3;
+  const pretax=revenue-mat-labor-upkeep-dealerCost-interest-overhead-royalty+surplusProfit+war+side;
+  const tax=Math.max(0,pretax)*stepv(KF.ctax,y);
+  const net=pretax-tax;
+  return {y,M,Meff,demand,capacity,built,shareD,share:Meff?built/Meff:0,
+    rv:rv.map(r=>({id:r.id,name:r.name,share:r.a/total})),othersShare:others/total,
+    links,integ,corners,mat,labor,laborPer,hours,workers,revenue,upkeep,dealerCost,interest,overhead,royalty,war,side,surplusProfit,pretax,tax,net,
+    costPerCar:built?(mat+labor)/built:0,Lf,eff,mw,appR,rp,hp,pApp,hApp,dealerF};
+}
+
+/* payments */
+function companyPay(amt){const c=S.company;c.cash-=amt;if(c.cash<0){c.debt+=-c.cash;c.cash=0;}}
+function personalPay(amt){const p=S.personal;p.cash-=amt;if(p.cash<0){p.debt+=-p.cash;p.cash=0;}}
+function sitePrice(s){let c=s.cost*Math.max(1,PL(S.year)/PL(s.year));if(S.rivalOwned[s.id])c*=1.6;if(s.id==='rouge'&&!S.flags.rougeLand)c*=1.5;return c;}
+function siteStatus(s){
+  if(S.owned[s.id])return 'own';
+  if(S.year<s.year)return 'future';
+  if(s.until&&S.year>s.until)return 'closed';
+  if(s.req&&!S.owned[s.req])return 'locked';
+  if(S.rivalOwned[s.id])return 'rival';
+  return 'avail';
+}
+function acquire(id,paid){S.owned[id]={paid,year:S.year};delete S.rivalOwned[id];if(id==='dodge_shop')S.flags.noDodge=true;}
+function buySite(id,borrow){
+  const s=SITE_BY[id],st=siteStatus(s);if(st!=='avail'&&st!=='rival')return false;
+  const p=sitePrice(s);const c=S.company;
+  if(p>c.cash){if(!borrow||p>c.cash+creditLeft())return false;}
+  companyPay(p);acquire(id,p);return true;
+}
+function techPrice(id){const t=TECHS[id];return t.cost*Math.max(1,PL(S.year)/PL(t.year));}
+function techOk(id){const t=TECHS[id];return !S.company.techs[id]&&S.year>=t.year&&(!t.needLink||ownsLink(t.needLink));}
+function buyTech(id,force){if(!force&&!techOk(id))return false;const p=techPrice(id);if(!force&&p>S.company.cash)return false;companyPay(p);S.company.techs[id]=true;return true;}
+function launchModel(id,free){const m=MODELS[id],c=S.company;const cost=free?0:m.retool*Math.max(1,PL(S.year)/PL(m.year));companyPay(cost);c.model=id;c.modelYear=S.year;c.retool=Math.max(c.retool||0,m.months);}
+function holderPrice(h,mult){return S.stakes[h]/100*companyValue()*(mult==null?1.1:mult);}
+function buyHolder(h,mult){const amt=holderPrice(h,mult);const pct=S.stakes[h];if(h==='dodge')S.dodgeCash+=amt;personalPay(amt);S.stakes.you+=pct;S.stakes[h]=0;S.stakes.you=Math.min(100,S.stakes.you);return amt;}
+function personalRoom(h){const after=(S.stakes.you+S.stakes[h])/100*companyValue();return Math.max(0,0.6*after-S.personal.debt)+S.personal.cash;}
+function specialDividend(frac){const c=S.company;const amt=c.cash*frac;c.cash-=amt;const pt=stepv(KF.ptax,S.year);S.personal.cash+=amt*S.stakes.you/100*(1-pt);S.dodgeCash+=amt*S.stakes.dodge/100*(1-pt);return amt;}
+
+/* ============ events ============ */
+function mul(path,k,v){S.shocks[path]=S.shocks[path]||{};S.shocks[path][k]=(S.shocks[path][k]||1)*v;}
+function smul(k,v){S.shocks[k]=(S.shocks[k]||1)*v;}
+const EVENTS=[
+  {id:'gale',w:1,cond:()=>S.year>=1909&&ownsLink('fleet'),fx(){mul('yield','fleet',0.8);companyPay(400e3*PL(S.year));return{t:'November gale',d:'One of your ore boats went down off Whitefish Point. Fleet capacity −20% this year.',tone:'bad'};}},
+  {id:'soo',w:1,cond:()=>S.year>=1905,fx(){mul('mkt','ore',1.3);return{t:'Ice holds the Soo Locks shut into May',d:'Ore you buy on the market costs 30% more this year.',tone:'bad'};}},
+  {id:'coal',w:1,cond:()=>S.year>=1905,fx(){mul('mkt','coal',1.6);return{t:'Miners strike in the coalfields',d:'Coal you buy costs 60% more this year.',tone:'bad'};}},
+  {id:'fire',w:.6,cond:()=>true,fx(){smul('cap',0.88);return{t:'Fire in the paint shop',d:'Plant capacity −12% this year.',tone:'bad'};}},
+  {id:'harvest',w:1,cond:()=>true,fx(){smul('demand',1.06);return{t:'Bumper wheat crop',d:'Farmers have cash. Car demand +6%.',tone:'good'};}},
+  {id:'drought',w:.7,cond:()=>true,fx(){smul('demand',0.95);return{t:'Drought on the plains',d:'Farm buyers stay home. Car demand −5%.',tone:'bad'};}},
+  {id:'woods',w:.8,cond:()=>S.year>=1905,fx(){mul('mkt','timber',1.3);mul('yield','timber',0.85);return{t:'Forest fires in the north woods',d:'Timber costs 30% more; your own mills lose 15% output.',tone:'bad'};}},
+  {id:'pricewar',w:.8,cond:()=>S.year>=1912,fx(){smul('rival',1.12);return{t:'Rivals cut prices across the board',d:'Competitors are 12% more attractive this year.',tone:'bad'};}},
+  {id:'machinists',w:.8,cond:()=>S.year>=1906,fx(){mul('mkt','parts',1.25);return{t:'Machinists strike at parts suppliers',d:'Parts you buy cost 25% more this year.',tone:'bad'};}},
+  {id:'glass',w:.6,cond:()=>S.year>=1906,fx(){mul('mkt','glass',1.4);return{t:'Plate glass shortage',d:'Glass you buy costs 40% more this year.',tone:'bad'};}},
+  {id:'stunt',w:.8,cond:()=>true,fx(){smul('pub',1.05);return{t:'A Ford climbs Pikes Peak on a dare',d:'The papers love it. Sales +5%.',tone:'good'};}},
+  {id:'rubberboom',w:.6,cond:()=>S.year>=1908,fx(){mul('mkt','rubber',1.3);return{t:'Speculators corner the London rubber market',d:'Rubber you buy costs 30% more this year.',tone:'bad'};}},
+  {id:'orebody',w:.6,cond:()=>ownsLink('ore'),fx(){mul('yield','ore',1.2);return{t:'A rich new ore body',d:'Your mines hit high-grade hematite. Ore output +20%.',tone:'good'};}},
+  {id:'flood',w:.5,cond:()=>!!S.owned.rouge,fx(){smul('cap',0.95);return{t:'Spring flood on the Rouge',d:'Water in the basements. Capacity −5%.',tone:'bad'};}}
+];
+const SCRIPTED={
+  1903:'Ford Motor Company incorporated June 16 with $28,000 paid in.',
+  1907:'Panic of 1907: bank runs from New York to Detroit.',
+  1908:'Billy Durant forms General Motors in Flint.',
+  1911:'Supreme Court breaks up Standard Oil into 34 companies.',
+  1914:'War in Europe.',
+  1917:'The United States enters the war. Steel prices soar.',
+  1918:'War production squeezes civilian car output.',
+  1920:'Postwar slump: prices collapse by fall.',
+  1922:'Coal strike: soft-coal miners walk out nationwide.',
+  1925:'Stevenson Plan: rubber prices more than double.',
+  1929:'October: the stock market crashes.',
+  1932:'Bottom of the Depression. One worker in four is jobless.',
+  1935:'Congress passes the Wagner Act.',
+  1937:'Sit-down strikes win the UAW contracts at GM and Chrysler.',
+  1942:'No civilian cars until the war is won. Plants convert to war work.',
+  1946:'Peace. Pent-up demand for cars is enormous.',
+  1950:'The postwar boom: Americans buy 6.7 million cars.'
+};
+function beginYear(){
+  const y=S.year;S.shocks={};S.news=[];
+  if(S.owned.fordlandia){S.shocks.fl=(y<1934?0.15+Math.random()*0.2:0.4+Math.random()*0.2);S.news.push({t:'Leaf blight at Fordlândia',d:`The plantation delivers ${Math.round(S.shocks.fl*100)}% of its planned rubber.`,tone:'bad'});}
+  if(y===1907)smul('demand',0.9);
+  if(y===1918&&S.flags.war1)smul('cap',0.85);
+  if(y>=1937&&!S.flags.union&&S.heat.union>=100){smul('cap',0.78);S.news.push({t:'Sit-down strike at your plants',d:'Men sit at their stations and refuse to work. Capacity −22% this year. Recognize the union or pay more.',tone:'bad'});S.heat.union=60;}
+  if(y>1903){
+    const pool=EVENTS.filter(e=>e.cond());
+    const r=Math.random();const n=r<0.3?0:(r<0.8?1:2);
+    for(let i=0;i<n&&pool.length;i++){
+      let tot=pool.reduce((s,e)=>s+e.w,0),pick=Math.random()*tot,idx=0;
+      for(;idx<pool.length;idx++){pick-=pool[idx].w;if(pick<=0)break;}
+      idx=Math.min(idx,pool.length-1);
+      S.news.push(pool[idx].fx());pool.splice(idx,1);
+    }
+  }
+  if(SCRIPTED[y])S.news.unshift({t:SCRIPTED[y],d:'',tone:'neutral'});
+  S.queue=CARDS.filter(c=>!S.seen[c.id]&&y>=c.from&&y<=c.to&&(!c.cond||c.cond())).map(c=>c.id);
+  if(S.heat.anti>=100)S.queue.push('doj');
+}
+
+/* ============ history cards ============ */
+function card(id,from,to,title,body,opts,real,cond){return {id,from,to,title,body,opts,real,cond};}
+const C=()=>S.company;
+const CARDS=[
+  card('first_price',1903,1903,'Mack Avenue, 1903','Twelve investors, $28,000 in cash and a rented wagon shop. The Dodge brothers will build your chassis; you bolt on the bodies and wheels. What do you charge for your first car?',[
+    {l:'$750: undercut everyone',s:'More buyers, thinner margins',fx(){C().price=750;return 'Price set to $750.';}},
+    {l:'$850: the going rate',s:'Middle of the market',hist:true,fx(){C().price=850;return 'Price set to $850.';}},
+    {l:'$950: charge for quality',s:'Fewer cars, fatter margins',fx(){C().price=950;return 'Price set to $950.';}}],
+    'Ford priced the 1903 Model A at $850. The company sold about 1,700 cars in its first fifteen months and turned a profit almost at once, a rarity among the hundreds of American carmakers of the day.'),
+  card('malcomson',1905,1905,'The coal dealer wants a luxury car','Alexander Malcomson put up the first money and owns 25.5%, the same as you. He wants big, expensive touring cars. You want a light, cheap car a farmer can afford. The board is split down the middle.',[
+    {l:'Squeeze him out',s:'Set up your own engine company, then buy his 25.5% for $175,000',hist:true,fx(){personalPay(175e3);S.stakes.you+=S.stakes.malcomson;S.stakes.malcomson=0;if(!S.owned.fordmfg)acquire('fordmfg',0);return `You now own ${S.stakes.you.toFixed(1)}% of the company plus an engine shop.${S.personal.debt>0?' You borrowed against your shares to do it.':''}`;}},
+    {l:'Build his luxury car',s:'Add a $2,800 six-cylinder Model K',fx(){S.flags.luxury=true;S.flags.modelK=true;return 'The Model K adds about $150K a year in profit through 1908, but your cheap-car appeal suffers (−10%) while it lasts.';}}],
+    'Ford and James Couzens formed the Ford Manufacturing Company in 1905 to build engines, routing profits away from Malcomson. In 1906 Malcomson sold his stake for $175,000, and Ford bought enough other shares to own 58.5% of the company.'),
+  card('panic',1907,1907,'The Panic of 1907','Knickerbocker Trust has failed and banks are refusing withdrawals. Buyers are vanishing. You have cash in the bank, and your dealers want credit.',[
+    {l:'Cash on delivery. Keep building.',s:'Dealers grumble, your cash stays safe',hist:true,fx(){smul('demand',0.97);C().cash+=30e3;return 'Dealers pay up front. You lose a few sales but keep $30K you would have lent out.';}},
+    {l:'Cut the price 10%',s:'Keep the line moving',fx(){C().price=Math.round(C().price*0.9);return `Price cut to $${C().price}.`;}},
+    {l:'Lay off half the shop',s:'Save cash, lose capacity',fx(){smul('cap',0.6);C().cash+=40e3;return 'Capacity −40% this year, +$40K cash.';}}],
+    'Ford came through the panic in good shape because it sold for cash and owed almost nothing. Dealers paid on delivery. The Model N kept selling, and Ford spent the downturn designing the Model T.'),
+  card('model_t',1908,1909,'A car for the great multitude','In a locked room on the third floor at Piquette Avenue you\'ve designed a car: 20 horsepower, vanadium steel, high clearance for farm roads, and a pedal transmission anyone can learn. Launch it now?',[
+    {l:'Launch the Model T',s:'Costs about $300K and two months of retooling',hist:true,fx(){launchModel('T');return 'The Model T is in production. You lose two months of output this year.';}},
+    {l:'Not yet',s:'Keep selling what you have',fx(){return 'You keep the current car. The Model T stays available on the Plan tab.';}}],
+    'The Model T went on sale October 1, 1908, at $825 to $850. Ford took some 15,000 orders in the first year and soon stopped building every other model.',
+    ()=>['A03','N'].includes(S.company.model)),
+  card('durant',1909,1909,'Durant wants to buy you','Billy Durant has just founded General Motors and bought Buick, Oldsmobile and Cadillac. He offers $8 million for your whole company.',[
+    {l:'Sell, but cash only',s:'$8 million on the table',hist:true,fx(){return 'Durant\'s bankers refuse to lend him the money. The deal dies. You keep your company and a good story.';}},
+    {l:'Take GM stock and retire',s:'Ends your run here',fx(){S.ended='sold';return 'You sell to General Motors and walk away.';}},
+    {l:'Not for sale. Ever.',s:'The papers will love it',fx(){smul('pub',1.04);return 'Buyers love a man who won\'t sell. Sales +4% this year.';}}],
+    'Durant made the offer in 1909. Ford said yes, for $8 million in cash. Durant\'s bankers would not lend it, and the deal fell through. A year later Durant lost control of GM to the bankers.'),
+  card('selden',1911,1911,'The Selden patent','George Selden holds an 1895 patent that he says covers every gasoline car. A trade group of carmakers collects royalties on it and says you owe. The appeals court rules this year.',[
+    {l:'Fight it to the end',s:'$150K in legal fees',hist:true,fx(){companyPay(150e3);smul('pub',1.08);return 'You win on appeal. Buyers cheer the underdog: demand +8% this year.';}},
+    {l:'Pay the royalty',s:'1.25% of revenue',fx(){S.shocks.royalty=1;return 'You pay 1.25% of this year\'s revenue to the patent holders.';}}],
+    'Ford fought the Selden patent for eight years and won on appeal in January 1911. The court found the patent valid but not infringed by modern engines. The win made Ford a folk hero to small manufacturers and car buyers.'),
+  card('standard_oil',1911,1912,'The trustbusters are watching','The Supreme Court has ordered Standard Oil split into 34 pieces. Your growing grip on supply has caught Washington\'s eye.',[
+    {l:'Ease off the corners',s:'Antitrust heat −30',fx(){S.heat.anti=Math.max(0,S.heat.anti-30);return 'You keep a lower profile. Heat −30.';}},
+    {l:'Ignore them',s:'Antitrust heat +10',fx(){S.heat.anti+=10;return 'Heat +10.';}}],
+    'In May 1911 the Supreme Court ordered Standard Oil broken into 34 companies. Antitrust law was the sharpest weapon of the era against companies that dominated their markets.',
+    ()=>S.heat.anti>15),
+  card('line',1913,1913,'The moving line','Your engineers rigged a rope and windlass to drag chassis past the workers at Highland Park. Magneto assembly fell from twenty minutes to five. Do it for the whole car?',[
+    {l:'Install it everywhere',s:'About $1.5M. Post-1909 plants build 2.4× as many cars',hist:true,fx(){buyTech('line',true);return 'The moving line is running. Plants from 1909 on build 2.4× as many cars, and labor hours per car fall 55%.';}},
+    {l:'Too risky',s:'Keep the old way for now',fx(){return 'You keep the stationary method. The line stays available under Innovations.';}}],
+    'By early 1914 the moving line cut Model T chassis assembly from about 12.5 man-hours to roughly 1.5. Output soared and Ford cut the price again and again.',
+    ()=>!S.company.techs.line),
+  card('five_dollar',1914,1914,'Five dollars a day','Men quit Highland Park almost as fast as you hire them. Turnover runs near 370% a year. Your partner Couzens proposes something radical.',[
+    {l:'Pay $5 a day',s:'Double the going rate, eight-hour shifts',hist:true,fx(){C().wage=5;smul('pub',1.1);return 'Wage set to $5.00. Ten thousand men line up at the gates, and the publicity lifts sales 10% this year.';}},
+    {l:'Pay $3 a day',s:'A healthy raise',fx(){C().wage=3;return 'Wage set to $3.00.';}},
+    {l:'Stay at $2.34',s:'Keep costs down',fx(){C().wage=2.34;return 'Wage stays at $2.34. Turnover stays brutal.';}}],
+    'On January 5, 1914, Ford announced the $5 day for an eight-hour shift, about double the going rate. Some 10,000 men crowded Highland Park the next morning. Turnover collapsed and productivity rose.'),
+  card('black',1914,1914,'Any color, so long as it\'s black','Japan black enamel dries faster than any other paint, and drying time is now the slowest step on the line.',[
+    {l:'Black only',s:'Costs −3%. Buyers may tire of it in the 1920s',hist:true,fx(){C().black=true;return 'Every car is black. You can switch back on the Plan tab.';}},
+    {l:'Keep offering colors',s:'Slower, a little dearer',fx(){C().black=false;return 'You keep colors.';}}],
+    'From 1914 to 1925 every Model T was black. When GM began selling cars in colors in the 1920s, the choice started to cost Ford buyers.'),
+  card('dodge_split',1914,1914,'The Dodges go their own way','John and Horace Dodge have built your engines and chassis since 1903. They\'re done. They will build their own car, and they keep their 10% of your company.',[
+    {l:'Make every part ourselves',s:'Parts cost +35% this year while you scramble',hist:true,fx(){mul('mkt','parts',1.35);return 'Parts you buy cost 35% more this year. Dodge Brothers enters the car business next year.';}},
+    {l:'Buy their shop for $9 million',s:'There will never be a Dodge car',fx(){companyPay(9e6);acquire('dodge_shop',9e6);return 'The Dodge shop is yours. No Dodge car will ever exist.';}}],
+    'The Dodge brothers ended their Ford contract and launched the Dodge car in November 1914, partly financed by their Ford dividends. Dodge was soon one of the biggest carmakers in America.',
+    ()=>!S.owned.dodge_shop),
+  card('couzens',1915,1915,'Couzens quits','James Couzens, your business manager, resigns over your public campaign against the war. He owns 11% of the company.',[
+    {l:'Buy his 11% now',s:()=>money(holderPrice('couzens',1))+' from your own pocket',fx(){const a=buyHolder('couzens',1);return `You paid ${money(a)} and now own ${S.stakes.you.toFixed(1)}%.`;}},
+    {l:'Let him keep it',s:'He collects dividends from the sidelines',hist:true,fx(){return 'Couzens keeps his shares.';}}],
+    'Couzens resigned in 1915 over Ford\'s pacifist campaign. He kept his stock until 1919, when Ford paid him about $29 million. He went on to become mayor of Detroit and a U.S. senator.',
+    ()=>S.stakes.couzens>0),
+  card('rouge_land',1916,1916,'2,000 acres on the River Rouge','Marshland in Dearborn where the Rouge meets the Detroit River. Deep-water ore boats could unload straight into blast furnaces. Building there means plowing back profits instead of paying special dividends.',[
+    {l:'Buy the land, cut special dividends',s:'About $2M. Payout capped at 10%. Unlocks the Rouge at list price',hist:true,fx(){companyPay(2e6*PL(S.year));S.flags.rougeLand=true;C().payout=Math.min(C().payout,0.1);return 'The land is yours. The River Rouge Complex can be built from 1917 at list price.';}},
+    {l:'Keep paying dividends',s:'Speculators will mark the land up 50%',fx(){return 'If you want the Rouge later, it will cost 50% more.';}}],
+    'Ford bought about 2,000 acres along the Rouge in 1915 and 1916 and announced he would stop special dividends to pay for the plant and more price cuts. The Dodge brothers sued.'),
+  card('dodge_suit',1917,1918,'Dodge v. Ford','The Dodge brothers have sued. They say a company exists to make money for its stockholders, not to hand cheap cars to the public. A lower court agreed.',[
+    {l:'Appeal to the Michigan Supreme Court',s:'Keep building, risk a big court-ordered dividend',hist:true,fx(){const a=specialDividend(0.3);return `You lose on dividends but keep the Rouge. The court orders a ${money(a)} special dividend.`;}},
+    {l:'Settle: raise the payout',s:'Payout at least 30% from now on',fx(){const a=specialDividend(0.18);C().payout=Math.max(C().payout,0.3);return `You pay ${money(a)} now and promise a 30% payout.`;}}],
+    'In Dodge v. Ford Motor Co. (1919) the Michigan Supreme Court ordered a special dividend of about $19.3 million but let Ford build the Rouge. Law schools still teach it as the classic statement that a business corporation exists for its shareholders.',
+    ()=>S.stakes.dodge>0&&S.company.payout<0.35),
+  card('war1',1917,1917,'War orders','Washington wants Liberty aircraft engines, trucks, ambulances and steel submarine chasers. You hate war. The contracts are huge.',[
+    {l:'Take the contracts',s:'War profits in 1917–18; car capacity −15% in 1918',hist:true,fx(){S.flags.war1=true;return 'You build for the war. Contract profits arrive in 1917 and 1918.';}},
+    {l:'Cars only',s:'Stay out of it',fx(){return 'You stay in the car business.';}}],
+    'Ford built Liberty engines, trucks, ambulances, Fordson tractors and Eagle-class submarine chasers, the last of them launched at the new Rouge plant.'),
+  card('buyout',1919,1919,'Buy them all out','You\'ve let it be known you might quit and build a cheaper car in a new company. The minority holders are nervous. You could own all of it.',[
+    {l:'Buy every share at full value',s:()=>money(minorityPrice(1))+', borrowed against your stake',hist:true,fx(){const a=buyAll(1);return `You paid ${money(a)}. You own 100% of the company.`;}},
+    {l:'Bluff harder: 25% off',s:'The press calls you a bully. Sales −4% through 1921',fx(){const a=buyAll(0.75);S.flags.bully=true;return `You paid ${money(a)}. You own 100%, and the papers are not kind.`;}},
+    {l:'Keep the partners',s:'They keep collecting dividends',fx(){return 'The partners stay.';}}],
+    'Ford bought out every minority shareholder in 1919 for about $105.8 million, borrowing $75 million to do it. Couzens got about $29 million and the Dodges $25 million. Henry, Clara and Edsel Ford now owned the whole company.',
+    ()=>S.stakes.you<99.9),
+  card('dti',1920,1920,'A railroad for sale','The Detroit, Toledo & Ironton runs from Flat Rock toward the Ohio River and the coal country. It\'s rundown and for sale cheap.',[
+    {l:'Buy it at a discount',s:()=>money(sitePrice(SITE_BY.dti)*0.6),hist:true,fx(){const p=sitePrice(SITE_BY.dti)*0.6;companyPay(p);acquire('dti',p);return 'The DT&I is yours.';}},
+    {l:'Pass',s:'You can still buy it from the map',fx(){return 'The line stays on the market.';}}],
+    'Ford bought the DT&I in 1920 for about $5 million, upgraded it, raised wages and ran it as part of the chain from coal mine to Rouge. He sold it in 1929.',
+    ()=>!S.owned.dti),
+  card('depression',1921,1921,'The bankers are circling','Sales collapsed in the 1920–21 depression. Wall Street men have offered a loan, if you\'ll give them a say in the company.',[
+    {l:'Ship cars to dealers, cash on delivery',s:'Turn inventory into cash; dealers hate it',hist:true,fx(){const a=Math.max(1e6,0.3*Math.max(0,S.nets[S.nets.length-1]||0));C().cash+=a;S.flags.dealerAnger=true;return `+${money(a)} cash. Dealers are furious: sales −6% through 1922.`;}},
+    {l:'Take the bankers\' loan',s:'Cash now; they insist on a 40% payout',fx(){const a=Math.max(1e6,0.15*companyValue());C().cash+=a;C().debt+=a;C().payout=Math.max(C().payout,0.4);return `+${money(a)} in cash and debt. Payout raised to at least 40%.`;}},
+    {l:'Slash the price 20%',s:'Clear the lots',fx(){C().price=Math.round(C().price*0.8);return `Price cut to $${C().price}.`;}}],
+    'Ford shipped thousands of cars to dealers, who had to pay cash or lose their franchises. He sold off by-products and scrap, cleared his inventory and paid his loans without Wall Street. Many dealers borrowed from local banks to survive.'),
+  card('lincoln',1922,1922,'Lincoln for sale','Henry Leland\'s Lincoln Motor Company is in receivership. Leland also founded Cadillac. Your son Edsel wants a luxury line to run.',[
+    {l:'Buy Lincoln for $8 million',s:'Prestige (+3% appeal) and a luxury sideline',hist:true,fx(){companyPay(8e6);S.flags.lincoln=true;return 'Lincoln is yours.';}},
+    {l:'Pass',s:'Stick to cheap cars',fx(){return 'No Lincoln.';}}],
+    'Ford bought the bankrupt Lincoln Motor Co. for $8 million in 1922. Henry Leland and his son were gone within months, and Edsel Ford took charge of the luxury line.'),
+  card('credit',1923,1923,'Buy now, pay later','GM\'s finance arm lets buyers pay in monthly installments. Your dealers say farmers want the same.',[
+    {l:'Start a finance company',s:()=>money(techPrice('credit'))+'. Appeal +7%',fx(){buyTech('credit',true);return 'Installment buying is open.';}},
+    {l:'Save first: the Weekly Purchase Plan',s:'Buyers put away $5 a week until it\'s paid',hist:true,fx(){return 'Buyers save first. Few sign up.';}}],
+    'GMAC began in 1919. Ford, who hated debt, launched a Weekly Purchase Plan in 1923 so buyers could save $5 a week until the car was paid for. It flopped. Ford finally set up Universal Credit in 1928.',
+    ()=>!S.company.techs.credit),
+  card('dodge_sale',1925,1925,'Dodge Brothers on the block','Both Dodge brothers died in 1920. Their widows are selling the company. Dillon, Read & Co. has bid $146 million in cash.',[
+    {l:'Outbid them: $160 million',s:'Take Dodge\'s buyers. Chrysler will be smaller',fx(){companyPay(160e6);S.flags.dodgeCo=true;return 'Dodge Brothers is yours. Its buyers come with it.';}},
+    {l:'Let Dillon, Read have it',s:'Keep your cash',hist:true,fx(){return 'Dillon, Read wins.';}}],
+    'Dillon, Read bought Dodge for $146 million in 1925, then the largest cash deal in American history. In 1928 it sold Dodge to Walter Chrysler, which made Chrysler one of the Big Three.',
+    ()=>!S.flags.noDodge&&!S.flags.dodgeCo),
+  card('rubber',1925,1925,'The rubber squeeze','A British plan to restrict rubber from Malaya has more than doubled prices. Harvey Firestone says Americans need their own plantations.',[
+    {l:'Buy land on the Tapajós in Brazil',s:()=>money(SITE_BY.fordlandia.cost*0.8)+' for a plantation',hist:true,fx(){const p=SITE_BY.fordlandia.cost*0.8;companyPay(p);acquire('fordlandia',p);return 'Fordlândia is yours. Trees take years to tap, and the jungle has its own ideas.';}},
+    {l:'Pay the market and wait',s:'Prices will fall eventually',fx(){return 'You ride it out.';}}],
+    'Rubber hit about $1.23 a pound in 1925. Ford acquired land in Brazil in 1927 and built Fordlândia, a company town with Midwestern houses and a golf course. Leaf blight ruined the plantations. Ford sold out in 1945 for $244,200 after losing about $20 million.',
+    ()=>!S.owned.fordlandia),
+  card('last_t',1926,1927,'The Model T is dying','Chevrolet outsells you in some states. Dealers beg for a new car. Your son Edsel agrees with them.',[
+    {l:'Shut down and build a new car',s:'Launch the new Model A. Five months of lost output',hist:true,fx(){launchModel('A28');return 'The plants go dark for retooling. The new Model A is coming.';}},
+    {l:'One more price cut',s:'Price −10%',fx(){C().price=Math.round(C().price*0.9);return `Price cut to $${C().price}.`;}},
+    {l:'Keep the T',s:'It\'s still a good car',fx(){return 'The T rolls on.';}}],
+    'Ford ended Model T production in May 1927 after about 15 million cars, then shut his plants for six months to retool. The new Model A debuted in December 1927, and millions lined up to see it.',
+    ()=>S.company.model==='T'),
+  card('crash',1929,1929,'Black Tuesday','The stock market has lost a third of its value. President Hoover is calling industrialists to the White House to keep wages up.',[
+    {l:'Raise to $7 a day',s:'Show confidence; sales +3%',hist:true,fx(){C().wage=7;smul('pub',1.03);return 'Wage set to $7.00.';}},
+    {l:'Cut wages to $5',s:'Brace for the storm',fx(){C().wage=5;return 'Wage set to $5.00.';}},
+    {l:'Hold the line',s:'Change nothing',fx(){return 'Nothing changes. For now.';}}],
+    'In December 1929 Ford raised his minimum wage to $7 a day. By 1932 he had cut it to $4, and Ford employment had fallen by more than half.'),
+  card('v8',1932,1933,'The V8','Your engineers say they can cast a V8 engine block in one piece, cheaply enough for a low-priced car. No one has done it.',[
+    {l:'Launch the Ford V8',s:'Two months of retooling',hist:true,fx(){launchModel('V8');return 'The V8 is in production.';}},
+    {l:'Stay with what you have',s:'Save the retooling cost',fx(){return 'No V8 this year. It stays on the Plan tab.';}}],
+    'Ford introduced the V8 in 1932, the first V8 in a low-priced car, its block cast in a single piece. It gave Ford a performance edge for years.',
+    ()=>['A03','N','T','A28'].includes(S.company.model)),
+  card('wagner',1935,1935,'The Wagner Act','A new federal law guarantees workers the right to organize. The United Auto Workers is coming to Dearborn.',[
+    {l:'Recognize the union',s:'Labor costs +8%; no strikes',fx(){S.flags.union=true;S.heat.union=0;return 'You sign with the UAW. Labor costs rise 8%, and the strikes never come.';}},
+    {l:'Resist',s:'Your security men keep organizers out',hist:true,fx(){S.flags.resist=true;S.heat.union+=30;return 'You resist. Union pressure builds faster.';}}],
+    'GM and Chrysler recognized the UAW after the 1937 sit-down strikes. Ford held out longest, relying on Harry Bennett\'s Service Department. In May 1937 Ford security men beat UAW organizers, including Walter Reuther, at the Rouge in what became known as the Battle of the Overpass.'),
+  card('foundation',1936,1936,'The estate tax','New laws tax the largest estates at up to 70%. If you die owning the company outright, your heirs may have to sell it.',[
+    {l:'Create the Ford Foundation',s:'Give it nonvoting stock; the family keeps control',hist:true,fx(){S.flags.foundation=true;return 'The foundation is created. Your heirs will keep control of the company.';}},
+    {l:'Leave it to the heirs',s:'Keep things simple',fx(){return 'No foundation. The tax man will come.';}}],
+    'In 1936 Henry and Edsel Ford created the Ford Foundation and left it about 90% of the company as nonvoting stock. The family kept the voting shares and control, and the foundation became the largest in the world.'),
+  card('strike',1941,1941,'The Rouge walks out','The UAW has shut down the Rouge. The government is supervising a union election. Your wife Clara has told you she will leave if there is bloodshed.',[
+    {l:'Sign the contract',s:'Labor costs +8%; the strike ends',hist:true,fx(){S.flags.union=true;S.heat.union=0;return 'You sign. The men go back to work.';}},
+    {l:'Hold out',s:'Capacity −40% this year',fx(){smul('cap',0.6);S.heat.union+=40;return 'The plants stay dark for months.';}}],
+    'The UAW struck the Rouge in April 1941 and won a government-run election with about 70% of the vote. In June Ford signed a contract that gave the union more than GM or Chrysler had: a union shop and dues taken from paychecks.',
+    ()=>!S.flags.union),
+  card('willow',1941,1941,'Willow Run','The government wants bombers, and asks you to build B-24s like Model Ts. The plant would be the largest under one roof in the world.',[
+    {l:'Build Willow Run',s:()=>money(sitePrice(SITE_BY.willow))+'. Large war profits 1942–45',hist:true,fx(){const p=sitePrice(SITE_BY.willow);companyPay(p);acquire('willow',p);return 'Ground is broken near Ypsilanti.';}},
+    {l:'Leave bombers to others',s:'Your car plants will still convert',fx(){return 'No Willow Run.';}}],
+    'The government financed Willow Run, near Ypsilanti, and Ford ran it. After a rough start it reached about one B-24 Liberator an hour in 1944 and built 8,685 in all.',
+    ()=>!S.owned.willow),
+  card('succession',1943,1943,'Edsel is gone','Your son Edsel has died at 49. You\'re 79. Harry Bennett, your security chief, wants control. Your grandson Henry II is in the Navy.',[
+    {l:'Bring Henry II home',s:'Overhead −10%',hist:true,fx(){S.flags.hf2=true;return 'Henry Ford II takes the reins.';}},
+    {l:'Trust Bennett',s:'Overhead +25%; union trouble',fx(){S.flags.bennett=true;return 'Bennett runs the place.';}}],
+    'Edsel Ford died in 1943 and Henry resumed the presidency. In 1945 his wife Clara and daughter-in-law Eleanor pressed him to step aside. Henry Ford II became president in September and fired Bennett.'),
+  card('whiz',1946,1946,'The Whiz Kids','Ten former Army Air Forces statistical officers offer themselves as a package. Nobody at Ford knows what anything costs.',[
+    {l:'Hire all ten',s:'Overhead −30%',hist:true,fx(){S.flags.whiz=true;return 'The Whiz Kids start counting.';}},
+    {l:'Pass',s:'Stick with the old guard',fx(){return 'The books stay a mystery.';}}],
+    'Henry Ford II hired ten former Army Air Forces officers in 1946, among them Tex Thornton and Robert McNamara. They rebuilt Ford\'s financial controls, and two of them later became president of the company.'),
+  card('ipo',1956,1956,'Going public','The Ford Foundation wants to sell its shares to the public. It would be the largest stock sale in history.',[
+    {l:'Sell 10% of your stake to the public',s:'Cash in your pocket',hist:true,fx(){const s=Math.min(10,S.stakes.you);const a=s/100*companyValue();S.personal.cash+=a*0.75;S.stakes.you-=s;S.stakes.others+=s;return `You sell ${s}% for ${money(a)} (after tax, ${money(a*0.75)}).`;}},
+    {l:'Keep it private',s:'Stay in full control',fx(){return 'Ford stays private.';}}],
+    'In January 1956 the Ford Foundation sold 10.2 million shares to the public for about $640 million, the biggest stock offering to that date.'),
+  card('edsel',1957,1957,'A car named Edsel','Marketing has spent years planning a new mid-priced brand, named for your late son.',[
+    {l:'Launch the Edsel',s:'About $250 million',hist:true,fx(){companyPay(250e6);return 'The Edsel launches with fanfare.';}},
+    {l:'Kill it',s:'Save the money',fx(){return 'No Edsel.';}}],
+    'The Edsel launched in September 1957 and was discontinued in November 1959. Ford lost about $250 million on it, and its name became shorthand for a product flop.')
+];
+const DOJ={id:'doj',from:0,to:9999,title:'The Justice Department',body:'Federal lawyers say your grip on supply strangles competition. They want you to sell part of the chain.',opts:[
+  {l:'Sell your biggest cornered site',s:'At 70% of what you paid',fx(){return divest(0.7);}},
+  {l:'Fight it in court',s:'Win and the heat fades. Lose and you divest plus a fine',fx(){if(Math.random()<0.55){S.heat.anti=40;return 'You win. The heat fades, for now.';}const r=divest(0.6);const f=S.company.cash*0.05;S.company.cash-=f;return r+` You also pay a ${money(f)} fine.`;}}],
+  real:'Ford itself never faced a breakup. But the government did sue GM and du Pont, and in 1957 the Supreme Court forced du Pont to sell its large GM stake. Vertical ties between supplier and customer were fair game for antitrust.'};
+function divest(frac){const ids=Object.keys(S.owned).filter(id=>SITE_BY[id]&&SITE_BY[id].link!=='plant'&&S.corners[SITE_BY[id].link]);
+  const pool=ids.length?ids:Object.keys(S.owned).filter(id=>SITE_BY[id]&&SITE_BY[id].link!=='plant');
+  S.heat.anti=30;if(!pool.length)return 'You have nothing to sell. The suit is dropped.';
+  pool.sort((a,b)=>SITE_BY[b].cap-SITE_BY[a].cap);const id=pool[0];const back=S.owned[id].paid*frac;delete S.owned[id];S.company.cash+=back;S.rivalOwned[id]='Court-appointed buyer';
+  return `You sell ${SITE_BY[id].name} for ${money(back)}.`;}
+function minorityPrice(mult){let t=0;for(const h of ['malcomson','dodge','couzens','others'])t+=holderPrice(h,mult);return t;}
+function buyAll(mult){let t=0;for(const h of ['malcomson','dodge','couzens','others'])if(S.stakes[h]>0)t+=buyHolder(h,mult);return t;}
+const CARD_BY={};CARDS.forEach(c=>CARD_BY[c.id]=c);CARD_BY.doj=DOJ;
+
+/* ============ achievements ============ */
+const ACH=[
+  {id:'k10',t:'Ten thousand cars',d:'Your company has built 10,000 cars.',test:()=>S.company.cum>=1e4},
+  {id:'m1',t:'Millionaire',d:'Your fortune passed $1 million.',test:()=>fortune()>=1e6},
+  {id:'m10',t:'Ten million',d:'Your fortune passed $10 million.',test:()=>fortune()>=1e7},
+  {id:'m100',t:'Hundred-millionaire',d:'Your fortune passed $100 million.',test:()=>fortune()>=1e8},
+  {id:'b1',t:'Billionaire',d:'Your fortune passed $1 billion. Few Americans ever have.',test:()=>fortune()>=1e9},
+  {id:'year1m',t:'A million a year',d:'You built a million cars in one year.',test:()=>{const h=S.hist[S.hist.length-1];return h&&h.built>=1e6;}},
+  {id:'fifteen',t:'Fifteen million',d:'Fifteen million cars built, the Model T\'s lifetime total.',test:()=>S.company.cum>=15e6},
+  {id:'i50',t:'Half the car',d:'You make half of your car\'s inputs yourself.',test:()=>{const h=S.hist[S.hist.length-1];return h&&h.integ>=0.5;}},
+  {id:'i80',t:'The whole Rouge',d:'80% of your car is made in-house, from ore to engine.',test:()=>{const h=S.hist[S.hist.length-1];return h&&h.integ>=0.8;}},
+  {id:'corner',t:'First corner',d:'You control half the national supply of an input.',test:()=>Object.keys(S.corners).length>0},
+  {id:'solo',t:'Sole owner',d:'You own 100% of the company.',test:()=>S.stakes.you>=99.9},
+  {id:'beatford',t:'Ahead of Henry',d:'Your fortune passed Henry Ford\'s real fortune for this year.',test:()=>S.year>1908&&fortune()>fordPar(S.year-1)},
+  {id:'durant',t:'Past Durant',d:'You are richer than the founder of GM.',test:()=>passed('durant')},
+  {id:'mellon',t:'Past Mellon',d:'You are richer than Andrew Mellon.',test:()=>passed('mellon')},
+  {id:'rock',t:'Past Rockefeller',d:'You are richer than John D. Rockefeller.',test:()=>passed('rock')}
+];
+function passed(id){const f=FORTUNES.find(x=>x.id===id);const y=S.year-1;if(y<f.from||y>f.to)return false;return fortune()>interp(f.kf,y)*1e6;}
+function checkAch(){const out=[];for(const a of ACH){if(!S.ach[a.id]&&a.test()){S.ach[a.id]=S.year-1;out.push(a);}}return out;}
+
+/* ============ rich list ============ */
+function richList(yr){
+  const L=[];
+  for(const f of FORTUNES){if(yr<f.from||yr>f.to)continue;let v=interp(f.kf,yr)*1e6;if(f.id==='dodge')v+=S.stakes.dodge/100*companyValue()+S.dodgeCash;L.push({id:f.id,name:f.name,v,note:f.note});}
+  L.push({id:'you',name:'You',v:fortune(),you:true,note:'Your company'});
+  L.sort((a,b)=>b.v-a.v);return L;
+}
+function rankOf(yr){const L=richList(yr);return L.findIndex(r=>r.you)+1;}
+
+/* ============ run the year ============ */
+function pickRival(y,s){const o=[];if(y>=1908)o.push('General Motors','General Motors');if(y>=1915&&y<=1927&&!S.flags.noDodge&&!S.flags.dodgeCo)o.push('Dodge Brothers');if(y>=1925)o.push('Chrysler');if(['ore','coal','fleet','steel','rail'].includes(s.link))o.push('U.S. Steel','U.S. Steel');return o[Math.floor(Math.random()*o.length)]||'General Motors';}
+function runYearCore(){
+  const R=computeYear(false),y=S.year,c=S.company;
+  const before=fortune(),rankBefore=rankOf(y);
+  c.cash+=R.net;
+  const div=Math.max(0,R.net)*c.payout;c.cash-=div;
+  const pt=stepv(KF.ptax,y);
+  S.personal.cash+=div*S.stakes.you/100*(1-pt);
+  S.dodgeCash+=div*S.stakes.dodge/100*(1-pt);
+  c.cum+=R.built;
+  const heads=[];
+  if(c.cash<0){heads.push({t:'Bankers cover the shortfall',d:`You borrowed ${money(-c.cash)} to meet the payroll.`,tone:'bad'});c.debt+=-c.cash;c.cash=0;}
+  const p=S.personal;
+  if(p.debt>0){p.cash-=p.debt*0.05;const pay=Math.min(Math.max(0,p.cash),p.debt);p.debt-=pay;p.cash-=pay;if(p.cash<0){p.debt+=-p.cash;p.cash=0;}}
+  S.nets.push(R.net);if(S.nets.length>3)S.nets.shift();
+  S.corners=R.corners;
+  const nc=Object.keys(R.corners).length;
+  S.heat.anti=clamp(S.heat.anti+nc*7+(R.share>0.6?10:0)-8,0,160);
+  if(y>=1933&&!S.flags.union)S.heat.union=clamp(S.heat.union+6+(c.wage<R.mw*1.15?10:0)+(S.flags.bennett?8:0)+(S.flags.resist?6:0)-(S.legacy.hospital?3:0),0,160);
+  if(y>=1910&&Math.random()<0.4){
+    const cands=SITES.filter(s=>s.link!=='plant'&&!S.owned[s.id]&&!S.rivalOwned[s.id]&&s.year<=y&&!s.req&&!(s.until&&y>=s.until)&&s.id!=='fordlandia');
+    if(cands.length){const s=cands[Math.floor(Math.random()*cands.length)];const who=pickRival(y,s);S.rivalOwned[s.id]=who;heads.push({t:`${who} buys ${s.name}`,d:'Prying it loose now will cost 60% more.',tone:'bad'});}
+  }
+  if(y>1906&&c.debt>2e6&&c.debt>4*(bookValue()+c.cash+5*Math.max(0,avgNet()))&&R.net<0)S.ended='bankers';
+  const after=fortune();
+  S.hist.push({y,built:R.built,demand:Math.round(R.demand),capacity:Math.round(R.capacity),share:R.share,net:R.net,fortune:after,integ:R.integ,price:c.price,model:c.model,cash:c.cash,
+    st:{revenue:R.revenue,mat:R.mat,labor:R.labor,upkeep:R.upkeep+R.dealerCost+R.overhead+R.royalty,interest:R.interest,surplus:R.surplusProfit,war:R.war+R.side,tax:R.tax,net:R.net},
+    rv:R.rv.map(r=>[r.id,r.share]),workers:R.workers});
+  S.peak=Math.max(S.peak||0,after);S.peakInteg=Math.max(S.peakInteg||0,R.integ);
+  c.retool=0;
+  S.year++;
+  const rankAfter=rankOf(y);S.bestRank=Math.min(S.bestRank||99,rankAfter);
+  const ach=checkAch();
+  return {R,y,before,after,rankBefore,rankAfter,heads:[...S.news,...heads],ach};
+}
+
+/* ============ grading ============ */
+function legacyPts(){let t=0;for(const k in S.legacy)t+=LEGACY[k].pts;return t;}
+function gradeFor(f,par){const r=f/par;if(r>=5)return 'A+';if(r>=3.5)return 'A';if(r>=2.4)return 'B+';if(r>=1.5)return 'B';if(r>=0.9)return 'C';if(r>=0.45)return 'D';return 'F';}
+
+/* ============ UI ============ */
+const IS_DOM=typeof document!=='undefined';
+let TAB='plan',SEL=null,FILTER=null,PREV=null,SOUND=false,actx=null;
+const $=id=>document.getElementById(id);
+function preview(){PREV=computeYear(true);return PREV;}
+
+function toast(t,d,err){const el=document.createElement('div');el.className='toast'+(err?' err':'');el.innerHTML=`<b>${esc(t)}</b>${esc(d||'')}`;$('toasts').appendChild(el);setTimeout(()=>el.remove(),4200);}
+function beep(kind){if(!SOUND)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;
+  const tone=(f,st,dur,type,vol)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+st);g.gain.linearRampToValueAtTime(vol||0.08,t+st+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+st+dur);o.connect(g);g.connect(actx.destination);o.start(t+st);o.stop(t+st+dur+0.05);};
+  if(kind==='buy'){tone(880,0,.12,'triangle');tone(1320,.07,.18,'triangle');}
+  else if(kind==='whistle'){tone(392,0,.9,'sawtooth',.03);tone(494,0,.9,'sawtooth',.03);tone(587,0,.9,'sine',.04);}
+  else if(kind==='ach'){[523,659,784,1047].forEach((f,i)=>tone(f,i*.08,.3,'triangle',.07));}
+  else tone(600,0,.06,'square',.03);}catch(e){}}
+
+/* --- masthead --- */
+function renderTop(){
+  const f=fortune(),y=S.year,par=fordPar(Math.max(1903,y-1)),r=f/par;
+  const L=richList(Math.max(1903,y-1)),rk=L.findIndex(x=>x.you)+1,next=rk>1?L[rk-2]:null;
+  const lg=clamp((Math.log10(Math.max(f,1e4))-4)/5,0,1);const segs=10;let road='';
+  for(let i=0;i<segs;i++){const v=lg*segs-i;road+=`<i class="${v>=1?'on':v>0.4?'half':''}"></i>`;}
+  const delta=r>=1?`<span class="up">+${Math.round((r-1)*100)}%</span>`:`<span class="dn">−${Math.round((1-r)*100)}%</span>`;
+  $('tick').innerHTML=`
+  <div class="stat yr"><div class="k">Year</div><div class="v">${y}</div><div class="s">${esc(MODELS[S.company.model].name)} · $${num(S.company.price)}</div></div>
+  <div class="stat"><div class="k">Your fortune</div><div class="v">${money(f)}</div><div class="road" title="Road to $1 billion">${road}</div></div>
+  <div class="stat"><div class="k">vs. Henry Ford (real)</div><div class="v">${!S.hist.length?'—':r>=10?Math.round(r)+'×':delta}</div><div class="s">${S.hist.length?'He had '+money(par):'Run a year to compare'}</div></div>
+  <div class="stat"><div class="k">Richest in America</div><div class="v">#${rk}</div><div class="s">${next?'Next: '+esc(next.name.replace('The ',''))+' '+money(next.v):'Nobody above you'}</div></div>
+  <div class="stat"><div class="k">Company cash</div><div class="v">${money(S.company.cash)}</div><div class="s">Debt ${money(S.company.debt)}</div></div>`;
+}
+
+/* --- chain rail --- */
+function renderChain(){
+  const R=PREV;let h='';
+  for(const L of LINKS){const l=R.links[L.id];const pc=Math.round(l.s*100);
+    const flag=l.corner?'<span class="flag corner">CORNER</span>':(l.mkt>=1.25?`<span class="flag mkt">×${l.mkt.toFixed(1)}</span>`:'');
+    h+=`<button class="lnk ${FILTER===L.id?'on':''} ${pc>=100?'full':''}" data-act="filter" data-id="${L.id}" title="${esc(L.name)}: ${pc}% made in-house">
+      ${flag}<div class="lk">${L.short}</div><div class="lv">${pc}%</div><div class="gauge"><i style="width:${pc}%"></i></div><div class="lc">${money(l.perCar)}/car</div></button>`;}
+  const capPc=R.demand>0?Math.min(999,Math.round(R.capacity/R.demand*100)):100;
+  h+=`<button class="lnk sep ${FILTER==='plant'?'on':''}" data-act="filter" data-id="plant"><div class="lk">Assembly</div><div class="lv ${capPc<100?'dn':''}">${num(R.capacity/1000)}K</div><div class="gauge"><i style="width:${Math.min(100,capPc)}%"></i></div><div class="lc">${capPc<100?'Short '+num((R.demand-R.capacity)/1000)+'K cars':'Room for demand'}</div></button>`;
+  h+=`<button class="lnk sep" data-act="tab" data-id="plan"><div class="lk">Dealers</div><div class="lv">${S.company.dealer}/6</div><div class="gauge"><i style="width:${S.company.dealer/6*100}%"></i></div><div class="lc">${esc(DEALERS[S.company.dealer].name)}</div></button>`;
+  $('chain').innerHTML=h;
+  $('chainSum').textContent=`In-house: ${Math.round(R.integ*100)}% of the car`;
+}
+
+/* --- map --- */
+const PX=lon=>(lon+90.6)*68,PY=lat=>(47.65-lat)*96;
+const DET={x:600,y:20,w:182,h:314},FAR={x:600,y:352,w:182,h:236};
+function sitePos(s){if(s.where==='mi')return[PX(s.lon),PY(s.lat)];const b=s.where==='det'?DET:FAR;return[b.x+s.fx*b.w,b.y+18+s.fy*(b.h-24)];}
+const DETROIT=[PX(-83.05),PY(42.33)];
+const LP=[[-86.82,41.76],[-86.6,42.0],[-86.28,42.42],[-86.21,42.77],[-86.25,43.05],[-86.45,43.5],[-86.54,43.9],[-86.43,44.25],[-86.25,44.55],[-86.07,44.9],[-85.85,45.0],[-85.63,45.21],[-85.5,44.85],[-85.4,45.0],[-85.38,45.27],[-85.1,45.4],[-84.95,45.65],[-84.73,45.78],[-84.35,45.68],[-83.9,45.5],[-83.43,45.32],[-83.3,45.05],[-83.43,44.93],[-83.33,44.62],[-83.32,44.3],[-83.6,44.05],[-83.9,43.67],[-83.4,43.92],[-83.0,44.06],[-82.6,43.85],[-82.42,43.0],[-82.5,42.6],[-82.88,42.45],[-83.1,42.3],[-83.15,42.03],[-83.45,41.73],[-84.8,41.7]];
+const UPN=[[-87.6,45.1],[-87.4,45.6],[-87.05,45.75],[-86.6,45.88],[-86.3,45.97],[-85.85,46.05],[-85.4,46.0],[-84.9,45.95],[-84.4,45.98],[-83.9,46.0],[-83.5,46.1],[-84.1,46.25],[-84.4,46.5],[-84.75,46.47],[-85.05,46.75],[-85.85,46.68],[-86.6,46.42],[-87.1,46.5],[-87.4,46.52],[-87.8,46.88],[-88.2,46.92],[-88.45,46.98],[-88.15,47.25],[-87.85,47.4],[-87.7,47.47],[-88.2,47.45],[-88.9,47.2],[-89.3,46.9],[-89.95,46.75],[-90.4,46.57],[-90.1,46.33],[-89.1,46.1],[-88.6,45.98],[-88.1,45.85],[-87.9,45.4]];
+const LAKES=[
+  [[-87.5,41.6],[-87.9,42.3],[-87.9,43.0],[-87.7,43.9],[-87.4,44.6],[-87.6,45.1],[-87.0,45.8],[-85.5,46.1],[-84.7,45.85],[-85.5,44.5],[-86.0,43.0],[-86.6,41.72]],
+  [[-92.5,46.6],[-90.4,46.5],[-89.2,46.75],[-87.2,46.35],[-85.8,46.55],[-84.6,46.4],[-84.3,47.0],[-84.8,48.3],[-92.5,48.3]],
+  [[-85.0,45.9],[-84.0,46.3],[-80,46.4],[-80,43.0],[-82.42,43.0],[-82.6,43.9],[-83.95,43.6],[-83.95,44.4],[-83.6,45.0],[-84.4,45.6]],
+  [[-83.5,41.68],[-83.12,42.06],[-82.5,42.05],[-81.0,42.6],[-80,42.6],[-80,41.4],[-83.0,41.45]],
+  [[-82.92,42.35],[-82.6,42.62],[-82.45,42.55],[-82.52,42.32]]
+];
+function polyD(pts){return pts.map((p,i)=>(i?'L':'M')+PX(p[0]).toFixed(1)+' '+PY(p[1]).toFixed(1)).join('')+'Z';}
+function mapStatic(){
+  const cities=[['Detroit',-83.05,42.33],['Flint',-83.69,43.01],['Lansing',-84.55,42.73],['Grand Rapids',-85.67,42.96],['Saginaw',-83.95,43.42],['Marquette',-87.39,46.54],['Sault Ste. Marie',-84.35,46.5],['Traverse City',-85.62,44.76],['Kalamazoo',-85.59,42.29]];
+  let h=`<defs><pattern id="wl" width="7" height="5" patternUnits="userSpaceOnUse"><rect width="7" height="5" class="w-bg"/><path d="M0 2.5H7" class="w-ln"/></pattern></defs>
+  <rect width="790" height="600" class="nbr"/>`;
+  for(const L of LAKES)h+=`<path d="${polyD(L)}" fill="url(#wl)"/>`;
+  h+=`<path d="${polyD(LP)}" class="land"/><path d="${polyD(UPN)}" class="land"/>`;
+  h+=`<text class="lakelab" x="${PX(-88.6)}" y="${PY(47.38)}">LAKE SUPERIOR</text>
+      <text class="lakelab" x="${PX(-87.55)}" y="${PY(43.4)}" transform="rotate(-90 ${PX(-87.55)} ${PY(43.4)})">LAKE MICHIGAN</text>
+      <text class="lakelab" x="${PX(-82.95)}" y="${PY(44.85)}" transform="rotate(-90 ${PX(-82.95)} ${PY(44.85)})">LAKE HURON</text>`;
+  for(const [n,lo,la] of cities){h+=`<circle class="city" cx="${PX(lo)}" cy="${PY(la)}" r="1.8"/><text class="citylab" x="${PX(lo)+4}" y="${PY(la)-4}">${n}</text>`;}
+  // detroit inset
+  const d=DET;
+  h+=`<path class="leader" d="M${DETROIT[0]} ${DETROIT[1]} L${d.x-14} ${d.y+d.h*0.55} L${d.x} ${d.y+d.h*0.55}"/>
+  <rect class="inset" x="${d.x}" y="${d.y}" width="${d.w}" height="${d.h}"/>
+  <text class="insetlab" x="${d.x+10}" y="${d.y+16}">DETROIT · DEARBORN</text>
+  <path class="river" d="M${d.x+d.w*0.99} ${d.y+d.h*0.42} C ${d.x+d.w*0.85} ${d.y+d.h*0.62}, ${d.x+d.w*0.72} ${d.y+d.h*0.78}, ${d.x+d.w*0.72} ${d.y+d.h}"/>
+  <path class="river" style="stroke-width:3" d="M${d.x+2} ${d.y+d.h*0.66} C ${d.x+d.w*0.2} ${d.y+d.h*0.6}, ${d.x+d.w*0.3} ${d.y+d.h*0.8}, ${d.x+d.w*0.6} ${d.y+d.h*0.86}"/>
+  <text class="citylab" x="${d.x+d.w*0.62}" y="${d.y+d.h*0.33}">DETROIT</text>
+  <text class="citylab" x="${d.x+8}" y="${d.y+d.h*0.95}">DEARBORN</text>
+  <text class="citylab" x="${d.x+d.w*0.62}" y="${d.y+d.h*0.13}">HAMTRAMCK</text>`;
+  const f=FAR;
+  h+=`<rect class="inset" x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}"/><text class="insetlab" x="${f.x+10}" y="${f.y+16}">BEYOND MICHIGAN</text>`;
+  h+=`<path class="leader" d="M${PX(-87.2)} ${PY(41.9)} L${f.x} ${f.y+f.h*0.6}" style="opacity:.0"/>`;
+  return h;
+}
+function routeD(s){const [x,y]=sitePos(s);const pts=[[x,y]];
+  if(s.lat>45.6){pts.push([PX(-84.75),PY(45.83)],[PX(-83.0),PY(44.95)],[PX(-82.4),PY(43.2)]);}
+  pts.push(DETROIT);
+  return pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');}
+function renderMap(){
+  const svg=$('map');
+  if(!svg.dataset.init){svg.innerHTML=mapStatic()+'<g id="routes"></g><g id="nodes"></g>';svg.dataset.init='1';}
+  let r='';for(const id in S.owned){const s=SITE_BY[id];if(s&&s.where==='mi')r+=`<path class="route" d="${routeD(s)}"/>`;}
+  $('routes').innerHTML=r;
+  let n='';
+  for(const s of SITES){const st=siteStatus(s);const [x,y]=sitePos(s);
+    const cls={own:'n-own',avail:'n-avail',rival:'n-rival',future:'n-future',locked:'n-future',closed:'n-closed'}[st];
+    const dim=FILTER&&s.link!==FILTER?' dim':'';
+    const code=s.link==='plant'?(s.war?'B':'A'):LINK_BY[s.link].code;
+    const shape=s.link==='plant'?`<rect class="shape" x="-8" y="-8" width="16" height="16" transform="rotate(45)"/>`:`<circle class="shape" r="8.5"/>`;
+    const lx=s.lp==='l'?-12:(s.lp==='b'?0:12),ly=s.lp==='b'?19:3,la=s.lp==='l'?' style="text-anchor:end"':(s.lp==='b'?' style="text-anchor:middle"':'');
+    const label=s.where==='mi'?`<text class="nl" x="${lx}" y="${ly}"${la}>${esc(s.tag||s.name)}</text>`:(s.where==='far'?`<text class="nl" x="12" y="3">${esc(s.label||s.name)}</text>`:'');
+    const ring=SEL===s.id?`<circle class="selring" r="13"/>`:'';
+    n+=`<g class="node ${cls}${dim}" data-act="sel" data-id="${s.id}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" tabindex="0" role="button" aria-label="${esc(s.name)}">${ring}${shape}<text>${code}</text>${label}<title>${esc(s.name)}</title></g>`;}
+  $('nodes').innerHTML=n;
+  renderSiteCard();
+}
+function siteGain(s){
+  const R=PREV;const P=PL(S.year);
+  if(s.link==='plant'){if(s.war)return {txt:'War contracts 1942–45',v:0};
+    const add=s.cap*(S.company.techs.line&&s.lineable?2.4:1);const extra=Math.max(0,Math.min(add,R.demand-R.capacity));
+    const margin=R.built?R.net/R.built:0;return {txt:extra>0?`+${num(extra)} cars this year`:'No unmet demand right now',v:extra*Math.max(0,margin)-sitePrice(s)*0.03};}
+  const l=R.links[s.link];const L=LINK_BY[s.link];const need=R.built;
+  const calc=own=>{const sh=need>0?Math.min(1,own/need):0;const ownMult=(s.link==='timber'&&S.company.techs.byprod)?0.6:1;
+    const cost=need*l.unit*(sh*INH*ownMult+(1-sh)*l.mkt);const corner=own>=0.5*Math.max(R.Meff,400000);const sur=Math.max(0,Math.min(Math.max(0,own-need),(R.Meff-need)*(corner?0.45:0.2)));const sp=sur*L.base*(1+(P-1)*0.55)*Math.max(R.Lf,0.5)*(l.mkt*0.9*(corner?1.3:1)-INH*ownMult);return cost-sp;};
+  const add=s.cap*(s.id==='fordlandia'?0.3:1);
+  const g=calc(l.own)-calc(l.own+add)-sitePrice(s)*0.03;
+  return {txt:`${num(add)} car-sets a year`,v:g};
+}
+function renderSiteCard(){
+  const el=$('siteCard');if(!SEL){el.hidden=true;return;}
+  const s=SITE_BY[SEL],st=siteStatus(s);const price=sitePrice(s);
+  const g=siteGain(s);const pay=g.v>0?price/g.v:Infinity;
+  const linkName=s.link==='plant'?(s.war?'War plant':'Assembly plant'):LINK_BY[s.link].name;
+  let owner=st==='own'?'You':(S.rivalOwned[s.id]||s.owner||'Independent');
+  let action='';const c=S.company;
+  if(st==='own')action=`<span class="tag own">Yours since ${S.owned[s.id].year}</span>`;
+  else if(st==='future')action=`<span class="tag">Opens ${s.year}</span>`;
+  else if(st==='closed')action=`<span class="tag">No longer for sale</span>`;
+  else if(st==='locked')action=`<span class="tag">Needs ${esc(SITE_BY[s.req].name)}</span>`;
+  else{
+    if(price<=c.cash)action=`<button class="btn gold" data-act="buy" data-id="${s.id}">Buy for ${money(price)}</button>`;
+    else if(price<=c.cash+creditLeft())action=`<button class="btn warn" data-act="buyb" data-id="${s.id}">Borrow &amp; buy ${money(price)}</button>`;
+    else action=`<button class="btn" disabled>${money(price)}: need ${money(price-c.cash)} more</button>`;
+  }
+  el.className='sitecard';el.hidden=false;
+  el.innerHTML=`<button class="x" data-act="close" aria-label="Close">×</button>
+  <h4>${esc(s.name)}</h4><div class="where">${esc(s.place)} · ${esc(linkName)}${s.year>1903?' · from '+s.year:''}</div>
+  <p>${esc(s.blurb)}</p>
+  <dl class="kv"><dt>Owner</dt><dd>${esc(owner)}</dd>
+  <dt>Output</dt><dd>${s.link==='plant'?(s.war?'Bombers, not cars':num(s.cap*(c.techs.line&&s.lineable?2.4:1))+' cars/yr'):g.txt}</dd>
+  ${st==='own'?`<dt>Paid</dt><dd>${money(S.owned[s.id].paid)}</dd>`:`<dt>Price</dt><dd>${money(price)}${S.rivalOwned[s.id]?' (rival markup)':''}</dd>`}
+  ${s.link!=='plant'&&st!=='own'?`<dt>Profit at this year's volume</dt><dd class="${g.v>0?'up':'dn'}">${money(g.v)}/yr</dd><dt>Pays back in</dt><dd>${isFinite(pay)&&pay<99?pay.toFixed(1)+' yrs':'not at current volume'}</dd>`:''}
+  ${s.link==='plant'&&st!=='own'&&!s.war?`<dt>This year</dt><dd>${g.txt}</dd>`:''}
+  </dl>${action}`;
+}
+
+/* --- side tabs --- */
+const TABS=[['plan','Plan'],['sites','Sites'],['board','Board'],['ledger','Ledger'],['book','History']];
+function renderTabs(){$('tabs').innerHTML=TABS.map(([id,n])=>`<button class="tab ${TAB===id?'on':''}" data-act="tab" data-id="${id}">${n}</button>`).join('');}
+function renderPanel(){const f={plan:panelPlan,sites:panelSites,board:panelBoard,ledger:panelLedger,book:panelBook}[TAB];$('panel').innerHTML=f();}
+
+function forecastHTML(){
+  const R=PREV;const margin=R.built?(R.revenue-R.mat-R.labor)/R.built:0;
+  let w='';
+  if(R.capacity<R.demand*0.98&&R.y<1942)w+=`<div class="warnline">Your plants can build ${num(R.capacity)} cars but buyers want ${num(R.demand)}. Buy or expand an assembly plant.</div>`;
+  if(R.capacity>R.demand*1.6&&R.demand>1000)w+=`<div class="warnline">Plants are ${Math.round((1-R.demand/R.capacity)*100)}% idle. A lower price would sell more cars.</div>`;
+  if(R.net<0)w+=`<div class="warnline">You'll lose money this year at this price.</div>`;
+  for(const L of LINKS){const l=R.links[L.id];if(l.mkt>=1.4&&l.s<0.5){w+=`<div class="warnline">${L.name} you buy costs ${l.mkt.toFixed(1)}× normal this year. Owning your own supply pays now.</div>`;break;}}
+  const nc=Object.keys(R.corners).length;
+  if(nc)w+=`<div class="goodline">You control half the nation's supply of ${Object.keys(R.corners).map(k=>LINK_BY[k].name.toLowerCase()).join(', ')}. Rivals pay more; you sell your surplus at a premium.</div>`;
+  return `<div class="fc">
+    <div class="fig"><div class="k">Buyers want</div><div class="v">${num(R.demand)}</div></div>
+    <div class="fig"><div class="k">You can build</div><div class="v ${R.capacity<R.demand?'dn':''}">${num(R.capacity)}</div></div>
+    <div class="fig"><div class="k">Market share</div><div class="v">${pct(R.share,0)}</div></div>
+    <div class="fig"><div class="k">Cost per car</div><div class="v">${money(R.costPerCar)}</div></div>
+    <div class="fig"><div class="k">Margin per car</div><div class="v ${margin<0?'dn':''}">${money(margin)}</div></div>
+    <div class="fig"><div class="k">Est. net profit</div><div class="v ${R.net<0?'dn':'up'}">${money(R.net)}</div></div>
+  </div>${w}`;
+}
+function panelPlan(){
+  const c=S.company,y=S.year,R=PREV;
+  const hp=interp(KF.hprice,y);const mw=interp(KF.mwage,y);
+  const pmin=Math.round(hp*0.4),pmax=Math.round(hp*2.2);
+  const newer=MODEL_ORDER.filter(id=>MODELS[id].year<=y&&MODEL_ORDER.indexOf(id)>MODEL_ORDER.indexOf(c.model));
+  const age=y-c.modelYear;
+  const news=S.news.length?`<ul class="news">${S.news.map(n=>`<li class="${n.tone==='bad'?'bad':''}"><b>${esc(n.t)}</b>${n.d?' '+esc(n.d):''}</li>`).join('')}</ul>`:'<p class="note muted" style="margin:0;font-size:12px">A quiet year.</p>';
+  const techRows=Object.keys(TECHS).filter(id=>TECHS[id].year<=y+3).map(id=>{const t=TECHS[id];const have=c.techs[id];const p=techPrice(id);
+    let b=have?'<span class="tag own">Owned</span>':(y<t.year?`<span class="tag">${t.year}</span>`:(t.needLink&&!ownsLink(t.needLink)?`<span class="tag">Needs ${LINK_BY[t.needLink].name.toLowerCase()}</span>`:`<button class="btn ${p<=c.cash?'gold':''}" data-act="tech" data-id="${id}" ${p>c.cash?'disabled':''}>${money(p)}</button>`));
+    return `<div class="row"><div class="nm"><b>${esc(t.name)}</b><span>${esc(t.desc)}</span></div>${b}</div>`;}).join('');
+  const dn=c.dealer<6?DEALERS[c.dealer+1]:null;const dcost=dn?dn.cost*PL(y):0;const hd=stepv(KF.hdealer,y);
+  const holders=[['malcomson','Alexander Malcomson'],['dodge','The Dodge brothers'],['couzens','James Couzens'],['others','Other investors']].filter(([h])=>S.stakes[h]>0);
+  const hRows=holders.map(([h,n])=>{const p=holderPrice(h);const ok=p<=personalRoom(h);return `<div class="row"><div class="nm"><b>${n}: ${S.stakes[h].toFixed(1)}%</b><span>Buyout at 10% premium: ${money(p)}</span></div><button class="btn" data-act="holder" data-id="${h}" ${ok?'':'disabled'}>Buy out</button></div>`;}).join('');
+  const legRows=Object.keys(LEGACY).filter(k=>LEGACY[k].year<=y).map(k=>{const L=LEGACY[k];const p=L.cost*Math.max(1,PL(y)/PL(L.year));return `<div class="row"><div class="nm"><b>${esc(L.name)}</b><span>${esc(L.desc)} Legacy +${L.pts}.</span></div>${S.legacy[k]?'<span class="tag own">Built</span>':`<button class="btn" data-act="legacy" data-id="${k}" ${p>S.personal.cash?'disabled':''}>${money(p)}</button>`}</div>`;}).join('');
+  const bStep=niceStep(Math.max(25e3,creditLimit()*0.2));
+  return `
+  <div class="sec"><h3>${y}: this year <small>Forecast before events</small></h3><div id="fc">${forecastHTML()}</div><div style="margin-top:10px">${news}</div></div>
+
+  <div class="sec"><h3>The car <small>${esc(MODELS[c.model].name)}, ${age} yr${age===1?'':'s'} old</small></h3>
+    <div class="slider"><div class="top"><label for="sl-price">Price</label><span class="big" id="rd-price">$${num(c.price)}</span></div>
+      <input type="range" id="sl-price" data-k="price" min="${pmin}" max="${pmax}" step="5" value="${clamp(c.price,pmin,pmax)}">
+      <div class="hint" id="hn-price">${priceHint()}</div></div>
+    <div class="row"><div class="nm"><b>Appeal vs. Ford's real car</b><span>${appealHint()}</span></div><span class="tag ${R.appR>=1?'own':'riv'}">${R.appR>=1?'+':''}${Math.round((R.appR-1)*100)}%</span></div>
+    ${newer.map(id=>{const m=MODELS[id];const p=m.retool*Math.max(1,PL(y)/PL(m.year));return `<div class="row"><div class="nm"><b>Launch the ${esc(m.name)}</b><span>${esc(m.desc)} Retool: ${m.months} month${m.months>1?'s':''} of lost output.</span></div><button class="btn gold" data-act="model" data-id="${id}" ${p>c.cash+creditLeft()?'disabled':''}>${money(p)}</button></div>`;}).join('')}
+    ${y>=1914?`<div class="row"><div class="nm"><b>Paint: ${c.black?'black only':'colors'}</b><span>Black dries fastest: costs −3%. After 1923 buyers want color (−7% appeal).</span></div><button class="btn" data-act="black">${c.black?'Offer colors':'Black only'}</button></div>`:''}
+  </div>
+
+  <div class="sec"><h3>The men <small>~${num(R.workers)} on the payroll</small></h3>
+    <div class="slider"><div class="top"><label for="sl-wage">Daily wage</label><span class="big" id="rd-wage">$${c.wage.toFixed(2)}</span></div>
+      <input type="range" id="sl-wage" data-k="wage" min="${(mw*0.7).toFixed(2)}" max="${(mw*3).toFixed(2)}" step="0.05" value="${clamp(c.wage,mw*0.7,mw*3).toFixed(2)}">
+      <div class="hint" id="hn-wage">${wageHint()}</div></div>
+  </div>
+
+  <div class="sec"><h3>The money</h3>
+    <div class="slider"><div class="top"><label for="sl-pay">Dividend payout</label><span class="big" id="rd-pay">${Math.round(c.payout*100)}%</span></div>
+      <input type="range" id="sl-pay" data-k="payout" min="0" max="1" step="0.05" value="${c.payout}">
+      <div class="hint" id="hn-pay">${payHint()}</div></div>
+    <div class="row"><div class="nm"><b>Bank debt: ${money(c.debt)}</b><span>6% interest. Credit left: ${money(creditLeft())}</span></div>
+      <span style="display:flex;gap:6px"><button class="btn" data-act="borrow" data-v="${bStep}" ${creditLeft()<bStep?'disabled':''}>Borrow ${money(bStep)}</button><button class="btn" data-act="repay" ${c.debt<=0||c.cash<=0?'disabled':''}>Repay</button></span></div>
+  </div>
+
+  <div class="sec"><h3>Dealers <small>Ford had: ${esc(DEALERS[hd].name)}</small></h3>
+    <div class="row"><div class="nm"><b>${esc(DEALERS[c.dealer].name)}</b><span>${c.dealer<hd?'Behind Ford\'s real network. You\'re losing buyers.':c.dealer>hd?'Ahead of Ford\'s real network.':'Level with Ford\'s real network.'} Upkeep ${money(DEALERS[c.dealer].up*PL(y))}/yr.</span></div>
+    ${dn?`<button class="btn gold" data-act="dealer" ${dcost>c.cash?'disabled':''}>${esc(dn.name)}: ${money(dcost)}</button>`:'<span class="tag own">Maxed</span>'}</div>
+  </div>
+
+  <div class="sec"><h3>Innovations</h3>${techRows||'<p class="muted" style="margin:0;font-size:12px">Nothing new yet.</p>'}</div>
+
+  <div class="sec"><h3>Owners <small>You hold ${S.stakes.you.toFixed(1)}%</small></h3>
+    ${hRows||'<p class="muted" style="margin:0;font-size:12px">You own the whole company.</p>'}
+    <div class="row"><div class="nm"><b>Your pocket: ${money(S.personal.cash)}</b><span>Personal debt ${money(S.personal.debt)} at 5%. Dividends pay it down. Top tax on dividends this year: ${Math.round(stepv(KF.ptax,y)*100)}%.</span></div></div>
+  </div>
+
+  ${legRows?`<div class="sec"><h3>Legacy <small>${legacyPts()} points</small></h3>${legRows}</div>`:''}`;
+}
+function niceStep(v){const p=Math.pow(10,Math.floor(Math.log10(v)));const m=v/p;return (m<2?1:m<5?2:5)*p;}
+function priceHint(){const R=PREV;const hp=R.hp;const d=S.company.price/hp-1;return `Ford charged $${num(hp)} in ${S.year}. You're ${d>=0?'+':''}${Math.round(d*100)}%. Lower prices grow the whole market.`;}
+function appealHint(){const R=PREV;const [hm]=histModelAt(S.year);return `Ford's real car this year: ${MODELS[hm].name}. Newer models and innovations raise appeal; age wears it down.`;}
+function wageHint(){const R=PREV;return `Going rate $${R.mw.toFixed(2)}. Line efficiency ${Math.round(R.eff*100)}%. Labor ${money(R.laborPer)} per car.`;}
+function payHint(){return `Paid to all owners from net profit. Your share is taxed. Profit kept in the company raises its value.`;}
+
+function panelSites(){
+  const groups=[{id:'plant',name:'Assembly plants'},...LINKS];
+  return groups.map(g=>{const list=SITES.filter(s=>s.link===g.id);
+    const rows=list.map(s=>{const st=siteStatus(s);const p=sitePrice(s);
+      const tag=st==='own'?'<span class="tag own">Yours</span>':st==='rival'?`<span class="tag riv">${esc(S.rivalOwned[s.id])}</span>`:st==='future'?`<span class="tag">${s.year}</span>`:st==='closed'?'<span class="tag">Gone</span>':st==='locked'?'<span class="tag">Needs Rouge</span>':`<span class="tag">${money(p)}</span>`;
+      return `<div class="row" style="cursor:pointer" data-act="sel" data-id="${s.id}"><div class="nm"><b>${esc(s.name)}</b><span>${esc(s.place)} · ${s.link==='plant'?(s.war?'war plant':num(s.cap*(S.company.techs.line&&s.lineable?2.4:1))+' cars/yr'):num(s.cap)+' sets/yr'}</span></div>${tag}</div>`;}).join('');
+    const l=g.id!=='plant'?PREV.links[g.id]:null;
+    return `<div class="sec"><h3>${esc(g.name)} <small>${l?Math.round(l.s*100)+'% in-house · '+money(l.perCar)+'/car':num(PREV.capacity)+' cars/yr'}</small></h3>${rows}</div>`;}).join('');
+}
+function panelBoard(){
+  const y=Math.max(1903,S.year-1);const L=richList(y);const max=Math.max(...L.map(r=>r.v),fordPar(y));
+  const lw=v=>Math.max(1,(Math.log10(Math.max(v,1e4))-4)/(Math.log10(max)-4)*100);
+  let rows=L.map((r,i)=>`<div class="r ${r.you?'you':''}"><span class="n">${i+1}</span><span class="who">${esc(r.name)} <span class="muted" style="font-size:11px">${esc(r.note||'')}</span></span><span class="amt">${money(r.v)}</span><div class="bar"><i class="${r.you?'you':''}" style="width:${lw(r.v)}%"></i></div></div>`).join('');
+  rows+=`<div class="r ghost"><span class="n">·</span><span class="who">Henry Ford, as it really happened</span><span class="amt">${money(fordPar(y))}</span><div class="bar"><i style="width:${lw(fordPar(y))}%;background:var(--pewabic)"></i></div></div>`;
+  const last=S.hist[S.hist.length-1];
+  let shares='';
+  if(last){const list=[['You',last.share,true],...last.rv.filter(r=>r[1]>0.004).map(([id,s])=>[RIVALS.find(x=>x.id===id).name,s,false])];
+    const sum=list.reduce((a,b)=>a+b[1],0);list.push(['Packard, Hudson & others',Math.max(0,1-sum),false]);
+    shares=list.map(([n,s,you])=>`<div class="r ${you?'you':''}"><span class="n"></span><span class="who">${esc(n)}</span><span class="amt">${pct(s,1)}</span><div class="bar"><i class="${you?'you':''}" style="width:${s*100}%"></i></div></div>`).join('');}
+  return `<div class="sec"><h3>Richest Americans <small>${y}</small></h3><div class="rich">${rows}</div><p class="muted" style="font-size:11.5px;margin:10px 0 0">The goal: pass $1 billion and finish ahead of Henry Ford's real fortune. Rival fortunes follow the historical record.</p></div>
+  ${shares?`<div class="sec"><h3>U.S. car market <small>${y}</small></h3><div class="rich">${shares}</div></div>`:''}
+  <div class="sec"><h3>Pressure</h3>
+    <div class="row"><div class="nm"><b>Antitrust heat</b><span>Corners and big market share draw the trustbusters. At 100 they sue.</span></div><span class="tag ${S.heat.anti>=70?'riv':''}">${Math.round(S.heat.anti)}/100</span></div>
+    ${S.year>=1933?`<div class="row"><div class="nm"><b>Union pressure</b><span>${S.flags.union?'You have a contract.':'Low wages and resistance build it. At 100, the men sit down.'}</span></div><span class="tag ${S.heat.union>=70?'riv':''}">${S.flags.union?'Settled':Math.round(S.heat.union)+'/100'}</span></div>`:''}
+  </div>`;
+}
+function panelLedger(){
+  const H=S.hist;if(!H.length)return `<div class="sec"><h3>Ledger</h3><p class="muted" style="margin:0">Run your first year to start the books.</p></div>`;
+  const last=H[H.length-1],st=last.st;
+  return `<div class="sec"><h3>Fortune <small>log scale</small></h3><div class="chartbox">${fortuneChart()}</div>
+    <p class="muted" style="font-size:11.5px;margin:6px 0 0"><span style="color:var(--brass)">━</span> You &nbsp; <span style="color:var(--pewabic)">┅</span> Henry Ford (real) &nbsp; <span style="color:var(--brick)">─</span> $1 billion</p></div>
+  <div class="sec"><h3>${last.y} income statement</h3><table class="stmt">
+    <tr><td>Revenue (after dealer discount)</td><td>${money(st.revenue)}</td></tr>
+    <tr><td>Materials</td><td>−${money(st.mat)}</td></tr>
+    <tr><td>Labor</td><td>−${money(st.labor)}</td></tr>
+    <tr><td>Plants, dealers & overhead</td><td>−${money(st.upkeep)}</td></tr>
+    <tr><td>Interest</td><td>−${money(st.interest)}</td></tr>
+    <tr><td>Surplus sold to rivals</td><td>${money(st.surplus)}</td></tr>
+    ${st.war?`<tr><td>Contracts & sidelines</td><td>${money(st.war)}</td></tr>`:''}
+    <tr><td>Taxes</td><td>−${money(st.tax)}</td></tr>
+    <tr class="tot"><td>Net profit</td><td class="${st.net<0?'dn':''}">${money(st.net)}</td></tr></table></div>
+  <div class="sec"><h3>Year by year</h3><div class="chartbox"><table class="stmt" style="min-width:420px"><tr><td class="muted">Year</td><td class="muted" style="text-align:right">Cars</td><td class="muted" style="text-align:right">Share</td><td class="muted" style="text-align:right">In-house</td><td class="muted" style="text-align:right">Net</td><td class="muted">Fortune</td></tr>
+    ${H.slice().reverse().slice(0,40).map(h=>`<tr><td class="mono">${h.y}</td><td style="text-align:right">${num(h.built)}</td><td style="text-align:right">${pct(h.share)}</td><td style="text-align:right">${pct(h.integ)}</td><td style="text-align:right" class="${h.net<0?'dn':''}">${money(h.net)}</td><td>${money(h.fortune)}</td></tr>`).join('')}</table></div></div>`;
+}
+function fortuneChart(){
+  const H=S.hist;const y0=1903,y1=Math.max(1947,S.year);const W=520,Hh=220,pl=44,pr=10,pt=10,pb=24;
+  const lo=4,hi=10;const X=y=>pl+(y-y0)/(y1-y0)*(W-pl-pr);const Y=v=>pt+(1-(Math.log10(Math.max(v,1e4))-lo)/(hi-lo))*(Hh-pt-pb);
+  let g='';for(let e=lo;e<=hi;e++){g+=`<line class="grid" x1="${pl}" x2="${W-pr}" y1="${Y(Math.pow(10,e))}" y2="${Y(Math.pow(10,e))}"/><text class="ax" x="${pl-6}" y="${Y(Math.pow(10,e))+3}" text-anchor="end">${money(Math.pow(10,e))}</text>`;}
+  for(let y=1910;y<=y1;y+=y1>1960?20:10)g+=`<text class="ax" x="${X(y)}" y="${Hh-6}" text-anchor="middle">${y}</text>`;
+  let par='';for(let y=y0;y<=Math.min(y1,1970);y++)par+=(par?'L':'M')+X(y).toFixed(1)+' '+Y(fordPar(y)).toFixed(1);
+  const you=H.map((h,i)=>(i?'L':'M')+X(h.y).toFixed(1)+' '+Y(h.fortune).toFixed(1)).join('');
+  const lastH=H[H.length-1];
+  return `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Your fortune against Henry Ford's">${g}
+  <line x1="${pl}" x2="${W-pr}" y1="${Y(1e9)}" y2="${Y(1e9)}" stroke="var(--brick)" stroke-width="1.2"/>
+  <path d="${par}" fill="none" stroke="var(--pewabic)" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <path d="${you}" fill="none" stroke="var(--brass)" stroke-width="2.4" stroke-linejoin="round"/>
+  ${lastH?`<circle cx="${X(lastH.y)}" cy="${Y(lastH.fortune)}" r="4" fill="var(--brass)"/>`:''}</svg>`;
+}
+function panelBook(){
+  if(!S.book.length)return `<div class="sec"><h3>History</h3><p class="muted" style="margin:0">Each decision card you face is filed here with what really happened.</p></div>`;
+  return `<div class="sec book"><h3>Your history <small>${S.book.length} decisions</small></h3>${S.book.slice().reverse().map(b=>{const cd=CARD_BY[b.id];if(!cd)return '';const o=cd.opts[b.choice];const h=cd.opts.findIndex(x=>x.hist);
+    return `<details><summary><span class="y">${b.year}</span>${esc(cd.title)}</summary><div class="yc">You chose: <b>${esc(o.l)}</b>${h>=0?(h===b.choice?' — same as Ford.':' — Ford chose: '+esc(cd.opts[h].l)+'.'):''}</div><p>${esc(cd.real)}</p></details>`;}).join('')}</div>`;
+}
+
+/* --- run bar --- */
+function renderRun(){
+  const n=S.news[0];
+  $('ticker').innerHTML=`<b>${S.year} news</b><span>${n?esc(n.t):'A quiet year in Detroit.'}${S.news.length>1?` · +${S.news.length-1} more on the Plan tab`:''}</span>`;
+  $('runBtn').innerHTML=`Run ${S.year}<small>Build &amp; sell the year</small>`;
+}
+function renderAll(){if(!IS_DOM||!S)return;preview();renderTop();renderChain();renderMap();renderTabs();renderPanel();renderRun();$('sndBtn').textContent=SOUND?'Sound on':'Sound off';}
+
+/* --- live slider updates --- */
+function onSlider(t){
+  const c=S.company,k=t.dataset.k,v=parseFloat(t.value);
+  if(k==='price')c.price=v;if(k==='wage')c.wage=v;if(k==='payout')c.payout=v;
+  preview();
+  $('rd-price')&&($('rd-price').textContent='$'+num(c.price));
+  $('rd-wage')&&($('rd-wage').textContent='$'+c.wage.toFixed(2));
+  $('rd-pay')&&($('rd-pay').textContent=Math.round(c.payout*100)+'%');
+  $('hn-price')&&($('hn-price').textContent=priceHint());
+  $('hn-wage')&&($('hn-wage').textContent=wageHint());
+  $('fc')&&($('fc').innerHTML=forecastHTML());
+  renderChain();renderTop();
+}
+
+/* --- modal: cards --- */
+function openModal(html){const m=$('modal');m.innerHTML=html;m.hidden=false;m.scrollTop=0;const b=m.querySelector('button');if(b)b.focus({preventScroll:true});}
+function closeModal(){$('modal').hidden=true;$('modal').innerHTML='';}
+function showNextCard(){
+  while(S.queue.length&&S.seen[S.queue[0]]&&S.queue[0]!=='doj')S.queue.shift();
+  if(!S.queue.length){closeModal();renderAll();save();return;}
+  const id=S.queue[0];const cd=CARD_BY[id];
+  openModal(`<div class="card" role="dialog" aria-label="${esc(cd.title)}"><div class="yr">${S.year}<span>Decision</span></div><h2>${esc(cd.title)}</h2><p class="body">${esc(cd.body)}</p>
+  <div id="opts">${cd.opts.map((o,i)=>`<button class="opt" data-act="opt" data-i="${i}"><b>${esc(o.l)}</b><span>${esc(typeof o.s==='function'?o.s():o.s)}</span></button>`).join('')}</div><div id="after"></div></div>`);
+}
+function chooseOpt(i){
+  const id=S.queue[0];const cd=CARD_BY[id];const o=cd.opts[i];
+  if(id==='doj')S.heat.anti=Math.min(S.heat.anti,90);
+  const res=o.fx();S.seen[id]=true;if(id!=='doj')S.book.push({id,year:S.year,choice:i});
+  beep('buy');
+  document.querySelectorAll('#opts .opt').forEach((b,j)=>{b.disabled=true;if(j===i)b.classList.add('picked');if(cd.opts[j].hist)b.classList.add('hist');});
+  $('after').innerHTML=`<div class="result">${esc(res)}</div><div class="real"><div class="k">What really happened</div><p>${esc(cd.real)}</p></div><div class="actions"><button class="btn gold" data-act="cardnext">Continue</button></div>`;
+  $('after').querySelector('button').focus({preventScroll:true});
+  save();
+}
+function cardNext(){S.queue.shift();save();if(S.ended){showEnding(S.ended);return;}showNextCard();}
+
+/* --- run animation + report --- */
+const CAR_SVG='<svg viewBox="0 0 40 24"><rect x="9" y="3" width="13" height="9" fill="var(--paper)"/><rect x="5" y="10" width="31" height="6" fill="var(--paper)"/><circle cx="11" cy="18" r="4.5" fill="var(--ink)" stroke="var(--brass)" stroke-width="2"/><circle cx="30" cy="18" r="4.5" fill="var(--ink)" stroke="var(--brass)" stroke-width="2"/></svg>';
+function runYear(){
+  if(!$('modal').hidden)return;
+  beep('whistle');
+  const rep=runYearCore();save();
+  const R=rep.R;
+  const rkTxt=rep.rankAfter<rep.rankBefore?`<span class="up">Up to #${rep.rankAfter}</span>`:rep.rankAfter>rep.rankBefore?`<span class="dn">Down to #${rep.rankAfter}</span>`:`#${rep.rankAfter}`;
+  const par=fordPar(rep.y);const ratio=rep.after/par;
+  let cars='';const nCars=Math.min(9,Math.max(2,Math.round(Math.log10(Math.max(R.built,10))*1.6)));
+  for(let i=0;i<nCars;i++)cars+=`<div class="car" style="animation-delay:${(i*0.16).toFixed(2)}s">${CAR_SVG}</div>`;
+  const heads=rep.heads.map(n=>`<li class="${n.tone==='bad'?'bad':''}"><b>${esc(n.t)}</b>${n.d?' '+esc(n.d):''}</li>`).join('');
+  const ach=rep.ach.map(a=>`<li><b>★ ${esc(a.t)}</b> ${esc(a.d)}</li>`).join('');
+  openModal(`<div class="card" role="dialog" aria-label="${rep.y} annual report"><div class="yr">${rep.y}<span>Annual report</span></div>
+  <div class="line">${cars}</div>
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><div class="bigcount" id="cnt">0</div><div class="mono muted" style="font-size:11px;letter-spacing:.12em">CARS BUILT${R.capacity<R.demand*0.98&&R.y<1942?' · PLANTS FULL, '+num(R.demand-R.built)+' BUYERS TURNED AWAY':''}</div></div>
+  <div style="text-align:right"><div class="mono muted" style="font-size:10px;letter-spacing:.14em">${MODELS[S.company.model].name.toUpperCase()} AT $${num(S.company.price)}</div></div></div>
+  <div class="figs">
+    <div class="fig"><div class="k">Market share</div><div class="v">${pct(R.share,1)}</div></div>
+    <div class="fig"><div class="k">Net profit</div><div class="v ${R.net<0?'dn':'up'}">${money(R.net)}</div></div>
+    <div class="fig"><div class="k">Your fortune</div><div class="v">${money(rep.after)}</div></div>
+    <div class="fig"><div class="k">Richest list</div><div class="v">${rkTxt}</div></div>
+  </div>
+  <div class="${ratio>=1?'goodline':'warnline'}">Henry Ford's real fortune in ${rep.y}: ${money(par)}. ${ratio>=1?`You're ${ratio>=2?ratio.toFixed(1)+'×':'+'+Math.round((ratio-1)*100)+'%'} ahead of him.`:`You're ${Math.round((1-ratio)*100)}% behind him.`}</div>
+  ${ach?`<ul class="news" style="margin-top:12px">${ach}</ul>`:''}
+  ${heads?`<ul class="news" style="margin-top:12px">${heads}</ul>`:''}
+  <div class="actions"><button class="btn gold" data-act="repnext">Open ${S.year} →</button></div></div>`);
+  const el=$('cnt');const target=R.built;const t0=performance.now();const dur=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1300;
+  const tick=t=>{const k=dur?Math.min(1,(t-t0)/dur):1;el.textContent=num(target*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);
+  if(rep.ach.length){setTimeout(()=>beep('ach'),900);}
+}
+function afterReport(){
+  closeModal();
+  if(S.ended){showEnding(S.ended);return;}
+  if(S.year>1947&&!S.flags.reckoned){showEnding('reckon');return;}
+  if(S.year>1975&&!S.flags.finaled){showEnding('final');return;}
+  beginYear();save();renderAll();showNextCard();
+}
+
+/* --- endings --- */
+function shareText(kind,f,g){return `THE ROUGE — ${kind==='sold'?'I sold out to Durant':'I built a Michigan empire'} (${S.year-1}): ${money(f)} fortune, grade ${g}, ${Math.round((S.peakInteg||0)*100)}% in-house, peak #${bestRank()} richest in America.${CONFIG.shareUrl?' '+CONFIG.shareUrl:''}`;}
+function bestRank(){return Math.min(S.bestRank||99,rankOf(Math.max(1903,S.year-1)));}
+function showEnding(kind){
+  let title,body,f=fortune(),par,g,extra='',btns='';
+  const support=CONFIG.supportUrl?`<a class="btn" href="${esc(CONFIG.supportUrl)}" target="_blank" rel="noopener">${esc(CONFIG.supportLabel)}</a>`:'';
+  if(kind==='sold'){f=8e6*S.stakes.you/100+S.personal.cash;par=fordPar(1909);g=gradeFor(f,fordPar(1947));title='Sold to General Motors';
+    body=`You took Durant's stock and walked away with about ${money(f)}. Henry Ford kept his company and was worth roughly ${money(fordPar(1947))} by the end. A comfortable life, and a road not taken.`;
+    btns=`<button class="btn gold" data-act="newgame">New game</button>`;}
+  else if(kind==='bankers'){par=fordPar(S.year-1);g='F';title='The bankers take over';body=`Your debts swallowed the company. The East Coast bankers you hated now run it. Your fortune: ${money(f)}.`;btns=`<button class="btn gold" data-act="newgame">New game</button>`;}
+  else if(kind==='reckon'){S.flags.reckoned=true;par=fordPar(1947);g=gradeFor(f,par);title='April 7, 1947';
+    body=`Henry Ford died at Fair Lane, by candlelight: a storm had knocked out the Rouge powerhouse. In your run, the founder's era ends with a fortune of ${money(f)}. The real Henry Ford left about ${money(par)}.`;
+    if(S.flags.foundation)extra=`<div class="goodline">Your foundation holds the nonvoting stock. The family keeps control and the estate tax never bites.</div>`;
+    else{const tax=0.6;extra=`<div class="warnline">No foundation. Estate taxes take ${tax*100}% of your stake. Your heirs keep ${(S.stakes.you*(1-tax)).toFixed(1)}%.</div>`;S.stakes.you*=(1-tax);S.stakes.others+=S.stakes.you/(1-tax)*tax;}
+    btns=`<button class="btn" data-act="newgame">New game</button><button class="btn gold" data-act="keep">Keep going as your heirs →</button>`;}
+  else{S.flags.finaled=true;par=fordPar(Math.min(S.year-1,1970));g=gradeFor(f,par);title='The dynasty';body=`${S.year-1}: your family's fortune stands at ${money(f)}. Peak fortune ${money(S.peak)}.`;
+    btns=`<button class="btn" data-act="newgame">New game</button><button class="btn gold" data-act="keep">Keep playing</button>`;}
+  const st=shareText(kind,f,g);
+  openModal(`<div class="card" role="dialog" aria-label="${esc(title)}"><div class="yr">${kind==='reckon'?1947:S.year-1}<span>${kind==='reckon'?'The reckoning':'The end'}</span></div><h2>${esc(title)}</h2>
+  <div class="grade">${g}</div>
+  <p class="body" style="text-align:center;margin-inline:auto">${esc(body)}</p>
+  <div class="figs"><div class="fig"><div class="k">Fortune</div><div class="v">${money(f)}</div></div><div class="fig"><div class="k">Peak fortune</div><div class="v">${money(Math.max(S.peak||0,f))}</div></div><div class="fig"><div class="k">Peak in-house</div><div class="v">${pct(S.peakInteg||0)}</div></div><div class="fig"><div class="k">Legacy</div><div class="v">${legacyPts()}</div></div></div>
+  <p class="muted" style="font-size:12px;text-align:center">Grade compares your fortune with Henry Ford's real one: A+ needs 5× Ford, A 3.5×, B+ 2.4×, B 1.5×, C 0.9×.</p>
+  ${extra}
+  <div class="real"><div class="k">Share your run</div><p class="mono" style="font-size:12px" id="shareTxt">${esc(st)}</p></div>
+  <div class="actions"><button class="btn" data-act="copy">Copy</button>${support}${btns}</div></div>`);
+  save();
+}
+
+/* --- title --- */
+function showTitle(){
+  const has=!!load();
+  const t=$('title');t.hidden=false;
+  t.innerHTML=`<div class="tcard"><div class="kick">Michigan · 1903 to 1947 and beyond</div><h1>The Rouge</h1><div class="sub">Ore in one end. Cars out the other.</div>
+  <div class="rule">◆</div>
+  <ul class="how">
+    <li><b>1</b><span>You're Henry Ford, 40 years old, in a rented wagon shop on Mack Avenue with $28,000.</span></li>
+    <li><b>2</b><span>Buy the chain on the map: iron ranges, coal, ore boats, railroads, mills, plants. Every link you own cuts what a car costs you, and a corner squeezes your rivals.</span></li>
+    <li><b>3</b><span>Set the price, the wage and the model. Face the real decisions Ford faced, then see what he actually did.</span></li>
+    <li><b>4</b><span>Pass $1 billion, climb the richest-American list, and finish ahead of Henry Ford's real fortune.</span></li>
+  </ul>
+  <div class="tbtns">${has?'<button class="run" data-act="cont">Continue</button>':''}<button class="run" data-act="newgame" style="${has?'background:var(--ink3);color:var(--paper)':''}">New game</button></div>
+  ${CONFIG.supportUrl?`<div class="tfoot"><a href="${esc(CONFIG.supportUrl)}" target="_blank" rel="noopener" style="color:var(--brass)">${esc(CONFIG.supportLabel)}</a></div>`:''}
+  <div class="tfoot">Built on the real record: car prices, market sizes, tax rates and fortunes follow history. Your choices bend it.</div></div>`;
+}
+
+/* --- actions --- */
+const ACT={
+  tab(d){TAB=d.id;renderTabs();renderPanel();},
+  filter(d){FILTER=FILTER===d.id?null:d.id;renderChain();renderMap();if(FILTER){TAB='sites';renderTabs();renderPanel();}},
+  sel(d){SEL=d.id;renderMap();},
+  close(){SEL=null;renderMap();},
+  buy(d){if(buySite(d.id,false)){beep('buy');toast('Acquired',SITE_BY[d.id].name);save();renderAll();}},
+  buyb(d){if(buySite(d.id,true)){beep('buy');toast('Acquired on credit',SITE_BY[d.id].name);save();renderAll();}},
+  tech(d){if(buyTech(d.id)){beep('buy');toast('Innovation',TECHS[d.id].name);save();renderAll();}},
+  model(d){const m=MODELS[d.id];const p=m.retool*Math.max(1,PL(S.year)/PL(m.year));if(p>S.company.cash+creditLeft())return;launchModel(d.id);beep('buy');toast('New model',m.name+' launches this year');save();renderAll();},
+  black(){S.company.black=!S.company.black;save();renderAll();},
+  dealer(){const c=S.company;if(c.dealer>=6)return;const p=DEALERS[c.dealer+1].cost*PL(S.year);if(p>c.cash)return;c.cash-=p;c.dealer++;beep('buy');save();renderAll();},
+  borrow(d){const v=+d.v;if(v>creditLeft())return;S.company.debt+=v;S.company.cash+=v;save();renderAll();},
+  repay(){const c=S.company;const a=Math.min(c.cash,c.debt);c.cash-=a;c.debt-=a;save();renderAll();},
+  holder(d){if(holderPrice(d.id)>personalRoom(d.id))return;const a=buyHolder(d.id);beep('buy');toast('Bought out',`${money(a)}. You own ${S.stakes.you.toFixed(1)}%.`);save();renderAll();},
+  legacy(d){const L=LEGACY[d.id];const p=L.cost*Math.max(1,PL(S.year)/PL(L.year));if(p>S.personal.cash)return;S.personal.cash-=p;S.legacy[d.id]=S.year;beep('buy');toast('Legacy',L.name);save();renderAll();},
+  run(){runYear();},
+  repnext(){afterReport();},
+  opt(d){chooseOpt(+d.i);},
+  cardnext(){cardNext();},
+  sound(){SOUND=!SOUND;if(SOUND)beep('buy');renderAll();},
+  newgame(){newGame();$('title').hidden=true;closeModal();SEL=null;FILTER=null;TAB='plan';save();renderAll();showNextCard();},
+  cont(){S=load();$('title').hidden=true;renderAll();if(S.ended&&S.ended!=='done'){showEnding(S.ended);return;}showNextCard();},
+  keep(){closeModal();if(S.ended)S.ended=null;beginYear();save();renderAll();showNextCard();},
+  copy(){const t=$('shareTxt').textContent;try{navigator.clipboard.writeText(t).then(()=>toast('Copied','Paste it anywhere.'),()=>selectShare());}catch(e){selectShare();}}
+};
+function selectShare(){const r=document.createRange();r.selectNodeContents($('shareTxt'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Selected','Copy with your keyboard.');}
+
+if(IS_DOM){
+  document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const f=ACT[t.dataset.act];if(f){e.preventDefault&&t.tagName!=='A'&&e.preventDefault();f(t.dataset,t);}});
+  document.addEventListener('keydown',e=>{
+    if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('.node')){e.preventDefault();ACT.sel(e.target.closest('.node').dataset);return;}
+    if(e.key==='Escape'&&SEL){ACT.close();}
+  });
+  document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.k&&S)onSlider(t);});
+  document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.k&&S){save();renderPanel();}});
+  const saved=load();
+  if(saved){S=saved;}else{newGame();}
+  renderAll();
+  showTitle();
+}
+</script>
+
+</body></html>

@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Post Time</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@900&family=Fira+Sans+Condensed:wght@400;600&family=Fira+Sans+Extra+Condensed:wght@400;500;700&family=Ultra&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: black tote-board masthead over grey newsprint; agate past-performance sheets; saddle-cloth colours carry the colour */
+  --paper:#e3e5de; --sheet:#f8f8f4; --ink:#15171a; --dim:#565b61; --rule:#15171a; --hair:#b9bcb3;
+  --red:#bf1f2b; --turf:#1a6a3a; --pen:#1d4fc4; --hi:#ffe45c; --tote:#0c0e0d; --led:#ffb319; --ledlo:#6b4a08;
+  --disp:'Ultra','Rockwell','Georgia',serif; --agate:'Fira Sans Extra Condensed','Arial Narrow','Helvetica Neue',sans-serif;
+  --body:'Fira Sans Condensed','Arial Narrow','Helvetica Neue',sans-serif; --dot:'Doto','Courier New',monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.35}
+button,select,input{font:inherit;color:var(--ink)}
+button{cursor:pointer}
+sup{font-size:.68em;line-height:0;vertical-align:.45em;font-weight:400}
+h2,h3{margin:0;text-wrap:balance}
+:focus-visible{outline:3px solid var(--pen);outline-offset:1px}
+.mast{background:var(--tote);color:#f2f2ec;padding:10px 16px 0;position:sticky;top:0;z-index:20}
+.mast-in{max-width:1380px;margin:0 auto;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.logo{font-family:var(--disp);font-size:30px;letter-spacing:.5px;line-height:1;color:#fff}
+.logo i{font-style:normal;color:var(--red)}
+.edition{font-family:var(--agate);font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:#b9bcb3;margin-top:3px}
+.tote{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.tote div{background:#191c1a;border:1px solid #2c302d;padding:3px 9px 4px;min-width:84px}
+.tote span{display:block;font-family:var(--agate);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#9a9e96}
+.tote b{font-family:var(--dot);font-weight:900;font-size:19px;color:var(--led);letter-spacing:.5px;white-space:nowrap}
+.tote b.neg{color:#ff5d4d}
+.tabs{max-width:1380px;margin:8px auto 0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs button{background:#232725;color:#d8dad3;border:0;padding:8px 14px 7px;font-family:var(--agate);font-size:16px;font-weight:500;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap;border-top:3px solid transparent}
+.tabs button kbd{font:inherit;font-size:11px;color:#8b8f88;margin-right:5px}
+.tabs button.on{background:var(--paper);color:var(--ink);border-top-color:var(--red)}
+.tabs button .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-left:6px}
+.wrap{max-width:1380px;margin:0 auto;padding:14px 16px 90px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+#rail{position:sticky;top:104px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 116px);overflow-y:auto}
+.box{background:var(--sheet);border:1px solid var(--rule)}
+.box>h3,.bar{background:var(--ink);color:#fff;font-family:var(--agate);font-weight:700;font-size:15px;letter-spacing:1px;text-transform:uppercase;padding:4px 9px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.bar small,.box>h3 small{font-weight:400;letter-spacing:.4px;color:#cfd2ca;text-transform:none;font-size:13px}
+.pad{padding:9px}
+.btn{background:var(--sheet);border:1.5px solid var(--ink);padding:5px 10px;font-family:var(--agate);font-size:15px;font-weight:500;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+.btn:hover{background:var(--hi)}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:700;font-size:18px;padding:9px 12px}
+.btn.pri:hover{background:#9d1622}
+.btn.sm{font-size:13px;padding:2px 7px}
+.btn.on{background:var(--ink);color:#fff}
+.btn.pen{border-color:var(--pen);color:var(--pen)}
+.btn[disabled]{opacity:.4;cursor:default;background:var(--sheet)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.col{display:flex;flex-direction:column;gap:8px}
+.kicker{font-family:var(--agate);font-size:13px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+.head{font-family:var(--disp);font-size:22px;line-height:1.1;margin:2px 0 8px}
+.lede{max-width:68ch;margin:0 0 10px;color:#2b2e33}
+.chip{display:inline-block;font-family:var(--agate);font-size:12.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;padding:1px 6px;border:1.5px solid var(--ink);white-space:nowrap}
+.chip.ok{background:var(--turf);border-color:var(--turf);color:#fff}.chip.go{background:var(--pen);border-color:var(--pen);color:#fff}
+.chip.bad{background:var(--red);border-color:var(--red);color:#fff}.chip.warn{background:var(--hi)}.chip.dim{border-color:var(--hair);color:var(--dim)}
+.chip.pro{background:var(--tote);color:var(--led);border-color:var(--tote)}
+/* horse block */
+.horse{background:var(--sheet);border:1px solid var(--rule);margin-bottom:10px}
+.horse.mine{border-left:5px solid var(--pen)}
+.hb{display:flex;gap:10px 18px;padding:7px 9px 5px;flex-wrap:wrap;align-items:flex-start;border-bottom:1px solid var(--ink)}
+.hb-l{flex:1 1 260px;min-width:0}
+.hn{font-family:var(--agate);font-weight:700;font-size:21px;letter-spacing:.3px;text-transform:uppercase;line-height:1.05;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.hn small{font-weight:400;font-size:14px;text-transform:none;color:var(--dim);letter-spacing:0}
+.hped{font-family:var(--agate);font-size:14px;color:#2b2e33}
+.hped b{font-weight:500}
+.cloth{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 3px;font-family:var(--agate);font-weight:700;font-size:15px;border:1px solid #111}
+.rec{font-family:var(--agate);font-size:14px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.rec td{padding:0 5px;text-align:right}.rec td:first-child{text-align:left;color:var(--dim);text-transform:uppercase;font-size:12px;letter-spacing:.8px}
+.rec b{font-weight:700}
+.ppw{overflow-x:auto}
+table.pp{border-collapse:collapse;font-family:var(--agate);font-size:14px;font-variant-numeric:tabular-nums;width:100%;min-width:760px}
+table.pp th{font-weight:400;font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--dim);text-align:left;padding:2px 5px 0;white-space:nowrap}
+table.pp td{padding:1px 5px;white-space:nowrap;border-top:1px dotted var(--hair)}
+table.pp tr.w td{font-weight:700}
+table.pp td.fig{font-weight:700;font-size:15px}
+table.pp td.fig span{padding:0 3px}
+table.pp td.fig.hi span{background:var(--hi)}
+table.pp td.fin{font-weight:700}
+table.pp td.tf{color:var(--turf)}
+table.pp td.top{color:#33373c;max-width:250px;overflow:hidden;text-overflow:ellipsis}
+table.pp td.cm{font-style:italic}
+.hfoot{padding:5px 9px 7px;display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--ink);font-family:var(--agate);font-size:14px}
+.hfoot select{max-width:100%;border:1.5px solid var(--ink);background:#fff;padding:3px 4px;font-family:var(--agate);font-size:15px}
+.note{font-family:var(--agate);font-size:14px;padding:3px 9px;color:#2b2e33}
+.note i{color:var(--pen);font-style:normal;font-weight:500}
+.nolines{padding:6px 9px;font-family:var(--agate);color:var(--dim);font-size:14px}
+/* race card */
+.race{background:var(--sheet);border:1px solid var(--rule);margin-bottom:12px}
+.race .cond{padding:5px 9px;font-family:var(--agate);font-size:14.5px;border-bottom:1px solid var(--hair);display:flex;gap:6px 14px;flex-wrap:wrap;justify-content:space-between}
+.race .cond b{font-weight:700}
+.race.stk .bar{background:var(--red)}
+table.ent{width:100%;border-collapse:collapse;font-family:var(--agate);font-size:15px;font-variant-numeric:tabular-nums}
+table.ent th{font-weight:400;font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--dim);text-align:left;padding:3px 6px 1px}
+table.ent td{padding:3px 6px;border-top:1px dotted var(--hair);white-space:nowrap}
+table.ent td.nm{font-weight:700;text-transform:uppercase;cursor:pointer;white-space:normal}
+table.ent td.nm:hover{background:var(--hi)}
+table.ent tr.me td{background:#e6ecfb}
+table.ent tr.exp>td{padding:0;white-space:normal;background:var(--paper)}
+table.ent tr.exp .horse{margin:6px 0;width:0;min-width:100%}
+.entw{overflow-x:auto}
+.jump{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}
+.lb{width:100%;border-collapse:collapse;font-family:var(--agate);font-size:15px;font-variant-numeric:tabular-nums}
+.lb th{font-weight:400;font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--dim);text-align:left;padding:3px 6px 1px;white-space:nowrap}
+.lb td{padding:3px 6px;border-top:1px dotted var(--hair)}
+.lb td.r,.lb th.r{text-align:right;white-space:nowrap}
+.lb tr.me td{background:#e6ecfb;font-weight:700}
+.lb tr.cut td{border-top:3px double var(--red)}
+.lb td.pts{font-family:var(--dot);font-weight:900;font-size:16px}
+.lbw{overflow-x:auto}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
+.news{list-style:none;margin:0;padding:0;font-family:var(--agate);font-size:14.5px}
+.news li{padding:4px 9px;border-top:1px dotted var(--hair)}
+.news li.good{border-left:4px solid var(--turf)}.news li.bad{border-left:4px solid var(--red)}.news li.info{border-left:4px solid var(--hair)}.news li.stk{border-left:4px solid var(--ink)}
+.news li b{font-weight:700}
+.wkhd{font-family:var(--agate);font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);padding:5px 9px 2px;border-top:1px solid var(--ink)}
+/* modal + race */
+#modal{position:fixed;inset:0;background:rgba(12,14,13,.82);z-index:50;display:none;overflow-y:auto;padding:16px}
+#modal.on{display:block}
+.mbox{background:var(--sheet);border:2px solid var(--ink);max-width:980px;margin:2vh auto;box-shadow:8px 8px 0 #000}
+.mbox.narrow{max-width:620px}
+.track{position:relative;background:#7a5a3c;border-top:6px solid #f2f2ec;border-bottom:6px solid #f2f2ec;overflow:hidden}
+.track.turf{background:#2f7a45}
+.track.off{background:#5a4634}
+.lane{position:relative;height:19px;border-bottom:1px solid rgba(255,255,255,.08)}
+.runner{position:absolute;top:1px;left:0;display:flex;align-items:center;gap:4px;will-change:transform;white-space:nowrap}
+.runner .cloth{min-width:20px;height:17px;font-size:13px}
+.runner em{font-style:normal;font-family:var(--agate);font-size:12.5px;color:#fff;text-shadow:0 1px 0 #000;letter-spacing:.3px}
+.runner.me em{font-weight:700;color:var(--hi);font-size:13.5px}
+.pole{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.35)}
+.pole span{position:absolute;top:1px;left:4px;font-family:var(--agate);font-size:11px;color:#fff;opacity:.8}
+.pole.fin{background:#fff;width:4px}
+.call{font-family:var(--agate);font-size:17px;padding:8px 10px;min-height:44px;border-bottom:1px solid var(--ink)}
+.call b{font-weight:700}
+.banner{background:var(--red);color:#fff;font-family:var(--disp);font-size:24px;padding:12px 14px;line-height:1.15}
+.banner small{display:block;font-family:var(--agate);font-size:15px;letter-spacing:1px;text-transform:uppercase;margin-top:4px}
+.sw{display:inline-block;width:30px;height:30px;border:2px solid var(--ink);cursor:pointer;padding:0}
+.sw.on{outline:4px solid var(--hi)}
+input[type=text]{border:1.5px solid var(--ink);background:#fff;padding:5px 7px;font-family:var(--agate);font-size:16px;max-width:100%}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:#fff;font-family:var(--agate);font-size:16px;padding:8px 14px;z-index:60;display:none;max-width:92vw}
+#toast.on{display:block}
+.mobar{display:none}
+.lot{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;padding:7px 9px;border-top:1px solid var(--hair);align-items:center}
+.lot .hip{font-family:var(--dot);font-weight:900;font-size:20px}
+.lot.sold{opacity:.45}
+.pl td{padding:2px 8px;font-family:var(--agate);font-size:15px;font-variant-numeric:tabular-nums}
+.pl td:last-child{text-align:right}
+.pl tr.tot td{border-top:2px solid var(--ink);font-weight:700}
+.silk{display:inline-block;width:14px;height:14px;border:1px solid #111;vertical-align:-2px;margin-right:4px}
+@media (max-width:980px){
+  .wrap{grid-template-columns:minmax(0,1fr);padding-bottom:110px}
+  #rail{position:static;max-height:none;order:-1}
+  .two{grid-template-columns:minmax(0,1fr)}
+  .mast{padding:8px 12px 0}.logo{font-size:23px}.tote div{min-width:70px;padding:2px 6px}.tote b{font-size:15px}
+  .mobar{display:flex;position:fixed;left:0;right:0;bottom:0;background:var(--tote);padding:8px 12px calc(8px + env(safe-area-inset-bottom));gap:8px;z-index:30}
+  .mobar .btn{flex:1}.mobar .btn.pri{flex:2}
+  #rail .runbox .desk,#rail .deskonly{display:none}
+  #modal{padding:6px}.runner em{font-size:11.5px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+
+</style></head><body>
+<header class="mast" id="mast"></header>
+<main class="wrap"><section id="main"></section><aside id="rail"></aside></main>
+<div class="mobar" id="mobar"></div>
+<div id="modal" role="dialog" aria-modal="true"></div><div id="toast" role="status"></div>
+<script>
+(function(G){'use strict';
+let S=null;const R={};
+const PTS=[[10,5,3,2,1],[20,10,6,4,2],[50,25,15,10,5],[100,50,25,15,10],[30,15,9,6,3]];
+const GPAR={0:94,3:97,2:100,1:104};
+const OWN=['Calloway Farm','Red Gate Racing','Ironwood Stable','Stonebridge Thoroughbreds','Half Moon Syndicate','Dry Creek Ranch','Old Vine Stud','Lakeshore Partners'];
+const OWNQ=[6,3,1,2,0,-2,4,-1];
+const COL=['B.','B.','B.','Dk b.','Ch.','Ch.','Gr/ro.','Blk.'];
+const NA='Midnight Silver Quiet Bold Lucky Royal Golden Iron Wild Desert Northern Southern Crimson Velvet Thunder Stormy Lake River Prairie Harbor Copper Smoky Rapid Gallant Proud Secret Sunday Bourbon Delta Dixie Yankee Empire Cajun Bayou Carolina Dusty Frosty Flying Dancing Singing Rolling Rising Broken Crooked Honest Easy Fancy Mister Lady Captain Major Judge Doctor Uncle Cousin Brother Whiskey Rye Sweet Salty Rowdy Slick Swift Steady Gritty Noble Humble Mighty Little Grand High Long Late Early Double Triple Solo Final First Last Extra Tax Cash Paper Blue Red Black Gray Green Lonesome Rusty Velvet Electric Atomic Lunar Solar Arctic Tropic Urban Rural Phantom Ghost Shadow Sterling Ivory Amber Scarlet Cobalt'.split(' ');
+const NB='Express Dancer Ruler Prospect Native Legend Rumor Whisper Storm Wind Echo Promise Verdict Ledger Bandit Outlaw Sheriff Colonel Admiral Baron Count Duke Prince King Jester Gambler Dealer Banker Broker Drifter Rambler Runner Chaser Closer Charger Rocket Comet Meteor Lightning Avalanche Tide Current Canyon Summit Ridge Meadow Orchard Vineyard Bridge Lantern Compass Anchor Arrow Saber Hammer Anvil Spur Saddle Halo Crown Scepter Mirage Riddle Alibi Motive Rebuttal Encore Overture Ballad Anthem Sonata Tango Waltz Shuffle Hustle Swagger Bluff Gamble Jackpot Dividend Margin Surplus Bonus Fortune Destiny Glory Honor Valor Mischief Trouble Menace Fury Blizzard Sunrise Twilight Moonshine Starlight Firefly Protocol Mandate Decree Treaty Charter Patent Warrant Receipt Voucher Tariff Almanac Gazette Courier Herald Tribune Sentinel Beacon'.split(' ');
+// name, track, weeks from Derby, furlongs, grade, purse $K, conditions, points scale, surface
+const STK=[
+['Sham S.','SA',-17,8,3,200,'3',1],['Lecomte S.','FG',-15,8.5,3,250,'3',1],['Southwest S.','OP',-14,8.5,3,800,'3',1],['Holy Bull S.','GP',-13,8.5,3,250,'3',1],['Robert B. Lewis S.','SA',-13,8,3,200,'3',1],['Withers S.','AQU',-12,9,0,250,'3',1],['Sam F. Davis S.','TAM',-12,8.5,0,250,'3',1],
+['Risen Star S.','FG',-11,9,2,500,'3',2],['Rebel S.','OP',-9,8.5,2,1250,'3',2],['Fountain of Youth S.','GP',-9,8.5,2,400,'3',2],['San Felipe S.','SA',-8,8.5,2,300,'3',2],['Tampa Bay Derby','TAM',-8,8.5,3,400,'3',2],['Gotham S.','AQU',-8,8,3,300,'3',2],
+['Louisiana Derby','FG',-6,9.5,2,1000,'3',3],['Jeff Ruby Steaks','TP',-6,9,3,700,'3',3],['Florida Derby','GP',-5,9,1,1000,'3',3],['Arkansas Derby','OP',-5,9,1,1500,'3',3],['Blue Grass S.','KEE',-4,9,1,1250,'3',3],['Wood Memorial','AQU',-4,9,2,750,'3',3],['Santa Anita Derby','SA',-4,9,1,500,'3',3],['Lexington S.','KEE',-3,8.5,3,400,'3',1],
+['Kentucky Derby','CD',0,10,1,5000,'3'],['Preakness S.','PIM',2,9.5,1,2000,'3'],['Belmont S.','BEL',5,12,1,2000,'3'],
+['Haskell S.','MTH',11,9,1,1000,'3'],['Jim Dandy S.','SAR',12,9,2,500,'3'],['Travers S.','SAR',17,10,1,1250,'3'],['Pennsylvania Derby','PRX',20,9,1,1000,'3'],
+['Sanford S.','SAR',10,6,3,175,'2'],['Saratoga Special','SAR',14,6.5,2,200,'2'],['Hopeful S.','SAR',18,7,1,300,'2'],['Iroquois S.','CD',19,8,3,300,'2',0],['Champagne S.','BEL',22,8,1,500,'2',0],['American Pharoah S.','SA',22,8.5,1,300,'2',0],["Breeders' Futurity",'KEE',22,8.5,1,650,'2',0],['Street Sense S.','CD',25,8.5,3,200,'2',0],["Breeders' Cup Juvenile",'BC',27,8.5,1,2000,'2',4],['Kentucky Jockey Club S.','CD',30,8.5,2,400,'2',0],['Remsen S.','AQU',31,9,2,250,'2',0],['Los Alamitos Futurity','LRC',32,8.5,2,200,'2',0],['Springboard Mile','RP',33,8,0,400,'2',0],
+['Pegasus World Cup','GP',-14,9,1,3000,'4+'],['Santa Anita H.','SA',-8,10,1,400,'4+'],['Oaklawn H.','OP',-2,9,2,1250,'4+'],['Alysheba S.','CD',0,8.5,2,500,'4+'],['Met Mile','BEL',5,8,1,1000,'3+'],['Stephen Foster S.','CD',8,9,1,1000,'4+'],['Whitney S.','SAR',14,9,1,1000,'3+'],['Pacific Classic','DMR',18,10,1,1000,'3+'],['Jockey Club Gold Cup','SAR',18,10,1,1000,'3+'],['Woodward S.','BEL',21,9,2,400,'3+'],["Breeders' Cup Classic",'BC',27,10,1,7000,'3+'],['Clark S.','CD',30,9,2,600,'3+'],['Cigar Mile','AQU',31,8,2,500,'3+'],
+['Carter S.','AQU',-4,7,2,300,'4+'],['Churchill Downs S.','CD',0,7,1,1000,'4+'],['Vanderbilt S.','SAR',12,6,2,350,'3+'],['Forego S.','SAR',17,7,1,500,'3+'],["Breeders' Cup Sprint",'BC',27,6,1,2000,'3+'],["Breeders' Cup Dirt Mile",'BC',27,8,1,1000,'3+'],
+['Turf Classic','CD',0,9,1,1000,'4+',null,'T'],['Manhattan S.','BEL',5,10,1,750,'4+',null,'T'],['Arlington Million','CNL',15,10,1,1000,'3+',null,'T'],["Breeders' Cup Turf",'BC',27,12,1,5000,'3+',null,'T'],["Breeders' Cup Mile",'BC',27,8,1,2000,'3+',null,'T'],
+['Fair Grounds Oaks','FG',-6,8.5,2,400,'F3'],['Gulfstream Park Oaks','GP',-5,8.5,2,250,'F3'],['Ashland S.','KEE',-4,8.5,1,750,'F3'],['Kentucky Oaks','CD',0,9,1,1500,'F3'],['Acorn S.','BEL',5,8,1,500,'F3'],['CCA Oaks','SAR',12,9,1,500,'F3'],['Alabama S.','SAR',16,10,1,600,'F3'],['Spinster S.','KEE',22,9,1,600,'F3+'],["Breeders' Cup Distaff",'BC',27,9,1,2000,'F3+'],['Frizette S.','BEL',22,8,1,400,'F2'],["Breeders' Cup Juvenile Fillies",'BC',27,8.5,1,2000,'F2'],['Apple Blossom H.','OP',-3,8.5,1,1250,'F4+'],['Ogden Phipps S.','BEL',5,8.5,1,500,'F4+']
+];
+const ABBR={'Kentucky Derby':'KyDerby','Preakness S.':'Preaknes','Belmont S.':'Belmont','Kentucky Oaks':'KyOaks',"Breeders' Cup Classic":'BCClasic',"Breeders' Cup Juvenile":'BCJuv',"Breeders' Cup Sprint":'BCSprint',"Breeders' Cup Dirt Mile":'BCDtMile',"Breeders' Cup Turf":'BCTurf',"Breeders' Cup Mile":'BCMile',"Breeders' Cup Distaff":'BCDistaf',"Breeders' Cup Juvenile Fillies":'BCJuvFil',"Breeders' Futurity":'BrdFut','Kentucky Jockey Club S.':'KyJC','Jockey Club Gold Cup':'JCGC','Pegasus World Cup':'PegasWC','Robert B. Lewis S.':'RBLewis','Sam F. Davis S.':'SFDavis','Fountain of Youth S.':'FntnYth','Los Alamitos Futurity':'LosAlFut','American Pharoah S.':'AmPharoh'};
+function abbr(n){if(ABBR[n])return ABBR[n];const w=n.replace(/ (S|H)\.$/,'').split(' ');return w.length===1?w[0].slice(0,8):(w[0].slice(0,3)+w[w.length-1].slice(0,5));}
+
+function rnd(){S.seed=(S.seed+0x6D2B79F5)|0;let t=S.seed;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;}
+function gs(){let u=0;while(!u)u=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(6.2831853*rnd());}
+function ri(a,b){return a+Math.floor(rnd()*(b-a+1));}
+function pick(a){return a[Math.floor(rnd()*a.length)];}
+function clamp(x,a,b){return x<a?a:x>b?b:x;}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function abs(){return S.Y*52+S.w;}
+function sat(Y,w){const d=new Date(Date.UTC(Y,0,1));const off=(6-d.getUTCDay()+7)%7;d.setUTCDate(1+off+7*w);return d;}
+function dWeek(Y){for(let w=0;w<53;w++){if(sat(Y,w).getUTCMonth()===4)return w;}return 17;}
+function bcTrack(Y){return Y===2026?'KEE':Y===2027?'BEL':['SA','DMR','KEE','CD'][Y%4];}
+function name(free){for(let k=0;k<60;k++){const n=rnd()<.12?pick(NB)+' '+pick(NB):pick(NA)+' '+pick(NB);if(free)return n;if(!S.names[n]){S.names[n]=1;return n;}}const n=pick(NA)+' '+pick(NB)+' '+ri(2,99);S.names[n]=1;return n;}
+function all(){return Object.values(S.h);}
+function age(h){return S.Y-h.yob;}
+function ageF(h){return S.Y-h.yob+S.w/52;}
+function curve(af,pr){const P=[[2,-17+pr*6],[2.5,-12+pr*5],[3,-7.5+pr*3.5],[3.5,-4+pr*2],[4,-1.5+pr],[4.5,0],[5.5,0],[6.5,-2.5],[7.5,-6],[9,-12],[12,-22]];if(af<=2)return P[0][1];for(let i=1;i<P.length;i++){if(af<=P[i][0]){const a=P[i-1],b=P[i];return a[1]+(b[1]-a[1])*(af-a[0])/(b[0]-a[0]);}}return -22;}
+function cur(h){return h.a+curve(ageF(h),h.prec)+h.form;}
+function distPen(h,d){const x=Math.abs(d-h.dist)-1;return x>0?Math.pow(x,1.25)*1.8:0;}
+function surfAdj(h,s){return s==='T'?h.turf:(h.turf>1?-(h.turf-1)*1.3:0);}
+function expPerf(h,r){let p=cur(h)-distPen(h,r.d)+surfAdj(h,r.s);const lay=h.lr?abs()-h.lr:null;
+  if(lay===null)p+=-2.5+(h.prec-.5)*4;else if(lay>26)p-=4;else if(lay>10)p-=2.5;else if(lay<2)p-=4;else if(lay<3)p-=1.5;
+  if(h.fat>2)p-=(h.fat-2)*2;return p;}
+function pubEst(h){const pp=h.pp;if(pp.length){const f=pp.slice(-3).map(x=>x.f);const mx=Math.max.apply(null,f.slice(-2));const av=f.reduce((a,b)=>a+b,0)/f.length;return mx*.6+av*.4+(age(h)<=3?1.5:0);}return cur(h)-3;}
+function oddsFor(est){const mx=Math.max.apply(null,est);const e=est.map(x=>Math.exp((x-mx)/5.5));const t=e.reduce((a,b)=>a+b,0);return e.map(x=>clamp((t/x-1)*.82,.1,99));}
+function value(h){let fb;if(h.pp.length)fb=Math.max.apply(null,h.pp.slice(-3).map(x=>x.f))+(age(h)<=3?2:0);else if(h.rec[0])fb=cur(h)-2;else fb=null;
+  let v=fb===null?(h.paid||Math.max(6000,2500*Math.exp((h.g-58)*.1))):2500*Math.exp((fb-55)*.115);
+  const ag=age(h);v*=ag<=4?1:ag===5?.8:ag===6?.6:.4;if(h.inj)v*=.6;if(h.sx!=='G')v+=150000*h.g1+40000*(h.gw-h.g1);
+  return Math.max(1000,Math.round(v/100)*100);}
+function pickSire(){let t=0;const w=S.studs.map(s=>{const x=1+Math.max(0,(s.g-88)/8);t+=x;return x;});let r=rnd()*t;for(let i=0;i<w.length;i++){r-=w[i];if(r<=0)return S.studs[i];}return S.studs[0];}
+function pickOwn(a){let t=0;const w=OWNQ.map(q=>{const x=Math.exp(q*(a-78)/60);t+=x;return x;});let r=rnd()*t;for(let i=0;i<w.length;i++){r-=w[i];if(r<=0)return i;}return 0;}
+function mk(o){const sire=o.sire||pickSire();let a=o.a;if(a==null){const t=rnd();a=(t<.52?70+gs()*7:t<.86?84+gs()*6:98+gs()*6)+(sire.g-97)*.22;}a=clamp(a,46,117);
+  const sx=o.sx||(rnd()<.5?'F':(a<86&&rnd()<.4?'G':'C'));
+  const h={id:++S.nid,n:o.n||name(),sx,yob:o.yob,si:sire.n,da:o.da||name(true),ds:o.ds||pick(S.studs).n,col:pick(COL),g:o.g!=null?o.g:a-gs()*3,a,
+    dist:clamp(o.dist!=null?o.dist:sire.dist*.45+(6.2+rnd()*3.6)*.55+gs()*.5,5,12),sty:clamp(o.sty!=null?o.sty:sire.sty*.35+rnd()*.65+gs()*.08,0,1),
+    turf:clamp(o.turf!=null?o.turf:gs()*3-3.2+sire.turf*.5,-9,3.5),mud:gs()*2.5,snd:clamp(.74+gs()*.15,.3,1),con:clamp(.6+gs()*.2,.15,1),prec:clamp(.5+gs()*.22,0,1),
+    form:gs()*1.5,fat:0,lr:0,nx:0,inj:0,own:o.own!=null?o.own:(rnd()<.16?pickOwn(a):-1),st:'R',rec:[0,0,0,0],yr:[0,0,0,0],earn:0,ye:0,aw:0,sw:0,gw:0,g1:0,best:0,pts:0,pp:[],out:false,tc:0,ent:0};
+  ['g','a','dist','sty','turf','mud','snd','con','prec','form'].forEach(k=>{h[k]=Math.round(h[k]*100)/100;});S.h[h.id]=h;return h;}
+function synth(h){const yrs=age(h)-2;if(yrs<=0)return;const st=Math.round(yrs*(5+rnd()*5));let w=Math.round(st*clamp(.08+rnd()*.14,.05,.3));if(h.a>75&&w<1)w=1;if(rnd()<.12&&h.a<72)w=0;
+  h.rec=[st,w,Math.round(st*.15),Math.round(st*.13)];h.aw=w?(h.a>=95?3:h.a>=88?2:h.a>=82?1:0):0;if(w<h.aw)h.aw=w;h.earn=Math.round(w*14000*Math.exp((h.a-70)*.06)+st*900);}
+function mkStud(g,yob){const n=name();return {n,g,dist:clamp(8+gs()*1.3,6,11),sty:clamp(.5+gs()*.2,0,1),turf:clamp(gs()*2.5-1,-5,3.5),yob,fee:studFee(g),rec:(g>=104?'G1 winner':g>=98?'Graded stakes winner':'Stakes winner')+', top fig '+Math.round(g+2),own:null};}
+function studFee(g){return Math.round(2500*Math.exp((g-88)*.17)/500)*500;}
+
+// ---------- weekly card
+function stkRace(s,Y){const c=s[6],F=c[0]==='F',cc=F?c.slice(1):c,amin=parseInt(cc),amax=cc.slice(-1)==='+'?99:amin,kd=s[0]==='Kentucky Derby';
+  return {type:'STK',key:s[0],n:s[0],trk:s[1]==='BC'?bcTrack(Y):s[1],d:s[3],grade:s[4],purse:s[5]*1000,par:GPAR[s[4]],amin,amax,sex:F?'F':null,pts:s[7]!=null?s[7]:null,s:s[8]||'D',
+    fs:kd?20:s[2]===27?ri(9,12):s[4]===1?ri(8,10):ri(7,9),fee:kd?50000:s[5]*5};}
+function stakesOn(Y,w){const dw=dWeek(Y);return STK.filter(s=>dw+s[2]===w).map(s=>stkRace(s,Y));}
+function genCard(){const Y=S.Y,w=S.w,dw=dWeek(Y),rel=w-dw,mo=sat(Y,w).getUTCMonth();
+  const W=['GP','FG','OP','SA','AQU','TAM'];
+  const TR=[W,W,W,['KEE','OP','AQU','SA','GP'],['CD','BEL','SA','PIM','GP'],['CD','BEL','SA','MTH'],['SAR','DMR','MTH','ELP'],['SAR','DMR','MTH','ELP'],['KEE','BEL','SA','CD'],['KEE','BEL','SA','CD'],['CD','AQU','DMR','FG','GP'],['AQU','FG','GP','SA','TAM']][mo];
+  const rs=[];let k=0;
+  const add=o=>{o.trk=o.trk||TR[(k++ +w)%TR.length];o.s=o.s||'D';o.amin=o.amin||3;o.amax=o.amax||99;o.fs=o.fs||ri(7,9);rs.push(o);};
+  const al=a=>a[w%a.length];let x;
+  add({type:'CLM',tag:5000,par:60,purse:11000,d:al([6,6.5,6])});
+  add({type:'CLM',tag:10000,par:67,purse:15000,d:al([6,8])});
+  add({type:'CLM',tag:16000,par:72,purse:19000,d:al([6.5,8.5,7])});
+  x=al([[8.5,'D'],[8,'T'],[6,'D']]);add({type:'CLM',tag:25000,par:77,purse:25000,d:x[0],s:x[1]});
+  x=al([[7,'D'],[8.5,'T']]);add({type:'CLM',tag:40000,par:82,purse:32000,d:x[0],s:x[1]});
+  add({type:'MCL',tag:20000,par:58,purse:14000,d:al([6,8,5.5])});
+  x=al([[6,'D'],[8.5,'D'],[8,'T']]);add({type:'MSW',par:74,purse:48000,d:x[0],s:x[1],fs:ri(8,10)});
+  x=al([[6,'D'],[8.5,'D'],[8,'T'],[7,'D']]);add({type:'ALW',lvl:1,par:82,purse:54000,d:x[0],s:x[1],fs:ri(6,8)});
+  x=al([[7,'D'],[9,'D'],[8.5,'T']]);add({type:'ALW',lvl:2,par:87,purse:60000,d:x[0],s:x[1],fs:ri(6,8)});
+  x=al([[6,'D'],[8.5,'D'],[9,'T'],[8,'D']]);add({type:'ALW',lvl:3,par:91,purse:68000,d:x[0],s:x[1],fs:ri(6,7)});
+  x=w%4;
+  if(x===0)add({type:'CLM',tag:10000,par:67,purse:15000,d:6,sex:'F'});
+  if(x===1)add({type:'MSW',par:74,purse:48000,d:6.5,sex:'F'});
+  if(x===2)add({type:'ALW',lvl:1,par:82,purse:54000,d:8.5,sex:'F',fs:ri(6,8)});
+  if(x===3)add({type:'CLM',tag:25000,par:77,purse:25000,d:8,sex:'F'});
+  if(w%2===0){x=[['Paddock Sprint S.',6,'D'],['Clubhouse Turn S.',8.5,'D'],['Infield Mile S.',8,'T'],['Lady Railbird S.',8,'D','F']][(w/2)%4];
+    add({type:'STK',key:x[0],n:x[0],d:x[1],s:x[2],sex:x[3]||null,grade:0,purse:125000,par:94,fee:600,pts:null});}
+  if(rel<10){add({type:'MSW',par:74,purse:48000,d:al([7,8.5]),amax:3,fs:ri(8,10)});add({type:'ALW',lvl:1,par:82,purse:54000,d:al([8,8.5]),amax:3,fs:ri(6,8)});if(w%2)add({type:'CLM',tag:25000,par:77,purse:25000,d:al([6,8]),amax:3});}
+  if(rel>=-2){const d2=rel<6?al([4.5,5]):rel<14?al([5.5,6]):rel<20?al([6.5,7]):al([8,8.5]);
+    add({type:'MSW',par:74,purse:48000,d:d2,amin:2,amax:2,fs:ri(8,10)});
+    if(rel>=4&&w%2===0)add({type:'MSW',par:74,purse:48000,d:d2,amin:2,amax:2,sex:'F'});
+    if(rel>=8)add({type:'MCL',tag:20000,par:58,purse:14000,d:rel<20?6:8,amin:2,amax:2});
+    if(rel>=12)add({type:'ALW',lvl:1,par:82,purse:54000,d:rel<20?al([6,7]):8.5,amin:2,amax:2,fs:ri(6,8)});
+    if(rel>=9&&w%3===0)add({type:'STK',key:'Futurity Trial S.',n:'Futurity Trial S.',d:rel<18?6:8,grade:0,purse:125000,par:94,fee:600,pts:null,amin:2,amax:2});}
+  stakesOn(Y,w).forEach(add);
+  rs.sort((a,b)=>a.purse-b.purse);
+  rs.forEach((r,i)=>{r.id=i+1;r.ent=[];r.pent=[];r.claims=[];
+    r.cl=r.type==='CLM'?'Clm '+r.tag:r.type==='MCL'?'Md '+r.tag:r.type==='MSW'?'Md Sp Wt':r.type==='ALW'?(r.lvl===3?'OC 62k/N3X':'Alw N'+r.lvl+'X'):abbr(r.n)+(r.grade?'-G'+r.grade:'');
+    if(!r.n)r.n=r.type==='CLM'?'Claiming $'+r.tag.toLocaleString('en-US'):r.type==='MCL'?'Maiden Claiming $'+r.tag.toLocaleString('en-US'):r.type==='MSW'?'Maiden Special Weight':r.lvl===3?'Optional Claiming / Allowance N3X':'Allowance N'+r.lvl+'X';});
+  S.card={Y,w,races:rs};all().forEach(h=>{h.ent=0;});
+  fillAI();}
+function aiOK(h,r,now){if(h.own==='P'||h.st!=='R'||h.inj||h.nx>now||h.ent||h.out)return false;const ag=age(h);if(ag<r.amin||ag>r.amax)return false;if(r.sex==='F'&&h.sx!=='F')return false;
+  const mdn=h.rec[1]===0,a=h.a,young=r.amax<=3;
+  if(r.type==='MSW'){if(!mdn||a<r.par-8)return false;}
+  else if(r.type==='MCL'){if(!mdn||a<r.par-12||a>r.par+8)return false;}
+  else{if(mdn&&h.rec[0]<1)return false;
+    if(r.type==='CLM'){if(a<r.par-10||a>r.par+6)return false;}
+    else if(r.type==='ALW'){if(h.aw>=r.lvl||a<r.par-8||a>r.par+12)return false;}
+    else{if(a<r.par-(young?14:10))return false;if(r.grade===0&&a>r.par+10)return false;if(r.grade===3&&a>r.par+11)return false;if(mdn)return false;}}
+  if(distPen(h,r.d)>4.5)return false;if(r.s==='T'&&h.turf<-2.5)return false;if(r.s==='D'&&h.turf>2.6)return false;
+  if(h.sx==='F'&&!r.sex&&r.type==='STK'&&a<r.par)return false;return true;}
+function shipper(r){const ag=clamp(r.amin+(r.amax>r.amin?ri(0,3):0),r.amin,Math.min(r.amax,7));const young=r.amax<=3;
+  const a=r.type==='STK'?r.par-(young?8:3)+gs()*3:r.par-2+gs()*4;const h=mk({yob:S.Y-ag,a,sx:r.sex||undefined});
+  h.dist=clamp(r.d+gs()*.6,5,12);if(r.s==='T')h.turf=Math.abs(h.turf)*.5;else if(h.turf>1)h.turf=0;
+  if(r.type!=='MSW'&&r.type!=='MCL'){synth(h);if(h.rec[0]<1)h.rec=[ri(2,5),1,0,1];if(h.rec[1]<1)h.rec[1]=1;h.aw=r.type==='ALW'?Math.min(h.aw,r.lvl-1):h.aw;if(r.type==='STK'&&h.aw<1)h.aw=1;h.ship=1;}
+  return h;}
+function fillAI(){const now=abs(),rs=S.card.races.slice().sort((a,b)=>b.purse-a.purse);const pool=all().filter(h=>h.own!=='P'&&h.st==='R'&&!h.inj&&h.nx<=now);
+  for(const r of rs){let c;
+    if(r.key==='Kentucky Derby'){c=pool.filter(h=>age(h)===3&&!h.ent&&h.pts>0).sort((a,b)=>b.pts-a.pts||b.earn-a.earn).slice(0,20);
+      if(c.length<20){const more=pool.filter(h=>age(h)===3&&!h.ent&&c.indexOf(h)<0&&h.rec[1]>0).sort((a,b)=>b.a-a.a).slice(0,20-c.length);c=c.concat(more);}}
+    else{c=pool.filter(h=>aiOK(h,r,now));
+      c.forEach(h=>{const eff=h.a-distPen(h,r.d)+surfAdj(h,r.s);h._s=r.type==='STK'?eff+rnd()*7:-Math.abs(eff-(r.par+1))+rnd()*7;});
+      c.sort((a,b)=>b._s-a._s);c=c.slice(0,r.fs);}
+    while(c.length<Math.min(5,r.fs)){const h=shipper(r);c.push(h);S.ships=(S.ships||0)+1;}
+    c.forEach(h=>{h.ent=r.id;delete h._s;});r.ent=c.map(h=>h.id);}
+}
+// ---------- player actions
+function mine(st){return all().filter(h=>h.own==='P'&&(!st||h.st===st));}
+function barn(){return mine('R').length+S.card.races.reduce((n,r)=>n+r.claims.length,0);}
+function elig(h,r){const ag=age(h);if(h.st!=='R')return 'not in training';if(h.inj)return 'on the shelf '+h.inj+' wk';if(h.out)return 'turned out';
+  if(ag<r.amin||ag>r.amax)return 'age';if(r.sex==='F'&&h.sx!=='F')return 'fillies only';
+  if((r.type==='MSW'||r.type==='MCL')&&h.rec[1]>0)return 'not a maiden';if(r.type==='ALW'&&h.aw>=r.lvl)return 'too many wins for the condition';return null;}
+function scratch(h){if(!h.ent)return;const r=S.card.races.find(x=>x.id===h.ent);if(r){const i=r.pent.indexOf(h.id);if(i>=0){r.pent.splice(i,1);if(r.fee){S.cash+=r.fee;led('fees',r.fee);}}}h.ent=0;}
+function led(k,v){S.led[k]=(S.led[k]||0)+v;}
+R.enter=function(hid,rid){const h=S.h[hid];if(!h||h.own!=='P')return 'no horse';scratch(h);if(!rid)return null;const r=S.card.races.find(x=>x.id===rid);const e=elig(h,r);if(e)return e;
+  if(r.fee){if(S.cash-r.fee<-S.credit)return 'cannot cover the $'+r.fee+' entry fee';S.cash-=r.fee;led('fees',-r.fee);}r.pent.push(hid);h.ent=rid;return null;};
+R.claim=function(rid,hid){const r=S.card.races.find(x=>x.id===rid);if(!r||!r.tag)return 'not a claiming race';const i=r.claims.indexOf(hid);
+  if(i>=0){r.claims.splice(i,1);S.cash+=r.tag;return null;}
+  if(barn()>=S.stalls)return 'Barn is full ('+S.stalls+' stalls)';if(S.cash-r.tag<-S.credit)return 'Not enough cash for the claim';r.claims.push(hid);S.cash-=r.tag;return null;};
+function ready(h){if(h.st!=='R'||h.inj||h.out)return false;if(h.fat>2.4)return false;return !h.lr||abs()-h.lr>=3;}
+function winP(h,r){const ex=expPerf(h,r);const f=r.ent.map(id=>S.h[id]).filter(Boolean).map(x=>expPerf(x,r));const mx=Math.max.apply(null,f.concat([ex]));const t=f.reduce((s,x)=>s+Math.exp((x-mx)/4.5),0)+Math.exp((ex-mx)/4.5);return Math.exp((ex-mx)/4.5)/t;}
+R.suggest=function(h){if(!ready(h))return 0;let best=0,bv=0;const v=value(h);
+  for(const r of S.card.races){if(elig(h,r))continue;const p=winP(h,r);if(r.tag&&r.tag<v*.55)continue;if(p<(r.pts!=null||r.key==='Kentucky Derby'?.04:.09))continue;
+    if(r.fee&&S.cash-r.fee<0)continue;const ev=r.purse*(p*.6+Math.min(.5,p*2.2)*.2)-(r.fee||0);if(ev>bv){bv=ev;best=r.id;}}
+  return best;};
+R.autoEnter=function(){let n=0;mine('R').forEach(h=>{if(h.ent||h.hold)return;const rid=R.suggest(h);if(rid&&!R.enter(h.id,rid))n++;});return n;};
+R.rest=function(hid){const h=S.h[hid];scratch(h);h.out=!h.out;};
+R.hold=function(hid){const h=S.h[hid];h.hold=!h.hold;};
+R.sell=function(hid){const h=S.h[hid];scratch(h);const v=Math.round(value(h)*.8/100)*100;S.cash+=v;led('sales',v);h.own=-1;h.nx=abs()+2;if(h.st!=='R'){delete S.h[h.id];}return v;};
+function playerStud(h){const best=h.best||80;let fee=clamp(1000*Math.exp((best-85)*.16)*(1+.5*h.g1+.15*(h.gw-h.g1)),1500,300000);fee=Math.round(fee/500)*500;
+  return {n:h.n,g:h.g,dist:h.dist,sty:h.sty,turf:h.turf,yob:h.yob,fee,rec:(h.tc&1?'Kentucky Derby winner, ':h.g1?'G1 winner, ':h.gw?'Graded winner, ':h.sw?'Stakes winner, ':'')+'top fig '+best+' ('+h.rec[1]+' wins)',own:'P',book:Math.round(clamp(12+(best-85)*4.5+h.g1*12,6,150))};}
+R.retire=function(hid){const h=S.h[hid];scratch(h);if(h.sx==='F'){h.st='M';h.out=false;h.inj=0;return 'mare';}if(h.sx==='C'){S.studs.push(playerStud(h));S.gone.push({n:h.n,rec:h.rec,earn:h.earn,best:h.best});delete S.h[hid];return 'stud';}
+  S.gone.push({n:h.n,rec:h.rec,earn:h.earn,best:h.best});delete S.h[hid];return 'pension';};
+R.breedOpen=function(){const rel=S.w-dWeek(S.Y);return rel>=-13&&rel<=9;};
+R.breed=function(mid,sn){const m=S.h[mid],s=S.studs.find(x=>x.n===sn);if(!m||!s)return 'missing';if(!R.breedOpen())return 'The breeding shed is open February through June';if(m.bred&&m.bred.Y===S.Y)return 'already bred this year';
+  const fee=s.own==='P'?0:s.fee;if(S.cash-fee<-S.credit)return 'Cannot cover the stud fee';S.cash-=fee;led('studfee',-fee);m.bred={Y:S.Y,n:s.n,g:s.g,dist:s.dist,sty:s.sty,turf:s.turf,due:ri(2,14)};return null;};
+R.nick=function(m,s){const mean=(.5*(s.g+m.g))*.8+17.2;return mean;};
+R.buyLot=function(i){const L=S.sale&&S.sale.lots[i];if(!L||L.sold)return 'gone';if(S.sale.type==='2YO'&&barn()>=S.stalls)return 'Barn is full';if(S.cash-L.price<-S.credit)return 'Not enough cash';
+  S.cash-=L.price;led('buy',-L.price);const h=L.h;h.own='P';h.paid=L.price;h.st=S.sale.type==='2YO'?'R':'F';S.h[h.id]=h;S.names[h.n]=1;L.sold=1;return null;};
+R.rename=function(hid,n){const h=S.h[hid];n=String(n||'').replace(/[^A-Za-z' ]/g,'').trim().slice(0,18);if(!h||!n||h.rec[0]||S.names[n])return false;h.n=n;S.names[n]=1;return true;};
+
+// ---------- race
+const TRB=['Broke slow','Steadied turn','5-wide trip','Blocked stretch','Bumped start'];
+function comment(o,n){const p1=o.pos[0],p3=o.pos[2],f=o.pos[3];if(o.hurt)return 'Eased, returned sore';if(o.tr)return o.tr+(f<=3?', game':'');
+  const back=p1>n*.6;
+  if(f===1){if(p1===1&&p3===1)return o.mg[3]>3?'Wire to wire, drew off':'Set pace, held gamely';if(p1<=3)return pick(['Stalked, took over','Pressed, drew clear']);if(back)return pick(['Rallied wide, up late','Closed fast, got up']);return 'Mid-pack, strong finish';}
+  if(f<=3){if(p1===1)return 'Set pace, outfinished';if(back)return 'Closed willingly';return pick(['Chased, kept on','Bid, hung late']);}
+  if(p1<=2)return pick(['Speed, tired','Dueled, faded']);if(back)return pick(['No rally','Never a factor']);return pick(['Evenly','Flattened out','Weakened']);}
+const BASE={4.5:51.6,5:57.6,5.5:63.8,6:69.6,6.5:76,7:82.2,7.5:88.8,8:95.2,8.5:101.8,9:108.4,9.5:115.2,10:121.6,12:147.6};
+function runRace(r,rep){const now=abs();let field=r.ent.concat(r.pent).map(id=>S.h[id]).filter(h=>h&&!h.inj);
+  if(r.key==='Kentucky Derby'&&field.length>20){field.sort((a,b)=>b.pts-a.pts||b.earn-a.earn);field.slice(20).forEach(h=>{h.ent=0;if(h.own==='P'){S.cash+=r.fee;led('fees',r.fee);rep.news.push({t:'bad',s:h.n+' did not draw into the Derby field on points. Entry fee refunded.'});}});field=field.slice(0,20);}
+  const n=field.length;if(n<2){r.claims.forEach(()=>{S.cash+=r.tag;});return;}
+  shuffle(field);
+  const cr=rnd(),cond=r.s==='T'?(cr<.72?'fm':cr<.9?'gd':'yl'):(cr<.78?'ft':cr<.85?'gd':'sy');
+  const od=oddsFor(field.map(h=>pubEst(h)+gs()*1.5));const fav=od.indexOf(Math.min.apply(null,od));
+  const nE=field.filter(h=>h.sty>.72).length;
+  const rows=field.map((h,i)=>{let p=expPerf(h,r);if(cond!=='ft'&&cond!=='fm')p+=h.mud*(cond==='gd'?.5:1);
+    if(h.sty>.72)p+=nE===1?2.5:nE===2?0:Math.max(-4.5,-1.5*(nE-2));else if(h.sty<.35)p+=nE>=3?Math.min(3,1.5+.5*(nE-3)):nE<=1?-1.5:0;
+    p+=gs()*(3+(1-h.con)*3);let tr=null;if(rnd()<.09){tr=pick(TRB);p-=2+rnd()*4;}
+    let hurt=0;if(rnd()<.01+(1-h.snd)*.035+Math.max(0,h.fat-2)*.02){hurt=ri(5,28);p-=6+rnd()*9;}
+    const e=h.sty*10+gs()*1.2-(tr==='Broke slow'||tr==='Bumped start'?3:0);
+    return {h,p,e,tr,hurt,post:i+1,odds:od[i],fav:i===fav};});
+  const ppl=15/r.d,pm=Math.max.apply(null,rows.map(o=>o.p)),em=Math.max.apply(null,rows.map(o=>o.e)),T=[.08,.35,.75,1];
+  rows.forEach(o=>{const ea=(em-o.e)*.9*(n>12?1.25:1),fi=(pm-o.p)/ppl;o.gap=T.map((t,k)=>(1-t)*ea+t*fi+(k<3?Math.abs(gs())*.25:0));o.pos=[];o.mg=[];});
+  for(let k=0;k<4;k++){const mn=Math.min.apply(null,rows.map(o=>o.gap[k]));rows.forEach(o=>{o.gap[k]-=mn;});const s=rows.slice().sort((a,b)=>a.gap[k]-b.gap[k]||b.p-a.p);
+    s.forEach((o,i)=>{o.pos[k]=i+1;o.mg[k]=i===0?(s[1]?s[1].gap[k]:0):o.gap[k];});}
+  rows.sort((a,b)=>a.pos[3]-b.pos[3]);
+  const wf=Math.round(clamp(rows[0].p,10,125));let tm=(BASE[r.d]||r.d*12.2)+(100-wf)*(.18/ppl)+(cond==='sy'?.5:cond==='yl'?1.2:0);
+  const spf=tm/r.d,fr=r.d<=7.5?[2*spf*(.925-.006*nE),4*spf*.955,tm]:[4*spf*(.955-.004*nE),6*spf*.975,tm];
+  const sh=[.6,.2,.1,.05,.03],top=rows.slice(0,3).map((o,i)=>[o.h.n,i<2&&rows[i+1]?Math.round((rows[i+1].gap[3]-o.gap[3])*4)/4:0]);
+  const res={id:r.id,n:r.n,cl:r.cl,key:r.key||null,type:r.type,trk:r.trk,d:r.d,s:r.s,cond,purse:r.purse,grade:r.grade||0,tag:r.tag||0,tm,fr,pts:r.pts!=null,rows:[],you:false};
+  rows.forEach((o,i)=>{const h=o.h,fig=Math.round(clamp(o.p,5,125));o.cm=comment(o,n);
+    const share=i<5?sh[i]*r.purse:Math.round(.02*r.purse/Math.max(1,n-5));const mineH=h.own==='P';
+    h.rec[0]++;h.yr[0]++;if(i<3){h.rec[i+1]++;h.yr[i+1]++;}h.earn+=share;h.ye+=share;if(fig>h.best)h.best=fig;
+    if(i===0){if(r.type==='ALW'||r.type==='STK')h.aw++;if(r.type==='STK'){h.sw++;if(r.grade){h.gw++;if(r.grade===1)h.g1++;}}}
+    let pt=0;if(r.pts!=null&&i<5){pt=PTS[r.pts][i];h.pts+=pt;}
+    if(!S.warm){if(mineH){const net=Math.round(share*.85);S.cash+=net;led('purse',share);led('comm',net-share);S.pearn+=share;if(i===0)S.pwins++;}else if(h.own>=0){S.own[h.own].earn+=share;if(i===0)S.own[h.own].wins++;}}
+    else if(h.own>=0){S.own[h.own].earn+=share;if(i===0)S.own[h.own].wins++;}
+    h.pp.push({Y:S.Y,w:S.w,t:r.trk,d:r.d,s:r.s,c:cond,cl:r.cl,f:fig,p:o.post,q:o.pos.concat(o.mg.map(x=>Math.round(x*4)/4)),o:Math.round(o.odds*10)/10,fv:o.fav?1:0,n,cm:o.cm,fr:fr.map(x=>Math.round(x*5)/5),top,tag:r.tag||0});
+    if(h.pp.length>(mineH?12:4))h.pp.shift();
+    h.lr=now;h.nx=now+(r.type==='STK'?ri(3,6):ri(2,5));h.fat+=1;h.form=clamp(h.form+gs()*1.2-.15*h.form,-6,6);h.ent=0;delete h.ship;
+    if(o.hurt){h.inj=o.hurt;if(rnd()<.35)h.a-=1+rnd()*2.5;if(mineH){const vet=ri(15,60)*100;S.cash-=vet;led('vet',-vet);rep.news.push({t:'bad',s:h.n+' came out of the race sore. On the shelf '+o.hurt+' weeks (vet bill $'+vet.toLocaleString('en-US')+').'});}}
+    res.rows.push({id:h.id,n:h.n,own:h.own,post:o.post,odds:o.odds,fav:o.fav,fig,pos:o.pos,gap:o.gap.map(x=>Math.round(x*100)/100),mg:o.mg,cm:o.cm,earn:share,you:mineH,pt,ag:age(h),sx:h.sx});
+    if(mineH)res.you=true;});
+  // big-race bookkeeping
+  const win=rows[0].h;
+  if(r.key==='Kentucky Derby'){win.tc|=1;S.hist.derby.push({Y:S.Y,n:win.n,own:win.own,si:win.si,fig:wf,hb:win.hb?1:0});}
+  if(r.key==='Preakness S.')win.tc|=2;if(r.key==='Belmont S.')win.tc|=4;
+  if(!S.warm&&win.own==='P'){const A=S.ach,ad=k=>{if(!A[k]){A[k]=[S.Y,S.w,win.n];res.ach=(res.ach||[]).concat(k);}};ad('First winner');if(r.type==='ALW')ad('Allowance winner');if(r.type==='STK')ad('Stakes winner');if(r.grade)ad('Graded stakes winner');if(r.grade===1)ad('Grade 1 winner');
+    if(/Breeders' Cup/.test(r.n))ad("Breeders' Cup winner");if(r.key==='Kentucky Oaks')ad('Kentucky Oaks');if(r.key==='Travers S.')ad('Travers');
+    if(r.key==='Kentucky Derby'){ad('Kentucky Derby');if(win.hb)ad('Homebred Derby winner');}if(r.key==='Preakness S.')ad('Preakness');if(r.key==='Belmont S.')ad('Belmont');if(win.tc===7)ad('Triple Crown');if(win.hb&&r.grade===1)ad('Homebred Grade 1 winner');}
+  // claims
+  if(r.tag){r.claims.forEach(id=>{const h=S.h[id];if(!h||rows.every(o=>o.h!==h)){S.cash+=r.tag;return;}
+      if(rnd()<clamp(.08+(h.a-r.par)*.03,.03,.45)&&rnd()<.5){S.cash+=r.tag;rep.news.push({t:'bad',s:'You lost the shake for '+h.n+'. Another barn dropped a slip too. $'+r.tag.toLocaleString('en-US')+' refunded.'});return;}
+      h.own='P';h.paid=r.tag;h.hold=false;led('buy',-r.tag);rep.news.push({t:'good',s:'Claim is good: '+h.n+' joins your barn for $'+r.tag.toLocaleString('en-US')+(h.inj?', but came back sore.':'.')});});
+    rows.forEach((o,i)=>{const h=o.h;if(h.own!=='P'||r.claims.indexOf(h.id)>=0||S.warm)return;
+      const p=clamp(.04+(pubEst(h)-r.par-(age(h)<=3?-3:0))*.035+(i===0?.05:0),.02,.55);
+      if(r.pent.indexOf(h.id)>=0&&rnd()<p){h.own=pickOwn(h.a);S.cash+=r.tag;led('sales',r.tag);rep.news.push({t:'bad',s:h.n+' was claimed from you by '+OWN[h.own]+' for $'+r.tag.toLocaleString('en-US')+'.'});
+        const rr=res.rows.find(x=>x.id===h.id);if(rr)rr.claimed=OWN[h.own];}});}
+  rep.res.push(res);}
+
+// ---------- week
+R.runWeek=function(){const rep={Y:S.Y,w:S.w,res:[],news:[]};const cash0=S.cash;
+  S.card.races.forEach(r=>runRace(r,rep));
+  const dw=dWeek(S.Y),rel=S.w-dw;
+  // unsold 2yo lots go to rivals
+  if(S.sale){if(S.sale.type==='2YO')S.sale.lots.forEach(L=>{if(!L.sold){L.h.own=pickOwn(L.h.a);L.h.nx=abs()+ri(6,20);S.h[L.h.id]=L.h;S.names[L.h.n]=1;}});S.sale=null;}
+  if(!S.warm){let tr=0;mine().forEach(h=>{tr+=h.st==='R'&&!h.out?600:170;});S.cash-=tr;led('train',-tr);
+    if(S.cash<0){const it=Math.round(-S.cash*.003);S.cash-=it;led('interest',-it);}
+    if(rel===6){S.studs.forEach(s=>{if(s.own==='P'){const inc=Math.round(s.fee*s.book*.5);S.cash+=inc;led('stud',inc);rep.news.push({t:'good',s:s.n+' covered '+s.book+' mares at $'+s.fee.toLocaleString('en-US')+'. Your share: $'+inc.toLocaleString('en-US')+'.'});}});}
+    mine('M').forEach(m=>{if(m.bred&&m.bred.Y===S.Y-1&&S.w===m.bred.due){const b=m.bred,g=(.5*(b.g+m.g))*.8+17.2+gs()*5.5;
+      const f=mk({yob:S.Y,sire:b,a:g+gs()*3.5,g,da:m.n,ds:m.si,own:'P',dist:clamp((b.dist+m.dist)/2+gs()*.7,5,12),sty:clamp((b.sty+m.sty)/2+gs()*.15,0,1),turf:clamp((b.turf+m.turf)/2+gs()*1.5,-9,3.5)});
+      f.st='F';f.hb=1;f.own='P';m.bred=null;rep.news.push({t:'good',s:m.n+' foaled a '+(f.sx==='F'?'filly':'colt')+' by '+b.n+'. Registered as '+f.n+' (rename on the Breeding page).'});if(f.sx==='G')f.sx='C';}});
+    if(S.cash<-S.credit){let hs=mine('R').sort((a,b)=>value(b)-value(a));if(!hs.length)hs=mine().sort((a,b)=>value(b)-value(a));if(hs.length){const h=hs[0];const v=Math.round(value(h)*.7/100)*100;scratch(h);S.cash+=v;led('sales',v);if(h.st==='R')h.own=pickOwn(h.a);else delete S.h[h.id];rep.news.push({t:'bad',s:'The bank called the note. '+h.n+' was sold at a dispersal for $'+v.toLocaleString('en-US')+'.'});}}
+  }
+  all().forEach(h=>{if(h.inj>0){h.inj=Math.max(0,h.inj-(h.out?1.4:1));if(h.inj<1)h.inj=0;else h.inj=Math.ceil(h.inj);}h.fat=Math.round(Math.max(0,h.fat-(h.out?.8:.4))*10)/10;h.form=Math.round(clamp(h.form+gs()*.45-.04*h.form,-6,6)*100)/100;});
+  rep.net=S.cash-cash0;
+  S.w++;if(S.w>=52)newYear(rep);
+  const dw2=dWeek(S.Y),rel2=S.w-dw2;
+  if(!S.warm){if(rel2===-6)mkSale('2YO');if(rel2===19)mkSale('YRL');}
+  genCard();S.last=rep;return rep;};
+function mkSale(type){const lots=[],yob=type==='2YO'?S.Y-2:S.Y-1,n=type==='2YO'?12:14;
+  for(let i=0;i<n;i++){const sire=pickSire();const t=rnd();const a=clamp((t<.35?72+gs()*7:t<.78?85+gs()*6:98+gs()*6)+(sire.g-97)*.25,50,117);
+    const h=mk({yob,a,sire,own:-1});delete S.h[h.id];delete S.names[h.n];const noisy=a+gs()*(type==='2YO'?5:9);
+    let price=sire.fee*1.1+4000*Math.exp((noisy-75)*.1)*(type==='2YO'?1.6:1);price=Math.max(5000,Math.round(price/1000)*1000);
+    const L={h,price,gr:a+gs()*3};if(type==='2YO')L.bz=Math.round((10+(104-a)*.022+gs()*.12)*5)/5;lots.push(L);}
+  lots.sort((a,b)=>b.price-a.price);S.sale={type,lots};}
+function newYear(rep){const tab=R.owners();const hot=all().filter(h=>h.st==='R').sort((a,b)=>b.ye-a.ye)[0];
+  S.hist.years.push({Y:S.Y,lead:tab[0].n,rank:tab.findIndex(x=>x.you)+1,earn:S.pearn,wins:S.pwins,hoty:hot?hot.n:'',led:S.led,cash:S.cash});
+  if(!S.warm&&tab[0].you&&!S.ach['Leading owner'])S.ach['Leading owner']=[S.Y,51,''];
+  S.Y++;S.w=0;S.pearn=0;S.pwins=0;S.led={};S.own.forEach(o=>{o.earn=0;o.wins=0;});
+  all().forEach(h=>{h.ye=0;h.yr=[0,0,0,0];const ag=age(h);
+    if(h.own!=='P'){if(h.st!=='R')return;let p=ag>=9?1:ag===8?.75:ag===7?.5:ag===6?.3:ag===5?.15:0;if(ag>=4&&h.g1&&h.sx==='C')p=Math.max(p,.6);if(h.inj>20)p+=.3;if(h.a<56&&ag>=4)p+=.4;
+      if(rnd()<p){if(h.sx==='C'&&(h.best>=103||h.g1)){S.studs.push({n:h.n,g:h.g,dist:h.dist,sty:h.sty,turf:h.turf,yob:h.yob,fee:Math.round(studFee(h.g)*(1+.3*h.g1)/500)*500,rec:(h.tc&1?'Kentucky Derby winner, ':h.g1?'G1 winner, ':'Graded winner, ')+'top fig '+h.best,own:null});}delete S.h[h.id];}}
+    else{if(h.st==='F'&&ag>=2){h.st='R';if(rep)rep.news.push({t:'info',s:h.n+' ('+h.si+' - '+h.da+') ships in from the farm as a two-year-old.'});}
+      if(h.st==='R'&&ag>=10){S.gone.push({n:h.n,rec:h.rec,earn:h.earn,best:h.best});delete S.h[h.id];if(rep)rep.news.push({t:'info',s:h.n+' was pensioned at age 10.'});}
+      if(h.st==='M'&&ag>=21){delete S.h[h.id];if(rep)rep.news.push({t:'info',s:'Broodmare '+h.n+' was pensioned.'});}}});
+  {const now=S.Y*52;let ai=all().filter(h=>h.own!=='P'&&h.st==='R');ai.forEach(h=>{if(age(h)>=4&&(!h.lr||now-h.lr>22)){delete S.h[h.id];}});ai=all().filter(h=>h.own!=='P'&&h.st==='R'&&age(h)>=4).sort((a,b)=>a.ye-b.ye);const cap=S.cropN*3.1;let over=ai.length-cap;for(let i=0;i<over&&i<ai.length;i++){if(!ai[i].g1)delete S.h[ai[i].id];}}
+  S.studs=S.studs.filter(s=>S.Y-s.yob<=21);const ai=S.studs.filter(s=>!s.own);if(ai.length>26){ai.sort((a,b)=>a.yob-b.yob||a.g-b.g);const drop=ai.slice(0,ai.length-26);S.studs=S.studs.filter(s=>drop.indexOf(s)<0);}
+  S.studs.forEach(s=>{if(s.own==='P'){s.fee=Math.max(1500,Math.round(s.fee*.92/500)*500);s.book=Math.max(5,Math.round(s.book*.94));}});
+  crop(S.Y-2);}
+function crop(yob){const dw=dWeek(S.Y);for(let i=0;i<S.cropN;i++){const h=mk({yob});h.nx=S.Y*52+Math.max(dw-2,dw-2+ri(0,24)-Math.round(h.prec*8));}}
+
+// ---------- queries
+R.owners=function(){const t=S.own.map(o=>({n:o.n,earn:o.earn,wins:o.wins,you:false}));t.push({n:S.name,earn:S.pearn,wins:S.pwins,you:true});return t.sort((a,b)=>b.earn-a.earn);};
+R.trail=function(){const dw=dWeek(S.Y),yob=S.w<=dw?S.Y-3:S.Y-2;const derbyY=yob+3;return {derbyY,yob,rows:all().filter(h=>h.yob===yob&&h.st==='R'&&(h.pts>0||h.own==='P')).sort((a,b)=>b.pts-a.pts||b.earn-a.earn)};};
+R.upcoming=function(nw){const out=[];let Y=S.Y,w=S.w;for(let i=0;i<nw;i++){stakesOn(Y,w).forEach(r=>{out.push({Y,w,r,in:i});});w++;if(w>=52){w=0;Y++;}}return out;};
+R.weeksToDerby=function(){const dw=dWeek(S.Y);return S.w<=dw?dw-S.w:52-S.w+dWeek(S.Y+1);};
+R.projRange=function(h,r){const p=expPerf(h,r);return [Math.round(p-3),Math.round(p+3)];};
+R.style=function(h){return h.sty>.72?'E':h.sty>.5?'E/P':h.sty>.3?'P':'S';};
+R.shape=function(r){const hs=r.ent.concat(r.pent).map(id=>S.h[id]).filter(Boolean);const nE=hs.filter(h=>h.sty>.72).length;return nE>=3?['Hot pace',nE+' speed horses signed on. Closers get a setup.']:nE===1?['Lone speed','One horse owns the lead. Dangerous on the front end.']:nE===0?['Paceless','Nobody wants the lead. Stalkers inherit it.']:['Honest pace','Two speeds. Fair for all styles.'];};
+R.ml=function(r){const hs=r.ent.concat(r.pent).map(id=>S.h[id]).filter(Boolean);const od=oddsFor(hs.map(pubEst));const m={};hs.forEach((h,i)=>{m[h.id]=od[i];});return m;};
+R.work=function(h){let x=(h.id*2654435761+(S.Y*52+S.w>>1)*40503)>>>0;const u=(x%1000)/1000,v=((x>>>10)%1000)/1000;const t=47+(100-cur(h))*.045+(u-.5)*1.2;return {t:Math.round(t*5)/5,rk:Math.max(1,Math.round(1+(t-46.6)*9+v*3)),of:28+Math.round(v*30)};};
+R.notes=function(h){const o=[];o.push(h.dist<6.8?'Pure sprinter':h.dist<8?'Miler type, one turn or a flat mile':h.dist<9.3?'Two-turn horse':'Wants a route of ground');
+  if(h.turf>.5)o.push('moves like a turf horse');else if(h.turf<-4)o.push('keep him on dirt');if(h.snd<.58)o.push('has some ankles, space the races');if(h.fat>2)o.push('needs a freshening');
+  if(h.mud>2)o.push('loves an off track');const ag=ageF(h);if(ag<4&&h.prec<.35)o.push('still filling out, should improve with age');if(ag<3.3&&h.prec>.7)o.push('precocious type');return o.join('; ');};
+Object.assign(R,{cur,value,pubEst,expPerf,elig,age,sat,dWeek,mine,barn,winP,ready,OWN,PTS,STK,curve});
+Object.defineProperty(R,'S',{get:function(){return S;},set:function(v){S=v;}});
+
+R.newGame=function(o){S={seed:(o&&o.seed)||((Date.now()^0x5f3759df)|0),v:1,name:(o&&o.name)||'Your Stable',silk:(o&&o.silk)||0,Y:2026,w:20,cash:100000,credit:75000,stalls:16,nid:0,h:{},names:{},studs:[],own:OWN.map(n=>({n,earn:0,wins:0})),
+    pearn:0,pwins:0,led:{},hist:{derby:[],years:[]},ach:{},gone:[],sale:null,card:null,last:null,warm:true,pro:false,cropN:120};
+  for(let i=0;i<22;i++)S.studs.push(mkStud(clamp(100+gs()*6,89,114),2026-ri(6,17)));
+  [[2024,120],[2023,120],[2022,100],[2021,70],[2020,45],[2019,20]].forEach(c=>{for(let i=0;i<c[1];i++){const h=mk({yob:c[0]});if(c[0]===2024)h.nx=2026*52+dWeek(2026)+ri(2,24)-Math.round(h.prec*8);else{synth(h);h.nx=abs()+ri(0,4);}}});
+  genCard();while(S.Y<2027)R.runWeek();
+  S.warm=false;S.pearn=0;S.pwins=0;S.led={};S.last=null;S.hist.years=[];
+  // starting string: two honest claimers, a homebred juvenile, one broodmare
+  const c=all().filter(h=>typeof h.own==='number'&&h.st==='R'&&!h.inj&&age(h)>=4&&age(h)<=5&&h.a>63&&h.a<71&&h.pp.length>=3&&h.snd>.65&&h.sx!=='F'&&h.rec[1]>0);shuffle(c);
+  c.slice(0,2).forEach(h=>{h.own='P';h.paid=10000;h.ent=0;});
+  const mare=mk({yob:2018,a:86+gs()*2,sx:'F',own:'P'});synth(mare);mare.st='M';mare.g=86;mare.rec=[14,3,4,2];mare.earn=212400;mare.best=88;
+  const sire=S.studs.slice().sort((a,b)=>b.g-a.g)[4];
+  const colt=mk({yob:2025,sire,a:85+rnd()*7,sx:'C',own:'P',da:mare.n,ds:mare.si});colt.hb=1;colt.g=colt.a-1;colt.snd=Math.max(colt.snd,.7);
+  genCard();return S;};
+R.save=function(){try{G.localStorage.setItem('posttime.v1',JSON.stringify(S));return true;}catch(e){return false;}};
+R.load=function(){try{const t=G.localStorage.getItem('posttime.v1');if(!t)return false;const s=JSON.parse(t);if(!s||s.v!==1)return false;S=s;return true;}catch(e){return false;}};
+R.wipe=function(){try{G.localStorage.removeItem('posttime.v1');}catch(e){}};
+G.PT=R;
+})(typeof window!=='undefined'?window:globalThis);
+
+</script>
+<script>
+(function(){'use strict';
+const PT=window.PT;let S;
+const U={tab:'stable',open:{},more:{},arm:null,sel:{},digest:[],q:null,qi:0,raf:0,modal:null,silk:0};
+const $=s=>document.querySelector(s);
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const SILK=['#1d4fc4','#bf1f2b','#1a6a3a','#f2cf1b','#6a2d91','#e8721c'];
+const CLOTH=[['#d0202a','#fff'],['#f4f4f0','#111'],['#1c4fa8','#fff'],['#f2cf1b','#111'],['#1b7a3c','#fff'],['#111','#f2cf1b'],['#e8721c','#111'],['#f29ac0','#111'],['#3cc3c9','#111'],['#6a2d91','#fff'],['#9aa0a6','#d0202a'],['#9bd13a','#111'],['#6b4a2b','#fff'],['#7a1230','#f2cf1b'],['#c9b98a','#111'],['#a8c9ea','#d0202a'],['#1a2a5c','#fff'],['#1f4d2e','#f2cf1b'],['#27408b','#d0202a'],['#d43f9c','#f2cf1b']];
+const SUR=['Hartwell','Okafor','Lindqvist','Marchetti','Dupree','Yamada','Kowalczyk','Brennan','Castillo','Whitlock','Nakamura','Fontaine','Abernathy','Vasquez','Thornbury','Halloran','Petrov','Guidry','Ostrander','Delacroix','Mulroney','Achebe','Sorensen','Villanueva'];
+const DN={4.5:'4½f',5:'5f',5.5:'5½f',6:'6f',6.5:'6½f',7:'7f',7.5:'7½f',8:'1m',8.5:'1 1/16m',9:'1⅛m',9.5:'1 3/16m',10:'1¼m',12:'1½m'};
+const DLG={4.5:'4½ Furlongs',5:'5 Furlongs',5.5:'5½ Furlongs',6:'6 Furlongs',6.5:'6½ Furlongs',7:'7 Furlongs',7.5:'7½ Furlongs',8:'One Mile',8.5:'1 1/16 Miles',9:'1⅛ Miles',9.5:'1 3/16 Miles',10:'1¼ Miles',12:'1½ Miles'};
+const TRK={GP:'Gulfstream Park',FG:'Fair Grounds',OP:'Oaklawn Park',SA:'Santa Anita',AQU:'Aqueduct',TAM:'Tampa Bay Downs',KEE:'Keeneland',CD:'Churchill Downs',BEL:'Belmont Park',PIM:'Pimlico',MTH:'Monmouth Park',SAR:'Saratoga',DMR:'Del Mar',ELP:'Ellis Park',TP:'Turfway Park',PRX:'Parx',LRC:'Los Alamitos',RP:'Remington Park',CNL:'Colonial Downs'};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const M=n=>(n<0?'-$':'$')+Math.abs(Math.round(n)).toLocaleString('en-US');
+const Mk=n=>n>=1e6?'$'+(n/1e6).toFixed(n>=1e7?1:2).replace(/\.?0+$/,'')+'M':n>=1000?'$'+Math.round(n/1000)+'K':'$'+n;
+const dS=(Y,w)=>{const d=PT.sat(Y,w);return d.getUTCDate()+MON[d.getUTCMonth()]+String(Y).slice(2);};
+const dL=(Y,w)=>{const d=PT.sat(Y,w);return MON[d.getUTCMonth()]+' '+d.getUTCDate()+', '+Y;};
+function len(g){if(g<.08)return 'no';if(g<.2)return 'hd';if(g<.4)return 'nk';const q=Math.round(g*4)/4;if(q>=10)return String(Math.round(q));const w=Math.floor(q),f=q-w;return (w?w:'')+(f===.25?'¼':f===.5?'½':f===.75?'¾':'');}
+function tm(s){const f=Math.round(s*5),wh=Math.floor(f/5),fi=f%5,m=Math.floor(wh/60),ss=wh%60;return (m?m+':'+String(ss).padStart(2,'0'):':'+String(ss).padStart(2,'0'))+(fi?'<sup>'+fi+'</sup>':'');}
+function odds(o){if(o<.45)return '2-5';if(o<.55)return '1-2';if(o<.7)return '3-5';if(o<.9)return '4-5';if(o<1.1)return 'Even';if(o<1.3)return '6-5';if(o<1.45)return '7-5';if(o<1.55)return '3-2';if(o<1.7)return '8-5';if(o<1.9)return '9-5';if(o<2.25)return '2-1';if(o<2.75)return '5-2';if(o<3.25)return '3-1';if(o<3.75)return '7-2';if(o<4.25)return '4-1';if(o<4.75)return '9-2';return Math.round(o)+'-1';}
+function owner(h){const o=h.own;if(o==='P')return S.name;if(o>=0)return PT.OWN[o];return 'ABCDEGHJKLMPRSTW'[h.id%16]+'. '+SUR[(h.id*7)%SUR.length];}
+function sexA(h){const a=PT.age(h);return h.sx==='G'?'g.':h.sx==='F'?(a<=4?'f.':'m.'):(a<=4?'c.':'h.');}
+function cloth(n){const c=CLOTH[(n-1)%20];return '<span class="cloth" style="background:'+c[0]+';color:'+c[1]+'">'+n+'</span>';}
+function silk(){return '<span class="silk" style="background:'+SILK[S.silk||0]+'"></span>';}
+function race(id){return S.card.races.find(r=>r.id===id);}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600);}
+function read(p){return p>.3?'standout':p>.18?'live':p>.09?'fits':p>.04?'tough spot':'outclassed';}
+function condText(r){const ag=r.amin===r.amax?(r.amin===2?'Two':'Three')+'-year-olds':(r.amin===3?'Three':'Four')+'-year-olds and upward';const sx=r.sex==='F'?(r.amax<=3?'Fillies, ':'Fillies and mares, '):'';
+  let c=r.type==='MSW'||r.type==='MCL'?'Maidens. ':r.type==='ALW'?'Non-winners of '+['','a race','two races','three races'][r.lvl]+' other than maiden or claiming'+(r.lvl===3?', or claiming price $62,500':'')+'. ':'';
+  if(r.tag)c+='Claiming price '+M(r.tag)+'. ';return sx+ag.toLowerCase().replace(/^./,x=>x.toUpperCase())+'. '+c;}
+function parOf(r){return Math.round(r.par+(r.amax<=3?PT.curve(r.amax+S.w/52,.5):0)-(r.type==='MSW'||r.type==='MCL'?2:0));}
+function status(h){if(h.inj)return ['bad','Shelf '+h.inj+' wk'];if(h.out)return ['dim','Turned out'];if(h.ent){const r=race(h.ent);return ['go','Entered R'+r.id+' '+r.cl];}
+  if(h.fat>2.4)return ['warn','Tired'];if(h.lr&&S.Y*52+S.w-h.lr<3)return ['dim','Ran '+(S.Y*52+S.w-h.lr)+' wk ago'];return ['ok','Ready'];}
+
+// ---------- past performances
+function ppTable(h,n){const ls=h.pp.slice(-n).reverse();if(!ls.length)return '<div class="nolines">'+(h.rec[0]?'No recent lines. Ships in from out of the circuit.':'First-time starter. No lines.')+'</div>';
+  const best=Math.max.apply(null,ls.map(l=>l.f));const c=(l,k)=>'<td'+(k===3?' class="fin"':'')+'>'+l.q[k]+'<sup>'+len(l.q[4+k])+'</sup></td>';
+  return '<div class="ppw"><table class="pp"><tr><th>Date</th><th>Trk</th><th></th><th>Dist</th><th>Fractions</th><th>Class</th><th>Fig</th><th>PP</th><th>1st</th><th>2nd</th><th>Str</th><th>Fin</th><th>Odds</th><th>Top finishers</th><th>Comment</th><th>Fld</th></tr>'+
+  ls.map(l=>'<tr'+(l.q[3]===1?' class="w"':'')+'><td>'+dS(l.Y,l.w)+'</td><td>'+l.t+'</td><td>'+l.c+'</td><td'+(l.s==='T'?' class="tf">Ⓣ ':'>')+DN[l.d]+'</td><td>'+l.fr.map(tm).join(' ')+'</td><td>'+l.cl+'</td><td class="fig'+(l.f===best?' hi':'')+'"><span>'+l.f+'</span></td><td>'+l.p+'</td>'+c(l,0)+c(l,1)+c(l,2)+c(l,3)+'<td>'+(l.fv?'*':'')+l.o.toFixed(2)+'</td><td class="top">'+l.top.map(t=>esc(t[0])+(t[1]?'<sup>'+len(t[1])+'</sup>':'')).join(' ')+'</td><td class="cm">'+l.cm+'</td><td>'+l.n+'</td></tr>').join('')+'</table></div>';}
+function horseBlock(h,o){o=o||{};const mine=h.own==='P',a=PT.age(h),nl=o.n||4;
+  let pro='';if(S.pro){pro=' <span class="chip pro">'+PT.style(h)+'</span>';if(o.r){const pr=PT.projRange(h,o.r);pro+=' <span class="chip pro">Proj '+pr[0]+'&ndash;'+pr[1]+'</span>';}}
+  let s='<div class="horse'+(mine?' mine':'')+'"><div class="hb"><div class="hb-l"><div class="hn">'+(o.post?cloth(o.post):'')+'<span>'+esc(h.n)+'</span><small>'+h.col+' '+sexA(h)+' '+a+'</small>'+(o.chip||'')+pro+'</div>'+
+    '<div class="hped">Sire: <b>'+esc(h.si)+'</b> &middot; Dam: <b>'+esc(h.da)+'</b>, by '+esc(h.ds)+'</div><div class="hped">Own: '+(mine?silk():'')+esc(owner(h))+(h.hb?' &middot; <b>Homebred</b>':'')+(h.paid&&mine?' &middot; cost '+M(h.paid):'')+(h.pts?' &middot; <b>'+h.pts+' Derby pts</b>':'')+'</div></div>'+
+    '<table class="rec"><tr><td>Life</td><td><b>'+h.rec[0]+'</b></td><td>'+h.rec[1]+'</td><td>'+h.rec[2]+'</td><td>'+h.rec[3]+'</td><td><b>'+M(h.earn)+'</b></td></tr><tr><td>'+S.Y+'</td><td><b>'+h.yr[0]+'</b></td><td>'+h.yr[1]+'</td><td>'+h.yr[2]+'</td><td>'+h.yr[3]+'</td><td>'+M(h.ye)+'</td></tr><tr><td>Top fig</td><td colspan="5"><b>'+(h.best||'&ndash;')+'</b>'+(mine?' &middot; value '+M(PT.value(h)):'')+'</td></tr></table></div>';
+  s+=ppTable(h,U.more[h.id]?12:nl);
+  if(h.pp.length>nl&&mine)s+='<div class="note"><button class="btn sm" data-a="more" data-id="'+h.id+'">'+(U.more[h.id]?'Fewer lines':'All '+h.pp.length+' lines')+'</button></div>';
+  if(mine||!h.pp.length){const wk=PT.work(h);if(!h.lr||S.Y*52+S.w-h.lr>4)s+='<div class="note">Latest work: 4f '+tm(wk.t)+' B ('+Math.min(wk.rk,wk.of)+'/'+wk.of+')</div>';}
+  if(mine)s+='<div class="note"><i>Trainer:</i> '+PT.notes(h)+'.</div>';
+  if(o.foot)s+=o.foot;return s+'</div>';}
+
+// ---------- chrome
+function mast(){const wd=PT.weeksToDerby(),own=PT.owners(),rk=own.findIndex(o=>o.you)+1,dy=S.w<=PT.dWeek(S.Y)?S.Y:S.Y+1;
+  $('#mast').innerHTML='<div class="mast-in"><div><div class="logo">POST <i>TIME</i></div><div class="edition">'+esc(S.name)+' &middot; Week of '+dL(S.Y,S.w)+'</div></div>'+
+   '<div class="tote"><div><span>Bankroll</span><b class="'+(S.cash<0?'neg':'')+'">'+M(S.cash)+'</b></div><div><span>Barn</span><b>'+PT.mine('R').length+'/'+S.stalls+'</b></div><div><span>Owner rank</span><b>'+rk+' of 9</b></div><div><span>Derby '+(dy-1874)+'</span><b>'+(wd===0?'TODAY':wd+' WK')+'</b></div></div></div>'+
+   '<div class="tabs">'+[['stable','Stable'],['book','Condition Book'],['trail','Derby Trail'],['breed','Breeding'],['sales','Sales'],['ledger','Ledger']].map((t,i)=>'<button class="'+(U.tab===t[0]?'on':'')+'" data-a="tab" data-id="'+t[0]+'"><kbd>'+(i+1)+'</kbd>'+t[1]+(t[0]==='sales'&&S.sale?'<span class="dot"></span>':'')+(t[0]==='breed'&&PT.breedOpen()&&PT.mine('M').some(m=>!m.bred)?'<span class="dot"></span>':'')+'</button>').join('')+'</div>';}
+function rail(){const ent=PT.mine('R').filter(h=>h.ent),cl=[];S.card.races.forEach(r=>r.claims.forEach(id=>cl.push([r,S.h[id]])));
+  let s='<div class="box runbox"><h3>This week <small>'+dL(S.Y,S.w)+'</small></h3><div class="pad col">';
+  s+=ent.length?'<div>'+ent.map(h=>{const r=race(h.ent);return '<div><b>R'+r.id+'</b> '+esc(h.n)+' <span class="kicker">'+r.cl+' '+DN[r.d]+'</span></div>';}).join('')+'</div>':'<div class="kicker">Nothing entered yet</div>';
+  if(S.cash<0)s+='<div><span class="chip bad">On the credit line</span> The bank sells your best horse if you fall below '+M(-S.credit)+'.</div>';
+  if(cl.length)s+='<div>'+cl.map(x=>'<div><span class="chip warn">Claim slip</span> '+esc(x[1].n)+' '+M(x[0].tag)+'</div>').join('')+'</div>';
+  s+='<div class="row desk"><button class="btn" data-a="auto" title="T">Trainer enters all <kbd>T</kbd></button><button class="btn" data-a="sim4">Sim 4 weeks</button></div><button class="btn pri desk" data-a="run">Run the card &#9654; <small>Space</small></button></div></div>';
+  if(U.digest.length){s+='<div class="box"><h3>Results</h3>';U.digest.slice(0,4).forEach(rep=>{s+='<div class="wkhd">'+dL(rep.Y,rep.w)+(rep.net!=null?' &middot; net '+M(rep.net):'')+'</div><ul class="news">';
+      rep.res.forEach(r=>{r.rows.forEach((o,i)=>{if(o.you)s+='<li class="'+(i===0?'good':'info')+'"><b>'+esc(o.n)+'</b> '+(i===0?'WON':ord(i+1))+' in R'+r.id+' '+r.cl+', fig '+o.fig+', '+M(o.earn)+(o.pt?', +'+o.pt+' pts':'')+'</li>';});});
+      rep.news.forEach(n=>{s+='<li class="'+n.t+'">'+esc(n.s)+'</li>';});
+      rep.res.forEach(r=>{if(r.grade&&(r.grade===1||r.pts))s+='<li class="stk"><b>'+esc(r.n)+'</b>'+(r.grade?' (G'+r.grade+')':'')+': '+esc(r.rows[0].n)+' ('+r.rows[0].fig+')'+(r.rows[0].you?' for YOU':'')+'</li>';});
+      s+='</ul>';});s+='</div>';}
+  const own=PT.owners();s+='<div class="box deskonly"><h3>Owner standings <small>'+S.Y+'</small></h3><table class="lb">'+own.map((o,i)=>'<tr class="'+(o.you?'me':'')+'"><td>'+(i+1)+'</td><td>'+esc(o.n)+'</td><td class="r">'+o.wins+' W</td><td class="r">'+Mk(o.earn)+'</td></tr>').join('')+'</table></div>';
+  $('#rail').innerHTML=s;}
+function ord(n){return n+(n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===3&&n!==13?'rd':'th');}
+
+// ---------- tabs
+function vStable(){const hs=PT.mine('R');const k=h=>h.ent?0:h.inj?3:h.out?2:1;hs.sort((a,b)=>k(a)-k(b)||PT.value(b)-PT.value(a));
+  let s='<div class="kicker">Your barn &middot; '+hs.length+' of '+S.stalls+' stalls &middot; training '+M(600)+'/wk each, '+M(170)+' turned out</div><h2 class="head">Past performances</h2>';
+  if(!hs.length)s+='<p class="lede">The barn is empty. Open the Condition Book and drop a claim slip on a horse in a claiming race, or wait for the next sale.</p>';
+  hs.forEach(h=>{const st=status(h),sug=PT.suggest(h),a=PT.age(h);
+    const opts=S.card.races.filter(r=>!PT.elig(h,r)).map(r=>'<option value="'+r.id+'"'+(h.ent===r.id?' selected':'')+'>'+(sug===r.id?'★ ':'')+'R'+r.id+' '+r.cl+' · '+DN[r.d]+(r.s==='T'?' turf':'')+' · '+Mk(r.purse)+(r.fee?' (fee '+M(r.fee)+')':'')+' · '+read(PT.winP(h,r))+'</option>').join('');
+    let f='<div class="hfoot"><span class="chip '+st[0]+'">'+st[1]+'</span>';
+    if(!h.inj&&!h.out)f+=opts?'<select id="ent-'+h.id+'" data-c="enter" data-id="'+h.id+'" aria-label="Enter '+esc(h.n)+'"><option value="0">Not entered this week</option>'+opts+'</select>':'<span class="kicker">No race in the book for this horse this week</span>';
+    f+='<button class="btn sm'+(h.out?' on':'')+'" data-a="rest" data-id="'+h.id+'">'+(h.out?'Bring back in':'Turn out')+'</button>';
+    f+='<button class="btn sm'+(h.hold?' on':'')+'" data-a="hold" data-id="'+h.id+'" title="Trainer will not auto-enter">'+(h.hold?'Held':'Hold')+'</button>';
+    f+=armBtn('sell',h.id,'Sell '+M(Math.round(PT.value(h)*.8/100)*100));
+    if(a>=3&&h.sx!=='G')f+=armBtn('retire',h.id,h.sx==='F'?'Retire to broodmare band':'Retire to stud');
+    if(!h.rec[0])f+='<input type="text" id="rn-'+h.id+'" data-c="rename" data-id="'+h.id+'" value="'+esc(h.n)+'" size="16" maxlength="18" aria-label="Rename">';
+    f+='</div>';s+=horseBlock(h,{foot:f});});
+  return s;}
+function armBtn(act,id,label){const on=U.arm===act+id;return '<button class="btn sm'+(on?' on':'')+'" data-a="'+act+'" data-id="'+id+'">'+(on?'Confirm: '+label+'?':label)+'</button>';}
+function vBook(){const up=PT.upcoming(7).filter(u=>u.in>0).slice(0,14),my=PT.mine('R');
+  let s='<div class="kicker">Condition book &middot; '+dL(S.Y,S.w)+'</div><h2 class="head">'+S.card.races.length+' races carded this week</h2><p class="lede">Tap a horse to open its past performances. In a claiming race every horse is for sale at the tag: drop a slip before the race and the horse is yours after it, win or lose.</p>';
+  s+='<div class="jump">'+S.card.races.map(r=>'<button class="btn sm" data-a="jump" data-id="'+r.id+'">R'+r.id+' '+r.cl+'</button>').join('')+'</div>';
+  S.card.races.forEach(r=>{const ml=PT.ml(r),hs=r.pent.concat(r.ent).map(id=>S.h[id]).filter(Boolean),stk=r.type==='STK';
+    s+='<div class="race'+(stk&&r.grade?' stk':'')+'" id="race-'+r.id+'"><div class="bar"><span>Race '+r.id+' &middot; '+(TRK[r.trk]||r.trk)+' &middot; '+DLG[r.d]+(r.s==='T'?' (Turf)':'')+'</span><span>Purse '+M(r.purse)+'</span></div>'+
+     '<div class="cond"><span><b>'+esc(r.n)+(r.grade?' (Grade '+r.grade+')':'')+'.</b> '+condText(r)+(r.pts!=null?' <b>Derby points '+PT.PTS[r.pts].join('-')+'.</b>':'')+(r.fee?' Entry fee '+M(r.fee)+'.':'')+(r.key==='Kentucky Derby'?' <b>Top 20 on points draw in.</b>':'')+'</span><span>Par '+parOf(r)+(S.pro?' <span class="chip pro">'+PT.shape(r)[0]+'</span>':' <button class="chip pro" data-a="tab" data-id="ledger">Pace shape: Clocker</button>')+'</span></div>';
+    if(S.pro)s+='<div class="note">'+PT.shape(r)[1]+'</div>';
+    const can=my.filter(h=>!PT.elig(h,r));
+    if(can.length)s+='<div class="note row"><span class="kicker">Enter:</span>'+can.map(h=>'<button class="btn sm pen'+(h.ent===r.id?' on':'')+'" data-a="ent" data-id="'+h.id+'" data-r="'+r.id+'">'+(h.ent===r.id?'✓ ':'+ ')+esc(h.n)+' ('+read(PT.winP(h,r))+')</button>').join('')+'</div>';
+    s+='<div class="entw"><table class="ent"><tr><th>Horse</th><th>Age</th><th>Owner</th><th>Last 3 figs</th><th>Life</th><th>M/L</th>'+(S.pro?'<th>Style</th><th>Proj</th>':'')+(r.tag?'<th></th>':'')+'</tr>';
+    hs.slice().sort((a,b)=>ml[a.id]-ml[b.id]).forEach(h=>{const me=h.own==='P',key=r.id+':'+h.id,pr=S.pro?PT.projRange(h,r):null;
+      s+='<tr class="'+(me?'me':'')+'"><td class="nm" data-a="open" data-id="'+key+'">'+esc(h.n)+'</td><td>'+PT.age(h)+sexA(h)+'</td><td>'+esc(owner(h))+'</td><td>'+(h.pp.slice(-3).reverse().map(l=>l.f).join(' &middot; ')||'&ndash;')+'</td><td>'+h.rec[0]+': '+h.rec[1]+'-'+h.rec[2]+'-'+h.rec[3]+'</td><td>'+odds(ml[h.id])+'</td>'+(S.pro?'<td>'+PT.style(h)+'</td><td>'+pr[0]+'&ndash;'+pr[1]+'</td>':'');
+      if(r.tag)s+='<td>'+(me?'':'<button class="btn sm'+(r.claims.indexOf(h.id)>=0?' on':'')+'" data-a="claim" data-id="'+h.id+'" data-r="'+r.id+'">'+(r.claims.indexOf(h.id)>=0?'Slip in ✓':'Claim '+Mk(r.tag))+'</button>')+'</td>';
+      s+='</tr>';if(U.open[key])s+='<tr class="exp"><td colspan="9">'+horseBlock(h,{r,n:4})+'</td></tr>';});
+    s+='</table></div></div>';});
+  s+='<div class="box"><h3>Stakes ahead</h3><div class="lbw"><table class="lb"><tr><th>Date</th><th>Race</th><th>Track</th><th>Dist</th><th>For</th><th class="r">Purse</th><th>Derby pts</th></tr>'+up.map(u=>'<tr><td>'+dS(u.Y,u.w)+'</td><td><b>'+esc(u.r.n)+'</b>'+(u.r.grade?' (G'+u.r.grade+')':'')+'</td><td>'+u.r.trk+'</td><td>'+DN[u.r.d]+(u.r.s==='T'?' Ⓣ':'')+'</td><td>'+(u.r.sex?'F ':'')+u.r.amin+(u.r.amax>u.r.amin?'+':'')+'</td><td class="r">'+Mk(u.r.purse)+'</td><td>'+(u.r.pts!=null?PT.PTS[u.r.pts].join('-'):'')+'</td></tr>').join('')+'</table></div></div>';
+  return s;}
+function vTrail(){const t=PT.trail(),wd=PT.weeksToDerby(),dw=PT.dWeek(t.derbyY);
+  let s='<div class="kicker">Road to the Kentucky Derby</div><h2 class="head">Derby '+(t.derbyY-1874)+' &middot; Churchill Downs &middot; '+dL(t.derbyY,dw)+'</h2><p class="lede">Twenty stalls in the gate, filled by points. Finish in the top five of a points race to get on the board. The 100-point preps in March and April decide almost everything.</p><div class="two"><div class="box"><h3>Leaderboard <small>foals of '+t.yob+'</small></h3><div class="lbw"><table class="lb"><tr><th>#</th><th>Horse</th><th>Owner</th><th class="r">Pts</th><th>Record</th><th>Top fig</th><th>Sire</th></tr>';
+  const rows=t.rows.filter(h=>h.pts>0).slice(0,28);rows.forEach((h,i)=>{s+='<tr class="'+(h.own==='P'?'me ':'')+(i===20?'cut':'')+'"><td>'+(i+1)+'</td><td><b>'+esc(h.n)+'</b>'+(h.inj?' <span class="chip bad">out</span>':'')+'</td><td>'+esc(owner(h))+'</td><td class="r pts">'+h.pts+'</td><td>'+h.rec[0]+': '+h.rec[1]+'-'+h.rec[2]+'-'+h.rec[3]+'</td><td>'+(h.best||'&ndash;')+'</td><td>'+esc(h.si)+'</td></tr>';});
+  if(!rows.length)s+='<tr><td colspan="7">No points on the board yet. The series opens in September.</td></tr>';
+  s+='</table></div>';const mine=t.rows.filter(h=>h.own==='P'&&!h.pts);if(mine.length)s+='<div class="note">Yours without points: '+mine.map(h=>esc(h.n)).join(', ')+'</div>';
+  s+='</div><div class="col"><div class="box"><h3>Points races left</h3><table class="lb"><tr><th>Date</th><th>Race</th><th>Pts</th></tr>';
+  const left=[];let Y=S.Y,w=S.w;for(let i=0;i<52&&!(Y===t.derbyY&&w>dw);i++){const dwy=PT.dWeek(Y);PT.STK.forEach(x=>{if(dwy+x[2]===w&&(x[7]!=null||x[0]==='Kentucky Derby')){if((x[6]==='3'&&Y===t.derbyY)||(x[6]==='2'&&Y===t.derbyY-1))left.push([Y,w,x]);}});w++;if(w>=52){w=0;Y++;}}
+  left.forEach(l=>{s+='<tr><td>'+dS(l[0],l[1])+'</td><td>'+(l[2][0]==='Kentucky Derby'?'<b>KENTUCKY DERBY</b>':esc(l[2][0]))+' <span class="kicker">'+l[2][1]+' '+DN[l[2][3]]+'</span></td><td>'+(l[2][7]!=null?PT.PTS[l[2][7]][0]:'')+'</td></tr>';});
+  s+='</table></div><div class="box"><h3>Roll of honor</h3><table class="lb">'+(S.hist.derby.length?S.hist.derby.slice().reverse().map(d=>'<tr class="'+(d.own==='P'?'me':'')+'"><td>'+d.Y+'</td><td><b>'+esc(d.n)+'</b> ('+d.fig+')</td><td>'+esc(d.own==='P'?S.name:d.own>=0?PT.OWN[d.own]:'Private owner')+'</td></tr>').join(''):'<tr><td>No Derby run yet.</td></tr>')+'</table></div></div></div>';
+  return s;}
+function apt(s){return (s.dist<7?'Sprint':s.dist<8.3?'Mile':s.dist<9.3?'Middle':'Classic')+(s.turf>.5?' / turf':'');}
+function grade(x){return x>=100?'A+':x>=96?'A':x>=92?'B+':x>=88?'B':x>=84?'C+':x>=79?'C':'D';}
+function vBreed(){const mares=PT.mine('M'),young=PT.mine('F'),open=PT.breedOpen(),studs=S.studs.slice().sort((a,b)=>b.fee-a.fee);
+  let s='<div class="kicker">The farm</div><h2 class="head">Breeding shed</h2><p class="lede">Retire a filly to your broodmare band, book her to a stallion between February and June, and the foal arrives next winter. It reaches the track as a two-year-old the January after its yearling season. A better mare and a better stallion shift the odds; nothing guarantees a runner.</p>';
+  s+='<div class="box"><h3>Broodmares <small>'+(open?'shed is open':'shed opens in February')+'</small></h3>';
+  if(!mares.length)s+='<div class="pad">No mares. Retire a filly or mare from the barn to start a band.</div>';
+  mares.forEach(m=>{const sel=U.sel[m.id]||'',st=S.studs.find(x=>x.n===sel);
+    s+='<div class="lot"><div class="hip">'+PT.age(m)+'</div><div><b style="text-transform:uppercase">'+esc(m.n)+'</b> <span class="kicker">by '+esc(m.si)+' &middot; raced '+m.rec[0]+': '+m.rec[1]+'-'+m.rec[2]+'-'+m.rec[3]+', top fig '+(m.best||'&ndash;')+', '+M(m.earn)+'</span><br>';
+    if(m.bred)s+=m.bred.Y===S.Y?'<span class="chip go">In foal to '+esc(m.bred.n)+'</span> due next winter':'<span class="chip go">Foal by '+esc(m.bred.n)+' due</span> in the next few weeks';
+    else if(open){s+='<select id="st-'+m.id+'" data-c="stud" data-id="'+m.id+'" aria-label="Stallion for '+esc(m.n)+'"><option value="">Choose a stallion</option>'+studs.map(x=>'<option value="'+esc(x.n)+'"'+(sel===x.n?' selected':'')+'>'+esc(x.n)+' · '+(x.own==='P'?'yours, no fee':M(x.fee))+' · '+apt(x)+'</option>').join('')+'</select>';
+      if(st){const nk=PT.nick(m,st);s+=' '+(S.pro?'<span class="chip pro">Nick '+grade(nk)+' &middot; foal proj '+Math.round(nk-7)+'&ndash;'+Math.round(nk+7)+'</span>':'<button class="chip pro" data-a="tab" data-id="ledger">Nick rating: Clocker</button>');}}
+    else s+='<span class="chip dim">Open</span>';
+    s+='</div><div class="row">'+(st&&open&&!m.bred?'<button class="btn" data-a="breed" data-id="'+m.id+'">Book mating '+(st.own==='P'?'':M(st.fee))+'</button>':'')+armBtn('sell',m.id,'Sell '+M(Math.round(PT.value(m)*.8/100)*100))+'</div></div>';});
+  s+='</div><div class="box" style="margin-top:12px"><h3>Young stock</h3>';if(!young.length)s+='<div class="pad">No foals or yearlings on the farm.</div>';
+  young.forEach(h=>{const a=PT.age(h);s+='<div class="lot"><div class="hip">'+(a===0?'Wn':'Yr')+'</div><div><input type="text" id="rn-'+h.id+'" data-c="rename" data-id="'+h.id+'" value="'+esc(h.n)+'" size="16" maxlength="18" aria-label="Name"> <span class="kicker">'+h.col+' '+(h.sx==='F'?'filly':'colt')+' &middot; '+esc(h.si)+' &ndash; '+esc(h.da)+', by '+esc(h.ds)+(h.hb?' &middot; homebred':' &middot; cost '+M(h.paid||0))+'</span><br>Ships to the track January '+(h.yob+2)+'</div><div>'+armBtn('sell',h.id,'Sell '+M(Math.round(PT.value(h)*.8/100)*100))+'</div></div>';});
+  s+='</div><div class="box" style="margin-top:12px"><h3>Stallion register <small>'+S.studs.length+' standing</small></h3><div class="lbw"><table class="lb"><tr><th>Stallion</th><th>Age</th><th class="r">Fee</th><th>Race record</th><th>Gets</th><th>Stands for</th></tr>'+studs.map(x=>'<tr class="'+(x.own==='P'?'me':'')+'"><td><b>'+esc(x.n)+'</b></td><td>'+(S.Y-x.yob)+'</td><td class="r">'+M(x.fee)+'</td><td>'+esc(x.rec)+'</td><td>'+apt(x)+'</td><td>'+(x.own==='P'?esc(S.name)+' &middot; book of '+x.book+', you keep half':'Syndicate')+'</td></tr>').join('')+'</table></div></div>';
+  return s;}
+function vSales(){const dw=PT.dWeek(S.Y);let s='<div class="kicker">Sales ring</div>';
+  if(!S.sale){const a=dw-6-S.w,b=dw+19-S.w;s+='<h2 class="head">No sale this week</h2><p class="lede">Two auctions a year. The two-year-olds in training sale runs six weeks before the Derby: unraced, breeze times published, ready to run this season. The September yearling sale is cheaper and blinder: pedigree only, and a year of feed bills before the first start.</p><div class="box pad">Next up: <b>'+(a>0?'Two-year-olds in training, '+dL(S.Y,dw-6)+' ('+a+' weeks)':b>0?'September yearlings, '+dL(S.Y,dw+19)+' ('+b+' weeks)':'Two-year-olds in training, next March')+'</b>.<br>The claim box is open every week in the Condition Book.</div>';return s;}
+  const two=S.sale.type==='2YO';s+='<h2 class="head">'+(two?'Two-year-olds in training sale':'September yearling sale')+'</h2><p class="lede">'+(two?'Each juvenile breezed a furlong for the buyers. Fast breezes cost money and are right more often than not. These go straight into your barn.':'Pedigree and a walk in the ring is all you get. These go to the farm and ship in as two-year-olds in January.')+' Hammer falls when you run the card.</p><div class="box"><h3>Catalog <small>'+S.sale.lots.length+' hips</small></h3>';
+  S.sale.lots.forEach((L,i)=>{const h=L.h,sr=S.studs.find(x=>x.n===h.si);s+='<div class="lot'+(L.sold?' sold':'')+'"><div class="hip">'+(i+1)+'</div><div><b style="text-transform:uppercase">'+esc(h.n)+'</b> <span class="kicker">'+h.col+' '+(h.sx==='F'?'filly':'colt')+' &middot; '+esc(h.si)+(sr?' ('+M(sr.fee)+')':'')+' &ndash; '+esc(h.da)+', by '+esc(h.ds)+'</span><br>'+(two?'Breeze: 1f '+tm(L.bz)+' &middot; ':'')+(S.pro?'<span class="chip pro">Clocker grade '+grade(L.gr)+'</span>':'<button class="chip pro" data-a="tab" data-id="ledger">Clocker grade</button>')+'</div><div>'+(L.sold?'<span class="chip ok">Yours</span>':'<button class="btn" data-a="lot" data-id="'+i+'">Buy '+M(L.price)+'</button>')+'</div></div>';});
+  return s+'</div>';}
+function vLedger(){const L=S.led,rows=[['Purses won','purse'],['Trainer and jockey share (15%)','comm'],['Horses sold or claimed away','sales'],['Stud income','stud'],['Training and board','train'],['Claims and purchases','buy'],['Stud fees','studfee'],['Entry fees','fees'],['Vet','vet'],['Interest','interest']];let tot=0;
+  let s='<div class="kicker">Front office</div><h2 class="head">Ledger</h2><div class="two"><div class="col"><div class="box"><h3>'+S.Y+' to date</h3><table class="pl" style="width:100%">'+rows.map(r=>{const v=L[r[1]]||0;tot+=v;return '<tr><td>'+r[0]+'</td><td>'+M(v)+'</td></tr>';}).join('')+'<tr class="tot"><td>Net</td><td>'+M(tot)+'</td></tr></table></div>';
+  s+='<div class="box"><h3>Owner standings <small>'+S.Y+'</small></h3><table class="lb">'+PT.owners().map((o,i)=>'<tr class="'+(o.you?'me':'')+'"><td>'+(i+1)+'</td><td>'+esc(o.n)+'</td><td class="r">'+o.wins+' W</td><td class="r">'+Mk(o.earn)+'</td></tr>').join('')+'</table></div>';
+  s+='<div class="box"><h3>Seasons</h3><table class="lb"><tr><th>Year</th><th>Owner rank</th><th class="r">Wins</th><th class="r">Purses</th><th>Leading owner</th><th>Top earner</th></tr>'+(S.hist.years.length?S.hist.years.slice().reverse().map(y=>'<tr><td>'+y.Y+'</td><td>'+ord(y.rank)+'</td><td class="r">'+y.wins+'</td><td class="r">'+Mk(y.earn)+'</td><td>'+esc(y.lead)+'</td><td>'+esc(y.hoty)+'</td></tr>').join(''):'<tr><td colspan="6">First season in progress.</td></tr>')+'</table></div>';
+  const goals=['First winner','Allowance winner','Stakes winner','Graded stakes winner','Grade 1 winner','Leading owner','Kentucky Oaks','Travers',"Breeders' Cup winner",'Kentucky Derby','Preakness','Belmont','Triple Crown','Homebred Grade 1 winner','Homebred Derby winner'];
+  s+='<div class="box"><h3>Trophy case <small>'+Object.keys(S.ach).length+' of '+goals.length+'</small></h3><table class="lb">'+goals.map(g=>{const a=S.ach[g];return '<tr class="'+(a?'me':'')+'"><td>'+(a?'&#9733;':'&#9734;')+'</td><td>'+g+'</td><td>'+(a?esc(a[2])+' '+a[0]:'')+'</td></tr>';}).join('')+'</table></div></div>';
+  s+='<div class="col"><div class="box"><h3>Clocker&rsquo;s Edition</h3><div class="pad col"><div>The free form gives you what the public gets: lines, figs, fractions, comments. The Clocker&rsquo;s Edition adds the private sheet:</div><ul style="margin:0;padding-left:18px"><li>Running style and a projected fig for every horse in every race</li><li>Pace shape of each race before it is run</li><li>Nick ratings and foal projections in the breeding shed</li><li>Clocker grades on sale hips</li></ul><div class="kicker">Planned price $5.99 a month. Billing is not wired up; this switch is a free preview.</div><button class="btn'+(S.pro?' on':'')+'" data-a="pro">'+(S.pro?'Clocker&rsquo;s Edition is ON (turn off)':'Preview the Clocker&rsquo;s Edition')+'</button></div></div>';
+  s+='<div class="box"><h3>How this works</h3><div class="pad col"><div><b>Goal.</b> Win the Kentucky Derby. Then win it with a horse you bred.</div><div><b>Each week</b> enter horses from the Stable page (the ★ is your trainer&rsquo;s pick), then run the card. Horses need about three weeks between races.</div><div><b>Claiming.</b> Running for a tag is the cheap way to win, and the way to lose a good horse. Rivals claim anything that looks better than its price.</div><div><b>Fig.</b> One speed number per race, comparable across tracks and distances. Par for each race is printed in the Condition Book.</div><div><b>Keys.</b> 1 to 6 switch pages, T lets the trainer enter everyone, Space runs the card.</div></div></div>';
+  s+='<div class="box"><h3>Save</h3><div class="pad row"><span class="kicker">Saved in this browser after every card.</span>'+armBtn('newgame',0,'Start a new stable')+'</div></div></div></div>';return s;}
+function render(){S=PT.S;mast();rail();const y=window.scrollY;$('#main').innerHTML=({stable:vStable,book:vBook,trail:vTrail,breed:vBreed,sales:vSales,ledger:vLedger})[U.tab]();
+  $('#mobar').innerHTML='<button class="btn" data-a="auto">Trainer enters</button><button class="btn pri" data-a="run">Run the card &#9654;</button>';window.scrollTo(0,y);}
+
+// ---------- race day
+function runCard(){if(U.q)return;const rep=PT.runWeek();PT.save();U.digest.unshift(rep);U.digest=U.digest.slice(0,4);U.arm=null;U.open={};
+  const q=rep.res.filter(r=>r.you||r.key==='Kentucky Derby');if(q.length){U.q=q;U.qi=0;showRace();}else{render();const st=rep.res.filter(r=>r.grade===1);toast(st.length?st[0].n+': '+st[0].rows[0].n:'Card is in the books. Nothing of yours ran.');}}
+function showRace(){const r=U.q[U.qi],n=r.rows.length,rows=r.rows.slice().sort((a,b)=>a.post-b.post),dur=(r.key==='Kentucky Derby'?15:9)*1000;
+  const T=[0,.08,.35,.75,1],X=t=>5+78*t;
+  let s='<div class="mbox"><div class="bar"><span>Race '+r.id+' &middot; '+(TRK[r.trk]||r.trk)+' &middot; '+DLG[r.d]+(r.s==='T'?' (Turf)':'')+' &middot; '+esc(r.n)+(r.grade?' (G'+r.grade+')':'')+'</span><span>'+M(r.purse)+'</span></div><div class="call" id="call">The field is loaded for race '+r.id+'&hellip;</div>'+
+    '<div class="track'+(r.s==='T'?' turf':r.cond==='sy'?' off':'')+'" id="trk">'+[['¼',.08],['½',.35],['Str',.75]].map(p=>'<div class="pole" style="left:'+X(p[1])+'%"><span>'+p[0]+'</span></div>').join('')+'<div class="pole fin" style="left:'+(X(1)+2.2)+'%"></div>'+
+    rows.map(o=>'<div class="lane"><div class="runner'+(o.you?' me':'')+'" data-id="'+o.id+'">'+cloth(o.post)+'<em>'+esc(o.n)+'</em></div></div>').join('')+'</div><div id="chart"><div class="pad row"><button class="btn" data-a="skip">Skip to the wire <small>Space</small></button></div></div></div>';
+  const m=$('#modal');m.innerHTML=s;m.classList.add('on');m.scrollTop=0;
+  const els={};m.querySelectorAll('.runner').forEach(e=>{els[e.dataset.id]=e;});const trk=$('#trk'),call=$('#call');let t0=null,lastCall=0;
+  const names=['','After the opening quarter','Down the backstretch','Turning for home'];
+  function frame(ts){if(!t0)t0=ts;let t=Math.min(1,(ts-t0)/dur);if(U.skip){t=1;U.skip=false;}const W=trk.clientWidth;let k=1;while(k<4&&t>T[k])k++;const f=(t-T[k-1])/(T[k]-T[k-1]);
+    rows.forEach(o=>{const g0=k===1?0:o.gap[k-2],g1=o.gap[k-1],g=g0+(g1-g0)*f;els[o.id].style.transform='translateX('+Math.max(0,(X(t)-Math.min(g,30)*1.55)/100*W)+'px)';});
+    if(k-1>lastCall&&k-1<4){lastCall=k-1;const ord2=r.rows.slice().sort((a,b)=>a.pos[lastCall-1]-b.pos[lastCall-1]);const me=ord2.filter(o=>o.you);
+      call.innerHTML=names[lastCall]+': <b>'+esc(ord2[0].n)+'</b> by '+len(ord2[0].mg[lastCall-1])+', '+esc(ord2[1].n)+' second'+(ord2[2]?', '+esc(ord2[2].n)+' third':'')+'.'+(me.length?' <b>'+me.map(o=>esc(o.n)+' '+ord(o.pos[lastCall-1])).join(', ')+'.</b>':'');}
+    if(t<1)U.raf=requestAnimationFrame(frame);else finish();}
+  function finish(){U.raf=0;const w=r.rows[0],photo=r.rows[1]&&r.rows[1].gap[3]<.2;call.innerHTML=(photo?'PHOTO FINISH. ':'')+'<b>'+esc(w.n)+'</b> wins it'+(photo?' by a '+(r.rows[1].gap[3]<.08?'nose':'head'):' by '+len(w.mg[3]))+' in '+tm(r.tm)+' ('+r.cond+').';
+    let c='';const me=r.rows.filter(o=>o.you);
+    if(r.key==='Kentucky Derby'&&w.you)c+='<div class="banner">'+esc(w.n)+' wins Kentucky Derby '+(U.digest[0].Y-1874)+'.<small>'+esc(S.name)+' has the roses'+(S.ach['Homebred Derby winner']&&S.ach['Homebred Derby winner'][2]===w.n?' with a homebred':'')+'</small></div>';
+    else if(w.you&&r.grade)c+='<div class="banner">'+esc(w.n)+' takes the '+esc(r.n)+'.<small>Grade '+r.grade+' winner for '+esc(S.name)+'</small></div>';
+    c+='<div class="entw"><table class="ent"><tr><th>Fin</th><th></th><th>Horse</th><th>Owner</th><th>¼</th><th>½</th><th>Str</th><th>Fin</th><th>Fig</th><th>Odds</th><th>Earned</th>'+(r.pts?'<th>Pts</th>':'')+'<th>Comment</th></tr>'+
+      r.rows.map((o,i)=>'<tr class="'+(o.you?'me':'')+'"><td><b>'+(i+1)+'</b></td><td>'+cloth(o.post)+'</td><td class="nm">'+esc(o.n)+(o.claimed?' <span class="chip bad">claimed</span>':'')+'</td><td>'+esc(o.you?S.name:o.own>=0?PT.OWN[o.own]:'Private')+'</td>'+[0,1,2,3].map(k=>'<td>'+o.pos[k]+'<sup>'+len(o.mg[k])+'</sup></td>').join('')+'<td><b>'+o.fig+'</b></td><td>'+(o.fav?'*':'')+o.odds.toFixed(2)+'</td><td>'+(o.earn>=1?M(o.earn):'')+'</td>'+(r.pts?'<td>'+(o.pt||'')+'</td>':'')+'<td><i>'+o.cm+'</i></td></tr>').join('')+'</table></div>';
+    if(r.ach)c+='<ul class="news">'+r.ach.map(a=>'<li class="good"><b>Trophy case:</b> '+a+'</li>').join('')+'</ul>';
+    if(me.length)c+='<div class="note">Your share after the trainer and jockey: <b>'+M(me.reduce((a,o)=>a+o.earn*.85,0))+'</b></div>';
+    const last=U.qi>=U.q.length-1;c+='<div class="pad row"><button class="btn pri" data-a="next">'+(last?'Back to the barn':'Next race &#9654;')+' <small>Space</small></button><span class="kicker">'+(U.qi+1)+' of '+U.q.length+'</span></div>';$('#chart').innerHTML=c;}
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)U.skip=true;
+  U.raf=requestAnimationFrame(frame);}
+function nextRace(){if(U.raf){U.skip=true;return;}if(!U.q)return;U.qi++;if(U.qi>=U.q.length){U.q=null;$('#modal').classList.remove('on');$('#modal').innerHTML='';render();}else showRace();}
+function intro(){const m=$('#modal');m.innerHTML='<div class="mbox narrow"><div class="bar"><span>Owner&rsquo;s license</span><span>Est. 2027</span></div><div class="pad col"><div class="logo" style="color:var(--ink)">POST <i>TIME</i></div><div><b>The goal: win the Kentucky Derby. Then win it with a horse you bred.</b></div>'+
+   '<div>You start with $100,000, two honest claimers, one unraced homebred colt and the mare who foaled him. Claim cheap horses that are better than their price, spot them where they can win, and send the fillies to the breeding shed. The Derby takes the top twenty three-year-olds on points, on the real prep calendar.</div><div>Eight rival stables are chasing the same purses. The standings are on the right of every page.</div>'+
+   '<label for="sname" class="kicker">Stable name</label><input type="text" id="sname" value="Lakeview Stable" maxlength="26"><div class="kicker">Silks</div><div class="row">'+SILK.map((c,i)=>'<button class="sw'+(i===U.silk?' on':'')+'" style="background:'+c+'" data-a="silk" data-id="'+i+'" aria-label="Silks colour '+(i+1)+'"></button>').join('')+'</div><button class="btn pri" data-a="start">Open the barn &#9654;</button></div></div>';m.classList.add('on');}
+
+// ---------- events
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;let err=null;
+  const arm=k=>{if(U.arm===k)return true;U.arm=k;render();return false;};
+  switch(a){
+    case 'tab':U.tab=id;U.arm=null;render();window.scrollTo(0,0);return;
+    case 'more':U.more[id]=!U.more[id];break;
+    case 'open':U.open[id]=!U.open[id];break;
+    case 'jump':{const el=document.getElementById('race-'+id);if(el)el.scrollIntoView({block:'start'});window.scrollBy(0,-110);return;}
+    case 'auto':{const n=PT.autoEnter();toast(n?'Trainer entered '+n+' horse'+(n>1?'s':''):'Trainer has nothing ready to enter');break;}
+    case 'run':runCard();return;
+    case 'sim4':{for(let i=0;i<4;i++){PT.autoEnter();const rep=PT.runWeek();U.digest.unshift(rep);if(PT.S.sale)break;}U.digest=U.digest.slice(0,4);PT.save();toast('Simmed ahead. Results are in the right column.');break;}
+    case 'rest':PT.rest(+id);break;case 'hold':PT.hold(+id);break;
+    case 'sell':if(!arm('sell'+id))return;toast('Sold for '+M(PT.sell(+id)));U.arm=null;break;
+    case 'retire':if(!arm('retire'+id))return;{const k=PT.retire(+id);toast(k==='mare'?'She joins the broodmare band':'He enters stud. Fees arrive each June.');U.arm=null;}break;
+    case 'ent':err=PT.enter(+id,S.h[+id].ent===+b.dataset.r?0:+b.dataset.r);break;
+    case 'claim':err=PT.claim(+b.dataset.r,+id);if(!err)toast(race(+b.dataset.r).claims.indexOf(+id)>=0?'Claim slip dropped. Money is in escrow.':'Slip withdrawn');break;
+    case 'breed':err=PT.breed(+id,U.sel[id]);if(!err)toast('Mating booked');break;
+    case 'lot':err=PT.buyLot(+id);if(!err)toast('Sold to '+S.name);break;
+    case 'pro':S.pro=!S.pro;break;
+    case 'newgame':if(!arm('newgame0'))return;PT.wipe();U.digest=[];U.arm=null;intro();return;
+    case 'silk':U.silk=+id;{const v=$('#sname').value;intro();$('#sname').value=v;}return;
+    case 'start':{const nm=($('#sname').value||'').trim()||'Lakeview Stable';PT.newGame({name:nm.slice(0,26),silk:U.silk});PT.save();$('#modal').classList.remove('on');$('#modal').innerHTML='';U.tab='stable';render();return;}
+    case 'skip':U.skip=true;return;case 'next':nextRace();return;}
+  if(err)toast(err);PT.save();render();});
+document.addEventListener('change',e=>{const t=e.target,c=t.dataset&&t.dataset.c;if(!c)return;const id=+t.dataset.id;
+  if(c==='enter'){const err=PT.enter(id,+t.value);if(err)toast(err);}
+  else if(c==='stud'){U.sel[id]=t.value;}
+  else if(c==='rename'){if(!PT.rename(id,t.value))toast('Name not available');}
+  PT.save();render();});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if($('#modal').classList.contains('on')){if(e.key===' '||e.key==='Enter'){e.preventDefault();if(U.q)nextRace();}return;}
+  const tabs=['stable','book','trail','breed','sales','ledger'];if(e.key>='1'&&e.key<='6'){U.tab=tabs[+e.key-1];render();window.scrollTo(0,0);}
+  else if(e.key===' '){e.preventDefault();runCard();}else if(e.key==='t'||e.key==='T'){const n=PT.autoEnter();toast(n?'Trainer entered '+n:'Nothing ready to enter');PT.save();render();}});
+if(PT.load()){S=PT.S;render();}else{intro();}
+})();
+
+</script>
+</body></html>

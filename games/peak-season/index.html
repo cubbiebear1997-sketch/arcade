@@ -1,0 +1,2231 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}</style></head><body>
+<title>Peak Season</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap">
+
+<style>
+/* ============================================================
+   PEAK SEASON — art direction: printed ski trail map
+   Cold blued snow neutrals, evergreen + alpine blue, sunset orange
+   for the rival. Type: Archivo Black (poster lettering) / Archivo
+   (signage) / Space Mono (lift-ticket data).
+   ============================================================ */
+
+:root{
+  --snow:#E8EFF5;
+  --paper:#FFFFFF;
+  --sunk:#DCE6EE;
+  --ink:#14202A;
+  --ink2:#4C5F6D;
+  --ink3:#8398A8;
+  --line:#C3D2DE;
+  --line2:#A9BCCB;
+  --green:#146B47;
+  --blue:#175C9E;
+  --diamond:#0E1319;
+  --rival:#C9491A;
+  --alliance:#6B4A8C;
+  --gold:#A9781A;
+  --contour:#BFD0DC;
+  --shadow:rgba(20,32,42,.16);
+  --map-bg:#F4F8FB;
+  --land:#FBFDFE;
+  --grade:#146B47;
+  --inv-bg:#14202A;
+  --inv-fg:#E8EFF5;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --snow:#0A0F14;
+    --paper:#131C25;
+    --sunk:#0E161D;
+    --ink:#DFEAF2;
+    --ink2:#93A8B7;
+    --ink3:#61798B;
+    --line:#26333F;
+    --line2:#37485703;
+    --line2:#374857;
+    --green:#43B183;
+    --blue:#529CE6;
+    --diamond:#E6EEF5;
+    --rival:#FF7B45;
+    --alliance:#B18AD8;
+    --gold:#D9A93F;
+    --contour:#22303C;
+    --shadow:rgba(0,0,0,.5);
+    --map-bg:#0D151C;
+    --land:#111C25;
+    --grade:#43B183;
+    --inv-bg:#20303D;
+    --inv-fg:#E9F2F9;
+  }
+}
+:root[data-theme="dark"]{
+  --snow:#0A0F14;
+  --paper:#131C25;
+  --sunk:#0E161D;
+  --ink:#DFEAF2;
+  --ink2:#93A8B7;
+  --ink3:#61798B;
+  --line:#26333F;
+  --line2:#374857;
+  --green:#43B183;
+  --blue:#529CE6;
+  --diamond:#E6EEF5;
+  --rival:#FF7B45;
+  --alliance:#B18AD8;
+  --gold:#D9A93F;
+  --contour:#22303C;
+  --shadow:rgba(0,0,0,.5);
+  --map-bg:#0D151C;
+  --land:#111C25;
+  --grade:#43B183;
+  --inv-bg:#20303D;
+  --inv-fg:#E9F2F9;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--snow);
+  color:var(--ink);
+  font-family:"Archivo","Helvetica Neue",Helvetica,Arial,sans-serif;
+  font-size:14px;
+  line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;color:inherit}
+h1,h2,h3,h4{margin:0;text-wrap:balance}
+
+.mono{font-family:"Space Mono","SFMono-Regular",Menlo,monospace;font-variant-numeric:tabular-nums}
+.eyebrow{
+  font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+  font-weight:700;color:var(--ink3);
+}
+
+/* ---------- difficulty symbols (also used as risk ratings) ---------- */
+.sym{display:inline-block;vertical-align:middle;flex:none}
+.sym-green{width:9px;height:9px;border-radius:50%;background:var(--green)}
+.sym-blue{width:9px;height:9px;background:var(--blue)}
+.sym-black{width:9px;height:9px;background:var(--diamond);transform:rotate(45deg)}
+
+/* =================== TITLE SCREEN =================== */
+#title{
+  position:fixed;inset:0;z-index:60;overflow-y:auto;
+  background:var(--map-bg);
+  display:flex;align-items:center;justify-content:center;padding:32px 20px;
+}
+#title .sheet{
+  width:min(980px,100%);
+  background:var(--paper);
+  border:1px solid var(--line);
+  box-shadow:0 18px 60px var(--shadow);
+  position:relative;
+}
+.title-band{
+  padding:34px 38px 26px;border-bottom:3px solid var(--ink);
+  position:relative;overflow:hidden;
+}
+.title-band .ridge{position:absolute;right:-10px;bottom:-6px;width:340px;opacity:.14;pointer-events:none}
+.title-kicker{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink2);font-weight:700}
+.title-word{
+  font-family:"Archivo Black",Impact,sans-serif;
+  font-size:clamp(48px,9vw,104px);
+  line-height:.86;letter-spacing:-.035em;text-transform:uppercase;
+  margin:8px 0 6px;
+}
+.title-word em{font-style:normal;color:var(--blue)}
+.title-sub{max-width:52ch;color:var(--ink2);font-size:15px}
+.picks{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.pick{
+  padding:24px 24px 26px;border-right:1px solid var(--line);
+  cursor:pointer;background:none;border-top:0;border-bottom:0;border-left:0;
+  text-align:left;transition:background .15s;
+}
+.pick:last-child{border-right:0}
+.pick:hover,.pick:focus-visible{background:var(--sunk);outline:none}
+.pick:focus-visible{box-shadow:inset 0 0 0 2px var(--blue)}
+.pick h3{font-family:"Archivo Black",sans-serif;font-size:19px;text-transform:uppercase;letter-spacing:-.01em;margin:6px 0 2px}
+.pick .loc{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);font-weight:700}
+.pick p{color:var(--ink2);font-size:13px;margin:8px 0 14px}
+.pick .stats{display:flex;flex-wrap:wrap;gap:8px 12px;font-size:11px}
+.pick .stats b{display:block;font-family:"Space Mono",monospace;font-size:15px;color:var(--ink)}
+.pick .stats span{color:var(--ink3);text-transform:uppercase;letter-spacing:.08em;font-size:9px}
+.title-foot{display:flex;justify-content:space-between;align-items:center;gap:16px;
+  padding:14px 24px;border-top:1px solid var(--line);background:var(--sunk);flex-wrap:wrap}
+.title-foot .legend{display:flex;gap:16px;align-items:center;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);font-weight:600;flex-wrap:wrap}
+.title-foot .legend i{display:inline-flex;gap:6px;align-items:center;font-style:normal}
+.linkbtn{background:none;border:0;color:var(--blue);font-weight:700;cursor:pointer;font-size:12px;
+  text-transform:uppercase;letter-spacing:.1em;padding:4px}
+.linkbtn:hover{text-decoration:underline}
+
+/* =================== APP SHELL =================== */
+#app{display:none;height:100vh;height:100dvh;grid-template-rows:auto 1fr auto;grid-template-columns:290px 1fr 320px;
+  grid-template-areas:"head head head" "left map right" "foot foot foot"}
+#app.on{display:grid}
+
+/* header */
+header{
+  grid-area:head;display:flex;align-items:stretch;gap:0;
+  border-bottom:2px solid var(--ink);background:var(--paper);
+}
+.brand{padding:8px 16px;border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;min-width:150px}
+.brand b{font-family:"Archivo Black",sans-serif;font-size:17px;text-transform:uppercase;letter-spacing:-.02em;line-height:1}
+.brand span{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink3);font-weight:700}
+.hstat{padding:8px 16px;border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;min-width:96px}
+.hstat .k{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);font-weight:700}
+.hstat .v{font-family:"Space Mono",monospace;font-size:17px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+.hstat .v small{font-size:11px;font-weight:400;color:var(--ink2)}
+.hspacer{flex:1}
+.hbtns{display:flex;align-items:center;gap:8px;padding:0 14px}
+.ghost{background:none;border:1px solid var(--line2);padding:6px 11px;cursor:pointer;
+  font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--ink2)}
+.ghost:hover{border-color:var(--ink2);color:var(--ink)}
+.ghost:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+/* rails */
+.rail{background:var(--paper);overflow-y:auto;display:flex;flex-direction:column}
+.rail.left{grid-area:left;border-right:1px solid var(--line)}
+.rail.right{grid-area:right;border-left:1px solid var(--line)}
+.block{padding:14px 16px;border-bottom:1px solid var(--line)}
+.block h4{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);margin-bottom:10px}
+
+/* meters */
+.meter{margin-bottom:12px}
+.meter:last-child{margin-bottom:0}
+.meter .top{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;
+  text-transform:uppercase;letter-spacing:.1em;font-weight:700;color:var(--ink2)}
+.meter .top b{font-family:"Space Mono",monospace;font-size:14px;color:var(--ink)}
+.bar{height:6px;background:var(--sunk);margin-top:5px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;display:block}
+.bar .tick{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--ink3);opacity:.6}
+
+/* pass control */
+.passbox{background:var(--sunk);padding:12px;border:1px solid var(--line)}
+.pricebig{font-family:"Archivo Black",sans-serif;font-size:38px;line-height:1;letter-spacing:-.03em;
+  font-variant-numeric:tabular-nums}
+.pricerow{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-bottom:8px}
+input[type=range]{width:100%;accent-color:var(--blue);margin:2px 0 6px}
+.forecast{display:flex;justify-content:space-between;font-size:11px;color:var(--ink2)}
+.forecast b{font-family:"Space Mono",monospace;color:var(--ink)}
+.rivalline{display:flex;justify-content:space-between;font-size:11px;color:var(--rival);
+  margin-top:6px;padding-top:6px;border-top:1px dashed var(--line2);font-weight:600}
+.rivalline b{font-family:"Space Mono",monospace}
+
+/* list of holdings */
+.hold{display:flex;align-items:center;gap:9px;padding:7px 16px;border-bottom:1px solid var(--line);
+  cursor:pointer;width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left}
+.hold:hover{background:var(--sunk)}
+.hold:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--blue)}
+.hold .pk{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;
+  border-bottom:12px solid var(--green);flex:none}
+.hold .nm{flex:1;min-width:0}
+.hold .nm b{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hold .nm span{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);font-weight:700}
+.hold .rt{font-family:"Space Mono",monospace;font-size:13px;font-weight:700}
+.crowdchip{font-size:9px;padding:1px 4px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+
+/* map */
+#mapwrap{grid-area:map;position:relative;background:var(--map-bg);overflow:hidden}
+#map{width:100%;height:100%;display:block;touch-action:manipulation}
+.maplabel{font-size:11px;letter-spacing:.32em;font-weight:700;text-transform:uppercase;fill:var(--ink3);opacity:.5}
+.pklabel{font-size:8.5px;letter-spacing:.06em;font-weight:600;fill:var(--ink2)}
+.pkhit{cursor:pointer}
+.pkhit:hover .pkshape{stroke-width:2.4}
+.mapoverlay{position:absolute;pointer-events:none}
+.titleblock{
+  left:14px;bottom:14px;background:var(--paper);border:1px solid var(--ink);
+  padding:9px 12px;box-shadow:3px 3px 0 var(--shadow);max-width:260px;
+}
+.titleblock .tb-t{font-family:"Archivo Black",sans-serif;font-size:13px;text-transform:uppercase;letter-spacing:-.01em}
+.titleblock .tb-s{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);font-weight:700;margin-bottom:6px}
+.tb-legend{display:flex;flex-direction:column;gap:3px;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--ink2)}
+.tb-legend i{display:flex;align-items:center;gap:7px;font-style:normal}
+.tb-key{width:11px;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:10px solid var(--ink3)}
+.scalebar{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:9px;color:var(--ink3);font-weight:700}
+.scalebar .sb{width:60px;height:5px;background:linear-gradient(90deg,var(--ink) 0 33%,transparent 33% 66%,var(--ink) 66% 100%);border:1px solid var(--ink)}
+.snowchip{
+  right:14px;top:14px;background:var(--paper);border:1px solid var(--line);padding:8px 11px;
+  box-shadow:3px 3px 0 var(--shadow);min-width:150px;
+}
+.snowchip .k{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);font-weight:700}
+.snowrow{display:flex;justify-content:space-between;font-size:11px;gap:12px;font-weight:600}
+.snowrow b{font-family:"Space Mono",monospace}
+#tooltip{
+  position:absolute;pointer-events:none;z-index:12;background:var(--inv-bg);color:var(--inv-fg);
+  padding:7px 10px;font-size:11px;line-height:1.35;max-width:230px;opacity:0;transition:opacity .12s;
+  box-shadow:0 6px 20px var(--shadow);
+}
+#tooltip.on{opacity:1}
+#tooltip b{font-family:"Archivo Black",sans-serif;font-size:12px;text-transform:uppercase;display:block;letter-spacing:-.01em}
+#tooltip .tt-r{display:flex;justify-content:space-between;gap:14px;opacity:.85;font-family:"Space Mono",monospace;font-size:10px}
+
+/* right rail tabs */
+.tabs{display:flex;border-bottom:1px solid var(--line);background:var(--sunk)}
+.tabs button{flex:1;background:none;border:0;padding:10px 4px;cursor:pointer;
+  font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--ink3);
+  border-bottom:2px solid transparent}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--blue);background:var(--paper)}
+.tabs button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+
+.report .line{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:12.5px;border-bottom:1px dotted var(--line)}
+.report .line b{font-family:"Space Mono",monospace;font-variant-numeric:tabular-nums}
+.report .line.total{border-bottom:2px solid var(--ink);border-top:1px solid var(--ink);font-weight:700;margin-top:4px;padding-top:6px}
+.pos{color:var(--green)}.neg{color:var(--rival)}
+
+.standrow{display:grid;grid-template-columns:14px 1fr auto auto;gap:9px;align-items:center;
+  padding:8px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.standrow .sw{width:11px;height:11px}
+.standrow .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.standrow .n{font-family:"Space Mono",monospace;font-size:12px;color:var(--ink2)}
+.standrow.you{background:var(--sunk);margin:0 -16px;padding-left:16px;padding-right:16px}
+
+.ledger .yr{border-bottom:1px solid var(--line);padding:9px 0}
+.ledger .yr .h{display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.ledger .yr p{margin:3px 0 0;font-size:12.5px;color:var(--ink2)}
+.ledger .yr .g{font-family:"Archivo Black",sans-serif;font-size:13px;color:var(--ink)}
+
+/* footer bar */
+footer{
+  grid-area:foot;background:var(--inv-bg);color:var(--inv-fg);
+  display:flex;align-items:center;gap:18px;padding:0 16px;min-height:62px;flex-wrap:wrap;
+}
+footer .phase{font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;opacity:.6}
+footer .hint{font-size:12.5px;opacity:.9;flex:1;min-width:180px}
+.bigbtn{
+  background:var(--green);color:#fff;border:0;padding:13px 26px;cursor:pointer;
+  font-family:"Archivo Black",sans-serif;font-size:15px;letter-spacing:.02em;text-transform:uppercase;
+  box-shadow:4px 4px 0 rgba(0,0,0,.35);transition:transform .08s,box-shadow .08s;
+}
+.bigbtn:hover{transform:translate(1px,1px);box-shadow:3px 3px 0 rgba(0,0,0,.35)}
+.bigbtn:active{transform:translate(4px,4px);box-shadow:0 0 0 rgba(0,0,0,.35)}
+.bigbtn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.bigbtn.alt{background:var(--blue)}
+.bigbtn[disabled]{background:#5b6b78;cursor:not-allowed;box-shadow:none;transform:none}
+
+/* =================== MODAL =================== */
+#modal{position:fixed;inset:0;z-index:50;background:rgba(12,20,28,.55);display:none;
+  align-items:center;justify-content:center;padding:22px;overflow-y:auto}
+#modal.on{display:flex}
+.card{
+  background:var(--paper);border:1px solid var(--ink);width:min(720px,100%);
+  box-shadow:0 24px 70px rgba(0,0,0,.4);max-height:92vh;overflow-y:auto;
+}
+.card.wide{width:min(900px,100%)}
+.card-head{padding:18px 22px 14px;border-bottom:2px solid var(--ink);position:relative}
+.card-head .eyebrow{margin-bottom:3px}
+.card-head h2{font-family:"Archivo Black",sans-serif;font-size:26px;text-transform:uppercase;letter-spacing:-.025em;line-height:1}
+.card-head .sub{color:var(--ink2);font-size:13px;margin-top:5px}
+.xbtn{position:absolute;right:14px;top:14px;background:none;border:1px solid var(--line2);
+  width:28px;height:28px;cursor:pointer;font-size:15px;line-height:1;color:var(--ink2)}
+.xbtn:hover{border-color:var(--ink);color:var(--ink)}
+.card-body{padding:18px 22px 22px}
+.tmapwrap{border-bottom:1px solid var(--line);background:var(--land);position:relative}
+.tmap{width:100%;height:auto;display:block}
+.tm-note{font-size:8px;letter-spacing:.14em;font-weight:700;fill:var(--ink3);font-family:"Archivo",sans-serif}
+.tm-elev{font-size:9px;letter-spacing:.1em;font-weight:700;fill:var(--ink3);font-family:"Space Mono",monospace}
+.tmapkey{position:absolute;right:10px;bottom:8px;display:flex;gap:10px;align-items:center;
+  background:var(--paper);border:1px solid var(--line);padding:4px 8px;
+  font-size:9px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--ink2)}
+.tmapkey i{display:inline-flex;gap:5px;align-items:center;font-style:normal}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:18px}
+.statgrid div{background:var(--paper);padding:9px 10px}
+.statgrid .k{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);font-weight:700}
+.statgrid .v{font-family:"Space Mono",monospace;font-size:16px;font-weight:700}
+.statgrid .v small{font-size:10px;color:var(--ink2);font-weight:400}
+
+.act{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);width:100%;
+  background:none;border-left:0;border-right:0;border-top:0;text-align:left;cursor:pointer}
+.act:hover:not(:disabled){background:var(--sunk)}
+.act:disabled{opacity:.45;cursor:not-allowed}
+.act:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--blue)}
+.act .sym{margin-top:5px}
+.act .body{flex:1;min-width:0}
+.act .body b{font-size:14px;display:block}
+.act .body p{margin:2px 0 0;font-size:12.5px;color:var(--ink2)}
+.act .cost{font-family:"Space Mono",monospace;font-size:13px;font-weight:700;white-space:nowrap;padding-top:2px}
+.act .tag{font-size:9px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--ink3);
+  border:1px solid var(--line2);padding:1px 5px;margin-left:6px}
+
+.choices{display:flex;flex-direction:column;gap:0;margin-top:6px}
+.chiprow{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:none;border:1px solid var(--line2);padding:6px 11px;cursor:pointer;
+  font-size:11.5px;font-weight:600;color:var(--ink2)}
+.chip:hover{border-color:var(--ink2);color:var(--ink)}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.eventart{height:96px;background:var(--sunk);border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+
+/* end card */
+.gradewrap{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--ink);margin-bottom:18px}
+.gradewrap>div{background:var(--paper);padding:18px;text-align:center}
+.gradewrap .g{font-family:"Archivo Black",sans-serif;font-size:56px;line-height:1;letter-spacing:-.04em}
+.gradewrap .l{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink3);font-weight:700}
+.gradewrap .d{font-size:12px;color:var(--ink2);margin-top:6px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:70;display:none}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(12px);z-index:65;
+  background:var(--inv-bg);color:var(--inv-fg);padding:10px 18px;font-size:13px;font-weight:600;
+  opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;box-shadow:0 8px 26px var(--shadow)}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* monetization surfaces (off by default — flip MONETIZE in the config) */
+#adslot{display:none;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--sunk);
+  text-align:center;font-size:11px;color:var(--ink3);letter-spacing:.1em;text-transform:uppercase}
+#adslot.on{display:block}
+.prolock{border:1px dashed var(--gold);padding:10px 12px;margin-top:12px;font-size:12px;color:var(--ink2)}
+.prolock b{color:var(--gold);text-transform:uppercase;letter-spacing:.1em;font-size:10px;display:block}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001ms !important;transition-duration:.001ms !important}
+}
+
+/* responsive */
+@media (max-width:1080px){
+  .picks{grid-template-columns:repeat(2,1fr)}
+  .pick:nth-child(2n){border-right:0}
+  .pick:nth-child(-n+2){border-bottom:1px solid var(--line)}
+}
+@media (max-width:1180px){
+  #app.on{grid-template-columns:260px 1fr;grid-template-areas:"head head" "left map" "right right" "foot foot";
+    grid-template-rows:auto minmax(320px,1fr) auto auto;height:auto;min-height:100vh}
+  .rail.right{border-left:0;border-top:1px solid var(--line);max-height:380px}
+  #mapwrap{min-height:340px}
+}
+@media (max-width:760px){
+  #app.on{grid-template-columns:1fr;grid-template-areas:"head" "map" "left" "right" "foot"}
+  .rail.left{border-right:0;border-top:1px solid var(--line)}
+  #mapwrap{min-height:300px}
+  .picks{grid-template-columns:1fr}
+  .pick{border-right:0;border-bottom:1px solid var(--line)}
+  header{flex-wrap:wrap}
+  .hstat{min-width:78px;padding:6px 11px}
+  footer{padding:12px 14px}
+  .titleblock{display:none}
+}
+</style>
+
+<!-- ============================ TITLE ============================ -->
+<div id="title">
+  <div class="sheet">
+    <div class="title-band">
+      <svg class="ridge" viewBox="0 0 340 140" aria-hidden="true"><path d="M0 140 L70 34 L108 82 L150 18 L204 96 L242 52 L300 118 L340 78 L340 140Z" fill="currentColor"/></svg>
+      <div class="title-kicker">A ski conglomerate simulator &middot; 1995 onward</div>
+      <h1 class="title-word">Peak<br><em>Season</em></h1>
+      <p class="title-sub">You own one mountain. Buy the hills, launch the pass, and price the competition into the ground &mdash; or don't. Every acre you add makes the pass worth more, and every skier the pass brings makes the mountain worse. Choose which one you're willing to lose.</p>
+    </div>
+    <div class="picks" id="picks"></div>
+    <div class="title-foot">
+      <div class="legend">
+        <i><span class="sym sym-green"></span> Safe money</i>
+        <i><span class="sym sym-blue"></span> Real risk</i>
+        <i><span class="sym sym-black"></span> Bet the company</i>
+      </div>
+      <div style="display:flex;gap:4px;align-items:center">
+        <button class="linkbtn" id="btn-continue" style="display:none">Resume saved run</button>
+        <button class="linkbtn" id="btn-how">How it works</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ APP ============================ -->
+<div id="app">
+  <header>
+    <div class="brand"><b>Peak Season</b><span id="brandsub">Season 1 &middot; 1995&ndash;96</span></div>
+    <div class="hstat"><div class="k">Cash</div><div class="v" id="h-cash">$40M</div></div>
+    <div class="hstat"><div class="k">Debt</div><div class="v" id="h-debt">$0M</div></div>
+    <div class="hstat"><div class="k">Mountains</div><div class="v" id="h-mtns">1</div></div>
+    <div class="hstat"><div class="k">Pass members</div><div class="v" id="h-mem">&mdash;</div></div>
+    <div class="hstat"><div class="k">Enterprise value</div><div class="v" id="h-ev">$0M</div></div>
+    <div class="hspacer"></div>
+    <div class="hbtns">
+      <button class="ghost" id="btn-theme" title="Switch theme">Night</button>
+      <button class="ghost" id="btn-retire">Retire</button>
+    </div>
+  </header>
+
+  <div class="rail left">
+    <div id="adslot">Advertisement</div>
+    <div class="block">
+      <h4>The Peak Pass</h4>
+      <div class="passbox">
+        <div class="pricerow">
+          <div class="pricebig mono" id="pp-price">$700</div>
+          <div style="text-align:right">
+            <div class="eyebrow">Walk-up</div>
+            <div class="mono" style="font-size:15px;font-weight:700" id="pp-walk">$155</div>
+          </div>
+        </div>
+        <input type="range" id="pp-range" min="199" max="1499" step="10" value="700" aria-label="Season pass price">
+        <div class="forecast"><span>Projected members</span><b id="pp-mem">&mdash;</b></div>
+        <div class="forecast"><span>Pass revenue</span><b id="pp-rev">&mdash;</b></div>
+        <div class="rivalline"><span id="pp-rivalname">Apex Pass</span><b id="pp-rival">$799</b></div>
+      </div>
+    </div>
+    <div class="block">
+      <h4>The company</h4>
+      <div class="meter">
+        <div class="top"><span>Soul</span><b id="m-soul">70</b></div>
+        <div class="bar"><i id="b-soul"></i><span class="tick" style="left:50%"></span></div>
+      </div>
+      <div class="meter">
+        <div class="top"><span>Prestige</span><b id="m-prest">40</b></div>
+        <div class="bar"><i id="b-prest"></i><span class="tick" style="left:50%"></span></div>
+      </div>
+      <div class="meter">
+        <div class="top"><span>Crowding</span><b id="m-crowd">&mdash;</b></div>
+        <div class="bar"><i id="b-crowd"></i><span class="tick" style="left:62%"></span></div>
+      </div>
+    </div>
+    <div class="block">
+      <h4>The balance sheet</h4>
+      <div class="report">
+        <div class="line"><span>Borrowing room</span><b id="f-room">&mdash;</b></div>
+        <div class="line"><span>Interest at 6.8%</span><b id="f-int">&mdash;</b></div>
+        <div class="line"><span>Last season net</span><b id="f-net">&mdash;</b></div>
+      </div>
+      <button class="ghost" id="btn-paydown" style="width:100%;margin-top:10px">Pay down debt</button>
+    </div>
+    <div class="block">
+      <h4>Weather book</h4>
+      <div id="hedge-list"></div>
+      <button class="ghost" id="btn-hedge" style="width:100%;margin-top:10px">Buy snow cover</button>
+    </div>
+    <div class="block" style="border-bottom:0;padding-bottom:6px"><h4 id="hold-h">Your mountains</h4></div>
+    <div id="holdings"></div>
+  </div>
+
+  <div id="mapwrap">
+    <svg id="map" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Trail map of North American ski regions"></svg>
+    <div class="mapoverlay titleblock">
+      <div class="tb-t" id="tb-title">Peak Pass Network</div>
+      <div class="tb-s" id="tb-sub">Sheet 1 &middot; North America</div>
+      <div class="tb-legend">
+        <i><span class="tb-key" style="border-bottom-color:var(--green)"></span> Yours</i>
+        <i><span class="tb-key" style="border-bottom-color:var(--rival)"></span> <span id="tb-rival">Vantage Group</span></i>
+        <i><span class="tb-key" style="border-bottom-color:var(--alliance)"></span> Freehold Alliance</i>
+        <i><span class="tb-key" style="border-bottom-color:var(--ink3)"></span> Independent</i>
+      </div>
+      <div class="scalebar"><span class="sb"></span> 400 MI &nbsp;&middot;&nbsp; <span>N &uarr;</span></div>
+    </div>
+    <div class="mapoverlay snowchip" id="snowchip">
+      <div class="k" style="margin-bottom:4px">Snow report</div>
+      <div id="snowrows"></div>
+    </div>
+    <div id="tooltip"></div>
+  </div>
+
+  <div class="rail right">
+    <div class="tabs">
+      <button data-tab="report" class="on">Season</button>
+      <button data-tab="stand">Standings</button>
+      <button data-tab="ledger">Ledger</button>
+    </div>
+    <div class="block" id="tab-body" style="border-bottom:0;flex:1"></div>
+  </div>
+
+  <footer>
+    <div>
+      <div class="phase" id="f-phase">Offseason 1995</div>
+      <div class="hint" id="f-hint">Set your pass price, then open the lifts.</div>
+    </div>
+    <div class="hspacer" style="flex:1"></div>
+    <button class="bigbtn" id="btn-go">Open the Season</button>
+  </footer>
+</div>
+
+<div id="modal"><div class="card" id="card"></div></div>
+<canvas id="confetti"></canvas>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   CONFIG — monetization surfaces are wired but off. Flip these to
+   turn on an ad slot and a paid tier without touching game code.
+   ===================================================================== */
+const MONETIZE = { ads:false, proTier:false, proUrl:"#" };
+
+/* =====================================================================
+   DATA
+   ===================================================================== */
+const REGIONS = {
+  cascades:{name:"Cascades",     x:145,y:150,lx:94,ly:60,mkt:0.95,yield:0.92,snowBase:1.02,vol:0.20},
+  sierra:  {name:"Sierra",       x:168,y:315,lx:110,ly:412,mkt:1.15,yield:1.05,snowBase:1.00,vol:0.30},
+  canada:  {name:"Canadian Rockies",x:255,y:66,lx:474,ly:48,mkt:0.80,yield:0.88,snowBase:1.06,vol:0.16},
+  nrock:   {name:"Northern Rockies",x:340,y:170,lx:470,ly:130,mkt:0.75,yield:1.00,snowBase:0.98,vol:0.20},
+  wasatch: {name:"Wasatch",      x:318,y:280,lx:240,ly:400,mkt:0.95,yield:1.10,snowBase:1.08,vol:0.17},
+  crock:   {name:"Central Rockies",x:420,y:315,lx:520,ly:380,mkt:1.10,yield:1.22,snowBase:1.00,vol:0.19},
+  swest:   {name:"Southwest",    x:393,y:415,lx:215,ly:455,mkt:0.70,yield:0.85,snowBase:0.88,vol:0.34},
+  lakes:   {name:"Great Lakes",  x:580,y:186,lx:486,ly:224,mkt:1.70,yield:0.44,snowBase:0.90,vol:0.28},
+  upper:   {name:"Upper Peninsula",x:678,y:118,lx:596,ly:64,mkt:0.62,yield:0.50,snowBase:1.12,vol:0.19},
+  michigan:{name:"Northern Michigan",x:748,y:224,lx:740,ly:322,mkt:1.75,yield:0.46,snowBase:0.94,vol:0.29},
+  neast:   {name:"Northeast",    x:872,y:150,lx:866,ly:296,mkt:1.30,yield:0.78,snowBase:0.90,vol:0.28}
+};
+
+// name, state, region, x, y, vertical(ft), acres, avg snow(in), base elev(ft), lifts, character
+const MTN_RAW = [
+  ["Glacier Divide","WA","cascades",150,78,3800,2400,460,3900,8,"destination"],
+  ["Rainshadow","WA","cascades",112,132,2100,900,380,3200,5,"locals"],
+  ["Timber Butte","OR","cascades",138,190,2700,1400,400,4800,6,"gem"],
+  ["Cascadia Bowl","OR","cascades",178,226,3100,1800,420,5200,7,"destination"],
+
+  ["Donner Spur","CA","sierra",162,262,2200,1500,380,6800,7,"destination"],
+  ["Emerald Ridge","CA","sierra",134,302,1900,1100,350,6900,5,"locals"],
+  ["Sugar Pine","CA","sierra",190,320,2600,2000,400,7000,9,"mega"],
+  ["Mineral Peak","CA","sierra",152,358,2400,900,330,7600,4,"gem"],
+
+  ["Selkirk Pass","BC","canada",196,60,4100,2900,480,3600,8,"gem"],
+  ["Monashee Bowl","BC","canada",254,34,3600,2300,500,3900,6,"gem"],
+  ["Bow Divide","AB","canada",322,68,3300,2600,300,5400,7,"destination"],
+  ["Cariboo Peak","BC","canada",234,96,2900,1500,440,3300,5,"locals"],
+
+  ["Bitterroot Basin","MT","nrock",320,118,3000,2600,320,6200,6,"gem"],
+  ["Big Hole","MT","nrock",362,152,2400,1800,280,6400,5,"locals"],
+  ["Sawtooth Bowl","ID","nrock",306,192,3300,2400,340,6100,7,"destination"],
+  ["Teton Divide","WY","nrock",376,210,4200,2800,400,6300,8,"mega"],
+
+  ["Cathedral Fork","UT","wasatch",294,248,3200,2200,500,8100,8,"mega"],
+  ["Twin Sisters","UT","wasatch",344,292,2800,1600,520,8500,6,"gem"],
+  ["Bonneville Ridge","UT","wasatch",296,314,2000,800,400,7400,4,"locals"],
+
+  ["Ptarmigan Bowl","CO","crock",392,266,3400,3100,340,9200,10,"mega"],
+  ["Silverthread","CO","crock",446,296,3000,1900,320,9600,7,"destination"],
+  ["Ember Basin","CO","crock",392,332,2600,1400,300,9800,6,"gem"],
+  ["Grayling Peak","CO","crock",466,340,3600,2400,360,9100,8,"destination"],
+  ["Cottonwood Pass","CO","crock",350,362,1800,700,280,10200,3,"locals"],
+
+  ["Cimarron Peak","NM","swest",394,396,2400,1200,300,9200,5,"gem"],
+  ["Chama Bowl","NM","swest",440,420,2100,1000,260,9800,4,"locals"],
+  ["San Rafael","AZ","swest",358,448,1700,700,220,9500,4,"locals"],
+
+  ["Superior Bluff","MN","lakes",556,122,1050,1000,120,800,8,"destination"],
+  ["Iron Range","MN","lakes",548,168,700,400,160,1500,5,"locals"],
+  ["Devil's Ledge","WI","lakes",602,198,700,220,130,1200,6,"gem"],
+  ["Kettle Bluff","WI","lakes",570,240,500,300,120,1100,5,"locals"],
+  ["Galena Ridge","IL","lakes",550,284,475,220,110,600,5,"locals"],
+
+  ["Keweenaw Peak","MI","upper",676,72,900,585,270,700,2,"gem"],
+  ["Ironwood Divide","MI","upper",648,118,640,230,200,1300,8,"locals"],
+  ["Porcupine Hills","MI","upper",728,148,640,300,210,1000,6,"gem"],
+  ["Marquette Bluff","MI","upper",778,90,600,200,175,700,5,"locals"],
+
+  ["Petoskey Ridge","MI","michigan",744,182,430,250,140,780,7,"gem"],
+  ["Charlevoix Bluff","MI","michigan",694,214,500,420,150,700,9,"destination"],
+  ["Otsego Hills","MI","michigan",806,208,320,180,130,1100,5,"locals"],
+  ["Manistee Bowl","MI","michigan",704,262,380,160,135,900,6,"gem"],
+  ["Cadillac Notch","MI","michigan",786,250,485,200,145,1000,5,"locals"],
+
+  ["Blackfly Notch","NY","neast",848,134,2000,900,220,1800,5,"locals"],
+  ["Pemi Bowl","NH","neast",912,144,2400,1200,240,1900,7,"destination"],
+  ["Sable Notch","VT","neast",884,184,2600,1500,280,1400,8,"destination"],
+  ["Stonewall Ridge","VT","neast",908,228,2100,1100,250,1600,6,"gem"],
+  ["Copper Kettle","ME","neast",924,94,2800,1400,200,1200,6,"gem"]
+];
+
+const CHAR_MULT = { locals:5.4, gem:6.8, destination:8.0, mega:9.4 };
+const CHAR_LABEL = { locals:"Locals' hill", gem:"Sleeper gem", destination:"Destination resort", mega:"Megaresort" };
+
+const UPGRADES = [
+  { id:"snowmaking", name:"Snowmaking build-out", risk:"green", max:3,
+    blurb:"Guns on the lower mountain. Blunts a bad snow year and opens on time.",
+    cost:m=>Math.round(14 + m.acres*0.010 + m.snowmaking*9),
+    note:"Cuts weather swing. Adds operating cost." },
+  { id:"housing", name:"Employee housing", risk:"green", max:2,
+    blurb:"Dorms and deed-restricted units in town. Your patrol stops quitting in January.",
+    cost:m=>Math.round(20 + m.lifts*2.4 + m.housing*14),
+    note:"Lowers operating cost. Locals notice." },
+  { id:"lift", name:"High-speed detachable", risk:"blue", max:4,
+    blurb:"Rip out a fixed-grip double, hang a six-pack. Uphill capacity jumps.",
+    cost:m=>Math.round(26 + m.vert*0.009 + m.lift*16),
+    note:"More capacity, higher rating, real prestige." },
+  { id:"terrain", name:"Terrain expansion", risk:"blue", max:2,
+    blurb:"Cut new trails into the next drainage. Needs a permit that may not come.",
+    cost:m=>Math.round(34 + m.acres*0.016 + m.terrain*30),
+    note:"Big rating gain. 25% chance the permit is denied and half the money is gone." },
+  { id:"village", name:"Base village & condos", risk:"black", max:2,
+    blurb:"Slopeside retail, a hotel, and units you sell twice as much as they cost.",
+    cost:m=>Math.round(70 + m.acres*0.02 + m.village*60),
+    note:"Huge yield and real-estate income. The town will hate you for it." },
+  { id:"summer", name:"Summer operations", risk:"black", max:1,
+    blurb:"Bike park, alpine coaster, weddings on the deck. Revenue when it doesn't snow.",
+    cost:m=>Math.round(38 + m.lifts*3),
+    note:"Insulates you from drought years. Costs you the mountain's quiet." }
+];
+
+const ADJ = ["Broken","Hollow","Iron","Cold","Long","Blue","Silver","Wind","Ghost","Quiet"];
+
+/* =====================================================================
+   RNG + helpers
+   ===================================================================== */
+let seed = 1;
+function rng(){ seed = (seed*1664525 + 1013904223) % 4294967296; return seed/4294967296; }
+function rr(a,b){ return a + rng()*(b-a); }
+function ri(a,b){ return Math.floor(rr(a,b+1)); }
+function pick(arr){ return arr[Math.floor(rng()*arr.length)]; }
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const money=v=>{ const n=Math.round(v); return (n<0?"-$":"$")+Math.abs(n).toLocaleString()+"M"; };
+const moneyK=v=>"$"+Math.round(v).toLocaleString();
+const kfmt=v=>v>=1000?(v/1000).toFixed(v>=10000?0:1)+"M":Math.round(v)+"k";
+const $=id=>document.getElementById(id);
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+let S = null;
+
+function makeMountain(r,i){
+  const [name,state,region,x,y,vert,acres,snow,base,lifts,ch] = r;
+  return { i, name, state, region, x, y, vert, acres, snow, base, lifts, ch,
+    owner:"indie", snowmaking:0, housing:0, lift:0, terrain:0, village:0, summer:0,
+    lastVisits:0, lastRev:0, lastCrowd:0, lastSnow:1, bought:null, protectedHill:false };
+}
+
+function rating(m){
+  const base = 10 + m.vert/120 + (m.acres + m.terrain*520)/200 + m.snow/22 + (m.lifts + m.lift)*1.2;
+  return clamp(base + m.lift*1.6 + m.village*1.5, 8, 100);
+}
+function capacity(m){ return (m.lifts + m.lift)*54 + (m.acres + m.terrain*520)*0.085 + m.lift*26; }
+
+/* One mountain's winter. Everything — the live season, the valuation model,
+   and the projection in the pass box — runs through this so they can't drift. */
+function mtnSeason(m, snowF, passPull, walkShare, walkPrice, prestige){
+  const rg = REGIONS[m.region];
+  const visits = rating(m)*6.2*snowF*rg.mkt*passPull;
+  const cap = capacity(m);
+  const crowd = visits/cap;
+  const crowdPen = Math.max(0, crowd-1.15)*11;
+  const ancY = Math.max(7, (28 + m.village*20 + m.summer*4 + prestige*0.20 - crowdPen) * rg.yield);
+  const anc  = visits*ancY/1000;
+  const walk = visits*walkShare*walkPrice/1000 * rg.yield * 1.15;
+  const re   = m.village*3.4;
+  const summerBoost = m.summer ? Math.max(0,(1.35-snowF))*7 + 3 : 0;
+  const cost = opCost(m)*(snowF<0.85 ? 1.07 : 1);
+  return { visits, cap, crowd, rev: anc+walk+re+summerBoost, cost };
+}
+
+// neutral-conditions cash flow, used for asking prices and valuations
+function estEbitda(m){
+  const s = mtnSeason(m, 1, 1, 0.34, 155, 45);
+  const passAlloc = rating(m)*0.62*0.65*0.65;   // this hill's pull on pass revenue
+  return s.rev + passAlloc - s.cost;
+}
+function opCost(m){
+  return 2.6 + (m.lifts+m.lift)*(0.55 + m.vert*0.00016) + (m.acres+m.terrain*520)*0.006
+       + m.vert*0.0007 + m.snowmaking*1.0 + m.village*1.9 + m.summer*0.9 - m.housing*0.6;
+}
+// Sellers read the same trade press you do. The bigger you get, the more they ask.
+function marketHeat(){
+  if(!S) return 1;
+  const base = mine().reduce((a,m)=>a + estEbitda(m)*CHAR_MULT[m.ch], 0) + S.cash - S.debt;
+  return (1 + S.season*0.010) * (1 + clamp(base/3500, 0, 0.5)) * (S.soul<35 ? 1.16 : 1);
+}
+function askingPrice(m){
+  const v = Math.max(11, estEbitda(m) * CHAR_MULT[m.ch] * marketHeat());
+  return Math.round(v * (m.protectedHill?0.82:1));
+}
+function marketValue(m){ return Math.max(9, estEbitda(m) * CHAR_MULT[m.ch] * marketHeat() * 0.88); }
+
+const STARTS = [
+  { id:"blackfly", mtn:"Blackfly Notch", cash:46, debt:12, soul:80, prestige:22,
+    title:"The Hard Way",
+    blurb:"A frozen little Adirondack hill your family has run since the rope-tow days. No money, no snow, and every skier in the Northeast within a four-hour drive." },
+  { id:"ember", mtn:"Ember Basin", cash:34, debt:48, soul:56, prestige:48,
+    title:"Prime Real Estate",
+    blurb:"A Colorado sleeper at 9,800 feet with a valley full of land and a note at the bank. The terrain is already good. The balance sheet is not." },
+  { id:"timber", mtn:"Timber Butte", cash:40, debt:26, soul:68, prestige:34,
+    title:"Powder Country",
+    blurb:"Four hundred inches a year, a two-hour drive from the nearest city, and a lift fleet from the Carter administration. Cult following, no cash flow." },
+  { id:"petoskey", mtn:"Petoskey Ridge", cash:52, debt:9, soul:84, prestige:18,
+    title:"The Snowbelt",
+    blurb:"Four hundred and thirty feet of vertical north of Petoskey, and eleven million people inside a day's drive. Everyone who learned to ski here loves it. Nobody outside Michigan has heard of it, and the winters are getting shorter." }
+];
+
+function newGame(startId){
+  seed = Math.floor(Math.random()*4294967296) || 7;
+  const st = STARTS.find(s=>s.id===startId);
+  const mtns = MTN_RAW.map(makeMountain);
+  S = {
+    startId, season:0, year:1995,
+    cash:st.cash, debt:st.debt, soul:st.soul, prestige:st.prestige,
+    passPrice:649, members:0, mtns,
+    rival:{ name:"Vantage Group", pass:"Apex Pass", price:559, members:0, cash:140 },
+    alliance:{ formed:false, name:"Freehold Alliance", pass:"Freehold Pass", price:459, members:0 },
+    ledger:[], report:null, phase:"offseason", over:false, ending:null,
+    lastNet:0, evHistory:[], usedEvents:{}, pendingEvent:null, horizonShown:false, terminal:false,
+    buyoutOffers:0, indiesLost:0, seasonsRun:0, peakMembers:0, totalProfit:0,
+    hedges:[], hedgeHistory:{premium:0, recovered:0}
+  };
+  const home = S.mtns.find(m=>m.name===st.mtn);
+  home.owner = "you"; home.bought = 1995;
+  // Vantage opens with a national footprint
+  ["Ptarmigan Bowl","Sugar Pine","Pemi Bowl"].forEach(n=>{
+    const m = S.mtns.find(x=>x.name===n); if(m && m.owner==="indie") m.owner="rival";
+  });
+  // a couple of family hills that will never sell to a bad actor
+  ["Cottonwood Pass","Rainshadow","Bonneville Ridge","Cariboo Peak"].forEach(n=>{
+    const m = S.mtns.find(x=>x.name===n); if(m) m.protectedHill=true;
+  });
+  S.members = projectMembers(S.passPrice).members;
+  save();
+}
+
+/* =====================================================================
+   SIM
+   ===================================================================== */
+const mine   = ()=>S.mtns.filter(m=>m.owner==="you");
+const theirs = ()=>S.mtns.filter(m=>m.owner==="rival");
+const allied = ()=>S.mtns.filter(m=>m.owner==="alliance");
+const indies = ()=>S.mtns.filter(m=>m.owner==="indie");
+
+function networkStrength(list){
+  if(!list.length) return {sum:0, regions:0, div:1, reach:0};
+  const sum = list.reduce((a,m)=>a+rating(m),0);
+  const regions = new Set(list.map(m=>m.region)).size;
+  // Reach has diminishing returns: the tenth mountain sells far fewer new passes
+  // than the second. Geographic spread is what actually moves it.
+  return { sum, regions, div: 1 + 0.085*(regions-1), reach: Math.pow(sum, 0.80)*1.75 };
+}
+
+function projectMembers(price, ctx){
+  const net = networkStrength(mine());
+  if(net.sum===0) return {members:0, net};
+  const growth = 1 + S.season*0.021;
+  const priceF = Math.pow(650/Math.max(120,price), 1.42);
+  const brandF = 0.68 + S.prestige/150;
+  const rivalF = clamp(0.70 + (S.rival.price - price)/1700, 0.55, 1.45);
+  const allyF  = S.alliance.formed ? 0.90 : 1;
+  const soulF  = 0.95 + S.soul/900;
+  const members = net.reach * net.div * priceF * brandF * rivalF * allyF * soulF * growth;
+  return { members: Math.max(0, members), net };
+}
+function walkShareFor(members, ratingSum){
+  return clamp(0.46 - members/Math.max(1, ratingSum*3.4), 0.07, 0.52);
+}
+function passPullFor(members, ratingSum){
+  return 0.74 + 0.52*clamp(members/Math.max(1, ratingSum*1.25), 0, 1.7);
+}
+
+/* =====================================================================
+   THE WEATHER BOOK — parametric snowfall cover. You buy a limit against
+   a regional index; it settles on the index, not on your mountain, so
+   the basis can and will go against you.
+   ===================================================================== */
+const HEDGE_EXHAUST = 0.25;     // index has to fall this far below trigger for a full limit loss
+const HEDGE_LOAD    = 1.35;     // what the market charges over expected loss
+const HEDGE_TRIGGERS = [
+  { pct:0.95, risk:"green", label:"95% of normal", note:"Attaches in most below-average winters. You pay for that." },
+  { pct:0.85, risk:"blue",  label:"85% of normal", note:"Attaches in a genuinely bad winter." },
+  { pct:0.75, risk:"black", label:"75% of normal", note:"Attaches only in a disaster. Cheap, and usually worthless." }
+];
+
+function priceHedge(key, trigger, limit){
+  const rg = REGIONS[key];
+  let sd = 20240824, sum = 0, hits = 0, full = 0;
+  const r = ()=>{ sd = (sd*1664525 + 1013904223) % 4294967296; return sd/4294967296; };
+  const N = 1200;
+  for(let i=0;i<N;i++){
+    const mood = -0.10 + r()*0.20;
+    const raw = clamp(rg.snowBase + mood + (-rg.vol + r()*rg.vol*2), 0.52, 1.42);
+    const idx = clamp(raw + (-0.07 + r()*0.14), 0.40, 1.55);
+    const pay = limit * clamp((trigger - idx)/HEDGE_EXHAUST, 0, 1);
+    if(pay > 0.01) hits++;
+    if(pay > limit*0.99) full++;
+    sum += pay;
+  }
+  const expected = sum/N;
+  const premium = Math.max(0.5, expected*HEDGE_LOAD + limit*0.004);
+  return { premium, expected, prob:hits/N, probFull:full/N, rol: premium/limit };
+}
+
+function climatePenalty(m){
+  // low base elevation gets punished harder as the decades run
+  if(S.season < 6) return 0;
+  const yearsIn = S.season - 5;
+  const elevShield = clamp((m.base - 1000)/8000, 0, 1);      // 0 = sea level hill, 1 = high alpine
+  return yearsIn * 0.0075 * (1.25 - elevShield);
+}
+
+function runSeason(){
+  const R = {}; // per-region snow roll
+  const globalMood = rr(-0.10, 0.10);
+  for(const k in REGIONS){
+    const rg = REGIONS[k];
+    R[k] = clamp(rg.snowBase + globalMood + rr(-rg.vol, rg.vol), 0.52, 1.42);
+  }
+
+  const proj = projectMembers(S.passPrice);
+  const prevMembers = S.members;
+  S.members = proj.members;
+  if(S._capNext){ S.members = Math.min(S.members, Math.max(20, prevMembers*1.04)); S._capNext = false; }
+  S.peakMembers = Math.max(S.peakMembers, S.members);
+
+  const own = mine();
+  const ratingSum = proj.net.sum;
+  const passPull  = own.length ? passPullFor(S.members, ratingSum) : 1;
+  const walkShare = walkShareFor(S.members, ratingSum);
+  const walkPrice = walkUp();
+
+  let mtnRev = 0, cost = 0, visitsTotal = 0, capTotal = 0;
+  const lines = [];
+
+  own.forEach(m=>{
+    const snowF = clamp(R[m.region]*(1 + m.snowmaking*0.085) - climatePenalty(m), 0.45, 1.45);
+    const s = mtnSeason(m, snowF, passPull, walkShare, walkPrice, S.prestige);
+    m.lastVisits = s.visits; m.lastRev = s.rev; m.lastCrowd = s.crowd; m.lastSnow = snowF;
+    mtnRev += s.rev; cost += s.cost;
+    visitsTotal += s.visits; capTotal += s.cap;
+    lines.push({name:m.name, rev:s.rev, snow:snowF, crowd:s.crowd});
+  });
+
+  // settle the weather book against the station index
+  let hedgePay = 0, hedgeCost = 0;
+  const hedgeLines = [];
+  (S.hedges || []).forEach(h=>{
+    const raw = R[h.region];
+    const index = clamp(raw + rr(-0.07, 0.07), 0.40, 1.55);
+    const pay = h.limit * clamp((h.trigger - index)/HEDGE_EXHAUST, 0, 1);
+    hedgePay += pay; hedgeCost += h.premium;
+    hedgeLines.push({ region:REGIONS[h.region].name, index, raw, trigger:h.trigger, pay, limit:h.limit, premium:h.premium });
+  });
+  S.hedges = [];
+  S.hedgeHistory.premium += hedgeCost;
+  S.hedgeHistory.recovered += hedgePay;
+
+  const passRev  = S.members*S.passPrice/1000;
+  // Head office gets more expensive per mountain the bigger you get, and the lift
+  // fleet ages whether you look at it or not.
+  const corp     = 2.4 + Math.pow(own.length, 1.38)*1.05 + (S._wageCost ? own.length*0.9 : 0);
+  const capex    = own.reduce((a,m)=>a + (m.lifts+m.lift)*(0.30 + m.vert*0.00009) + (m.acres+m.terrain*520)*0.0022, 0);
+  const interest = S.debt*0.068;
+  const revenue  = mtnRev + passRev + hedgePay;
+  cost += corp + capex + interest + hedgeCost;
+  const net = revenue - cost;
+
+  const avgCrowd = capTotal ? visitsTotal/capTotal : 0;
+
+  // ---- soul & prestige ----
+  let soulD = 0, prestD = 0;
+  const walk = walkPrice;
+  if(avgCrowd > 1.10) soulD -= (avgCrowd-1.10)*30;      // lift lines are the whole complaint
+  if(walk > 190) soulD -= (walk-190)/34;                // and the price of a Saturday ticket
+  if(walk < 105) soulD += 1.0;
+  soulD += Math.min(6, own.reduce((a,m)=>a + m.housing*1.0, 0));
+  soulD -= own.reduce((a,m)=>a + m.village*1.2 + m.summer*0.5, 0);
+  soulD -= Math.max(0, own.length-8)*0.2;               // getting big is its own cost
+  soulD += (50 - S.soul)*0.075;
+  prestD += Math.min(4, own.reduce((a,m)=>a + (rating(m)>70?0.55:0) + m.lift*0.3, 0));
+  prestD -= Math.max(0,(avgCrowd-1.3))*10;
+  prestD += (S.members>400 ? 1.2 : 0);
+  prestD += (45 - S.prestige)*0.06;
+
+  S.soul = clamp(S.soul + soulD, 0, 100);
+  S.prestige = clamp(S.prestige + prestD, 0, 100);
+  S.cash += net;
+  S.lastNet = net;
+  S.totalProfit += net;
+  S.seasonsRun++;
+
+  // forced borrowing if you blow through the cash — and a fire sale if there's no room left
+  let emergency = 0, forced = null;
+  if(S.cash < 0){
+    const room = borrowCapacity();
+    const draw = Math.min(-S.cash, room);
+    emergency = draw; S.debt += draw; S.cash += draw;
+    if(S.cash < 0){
+      const block = own.slice().sort((a,b)=>rating(a)-rating(b))[0];
+      if(block){
+        const got = marketValue(block)*0.72;   // distressed price
+        S.cash += got; block.owner = "indie"; block.bought = null;
+        S.soul = clamp(S.soul-3,0,100);
+        forced = { name:block.name, got };
+      }
+      if(S.cash < 0){ S.cash = 0; S.ending = "receivership"; }
+    }
+  }
+
+  rivalTurn(R);
+  // Portfolios get pruned. Somebody is always selling something.
+  if(S.season > 12 && rng() < 0.24){
+    const pool = S.mtns.filter(m=>(m.owner==="rival" && theirs().length>4) || (m.owner==="alliance" && allied().length>3));
+    if(pool.length){
+      const t = pick(pool);
+      const who = t.owner==="rival" ? S.rival.name : S.alliance.name;
+      t.owner = "indie"; t.bought = null;
+      S.divested = who + " divested " + t.name + ". It's back on the market.";
+    }
+  }
+  if(!S.alliance.formed && S.year >= 2003 && indies().length >= 8) formAlliance();
+  if(S.alliance.formed){
+    const anet = networkStrength(allied());
+    S.alliance.members = anet.reach * anet.div * Math.pow(650/S.alliance.price,1.42)
+      * (1+S.season*0.021) * 0.78;
+  }
+  const rnet = networkStrength(theirs());
+  S.rival.members = rnet.reach * rnet.div * Math.pow(650/S.rival.price,1.42)
+    * (1+S.season*0.021) * 0.92;
+
+  S.report = { revenue, cost, net, corp, capex, interest, mtnRev, passRev, hedgePay, hedgeCost, hedgeLines, lines, avgCrowd,
+    members:S.members, visits:visitsTotal, soulD, prestD, emergency, forced, snow:R, walk, walkShare };
+  S.evHistory.push(enterpriseValue());
+
+  const grade = seasonGrade(net, avgCrowd);
+  S.ledger.unshift({ year:S.year, grade, headline: headlineFor(net, avgCrowd, R), net,
+    mtns:own.length, members:Math.round(S.members) });
+
+  if(S.divested){ const d = S.divested; setTimeout(()=>toast(d), 900); S.divested = null; }
+  S.season++;
+  S.year++;
+  S.phase = "offseason";
+  return S.report;
+}
+
+function headlineFor(net, crowd, R){
+  const own = mine();
+  const best = own.slice().sort((a,b)=>b.lastSnow-a.lastSnow)[0];
+  if(own.length===0) return "You own nothing. The lifts turned for somebody else.";
+  if(S.report && S.report.hedgePay > 25) return `A brutal winter, and the weather book paid for it. ${money(S.report.hedgePay)} recovered.`;
+  if(best && best.lastSnow > 1.3) return `${best.name} buried — ${Math.round(best.snow*best.lastSnow)}" and a season people will talk about.`;
+  if(best && best.lastSnow < 0.68) return `Thin cover all winter. ${best.name} opened late and closed early.`;
+  if(crowd > 1.4) return "Lift lines down to the parking lot. The local paper ran photos.";
+  if(net < -6) return "A losing winter. The bank called to talk about the note.";
+  if(net > 60) return "Record revenue. Wall Street wants to know what you'll buy next.";
+  return "A working winter. Nothing broke, nothing burned.";
+}
+
+function seasonGrade(net, crowd){
+  let s = 50 + net*0.55 + (S.soul-50)*0.35 + (S.prestige-45)*0.2 - Math.max(0,crowd-1.2)*22;
+  return letter(s);
+}
+function letter(s){
+  if(s>=93)return"A+"; if(s>=87)return"A"; if(s>=81)return"A-"; if(s>=75)return"B+";
+  if(s>=69)return"B"; if(s>=63)return"B-"; if(s>=57)return"C+"; if(s>=50)return"C";
+  if(s>=44)return"C-"; if(s>=37)return"D+"; if(s>=30)return"D"; return"F";
+}
+function walkUp(){ return Math.round(S.passPrice/5.2 + S.prestige*0.45 + 34); }
+function enterpriseValue(){
+  return mine().reduce((a,m)=>a+marketValue(m),0) + S.members*0.16 + S.cash - S.debt;
+}
+function borrowCapacity(){
+  const ebitda = Math.max(3, mine().reduce((a,m)=>a+estEbitda(m),0));
+  return Math.max(0, ebitda*4.2 - S.debt);
+}
+
+function formAlliance(){
+  S.alliance.formed = true;
+  const pool = indies().filter(m=>!m.protectedHill || rng()<0.6)
+    .sort((a,b)=>rating(b)-rating(a)).slice(0, ri(6,9));
+  pool.forEach(m=>m.owner="alliance");
+  toast("The independents just banded together.");
+}
+
+function rivalTurn(R){
+  const V = S.rival;
+  V.cash += 16 + theirs().length*6.5 + S.season*1.1;
+  // price response
+  const target = S.passPrice*rr(0.90,1.12);
+  V.price = clamp(Math.round((V.price*0.55 + target*0.45)/10)*10, 249, 1499);
+  // acquisitions — they slow down as the board empties and as they get fat
+  if(theirs().length >= 14) return;
+  let buys = rng() < (theirs().length > 9 ? 0.26 : 0.50) ? 1 : 0;
+  if(S.season > 10 && theirs().length < 12 && rng() < 0.20) buys++;
+  for(let i=0;i<buys;i++){
+    const pool = S.mtns.filter(m=>m.owner==="indie" || (m.owner==="alliance" && rng()<0.22));
+    if(!pool.length) break;
+    pool.sort((a,b)=>(rating(b)/askingPrice(b))-(rating(a)/askingPrice(a)));
+    const t = pool[ri(0, Math.min(3,pool.length-1))];
+    const p = askingPrice(t)*rr(1.0,1.25);
+    if(V.cash >= p){ V.cash -= p; t.owner="rival"; t.bought=S.year; S.indiesLost++; }
+  }
+}
+
+/* =====================================================================
+   ACTIONS
+   ===================================================================== */
+function canAfford(c){ return S.cash + borrowCapacity() >= c; }
+function spend(c){
+  if(c <= S.cash){ S.cash -= c; return true; }
+  const need = c - S.cash;
+  if(need > borrowCapacity()) return false;
+  S.debt += need; S.cash = 0;
+  return true;
+}
+
+function buyMountain(m){
+  const price = askingPrice(m);
+  if(m.protectedHill && S.soul < 58){
+    toast("They won't sell to you. Word gets around.");
+    return false;
+  }
+  if(m.owner==="alliance" && S.soul < 45){ toast("The Alliance closed ranks against you."); return false; }
+  if(!canAfford(price)){ toast("Not enough cash or borrowing room."); return false; }
+  // Vantage may counter-bid on the good ones
+  if(S.rival.cash > price*1.25 && rating(m) > 62 && rng() < 0.26){
+    S.rival.cash -= price*1.3; m.owner="rival"; m.bought=S.year; S.indiesLost++;
+    toast(`${S.rival.name} outbid you for ${m.name}.`);
+    render(); return false;
+  }
+  spend(price);
+  m.owner = "you"; m.bought = S.year;
+  if(m.protectedHill) S.soul = clamp(S.soul+3,0,100);
+  toast(`${m.name} acquired for ${money(price)}.`);
+  return true;
+}
+
+function doUpgrade(m, u){
+  const lvl = m[u.id];
+  if(lvl >= u.max) return;
+  const c = u.cost(m);
+  if(!canAfford(c)){ toast("Not enough cash or borrowing room."); return; }
+  spend(c);
+  if(u.id==="terrain" && rng() < 0.25){
+    S.cash += c*0.5;
+    toast("Permit denied. Half the money came back. The trails did not.");
+    render(); return;
+  }
+  m[u.id] = lvl+1;
+  if(u.id==="lift") S.prestige = clamp(S.prestige+2,0,100);
+  if(u.id==="village") S.soul = clamp(S.soul-5,0,100);
+  if(u.id==="housing") S.soul = clamp(S.soul+4,0,100);
+  if(u.id==="summer") S.soul = clamp(S.soul-2,0,100);
+  toast(`${u.name} at ${m.name}: done.`);
+  render();
+}
+
+function payDebt(){
+  const amt = Math.min(S.cash, S.debt);
+  if(amt < 1){ toast("Nothing to pay down."); return; }
+  S.cash -= amt; S.debt -= amt;
+  toast(`Paid down ${money(amt)} of debt.`);
+  render();
+}
+
+/* =====================================================================
+   EVENTS
+   ===================================================================== */
+const EVENTS = [
+  { id:"viral", when:s=>s.report && s.report.avgCrowd>1.25,
+    title:"The 9 A.M. Line Goes Viral",
+    text:"A drone shot of the base-area lift line — a single serpentine mass, twelve hundred people deep — has 4 million views by Tuesday. The caption is your company's name.",
+    choices:[
+      {label:"Comp every pass holder a free day", risk:"green", fx:s=>{ s.cash-=8; s.soul+=7; return "Expensive, and it worked. The comments turned."; }},
+      {label:"Cap pass sales next season", risk:"blue", fx:s=>{ s.soul+=11; s.prestige+=3; s._capNext=true; return "Scarcity plays well. Your CFO is not smiling."; }},
+      {label:"Say nothing. It's a powder day problem.", risk:"black", fx:s=>{ s.soul-=9; return "It blew over in a week. Something stuck, though."; }}
+    ]},
+  { id:"housing", when:s=>s.season>=3,
+    title:"Nobody Can Afford to Live Here",
+    text:"Your lift ops supervisor is sleeping in a Tacoma in the day lot. Three patrollers quit in December. The county wants to know what you plan to do about it.",
+    choices:[
+      {label:"Build dorms at your biggest mountain", risk:"green", fx:s=>{ const m=biggest(); if(m){m.housing=Math.min(2,m.housing+1);} s.cash-=24; s.soul+=8; return "Ninety beds by October. Retention up."; }},
+      {label:"Raise wages across the company", risk:"blue", fx:s=>{ s.cash-=14; s.soul+=5; s._wageCost=true; return "Payroll is permanently heavier. So is goodwill."; }},
+      {label:"That's the county's problem", risk:"black", fx:s=>{ s.soul-=10; return "The op-ed ran with your photo above the fold."; }}
+    ]},
+  { once:true, id:"buyout", when:s=>s.season>=8 && enterpriseValue()>420 && s.buyoutOffers<2,
+    title:"Vantage Would Like to Talk",
+    text:"Their CEO flies in for ninety minutes and leaves a number on the table. It is a real number. Every mountain you built keeps the name it has now — for about eighteen months.",
+    choices:[
+      {label:"Take the money and go home", risk:"green", fx:s=>{ s.ending="bought"; return "You signed. The wire cleared Tuesday."; }},
+      {label:"Counter high and dare them", risk:"blue", fx:s=>{ s.buyoutOffers++; if(rng()<0.45){ s.cash+=40; s.prestige+=6; return "They blinked and paid a breakup fee to walk away."; } s.rival.cash+=90; return "They walked. And they went shopping instead."; }},
+      {label:"Not for sale. Ever.", risk:"black", fx:s=>{ s.buyoutOffers++; s.soul+=6; s.prestige+=4; s.rival.cash+=120; return "The line made the trade press. So did their war chest."; }}
+    ]},
+  { id:"drought", when:s=>s.report && Object.values(s.report.snow).some(v=>v<0.7),
+    title:"Brown Christmas",
+    text:"Fifty-eight degrees on December 22nd. Two runs open, both white ribbons of death, and the parking lot is full of people asking for refunds.",
+    choices:[
+      {label:"Refund the holiday week, no questions", risk:"green", fx:s=>{ s.cash-=11; s.soul+=8; return "Costly. They came back in March."; }},
+      {label:"Run the guns around the clock", risk:"blue", fx:s=>{ s.cash-=7; const m=biggest(); if(m) m.snowmaking=Math.min(3,m.snowmaking+1); return "You bought yourself a season and a power bill."; }},
+      {label:"Blackout dates. Terms and conditions.", risk:"black", fx:s=>{ s.soul-=8; s.cash+=5; return "Legally airtight. Reputationally not."; }}
+    ]},
+  { id:"gondola", when:s=>s.season>=4 && mine().some(m=>m.lift>0),
+    title:"Stuck on the Gondola",
+    text:"A drive terminal fails at 2:40 p.m. with 310 people hanging over the drainage. Patrol has everyone down by dark. Nobody is hurt. Everybody has a phone.",
+    choices:[
+      {label:"Full public post-mortem, name the part", risk:"green", fx:s=>{ s.cash-=6; s.prestige+=5; s.soul+=4; return "Transparency read as competence."; }},
+      {label:"Quietly re-engineer the whole fleet", risk:"blue", fx:s=>{ s.cash-=22; s.prestige+=8; return "Nothing like it happened again."; }},
+      {label:"'Routine evacuation. No comment.'", risk:"black", fx:s=>{ s.soul-=7; s.prestige-=4; return "The word 'routine' did not land the way you hoped."; }}
+    ]},
+  { id:"family", when:s=>s.season>=2 && indies().some(m=>m.protectedHill),
+    title:"A Family Hill Comes Up",
+    text:"The owner of a 700-acre throwback with a double chair and a chili cabin is 79 and done. He'll sell under market — but only to someone who'll sign a covenant keeping it exactly as it is.",
+    choices:[
+      {label:"Sign the covenant. Buy the hill.", risk:"green", fx:s=>{ const t=indies().filter(m=>m.protectedHill).sort((a,b)=>rating(b)-rating(a))[0];
+        if(t){ const p=askingPrice(t)*0.7; if(spend(p)){ t.owner="you"; t.bought=s.year; s.soul+=9; return `${t.name} is yours, frozen in amber, for ${money(p)}.`; } }
+        return "You couldn't put the money together in time."; }},
+      {label:"Offer over asking, no covenant", risk:"black", fx:s=>{ const t=indies().filter(m=>m.protectedHill).sort((a,b)=>rating(b)-rating(a))[0];
+        if(t){ const p=askingPrice(t)*1.35; if(spend(p)){ t.owner="you"; t.bought=s.year; t.protectedHill=false; s.soul-=11; return `He took it, and he didn't shake your hand. ${money(p)}.`; } }
+        return "He turned you down flat."; }},
+      {label:"Let it go", risk:"green", fx:s=>{ s.soul+=2; return "Somebody local bought it. Good."; }}
+    ]},
+  { id:"worldcup", when:s=>s.prestige>55 && s.season>=5,
+    title:"A World Cup Bid",
+    text:"The federation is looking for a North American downhill stop. Your steepest pitch qualifies. The bid costs real money and the race weekend loses more.",
+    choices:[
+      {label:"Bid it", risk:"blue", fx:s=>{ s.cash-=18; if(rng()<0.62){ s.prestige+=14; return "You got the race. Two days of your mountain on international television."; } return "The bid went to Europe. Again."; }},
+      {label:"Pass", risk:"green", fx:s=>{ return "You keep the weekend and the revenue."; }}
+    ]},
+  { id:"instagram", when:s=>s.season>=3 && mine().some(m=>m.ch==="gem"),
+    title:"They Found the Sleeper",
+    text:"A ski magazine names one of your quiet mountains 'the last real ski town in America.' Bookings for next season are up 40% before Halloween.",
+    choices:[
+      {label:"Cash in — raise rates, add a hotel", risk:"black", fx:s=>{ const m=mine().find(x=>x.ch==="gem"); if(m) m.village=Math.min(2,m.village+1); s.cash-=52; s.soul-=7; return "The money is real. So is what you traded for it."; }},
+      {label:"Hold the line on capacity", risk:"green", fx:s=>{ s.soul+=7; s.prestige+=4; return "You left money on the table on purpose. People noticed."; }}
+    ]},
+  { id:"patrol", when:s=>s.season>=5,
+    title:"The Patrol Contract",
+    text:"Ski patrol at your flagship is working without a contract into January. They want a wage floor. Your ops director wants you to wait them out.",
+    choices:[
+      {label:"Settle above their ask", risk:"green", fx:s=>{ s.cash-=9; s.soul+=9; return "Settled in a week. The mountain ran clean all winter."; }},
+      {label:"Split the difference", risk:"blue", fx:s=>{ s.cash-=5; s.soul+=2; return "Nobody's thrilled. Everybody's working."; }},
+      {label:"Wait them out", risk:"black", fx:s=>{ if(rng()<0.5){ s.soul-=13; s.cash-=4; return "They walked out on MLK weekend. It cost more than the contract."; } s.cash+=3; s.soul-=5; return "They folded in February. You'll hear about it for years."; }}
+    ]},
+  { id:"realestate", when:s=>s.season>=6 && mine().some(m=>m.village>0),
+    title:"The Land Is Worth More Than the Lifts",
+    text:"A developer offers to buy the last undeveloped parcel at your base area. It's the beginner hill and the tubing lane.",
+    choices:[
+      {label:"Sell the parcel", risk:"black", fx:s=>{ s.cash+=64; s.soul-=12; return "Sixty-four million dollars and no more beginner hill."; }},
+      {label:"Keep it. Build a learning center.", risk:"green", fx:s=>{ s.cash-=16; s.soul+=10; s.prestige+=3; return "Five thousand kids a year learn to ski there now."; }}
+    ]},
+  { id:"pricewar", when:s=>s.season>=4 && s.rival.price < s.passPrice - 100,
+    title:"Vantage Goes to $499",
+    text:"They just undercut you by a wide margin and bought a Super Bowl spot to say so. Your call: match them, or let them have the volume.",
+    choices:[
+      {label:"Undercut them by fifty dollars", risk:"blue", fx:s=>{ s.passPrice = Math.max(199, s.rival.price-50); return `Peak Pass drops to ${moneyK(s.passPrice)}. The race is on.`; }},
+      {label:"Hold your price and sell the experience", risk:"green", fx:s=>{ s.prestige+=5; s.soul+=4; return "You went the other way. Some people will pay for shorter lines."; }}
+    ]},
+  { once:true, id:"climate", when:s=>s.season>=12,
+    title:"The 2050 Snowline",
+    text:"A university study puts a number on it: half the ski areas below 4,000 feet won't be viable in thirty years. Four of your mountains are on the list.",
+    choices:[
+      {label:"Sell the low ones while somebody still wants them", risk:"blue", fx:s=>{
+        const low = mine().filter(m=>m.base<3000).sort((a,b)=>a.base-b.base).slice(0,2);
+        let got=0; low.forEach(m=>{ got+=marketValue(m)*0.9; m.owner="indie"; m.bought=null; });
+        s.cash+=got; s.soul-=3;
+        return low.length? `Sold ${low.length} for ${money(got)}. Somebody else's problem now.` : "Nothing low enough to dump."; }},
+      {label:"Pour money into snowmaking everywhere", risk:"blue", fx:s=>{ let c=0; mine().filter(m=>m.base<4200).forEach(m=>{ if(m.snowmaking<3){m.snowmaking++;c+=16;} }); s.cash-=c; s.soul+=4; return `Spent ${money(c)} buying time.`; }},
+      {label:"Nothing changes for thirty years", risk:"black", fx:s=>{ s.prestige-=3; return "Maybe. It's not thirty years yet."; }}
+    ]},
+  { id:"snowbelt", cool:7, when:s=>s.season>=6 && mine().some(m=>["michigan","lakes","upper"].includes(m.region)),
+    title:"The Winter That Wasn't",
+    text:"Lake-effect never set up. Forty-one degrees the week of Christmas, rain on New Year's, and the parking lot at your Midwest hills is half grass. The high-country resorts are having a fine year and everybody in Detroit and Chicago knows it.",
+    choices:[
+      {label:"Blanket the low hills in snowmaking", risk:"blue", fx:s=>{ let c=0; mine().filter(m=>m.base<2000).forEach(m=>{ if(m.snowmaking<3){ m.snowmaking++; c+=15; } }); s.cash-=c; s.soul+=4;
+        return c ? `Spent ${money(c)} on guns and a bigger pond. You can make a season now, most years.` : "Nothing left to upgrade down there."; }},
+      {label:"Honor every pass at the mountain resorts", risk:"green", fx:s=>{ s.cash-=9; s.soul+=8; s.prestige+=3; return "Buses ran west all February. It cost real money and bought real loyalty."; }},
+      {label:"Ride it out. It's one bad year.", risk:"black", fx:s=>{ s.soul-=6; s.cash+=4; return "It was one bad year. There were three more in the next decade."; }}
+    ]},
+  { id:"verb", cool:10, when:s=>s.members>700,
+    title:"The Pass Is a Verb Now",
+    text:"People don't say they're going skiing. They say they're going to use the pass. A columnist calls you the airline of the mountains and does not mean it kindly.",
+    choices:[
+      {label:"Lean in — national ad campaign", risk:"blue", fx:s=>{ s.cash-=26; s.prestige+=9; s._capNext=false; return "Everybody knows the name. Everybody has an opinion about the name."; }},
+      {label:"Reinvest in the mountains instead", risk:"green", fx:s=>{ const m=biggest(); if(m && m.lift<4) m.lift++; s.cash-=30; s.soul+=6; s.prestige+=4; return "No campaign. A new lift, and the lines got shorter."; }}
+    ]},
+  { id:"inspection", cool:8, when:s=>s.season>=6,
+    title:"A Chair Fails Inspection",
+    text:"The 1968 fixed-grip on your second-busiest mountain won't pass this year. The state gives you until November.",
+    choices:[
+      {label:"Replace it with a quad", risk:"blue", fx:s=>{ const m=mine().slice().sort((a,b)=>rating(b)-rating(a))[1] || biggest(); if(m && m.lift<4) m.lift++; s.cash-=34; s.prestige+=4; return "New lift, new lift line, same old chili cabin."; }},
+      {label:"Rebuild the gearbox and re-file", risk:"green", fx:s=>{ s.cash-=11; return "It passed. You'll be doing this again in four years."; }},
+      {label:"Close the pod and rope it off", risk:"black", fx:s=>{ s.soul-=8; s.prestige-=3; return "Thirty percent of the mountain, closed indefinitely. The sign says 'temporary.'"; }}
+    ]},
+  { id:"pe", cool:12, when:s=>s.season>=10 && s.debt>90,
+    title:"Private Equity Comes Calling",
+    text:"A fund wants a minority stake. The money would clear the note tomorrow. The term sheet has a board seat and a five-year exit in it.",
+    choices:[
+      {label:"Take the check", risk:"blue", fx:s=>{ const amt=Math.min(s.debt, 140); s.debt-=amt; s.cash+=40; s.soul-=7; s._wageCost=true;
+        return `Note cleared, ${money(40)} in the bank, and a new voice in every meeting.`; }},
+      {label:"Refinance with the bank instead", risk:"green", fx:s=>{ s.cash-=6; s.debt*=0.92; return "Worse rate, no board seat. You'll take it."; }},
+      {label:"Send them away", risk:"black", fx:s=>{ s.soul+=5; s.prestige+=3; return "You keep the whole thing and the whole problem."; }}
+    ]},
+  { id:"townvote", cool:9, when:s=>s.season>=8 && mine().some(m=>m.village>0),
+    title:"The Town Votes",
+    text:"A ballot measure would put a transfer tax on every slopeside sale and cap short-term rentals. Your development arm has opinions. So does everybody who works for you.",
+    choices:[
+      {label:"Stay out of it publicly", risk:"green", fx:s=>{ if(rng()<0.55){ s.cash-=12; s.soul+=5; return "It passed. It costs you, and nobody blames you for it."; } return "It failed on its own. You said nothing and lost nothing."; }},
+      {label:"Fund the opposition campaign", risk:"black", fx:s=>{ s.cash-=8; if(rng()<0.6){ s.soul-=13; return "You beat it. The mailers had your name on them and people kept the mailers."; } s.soul-=16; return "You lost, publicly and expensively."; }},
+      {label:"Endorse it and pledge land for workforce housing", risk:"blue", fx:s=>{ const m=mine().find(x=>x.village>0); if(m && m.housing<2) m.housing++; s.cash-=22; s.soul+=13; return "It passed with your name on the yes side. That is not nothing around here."; }}
+    ]},
+  { once:true, id:"legend", when:s=>s.season>=7 && s.soul>68,
+    title:"They Named a Run After You",
+    text:"The locals at your first mountain put a sign at the top of the steepest pitch with your name on it. Nobody asked corporate.",
+    choices:[
+      {label:"Leave it exactly where it is", risk:"green", fx:s=>{ s.soul+=6; s.prestige+=3; return "It's still there."; }},
+      {label:"Make it official, put it on the map", risk:"green", fx:s=>{ s.soul+=3; s.prestige+=5; return "Sheet 12, upper right, black diamond."; }}
+    ]}
+];
+
+function biggest(){ return mine().slice().sort((a,b)=>rating(b)-rating(a))[0]; }
+
+function rollEvent(){
+  // Events come back around — a long run shouldn't run out of weather.
+  const pool = EVENTS.filter(e=>{
+    const last = S.usedEvents[e.id];
+    if(last !== undefined && (e.once || S.season - last < (e.cool || 9))) return false;
+    return !e.when || e.when(S);
+  });
+  if(!pool.length || rng() > 0.70) return null;
+  return pick(pool);
+}
+
+/* =====================================================================
+   RENDER — map
+   ===================================================================== */
+const OWNER_COLOR = { you:"var(--green)", rival:"var(--rival)", alliance:"var(--alliance)", indie:"var(--ink3)" };
+
+/* =====================================================================
+   THE TRAIL MAP — every mountain gets its own sheet, drawn from its
+   own numbers. Deterministic per mountain, and it redraws as you build.
+   ===================================================================== */
+function mulberry(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+const RUN_NOUNS = ["Chute","Glade","Face","Bowl","Gully","Cut","Ridge","Pitch","Alley","Spine"];
+
+function smoothPath(pts){
+  let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  for(let i=1;i<pts.length-1;i++){
+    const mx = (pts[i][0]+pts[i+1][0])/2, my = (pts[i][1]+pts[i+1][1])/2;
+    d += `Q${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
+  }
+  const l = pts[pts.length-1];
+  return d + `L${l[0].toFixed(1)} ${l[1].toFixed(1)}`;
+}
+
+function trailMap(m){
+  const W = 660, H = 322, baseY = H - 46, topY = 34;
+  const R = mulberry(m.i*7919 + 977);
+  const p1 = R()*6.28, p2 = R()*6.28, skew = (R()-0.5)*0.34;
+  const cx = W/2;
+  const spread = 214 + Math.min(94, (m.acres + m.terrain*520)/38);
+  const peaks = 2 + Math.floor(R()*3);
+  const relief = baseY - topY;
+  const L = cx - spread, Rt = cx + spread;
+
+  // ---- ridgeline ----
+  const N = 34, ridge = [];
+  for(let i=0;i<=N;i++){
+    const t = i/N, x = L + t*spread*2;
+    const bell = Math.pow(Math.sin(Math.PI*Math.min(1, Math.max(0, t + skew*Math.sin(Math.PI*t)))), 0.70);
+    const bumps = 0.12*Math.sin(t*Math.PI*peaks*1.5 + p1) + 0.06*Math.sin(t*Math.PI*7.3 + p2);
+    ridge.push([x, baseY - relief*Math.max(0.03, bell*0.92 + bumps*bell)]);
+  }
+  const ridgeY = x => {
+    const t = clamp((x - L)/(spread*2), 0, 1) * N;
+    const i0 = Math.floor(t), i1 = Math.min(N, i0+1), f = t - i0;
+    return ridge[i0][1]*(1-f) + ridge[i1][1]*f;
+  };
+  const summitAt = ridge.reduce((a,p)=>p[1]<a[1]?p:a, ridge[0]);
+  const rpath = ridge.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join("");
+
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="tmap" role="img" aria-label="Trail map of ${m.name}">`;
+  s += `<rect x="0" y="0" width="${W}" height="${H}" fill="var(--land)"/>`;
+  s += `<path d="${rpath} L${Rt} ${baseY} L${L} ${baseY} Z" fill="var(--sunk)" opacity="0.5"/>`;
+  let hz = "";
+  for(let i=1;i<=5;i++)
+    hz += ridge.map((p,j)=>(j?"L":"M")+p[0].toFixed(1)+" "+(p[1]+i*(relief*0.14)).toFixed(1)).join("");
+  s += `<path d="${hz}" fill="none" stroke="var(--contour)" stroke-width="0.7" opacity="0.55"/>`;
+  s += `<path d="${rpath}" fill="none" stroke="var(--line2)" stroke-width="1.7"/>`;
+
+  // ---- trails: a fan down the fall line, converging only near the lodge ----
+  const nTrails = clamp(Math.round((m.acres + m.terrain*520)/46), 8, 28);
+  const pitch = m.vert / Math.sqrt(Math.max(60, m.acres));   // vertical per unit of width ≈ steepness
+  const blackShare = clamp((pitch - 22)/110, 0.03, 0.45);
+  const greenShare = clamp(0.55 - (pitch - 22)/95, 0.12, 0.55);
+  const lodgeX = cx + (R()-0.5)*54;
+  const trails = [];
+  for(let j=0;j<nTrails;j++){
+    const roll = R();
+    const diff = roll < blackShare ? "black" : roll < blackShare + (1-blackShare-greenShare) ? "blue" : "green";
+    const t0 = 0.07 + ((j + R()*0.7) / nTrails) * 0.86;
+    const sx = L + t0*spread*2;
+    const sy = ridgeY(sx) + 5;
+    const endX = sx*0.52 + lodgeX*0.48 + (R()-0.5)*44;
+    const amp = (diff==="green" ? 32 : diff==="blue" ? 19 : 8) * (0.6 + R()*0.7);
+    const phase = R()*6.28;
+    const steps = 8, pts = [];
+    for(let k=0;k<=steps;k++){
+      const f = k/steps;
+      let x = sx + (endX-sx)*f + Math.sin(phase + f*Math.PI*1.7)*amp*(1-f*0.45);
+      x = clamp(x, L+7, Rt-7);
+      let y = sy + (baseY-sy)*Math.pow(f, diff==="black" ? 1.14 : 0.90);
+      y = Math.max(y, ridgeY(x)+3.5);
+      pts.push([x, Math.min(y, baseY)]);
+    }
+    trails.push({ d: smoothPath(pts), diff, sx, sy });
+  }
+  const col = { green:"var(--green)", blue:"var(--blue)", black:"var(--diamond)" };
+  const wid = { green:6.2, blue:4.4, black:3.0 };
+  ["green","blue","black"].forEach(k=>{
+    const set = trails.filter(t=>t.diff===k);
+    if(!set.length) return;
+    const d = set.map(t=>t.d).join("");
+    s += `<path d="${d}" fill="none" stroke="var(--land)" stroke-width="${wid[k]+3}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    s += `<path d="${d}" fill="none" stroke="${col[k]}" stroke-width="${wid[k]}" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>`;
+  });
+
+  // ---- snowmaking on the lower mountain ----
+  if(m.snowmaking > 0){
+    let gd = "";
+    trails.slice(0, m.snowmaking*5).forEach(t=>{
+      const gx = clamp(t.sx*0.5 + lodgeX*0.5 + (R()-0.5)*70, L+12, Rt-12);
+      for(let g=0;g<2;g++) gd += `M${gx.toFixed(1)} ${(baseY - 16 - g*26 - R()*26).toFixed(1)}l0 -6`;
+    });
+    s += `<path d="${gd}" stroke="var(--blue)" stroke-width="2.2" opacity="0.7" stroke-linecap="round"/>`;
+  }
+
+  // ---- lifts ----
+  const nLifts = m.lifts + m.lift;
+  const lspan = Math.min(spread*0.40, 118);
+  for(let j=0;j<nLifts;j++){
+    const topPt = ridge[3 + Math.round((j+0.5)/nLifts * (N-6))];
+    const bx = cx + (nLifts===1 ? 0 : ((j/(nLifts-1)) - 0.5) * lspan*2);
+    const by = baseY - 5, ty = topPt[1] + 6;
+    const fast = j < m.lift;
+    s += `<line x1="${bx.toFixed(1)}" y1="${by}" x2="${topPt[0].toFixed(1)}" y2="${ty.toFixed(1)}" stroke="var(--ink)" stroke-width="${fast?2.2:1.1}" opacity="${fast?0.8:0.4}"/>`;
+    for(let k=1;k<5;k++){
+      const f = k/5, tx = bx + (topPt[0]-bx)*f, tyy = by + (ty-by)*f;
+      s += `<line x1="${(tx-3).toFixed(1)}" y1="${tyy.toFixed(1)}" x2="${(tx+3).toFixed(1)}" y2="${tyy.toFixed(1)}" stroke="var(--ink)" stroke-width="0.9" opacity="0.32"/>`;
+    }
+    s += `<circle cx="${topPt[0].toFixed(1)}" cy="${ty.toFixed(1)}" r="${fast?3.6:2.5}" fill="${fast?"var(--blue)":"var(--ink2)"}"/>`;
+    s += `<circle cx="${bx.toFixed(1)}" cy="${by}" r="${fast?3.2:2.2}" fill="${fast?"var(--blue)":"var(--ink2)"}"/>`;
+  }
+
+  // ---- base area ----
+  s += `<path d="M${L} ${baseY} L${Rt} ${baseY} L${Rt-30} ${baseY+16} L${L+30} ${baseY+16} Z" fill="var(--sunk)" opacity="0.7"/>`;
+  const bldgs = 3 + m.village*4;
+  for(let j=0;j<bldgs;j++){
+    const bw = 13 + R()*15, bh = 10 + R()*(m.village?22:8);
+    const bx = lodgeX - 108 + j*(216/Math.max(1,bldgs)) + (R()-0.5)*10;
+    s += `<rect x="${bx.toFixed(1)}" y="${(baseY-bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="var(--ink2)" opacity="${m.village?0.6:0.42}"/>`;
+  }
+  if(m.housing > 0){
+    for(let j=0;j<m.housing*3;j++)
+      s += `<rect x="${(L + 16 + j*14).toFixed(1)}" y="${(baseY-12).toFixed(1)}" width="10" height="12" fill="var(--green)" opacity="0.6"/>`;
+    s += `<text x="${(L+16).toFixed(1)}" y="${baseY+30}" class="tm-note" fill="var(--green)">STAFF HOUSING</text>`;
+  }
+  if(m.summer > 0){
+    const pts = [];
+    for(let k=0;k<=6;k++) pts.push([Rt - 26 - k*13 + (k%2?9:0), baseY - 8 - k*17]);
+    s += `<path d="${smoothPath(pts)}" fill="none" stroke="var(--gold)" stroke-width="1.9" stroke-dasharray="4 3" opacity="0.9"/>`;
+    s += `<text x="${Rt-26}" y="${baseY+30}" text-anchor="end" class="tm-note" fill="var(--gold)">BIKE PARK</text>`;
+  }
+  s += `<line x1="14" y1="${baseY}" x2="${W-14}" y2="${baseY}" stroke="var(--line2)" stroke-width="1.2"/>`;
+
+  // ---- a named run and the elevations ----
+  const bigBlack = trails.find(t=>t.diff==="black") || trails[0];
+  const runName = ADJ[Math.floor(R()*ADJ.length)] + " " + RUN_NOUNS[Math.floor(R()*RUN_NOUNS.length)];
+  s += `<text x="${clamp(bigBlack.sx, L+60, Rt-60).toFixed(1)}" y="${(bigBlack.sy-8).toFixed(1)}" text-anchor="middle" class="tm-note">${runName.toUpperCase()}</text>`;
+  s += `<text x="18" y="24" class="tm-elev">SUMMIT ${(m.base+m.vert).toLocaleString()}'</text>`;
+  s += `<text x="18" y="38" class="tm-elev" opacity="0.7">BASE ${m.base.toLocaleString()}'</text>`;
+  s += `<text x="${W-18}" y="24" text-anchor="end" class="tm-elev">${m.vert.toLocaleString()}' VERTICAL</text>`;
+  s += `<text x="${W-18}" y="38" text-anchor="end" class="tm-elev" opacity="0.7">${nTrails} RUNS &middot; ${nLifts} LIFTS</text>`;
+  s += `</svg>`;
+  return s;
+}
+
+function contourPath(cx,cy,r,sd){
+  let d="";
+  for(let i=0;i<=44;i++){
+    const t = i/44*Math.PI*2;
+    const rad = r*(1 + 0.13*Math.sin(3*t+sd) + 0.08*Math.sin(5*t+sd*1.7) + 0.05*Math.sin(7*t+sd*0.6));
+    const x = cx + Math.cos(t)*rad*1.35, y = cy + Math.sin(t)*rad;
+    d += (i?"L":"M") + x.toFixed(1) + " " + y.toFixed(1);
+  }
+  return d + "Z";
+}
+
+/* The board is a printed map sheet, not an atlas: neatline border, survey ticks,
+   contour relief, and the regions named the way a trail map names its faces. */
+const SHEET = { x:16, y:12, w:968, h:596 };
+// The data is laid out on a compact grid; the sheet stretches it to fill the board.
+const YS = y => 22 + (y-30)*1.30;
+
+function drawMap(){
+  const svg = $("map");
+  const F = SHEET;
+  let s = "";
+  s += `<defs><clipPath id="sheetclip"><rect x="${F.x}" y="${F.y}" width="${F.w}" height="${F.h}"/></clipPath></defs>`;
+  s += `<rect x="${F.x}" y="${F.y}" width="${F.w}" height="${F.h}" fill="var(--land)"/>`;
+
+  s += `<g clip-path="url(#sheetclip)">`;
+  // survey grid
+  let gd = "";
+  for(let x=F.x+80; x<F.x+F.w; x+=80) gd += `M${x} ${F.y}L${x} ${F.y+F.h}`;
+  for(let y=F.y+80; y<F.y+F.h; y+=80) gd += `M${F.x} ${y}L${F.x+F.w} ${y}`;
+  s += `<path d="${gd}" stroke="var(--contour)" stroke-width="0.5" opacity="0.35" fill="none"/>`;
+
+  // region names, set like sector labels under the relief
+  Object.keys(REGIONS).forEach(k=>{
+    const rg = REGIONS[k];
+    s += `<text class="maplabel" x="${rg.lx}" y="${YS(rg.ly)}" text-anchor="middle">${rg.name.toUpperCase()}</text>`;
+  });
+
+  // broad regional relief, very faint
+  let cd = "";
+  Object.keys(REGIONS).forEach((k,idx)=>{
+    const rg = REGIONS[k];
+    for(let i=2;i<=5;i++) cd += contourPath(rg.x, YS(rg.y), 34+i*19, idx*1.9+i*0.35);
+  });
+  s += `<path d="${cd}" fill="none" stroke="var(--contour)" stroke-width="0.6" opacity="0.55"/>`;
+
+  // tight contours around each summit — high mountains get more rings
+  let pd = "";
+  S.mtns.forEach((m,idx)=>{
+    const rings = m.vert > 3000 ? 4 : m.vert > 2000 ? 3 : 2;
+    for(let i=1;i<=rings;i++) pd += contourPath(m.x, YS(m.y)-2, 9+i*8, idx*0.7+i*0.9);
+  });
+  s += `<path d="${pd}" fill="none" stroke="var(--contour)" stroke-width="0.75"/>`;
+  s += `</g>`;
+
+  // neatline: double rule with survey ticks
+  let td = "";
+  for(let x=F.x+40; x<F.x+F.w; x+=40){ td += `M${x} ${F.y}L${x} ${F.y+5}M${x} ${F.y+F.h}L${x} ${F.y+F.h-5}`; }
+  for(let y=F.y+40; y<F.y+F.h; y+=40){ td += `M${F.x} ${y}L${F.x+5} ${y}M${F.x+F.w} ${y}L${F.x+F.w-5} ${y}`; }
+  s += `<path d="${td}" stroke="var(--line2)" stroke-width="0.8" opacity="0.6"/>`;
+  s += `<rect x="${F.x}" y="${F.y}" width="${F.w}" height="${F.h}" fill="none" stroke="var(--line2)" stroke-width="1.5"/>`;
+  s += `<rect x="${F.x+6}" y="${F.y+6}" width="${F.w-12}" height="${F.h-12}" fill="none" stroke="var(--line2)" stroke-width="0.6" opacity="0.7"/>`;
+
+  /* Label placement. Every name gets a box; the first candidate position that
+     collides with nothing already on the sheet wins. Important mountains — the
+     ones you own, then the biggest — get first pick of the good spots. */
+  const boxes = [];
+  const overlaps = b => boxes.some(p => !(b.x2 < p.x1 || b.x1 > p.x2 || b.y2 < p.y1 || b.y1 > p.y2));
+  Object.keys(REGIONS).forEach(k=>{                 // region names are fixed furniture
+    const rg = REGIONS[k], half = rg.name.length*3.9 + 6, ry = YS(rg.ly);
+    boxes.push({x1:rg.lx-half, x2:rg.lx+half, y1:ry-9, y2:ry+3});
+  });
+
+  const geo = {};
+  S.mtns.forEach(m=>{
+    const r = rating(m), w = 7 + r*0.13, h = 11 + r*0.20, y = YS(m.y);
+    geo[m.i] = { r, w, h, x:m.x, y };
+    boxes.push({x1:m.x-w-1, x2:m.x+w+1, y1:y-h-1, y2:y+2});   // the glyph itself
+  });
+
+  const order = S.mtns.slice().sort((a,b)=>
+    (b.owner==="you") - (a.owner==="you") || geo[b.i].r - geo[a.i].r);
+  order.forEach(m=>{
+    const g = geo[m.i], tw = m.name.length*5.0 + 4;
+    const cands = [
+      {x:g.x,           y:g.y+11,      anchor:"middle"},
+      {x:g.x,           y:g.y-g.h-5,   anchor:"middle"},
+      {x:g.x+g.w+4,     y:g.y+2,       anchor:"start"},
+      {x:g.x-g.w-4,     y:g.y+2,       anchor:"end"},
+      {x:g.x,           y:g.y+20,      anchor:"middle"},
+      {x:g.x,           y:g.y-g.h-14,  anchor:"middle"},
+      {x:g.x+g.w+4,     y:g.y-g.h+2,   anchor:"start"},
+      {x:g.x-g.w-4,     y:g.y-g.h+2,   anchor:"end"}
+    ];
+    let chosen = cands[0];
+    for(const c of cands){
+      const x1 = c.anchor==="middle" ? c.x-tw/2 : c.anchor==="start" ? c.x : c.x-tw;
+      const box = {x1, x2:x1+tw, y1:c.y-8, y2:c.y+2};
+      if(box.x1 < SHEET.x+4 || box.x2 > SHEET.x+SHEET.w-4) continue;
+      if(!overlaps(box)){ chosen = c; boxes.push(box); break; }
+    }
+    g.label = chosen;
+  });
+
+  // mountains
+  S.mtns.forEach(m=>{
+    const g = geo[m.i], w = g.w, h = g.h, x = g.x, y = g.y;
+    const col = OWNER_COLOR[m.owner];
+    const isMine = m.owner==="you";
+    s += `<g class="pkhit" data-i="${m.i}" tabindex="0" role="button" aria-label="${m.name}, ${m.state}">`;
+    if(isMine) s += `<circle cx="${x}" cy="${y-h*0.32}" r="${h*1.15}" fill="var(--green)" opacity="0.09"/>`;
+    s += `<path class="pkshape" d="M${x-w} ${y} L${x} ${y-h} L${x+w} ${y} Z" fill="${col}" stroke="var(--paper)" stroke-width="1.1" stroke-linejoin="round"/>`;
+    // snowcap notch
+    s += `<path d="M${x-w*0.34} ${y-h*0.62} L${x} ${y-h} L${x+w*0.34} ${y-h*0.62} L${x+w*0.14} ${y-h*0.70} L${x} ${y-h*0.80} L${x-w*0.16} ${y-h*0.68} Z" fill="var(--paper)" opacity="0.9"/>`;
+    if(m.village>0) s += `<rect x="${x+w*0.6}" y="${y-3}" width="4" height="4" fill="${col}"/>`;
+    s += `<text class="pklabel" x="${g.label.x.toFixed(1)}" y="${g.label.y.toFixed(1)}" text-anchor="${g.label.anchor}">${m.name.toUpperCase()}</text>`;
+    s += `</g>`;
+  });
+  svg.innerHTML = s;
+
+  svg.querySelectorAll(".pkhit").forEach(g=>{
+    const m = S.mtns[+g.dataset.i];
+    g.addEventListener("click", ()=>openMountain(m));
+    g.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openMountain(m); }});
+    g.addEventListener("mouseenter", e=>showTip(m, e));
+    g.addEventListener("mousemove", e=>moveTip(e));
+    g.addEventListener("mouseleave", hideTip);
+  });
+}
+
+function showTip(m, e){
+  const t = $("tooltip");
+  const own = {you:"Yours", rival:S.rival.name, alliance:S.alliance.name, indie:"Independent"}[m.owner];
+  t.innerHTML = `<b>${m.name}</b>
+    <div class="tt-r"><span>${m.state} &middot; ${CHAR_LABEL[m.ch]}</span></div>
+    <div class="tt-r"><span>VERT</span><span>${m.vert.toLocaleString()}'</span></div>
+    <div class="tt-r"><span>ACRES</span><span>${(m.acres+m.terrain*520).toLocaleString()}</span></div>
+    <div class="tt-r"><span>SNOW</span><span>${m.snow}"</span></div>
+    <div class="tt-r"><span>RATING</span><span>${Math.round(rating(m))}</span></div>
+    <div class="tt-r" style="margin-top:4px;opacity:1"><span>${own}</span><span>${m.owner==="indie"||m.owner==="alliance"?money(askingPrice(m)):""}</span></div>`;
+  t.classList.add("on");
+  moveTip(e);
+}
+function moveTip(e){
+  const t = $("tooltip"), wrap = $("mapwrap").getBoundingClientRect();
+  let x = e.clientX - wrap.left + 14, y = e.clientY - wrap.top + 14;
+  if(x + 240 > wrap.width) x -= 256;
+  if(y + 150 > wrap.height) y -= 160;
+  t.style.left = x+"px"; t.style.top = y+"px";
+}
+function hideTip(){ $("tooltip").classList.remove("on"); }
+
+/* =====================================================================
+   RENDER — chrome
+   ===================================================================== */
+let activeTab = "report";
+
+function render(){
+  if(!S) return;
+  const own = mine();
+  $("brandsub").innerHTML = `${S.season>=35?"Legacy &middot; ":""}Season ${S.season+1} &middot; ${S.year}&ndash;${String(S.year+1).slice(2)}`;
+  $("h-cash").textContent = money(S.cash);
+  $("h-debt").textContent = money(S.debt);
+  $("h-mtns").textContent = own.length;
+  $("h-mem").textContent = S.members ? kfmt(S.members) : "—";
+  $("h-ev").textContent = money(enterpriseValue());
+
+  // pass box
+  const proj = projectMembers(S.passPrice);
+  $("pp-price").textContent = moneyK(S.passPrice);
+  $("pp-walk").textContent = moneyK(walkUp());
+  $("pp-mem").textContent = kfmt(proj.members);
+  $("pp-rev").textContent = money(proj.members*S.passPrice/1000);
+  $("pp-range").value = S.passPrice;
+  $("pp-rivalname").textContent = S.rival.pass;
+  $("pp-rival").textContent = moneyK(S.rival.price);
+
+  setMeter("soul", S.soul, S.soul>60?"var(--green)":S.soul>35?"var(--gold)":"var(--rival)");
+  setMeter("prest", S.prestige, "var(--blue)");
+  const c = S.report ? S.report.avgCrowd : 0;
+  $("m-crowd").textContent = c ? c.toFixed(2)+"×" : "—";
+  const cb = $("b-crowd");
+  cb.style.width = clamp(c/1.6*100,0,100)+"%";
+  cb.style.background = c>1.3?"var(--rival)":c>1.05?"var(--gold)":"var(--green)";
+
+  const hl = $("hedge-list");
+  hl.innerHTML = S.hedges.length
+    ? `<div class="report">` + S.hedges.map(h=>`<div class="line">
+        <span>${REGIONS[h.region].name} <span class="mono" style="color:var(--ink3);font-size:10px">@${Math.round(h.trigger*100)}%</span></span>
+        <b>${money(h.limit)}</b></div>`).join("") +
+      `<div class="line"><span style="color:var(--ink3)">Premium due</span><b class="neg">${money(S.hedges.reduce((a,h)=>a+h.premium,0))}</b></div></div>`
+    : `<p style="font-size:12px;color:var(--ink3);margin:0">No cover in force. A dry winter is entirely your problem.</p>`;
+  $("btn-hedge").disabled = mine().length === 0 || S.hedges.length >= 3;
+
+  $("f-room").textContent = money(borrowCapacity());
+  $("f-int").textContent  = money(S.debt*0.068);
+  $("f-net").innerHTML    = S.report ? `<span class="${S.lastNet>=0?"pos":"neg"}">${money(S.lastNet)}</span>` : "&mdash;";
+  $("btn-paydown").disabled = S.debt < 1 || S.cash < 1;
+
+  // holdings
+  $("hold-h").innerHTML = `Your mountains <span style="float:right;color:var(--ink2)">${own.length}</span>`;
+  const box = $("holdings");
+  box.innerHTML = own.length ? own.slice().sort((a,b)=>rating(b)-rating(a)).map(m=>{
+    const cr = m.lastCrowd;
+    const chip = cr ? `<span class="crowdchip" style="color:${cr>1.3?"var(--rival)":cr>1.05?"var(--gold)":"var(--green)"}">${cr.toFixed(2)}×</span>` : "";
+    return `<button class="hold" data-i="${m.i}">
+      <span class="pk"></span>
+      <span class="nm"><b>${m.name}</b><span>${m.state} &middot; ${REGIONS[m.region].name}</span></span>
+      ${chip}<span class="rt">${Math.round(rating(m))}</span></button>`;
+  }).join("") : `<div style="padding:14px 16px;color:var(--ink3);font-size:12.5px">No mountains. That's a problem.</div>`;
+  box.querySelectorAll(".hold").forEach(b=>b.addEventListener("click",()=>openMountain(S.mtns[+b.dataset.i])));
+
+  // snow chip
+  $("snowchip").style.display = S.report ? "block" : "none";
+  if(S.report){
+    const rows = Object.keys(REGIONS).filter(k=>own.some(m=>m.region===k) || indies().length===0);
+    $("snowrows").innerHTML = (rows.length?rows:Object.keys(REGIONS).slice(0,4)).map(k=>{
+      const v = S.report.snow[k];
+      const col = v>1.2?"var(--blue)":v<0.8?"var(--rival)":"var(--ink2)";
+      return `<div class="snowrow"><span>${REGIONS[k].name}</span><b style="color:${col}">${Math.round(v*100)}%</b></div>`;
+    }).join("");
+  }
+
+  $("tb-title").textContent = own.length>1 ? "Peak Pass Network" : "Your Mountain";
+  $("tb-sub").innerHTML = `Sheet ${S.season+1} &middot; ${S.year}`;
+  $("tb-rival").textContent = S.rival.name;
+
+  $("f-phase").textContent = "Offseason " + S.year;
+  renderTab();
+  drawMap();
+  $("btn-retire").style.display = S.season>=8 ? "" : "none";
+  $("btn-retire").textContent = S.horizonShown ? "Report card" : "Retire";
+  if(S.terminal){
+    $("btn-go").textContent = "Start a new run";
+    $("btn-go").classList.add("alt");
+    $("f-hint").textContent = "This run is over. Start another whenever you're ready.";
+  }
+  if(MONETIZE.ads) $("adslot").classList.add("on");
+}
+
+function setMeter(id, val, col){
+  $("m-"+id).textContent = Math.round(val);
+  const b = $("b-"+id);
+  b.style.width = clamp(val,0,100)+"%";
+  b.style.background = col;
+}
+
+function renderTab(){
+  const el = $("tab-body");
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on", b.dataset.tab===activeTab));
+  if(activeTab==="report") el.innerHTML = reportHTML();
+  else if(activeTab==="stand") el.innerHTML = standingsHTML();
+  else el.innerHTML = ledgerHTML();
+}
+
+function reportHTML(){
+  if(!S.report){
+    return `<h4>Before you open</h4>
+      <p style="font-size:13px;color:var(--ink2)">Every mountain you own makes the pass worth more. Every pass you sell puts more people on those mountains. That flywheel is the whole game &mdash; the question is how much of the mountain you're willing to spend to spin it.</p>
+      <p style="font-size:13px;color:var(--ink2)">Click any peak on the map to inspect it, buy it, or build on it. Then open the season.</p>
+      <div class="report" style="margin-top:14px">
+        <div class="line"><span>Pass price</span><b>${moneyK(S.passPrice)}</b></div>
+        <div class="line"><span>${S.rival.pass}</span><b style="color:var(--rival)">${moneyK(S.rival.price)}</b></div>
+        <div class="line"><span>Borrowing room</span><b>${money(borrowCapacity())}</b></div>
+      </div>`;
+  }
+  const r = S.report;
+  const passRev = S.members*S.passPrice/1000;
+  return `<h4>${S.year-1}&ndash;${String(S.year).slice(2)} season report</h4>
+  <div class="report">
+    <div class="line"><span>Skier visits</span><b>${kfmt(r.visits)}</b></div>
+    <div class="line"><span>Pass members</span><b>${kfmt(r.members)}</b></div>
+    <div class="line"><span>Walk-up share</span><b>${Math.round(r.walkShare*100)}%</b></div>
+    <div class="line"><span>Avg. crowding</span><b style="color:${r.avgCrowd>1.3?"var(--rival)":"inherit"}">${r.avgCrowd.toFixed(2)}×</b></div>
+    <div class="line" style="margin-top:10px"><span>Season pass sales</span><b class="pos">${money(r.passRev)}</b></div>
+    <div class="line"><span>On the mountain</span><b class="pos">${money(r.mtnRev)}</b></div>
+    <div class="line"><span>Mountain operations</span><b class="neg">${money(-(r.cost-r.corp-r.capex-r.interest))}</b></div>
+    ${r.hedgePay>0.05?`<div class="line"><span>Weather recoveries</span><b class="pos">${money(r.hedgePay)}</b></div>`:""}
+    <div class="line"><span>Capital maintenance</span><b class="neg">${money(-r.capex)}</b></div>
+    ${r.hedgeCost>0.05?`<div class="line"><span>Weather premiums</span><b class="neg">${money(-r.hedgeCost)}</b></div>`:""}
+    <div class="line"><span>Corporate</span><b class="neg">${money(-r.corp)}</b></div>
+    <div class="line"><span>Interest on ${money(S.debt)}</span><b class="neg">${money(-r.interest)}</b></div>
+    <div class="line total"><span>Net</span><b class="${r.net>=0?"pos":"neg"}">${money(r.net)}</b></div>
+  </div>
+  ${r.emergency>1?`<p style="font-size:12px;color:var(--rival);margin-top:8px">You drew ${money(r.emergency)} on the credit line to cover the shortfall.</p>`:""}
+  ${r.forced?`<p style="font-size:12px;color:var(--rival);margin-top:6px"><b>Forced sale.</b> The bank made you put ${r.forced.name} on the block. It went for ${money(r.forced.got)} &mdash; well under what it's worth.</p>`:""}
+  <h4 style="margin-top:18px">By mountain</h4>
+  <div class="report">
+    ${r.lines.slice().sort((a,b)=>b.rev-a.rev).map(l=>`<div class="line"><span>${l.name} <span class="mono" style="color:var(--ink3);font-size:10px">${Math.round(l.snow*100)}% snow</span></span><b>${money(l.rev)}</b></div>`).join("")}
+  </div>
+  ${(r.hedgeLines && r.hedgeLines.length) ? `<h4 style="margin-top:18px">Weather book</h4>
+  <div class="report">
+    ${r.hedgeLines.map(h=>`<div class="line" style="display:block">
+      <div style="display:flex;justify-content:space-between"><span>${h.region} <span class="mono" style="color:var(--ink3);font-size:10px">@${Math.round(h.trigger*100)}%</span></span>
+      <b class="${h.pay>0.05?"pos":""}">${h.pay>0.05?money(h.pay):"no recovery"}</b></div>
+      <div class="mono" style="font-size:10.5px;color:${Math.abs(h.index-h.raw)>0.05?"var(--rival)":"var(--ink3)"}">
+        index ${Math.round(h.index*100)}% &middot; your mountains ${Math.round(h.raw*100)}%${Math.abs(h.index-h.raw)>0.05?" &middot; basis went "+(h.index>h.raw?"against you":"your way"):""}
+      </div></div>`).join("")}
+  </div>` : ""}
+  <h4 style="margin-top:18px">Value over time</h4>
+  ${sparkline(S.evHistory)}`;
+}
+
+function sparkline(vals){
+  if(vals.length<2) return `<p style="font-size:12px;color:var(--ink3)">One season in.</p>`;
+  const w=280,h=56,mn=Math.min(...vals,0),mx=Math.max(...vals,1);
+  const pts = vals.map((v,i)=>[i/(vals.length-1)*w, h - (v-mn)/(mx-mn||1)*h]);
+  const d = pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join("");
+  const area = d + `L${w} ${h} L0 ${h} Z`;
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:56px;display:block">
+    <path d="${area}" fill="var(--green)" opacity="0.13"/>
+    <path d="${d}" fill="none" stroke="var(--green)" stroke-width="1.8"/>
+    <circle cx="${pts[pts.length-1][0].toFixed(1)}" cy="${pts[pts.length-1][1].toFixed(1)}" r="3" fill="var(--green)"/>
+  </svg>
+  <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--ink3)" class="mono"><span>${money(vals[0])}</span><span>${money(vals[vals.length-1])}</span></div>`;
+}
+
+function standingsHTML(){
+  const rows = [
+    { nm:"You", col:"var(--green)", m:mine().length, mem:S.members, you:true },
+    { nm:S.rival.name, col:"var(--rival)", m:theirs().length, mem:S.rival.members },
+    { nm:S.alliance.formed?S.alliance.name:"Independents", col:S.alliance.formed?"var(--alliance)":"var(--ink3)",
+      m: S.alliance.formed?allied().length:indies().length, mem:S.alliance.formed?S.alliance.members:0 }
+  ];
+  const totalMem = Math.max(1, rows.reduce((a,r)=>a+r.mem,0));
+  let html = `<h4>The pass war</h4>` + rows.map(r=>`
+    <div class="standrow ${r.you?"you":""}">
+      <span class="sw" style="background:${r.col}"></span>
+      <span class="nm">${r.nm}</span>
+      <span class="n">${r.m} mtn</span>
+      <span class="n" style="color:var(--ink);font-weight:700">${r.mem?kfmt(r.mem):"—"}</span>
+    </div>`).join("");
+  html += `<div style="display:flex;height:10px;margin-top:12px;border:1px solid var(--line)">
+    ${rows.map(r=>`<span style="width:${r.mem/totalMem*100}%;background:${r.col}" title="${r.nm}"></span>`).join("")}
+  </div>
+  <div style="font-size:10px;color:var(--ink3);letter-spacing:.1em;text-transform:uppercase;margin-top:5px;font-weight:700">Share of pass members</div>`;
+
+  html += `<h4 style="margin-top:20px">Unclaimed</h4><div class="report">`;
+  const free = indies().sort((a,b)=>rating(b)-rating(a)).slice(0,8);
+  html += free.length ? free.map(m=>`<div class="line"><span>${m.name}${m.protectedHill?` <span class="tag" style="border:0;padding:0;color:var(--gold)">family</span>`:""}</span><b>${money(askingPrice(m))}</b></div>`).join("")
+    : `<div class="line"><span>Nothing left on the board.</span></div>`;
+  html += `</div>`;
+  return html;
+}
+
+function ledgerHTML(){
+  if(!S.ledger.length) return `<h4>Ledger</h4><p style="font-size:13px;color:var(--ink2)">Nothing written yet. Open a season.</p>`;
+  return `<h4>Ledger</h4><div class="ledger">` + S.ledger.map(l=>`
+    <div class="yr">
+      <div class="h"><span>${l.year}&ndash;${String(l.year+1).slice(2)} &middot; ${l.mtns} mtn &middot; ${kfmt(l.members)}</span><span class="g">${l.grade}</span></div>
+      <p>${l.headline}</p>
+      <p class="mono" style="font-size:11px;color:${l.net>=0?"var(--green)":"var(--rival)"}">${money(l.net)} net</p>
+    </div>`).join("") + `</div>`;
+}
+
+/* =====================================================================
+   MODALS
+   ===================================================================== */
+let modalLocked = false;
+function openModal(html, wide, locked){
+  modalLocked = !!locked;
+  $("card").className = "card" + (wide?" wide":"");
+  $("card").innerHTML = html;
+  $("modal").classList.add("on");
+  const x = $("card").querySelector(".xbtn");
+  if(x) x.focus();
+}
+function closeModal(){ modalLocked = false; $("modal").classList.remove("on"); }
+$("modal").addEventListener("click", e=>{ if(e.target.id==="modal" && !modalLocked) closeModal(); });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !S?.pendingEvent && !modalLocked) closeModal(); });
+
+function openMountain(m){
+  const owned = m.owner==="you";
+  const rg = REGIONS[m.region];
+  const ownLabel = {you:"Yours since "+m.bought, rival:S.rival.name, alliance:S.alliance.name, indie:"Independently owned"}[m.owner];
+  let html = `<div class="card-head">
+    <button class="xbtn" aria-label="Close">&times;</button>
+    <div class="eyebrow">${m.state} &middot; ${rg.name} &middot; ${CHAR_LABEL[m.ch]}</div>
+    <h2>${m.name}</h2>
+    <div class="sub">${ownLabel}${m.protectedHill?" &middot; family-held, sells only to someone they trust":""}</div>
+  </div>
+  <div class="tmapwrap">${trailMap(m)}
+    <div class="tmapkey">
+      <i><span class="sym sym-green"></span>Easy</i>
+      <i><span class="sym sym-blue"></span>More difficult</i>
+      <i><span class="sym sym-black"></span>Expert</i>
+    </div>
+  </div>
+  <div class="card-body">
+  <div class="statgrid">
+    <div><div class="k">Vertical</div><div class="v">${m.vert.toLocaleString()}<small>ft</small></div></div>
+    <div><div class="k">Acres</div><div class="v">${(m.acres+m.terrain*520).toLocaleString()}</div></div>
+    <div><div class="k">Avg snow</div><div class="v">${m.snow}<small>in</small></div></div>
+    <div><div class="k">Base elev</div><div class="v">${m.base.toLocaleString()}<small>ft</small></div></div>
+    <div><div class="k">Lifts</div><div class="v">${m.lifts+m.lift}</div></div>
+    <div><div class="k">Rating</div><div class="v">${Math.round(rating(m))}</div></div>
+  </div>`;
+
+  if(m.lastVisits && owned){
+    html += `<div class="report" style="margin-bottom:16px">
+      <div class="line"><span>Last season visits</span><b>${kfmt(m.lastVisits)}</b></div>
+      <div class="line"><span>Revenue</span><b>${money(m.lastRev)}</b></div>
+      <div class="line"><span>Crowding</span><b style="color:${m.lastCrowd>1.3?"var(--rival)":"inherit"}">${m.lastCrowd.toFixed(2)}×</b></div>
+    </div>`;
+  }
+
+  if(owned){
+    html += `<div class="eyebrow" style="margin-bottom:2px">Build</div>`;
+    html += UPGRADES.map((u,ui)=>{
+      const lvl = m[u.id], maxed = lvl>=u.max, c = u.cost(m);
+      return `<button class="act" data-u="${ui}" ${maxed||!canAfford(c)?"disabled":""}>
+        <span class="sym sym-${u.risk}"></span>
+        <span class="body"><b>${u.name}${lvl?`<span class="tag">Level ${lvl}${maxed?" · max":""}</span>`:""}</b>
+        <p>${u.blurb}</p><p style="color:var(--ink3);font-size:11.5px">${u.note}</p></span>
+        <span class="cost">${maxed?"—":money(c)}</span></button>`;
+    }).join("");
+    if(mine().length>1){
+      html += `<button class="act" id="sell-m"><span class="sym sym-black"></span>
+        <span class="body"><b>Sell ${m.name}</b><p>Take the money and let somebody else run it. The locals will have opinions.</p></span>
+        <span class="cost" style="color:var(--green)">+${money(marketValue(m)*0.88)}</span></button>`;
+    }
+  } else if(m.owner==="indie" || m.owner==="alliance"){
+    const p = askingPrice(m);
+    const newRegion = !mine().some(x=>x.region===m.region);
+    const blocked = (m.protectedHill && S.soul<58) || (m.owner==="alliance" && S.soul<45);
+    html += `<div class="eyebrow" style="margin-bottom:2px">Acquire</div>
+      <button class="act" id="buy-m" ${(!canAfford(p)||blocked)?"disabled":""}>
+        <span class="sym sym-${p>S.cash?"black":"blue"}"></span>
+        <span class="body"><b>Buy ${m.name}</b>
+        <p>${blocked ? "They won't take your call. Raise your standing first."
+          : p>S.cash ? `You'd borrow ${money(p-S.cash)} of it. ${S.rival.name} may counter-bid.`
+          : `Cash purchase. ${S.rival.name} may counter-bid.`}</p></span>
+        <span class="cost">${money(p)}</span></button>
+      <p style="font-size:12px;color:var(--ink3);margin-top:10px">Estimated cash flow ${money(estEbitda(m))}/season &middot; borrowing room ${money(borrowCapacity())}</p>
+      ${newRegion ? `<p style="font-size:12.5px;color:var(--blue);margin-top:2px;font-weight:600">First mountain you'd own in the ${rg.name} &mdash; a new region is worth about 8.5% on the whole pass.</p>` : ""}`;
+  } else {
+    html += `<p style="color:var(--ink2)">${S.rival.name} bought this one${m.bought?` in ${m.bought}`:""}. It isn't coming back on the market.</p>`;
+  }
+  html += `</div>`;
+  openModal(html);
+
+  const card = $("card");
+  card.querySelector(".xbtn").addEventListener("click", closeModal);
+  card.querySelectorAll("[data-u]").forEach(b=>b.addEventListener("click",()=>{
+    doUpgrade(m, UPGRADES[+b.dataset.u]); closeModal(); openMountain(m);
+  }));
+  const buy = card.querySelector("#buy-m");
+  if(buy) buy.addEventListener("click", ()=>{ if(buyMountain(m)){ closeModal(); render(); } });
+  const sell = card.querySelector("#sell-m");
+  if(sell) sell.addEventListener("click", ()=>{
+    S.cash += marketValue(m)*0.88; m.owner="indie"; m.bought=null; S.soul=clamp(S.soul-4,0,100);
+    toast(`${m.name} sold.`); closeModal(); render();
+  });
+}
+
+function openHedgeModal(){
+  const regions = [...new Set(mine().map(m=>m.region))];
+  if(!regions.length){ toast("You need a mountain before you can hedge one."); return; }
+  const st = { region: regions[0], trigger: 0.85, limit: 40 };
+
+  function body(){
+    const q = priceHedge(st.region, st.trigger, st.limit);
+    const rg = REGIONS[st.region];
+    const own = mine().filter(m=>m.region===st.region);
+    return `<div class="card-head">
+      <button class="xbtn" aria-label="Close">&times;</button>
+      <div class="eyebrow">Offseason ${S.year} &middot; Parametric cover</div>
+      <h2>Buy snow cover</h2>
+      <div class="sub">You are buying a limit against a regional snowfall index. It settles on the index the weather service publishes &mdash; not on what fell at your mountain. When those two disagree, that is your problem, not the market's.</div>
+    </div><div class="card-body">
+      <div class="eyebrow" style="margin-bottom:7px">Region</div>
+      <div class="chiprow">${regions.map(k=>`<button class="chip ${k===st.region?"on":""}" data-rg="${k}">${REGIONS[k].name}</button>`).join("")}</div>
+      <p style="font-size:12px;color:var(--ink3);margin:8px 0 16px">${own.length} mountain${own.length>1?"s":""} exposed here &middot; normal season ${Math.round(rg.snowBase*100)}% &middot; swing &plusmn;${Math.round(rg.vol*100)} points</p>
+
+      <div class="eyebrow" style="margin-bottom:7px">Attachment</div>
+      ${HEDGE_TRIGGERS.map(t=>`<button class="act" data-tr="${t.pct}" style="${t.pct===st.trigger?"background:var(--sunk)":""}">
+        <span class="sym sym-${t.risk}"></span>
+        <span class="body"><b>${t.label}</b><p>${t.note}</p></span>
+        <span class="cost">${(priceHedge(st.region, t.pct, st.limit).rol*100).toFixed(1)}%<br><span style="font-size:9px;letter-spacing:.1em;color:var(--ink3)">ON LINE</span></span>
+      </button>`).join("")}
+
+      <div class="eyebrow" style="margin:18px 0 4px">Limit</div>
+      <div class="pricerow"><div class="pricebig mono">${money(st.limit)}</div>
+        <div style="text-align:right"><div class="eyebrow">Premium</div>
+        <div class="mono" style="font-size:19px;font-weight:700;color:var(--rival)">${money(q.premium)}</div></div></div>
+      <input type="range" id="h-limit" min="5" max="260" step="5" value="${st.limit}" aria-label="Limit">
+
+      <div class="report" style="margin-top:12px">
+        <div class="line"><span>Rate on line</span><b>${(q.rol*100).toFixed(1)}%</b></div>
+        <div class="line"><span>Chance it attaches</span><b>${Math.round(q.prob*100)}%</b></div>
+        <div class="line"><span>Chance of a total loss to the market</span><b>${Math.round(q.probFull*100)}%</b></div>
+        <div class="line"><span>Modeled recovery</span><b>${money(q.expected)}</b></div>
+        <div class="line total"><span>Expected result to you</span><b class="${q.expected-q.premium>=0?"pos":"neg"}">${money(q.expected - q.premium)}</b></div>
+      </div>
+      ${q.prob < 0.06 ? `<p style="font-size:12.5px;color:var(--rival);margin-top:10px;font-weight:600">This attaches in fewer than one winter in sixteen here. You would be buying a receipt.</p>` : ""}
+      ${q.prob > 0.55 ? `<p style="font-size:12.5px;color:var(--gold);margin-top:10px;font-weight:600">This attaches in most years, so you are mostly pre-funding your own losses at a markup. Cheaper attachment, more cover per dollar.</p>` : ""}
+      <p style="font-size:12px;color:var(--ink3);margin-top:10px">The market prices in a ${Math.round((HEDGE_LOAD-1)*100)}% load, so on average this costs you money. You are not buying an edge &mdash; you are buying the ability to survive the winter that would otherwise end you.</p>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">
+        <button class="ghost" id="h-cancel">Never mind</button>
+        <button class="bigbtn alt" id="h-buy" ${!canAfford(q.premium)?"disabled":""}>Bind ${money(st.limit)} of cover</button>
+      </div>
+    </div>`;
+  }
+
+  function paint(){
+    openModal(body());
+    const c = $("card");
+    c.querySelector(".xbtn").addEventListener("click", closeModal);
+    $("h-cancel").addEventListener("click", closeModal);
+    c.querySelectorAll("[data-rg]").forEach(b=>b.addEventListener("click",()=>{ st.region=b.dataset.rg; paint(); }));
+    c.querySelectorAll("[data-tr]").forEach(b=>b.addEventListener("click",()=>{ st.trigger=+b.dataset.tr; paint(); }));
+    $("h-limit").addEventListener("change", e=>{ st.limit = +e.target.value; paint(); });
+    $("h-buy").addEventListener("click", ()=>{
+      const q = priceHedge(st.region, st.trigger, st.limit);
+      S.hedges.push({ region:st.region, trigger:st.trigger, limit:st.limit, premium:q.premium, year:S.year });
+      toast(`Bound ${money(st.limit)} on ${REGIONS[st.region].name} at ${Math.round(st.trigger*100)}%.`);
+      closeModal(); render(); save();
+    });
+  }
+  paint();
+}
+
+function showEvent(ev){
+  S.pendingEvent = ev.id;
+  let html = `<div class="card-head">
+    <div class="eyebrow">${S.year-1} &middot; Off the hill</div>
+    <h2>${ev.title}</h2>
+  </div><div class="card-body">
+    <p style="font-size:14.5px;color:var(--ink2);margin:0 0 14px">${ev.text}</p>
+    <div class="choices">
+    ${ev.choices.map((c,i)=>`<button class="act" data-c="${i}">
+      <span class="sym sym-${c.risk}"></span>
+      <span class="body"><b>${c.label}</b></span></button>`).join("")}
+    </div></div>`;
+  openModal(html);
+  $("card").querySelectorAll("[data-c]").forEach(b=>b.addEventListener("click",()=>{
+    const c = ev.choices[+b.dataset.c];
+    const out = c.fx(S);
+    S.usedEvents[ev.id] = S.season;
+    S.pendingEvent = null;
+    S.soul = clamp(S.soul,0,100); S.prestige = clamp(S.prestige,0,100);
+    if(S.cash<0){ S.debt += -S.cash; S.cash = 0; }
+    openModal(`<div class="card-head"><button class="xbtn" aria-label="Close">&times;</button>
+      <div class="eyebrow">${ev.title}</div><h2>What happened</h2></div>
+      <div class="card-body"><p style="font-size:15px;margin:0">${out}</p>
+      <div style="display:flex;justify-content:flex-end;margin-top:18px">
+      <button class="bigbtn alt" id="ev-ok">Carry on</button></div></div>`);
+    $("card").querySelector(".xbtn").addEventListener("click",()=>{ closeModal(); afterEvent(); });
+    $("ev-ok").addEventListener("click", ()=>{ closeModal(); afterEvent(); });
+  }));
+}
+function afterEvent(){
+  render(); save();
+  if(S.ending==="bought") endGame("bought");
+  else if(S.season>=35 && !S.horizonShown){ S.horizonShown = true; endGame("horizon"); }
+}
+
+/* =====================================================================
+   ENDINGS
+   ===================================================================== */
+function endGame(kind){
+  S.over = true;
+  S.terminal = (kind === "bought" || kind === "receivership");
+  const ev = enterpriseValue();
+  const own = mine();
+  const share = S.members/Math.max(1, S.members+S.rival.members+S.alliance.members);
+
+  const moneyScore = clamp(14 + 30*Math.log10(Math.max(1, ev)/70) + share*28, 0, 105);
+  const soulScore  = clamp(S.soul*0.74 + Math.min(18, (indies().length+allied().length)*1.3)
+    + own.reduce((a,m)=>a + m.housing*2.4 - m.village*3.2, 0)
+    + (S.report ? clamp((1.15-S.report.avgCrowd)*26, -14, 14) : 0), 0, 105);
+  const mg = letter(moneyScore), sg = letter(soulScore);
+
+  let title, blurb;
+  if(kind==="receivership"){
+    title = "The Bank Took It";
+    blurb = `You ran out of room in ${S.year}. The lenders took the keys, the lifts kept turning for somebody else, and the pass you built got folded into ${S.rival.name}'s by the following October.`;
+  } else if(kind==="bought"){
+    title = "Cashed Out";
+    blurb = `You sold to ${S.rival.name} in ${S.year}. ${own.length} mountains, ${kfmt(S.members)} pass members, and a number with a lot of zeroes. Within two years three of your hills had their names changed and one of them stopped opening in November.`;
+  } else if(moneyScore>78 && soulScore>68){
+    title = "The Impossible Trick";
+    blurb = "You got very big without getting hated. Almost nobody manages both. The pass sells, the lines move, and the town you started in still has a hardware store.";
+  } else if(moneyScore>78){
+    title = "The Consolidator";
+    blurb = "You won. Look at the map — half of it is your color. Every skier in America has your logo on their jacket and a strong opinion about your parking policy.";
+  } else if(soulScore>72){
+    title = "The Steward";
+    blurb = "You stayed small on purpose, and the mountains you kept are the ones people drive past three resorts to reach. The trade press calls it a missed opportunity. Your patrol director calls it Tuesday.";
+  } else if(own.length<=1){
+    title = "Back Where You Started";
+    blurb = "One mountain, same as the day you took over. The industry moved and you didn't. There are worse endings — but there were better ones available.";
+  } else {
+    title = "A Regional Player";
+    blurb = "Not the giant, not the holdout. You built something real and it stayed the size it was always going to be.";
+  }
+
+  const rows = [
+    ["Mountains", own.length],
+    ["Pass members", kfmt(S.members)],
+    ["Market share", Math.round(share*100)+"%"],
+    ["Enterprise value", money(ev)],
+    ["Seasons run", S.seasonsRun],
+    ["Independents left", indies().length + allied().length]
+  ];
+
+  openModal(`<div class="card-head">
+    <div class="eyebrow">${S.startId ? STARTS.find(s=>s.id===S.startId).title : ""} &middot; 1995&ndash;${S.year}</div>
+    <h2>${title}</h2>
+    <div class="sub">${blurb}</div>
+  </div><div class="card-body">
+    <div class="gradewrap">
+      <div><div class="l">Money</div><div class="g" style="color:var(--green)">${mg}</div>
+        <div class="d">${money(ev)} enterprise value</div></div>
+      <div><div class="l">Soul</div><div class="g" style="color:var(--blue)">${sg}</div>
+        <div class="d">${Math.round(S.soul)} standing &middot; ${indies().length+allied().length} hills still free</div></div>
+    </div>
+    <div class="statgrid">${rows.map(r=>`<div><div class="k">${r[0]}</div><div class="v">${r[1]}</div></div>`).join("")}</div>
+    ${MONETIZE.proTier?`<div class="prolock"><b>Peak Season Pro</b>Legacy mode, the 1975 Rope Tow era, and the European Alps map. <a href="${MONETIZE.proUrl}">Unlock</a></div>`:""}
+    <div style="display:flex;gap:10px;justify-content:flex-end;align-items:center;margin-top:18px;flex-wrap:wrap">
+      ${S.terminal ? `<span style="flex:1;font-size:12.5px;color:var(--ink3);min-width:180px">This run is finished &mdash; the company isn't yours any more.</span>`
+        : `<span style="flex:1;font-size:12.5px;color:var(--ink3);min-width:180px">Nothing is locked in. You can keep running it as long as you like.</span>`}
+      <button class="ghost" id="end-new">${S.terminal ? "Play again" : "New run"}</button>
+      ${!S.terminal ? `<button class="bigbtn" id="end-continue">${kind==="horizon"?"Keep the lifts turning":"One more season"}</button>`:""}
+    </div>
+  </div>`, true);
+
+  confetti();
+  const cont = $("end-continue");
+  if(cont) cont.addEventListener("click", ()=>{ S.over=false; closeModal(); render(); toast("Still your mountain. Keep going."); });
+  $("end-new").addEventListener("click", ()=>{ closeModal(); clearSave(); location.reload(); });
+}
+
+/* ---------- confetti ---------- */
+function confetti(){
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cv = $("confetti"), ctx = cv.getContext("2d");
+  cv.style.display="block";
+  cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ["#146B47","#175C9E","#C9491A","#A9781A","#FFFFFF"];
+  const bits = Array.from({length:150},()=>({
+    x:Math.random()*cv.width, y:-Math.random()*cv.height*0.6,
+    w:4+Math.random()*7, h:3+Math.random()*7,
+    vy:1.4+Math.random()*3.2, vx:-1+Math.random()*2,
+    a:Math.random()*Math.PI, va:-0.1+Math.random()*0.2,
+    c:cols[Math.floor(Math.random()*cols.length)]
+  }));
+  let t=0;
+  (function loop(){
+    t++;
+    ctx.clearRect(0,0,cv.width,cv.height);
+    bits.forEach(b=>{
+      b.y+=b.vy; b.x+=b.vx; b.a+=b.va;
+      ctx.save(); ctx.translate(b.x,b.y); ctx.rotate(b.a);
+      ctx.fillStyle=b.c; ctx.fillRect(-b.w/2,-b.h/2,b.w,b.h); ctx.restore();
+    });
+    if(t<340) requestAnimationFrame(loop);
+    else { ctx.clearRect(0,0,cv.width,cv.height); cv.style.display="none"; }
+  })();
+}
+
+/* =====================================================================
+   TOAST / SAVE
+   ===================================================================== */
+let toastT;
+function toast(msg){
+  const t=$("toast"); t.textContent=msg; t.classList.add("on");
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("on"),2600);
+}
+const SAVE_KEY="peakseason.v1";
+function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
+function load(){ try{ const r=localStorage.getItem(SAVE_KEY); return r?JSON.parse(r):null; }catch(e){ return null; } }
+function clearSave(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
+
+/* =====================================================================
+   BOOT
+   ===================================================================== */
+$("picks").innerHTML = STARTS.map(s=>{
+  const raw = MTN_RAW.find(r=>r[0]===s.mtn);
+  return `<button class="pick" data-s="${s.id}">
+    <div class="loc">${raw[1]} &middot; ${REGIONS[raw[2]].name}</div>
+    <h3>${s.mtn}</h3>
+    <div class="eyebrow" style="color:var(--blue);margin-bottom:4px">${s.title}</div>
+    <p>${s.blurb}</p>
+    <div class="stats">
+      <div><span>Cash</span><b>$${s.cash}M</b></div>
+      <div><span>Debt</span><b>$${s.debt}M</b></div>
+      <div><span>Standing</span><b>${s.soul}</b></div>
+      <div><span>Vertical</span><b>${raw[5].toLocaleString()}'</b></div>
+    </div>
+  </button>`;
+}).join("");
+
+document.querySelectorAll(".pick").forEach(b=>b.addEventListener("click",()=>{
+  newGame(b.dataset.s);
+  $("title").style.display="none";
+  $("app").classList.add("on");
+  render();
+}));
+
+const saved = load();
+if(saved && saved.mtns){
+  $("btn-continue").style.display="";
+  $("btn-continue").addEventListener("click",()=>{
+    S = saved;
+    if(!S.evHistory) S.evHistory=[];
+    if(!S.hedges) S.hedges = [];
+    if(!S.hedgeHistory) S.hedgeHistory = {premium:0, recovered:0};
+    if(Array.isArray(S.usedEvents)){ const o={}; S.usedEvents.forEach(id=>o[id]=0); S.usedEvents=o; }
+    if(S.horizonShown===undefined) S.horizonShown = S.season>=35;
+    if(S.terminal===undefined) S.terminal = false;
+    $("title").style.display="none";
+    $("app").classList.add("on");
+    render();
+  });
+}
+
+$("btn-how").addEventListener("click",()=>openModal(`<div class="card-head">
+  <button class="xbtn" aria-label="Close">&times;</button>
+  <div class="eyebrow">Peak Season</div><h2>How it works</h2></div>
+  <div class="card-body" style="font-size:14px;color:var(--ink2)">
+  <p><b style="color:var(--ink)">The flywheel.</b> Your season pass is priced once a year. Cheap passes sell in enormous volume and starve your rival &mdash; but every member shows up somewhere, and crowding wrecks the guest experience, the yield per visit, and your standing with the people who live there.</p>
+  <p><b style="color:var(--ink)">The map.</b> Click any peak. Green is yours, orange is Vantage Group, purple is the independents' alliance once they organize, grey is unclaimed. Owning mountains in more regions makes the pass materially more valuable &mdash; a national network sells better than four hills in one state.</p>
+  <p><b style="color:var(--ink)">The weather book.</b> You can buy parametric snow cover on any region you operate in &mdash; pay a premium, collect if the season index comes in under your attachment point. It settles on a published index, not on your snowstake, so a season where your mountains get 60% and the index reads 88% pays you nothing. That gap is basis risk, and it is the entire reason this is interesting.</p>
+  <p><b style="color:var(--ink)">The symbols.</b> Every decision is rated like a trail. <span class="sym sym-green"></span> is safe money, <span class="sym sym-blue"></span> is real risk, <span class="sym sym-black"></span> can take the company sideways.</p>
+  <p><b style="color:var(--ink)">The ending &mdash; or not.</b> You're graded twice, once on money and once on soul, and they pull against each other on purpose. Ask for a report card any time from season nine on, and take it or keep going: 2030 is a milestone, not a wall, and the ledger keeps running as long as you do. Only two things actually finish a run &mdash; selling to Vantage, or letting the bank take it.</p>
+  <p><b style="color:var(--ink)">Forty-six mountains, eleven regions.</b> The Rockies have the vertical and the yield. Northern Michigan, the U.P., and the Great Lakes have almost none of either &mdash; what they have is eleven million people inside a day's drive, which is worth more to a season pass than any single peak. They're also the first hills the warming takes.</p>
+  <p style="color:var(--ink3);font-size:12.5px">Mountains are fictional, sited in real ski country. Built for desktop; it works on a phone but the map is happier with room.</p>
+  </div>`));
+$("modal").addEventListener("click", e=>{ if(e.target.classList.contains("xbtn")) closeModal(); });
+
+// pass price
+$("pp-range").addEventListener("input", e=>{
+  S.passPrice = +e.target.value;
+  const proj = projectMembers(S.passPrice);
+  $("pp-price").textContent = moneyK(S.passPrice);
+  $("pp-walk").textContent = moneyK(walkUp());
+  $("pp-mem").textContent = kfmt(proj.members);
+  $("pp-rev").textContent = money(proj.members*S.passPrice/1000);
+});
+$("pp-range").addEventListener("change", ()=>{ render(); save(); });
+
+$("btn-paydown").addEventListener("click", payDebt);
+$("btn-hedge").addEventListener("click", openHedgeModal);
+
+// tabs
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{
+  activeTab = b.dataset.tab; renderTab();
+}));
+
+// theme
+function applyTheme(t){
+  document.documentElement.setAttribute("data-theme", t);
+  $("btn-theme").textContent = t==="dark" ? "Day" : "Night";
+  try{ localStorage.setItem("peakseason.theme", t); }catch(e){}
+}
+$("btn-theme").addEventListener("click",()=>{
+  const cur = document.documentElement.getAttribute("data-theme");
+  const isDark = cur==="dark" || (!cur && matchMedia("(prefers-color-scheme: dark)").matches);
+  applyTheme(isDark?"light":"dark");
+});
+try{ const t=localStorage.getItem("peakseason.theme"); if(t) applyTheme(t); }catch(e){}
+
+// retire
+$("btn-retire").addEventListener("click",()=>{
+  openModal(`<div class="card-head"><button class="xbtn" aria-label="Close">&times;</button>
+    <div class="eyebrow">${S.year}</div><h2>Hang it up?</h2>
+    <div class="sub">Take the grades you've earned so far. You can still pick it back up afterward if you want another winter.</div></div>
+    <div class="card-body"><div style="display:flex;gap:10px;justify-content:flex-end">
+    <button class="ghost" id="r-no">Not yet</button>
+    <button class="bigbtn" id="r-yes">Show me the grades</button></div></div>`);
+  $("card").querySelector(".xbtn").addEventListener("click", closeModal);
+  $("r-no").addEventListener("click", closeModal);
+  $("r-yes").addEventListener("click", ()=>{ closeModal(); endGame("retire"); });
+});
+
+// the button
+$("btn-go").addEventListener("click",()=>{
+  if(S.terminal){ clearSave(); location.reload(); return; }
+  if(S.over){ endGame(S.ending==="bought"?"bought":"retire"); return; }
+  if(!mine().length){ toast("You need a mountain to open."); return; }
+  runSeason();
+  save();
+  render();
+  activeTab="report"; renderTab();
+  if(S.ending==="receivership"){ endGame("receivership"); return; }
+  const ev = rollEvent();
+  if(ev){ showEvent(ev); }
+  else if(S.season>=35 && !S.horizonShown){ S.horizonShown = true; endGame("horizon"); }
+  $("f-phase").textContent = "Offseason " + S.year;
+  $("f-hint").textContent = S.report && S.report.net<0
+    ? "You lost money. Fix something before you open again."
+    : "Buy, build, or reprice. Then open the lifts.";
+});
+
+window.addEventListener("resize", ()=>{ if(S) drawMap(); });
+</script>
+
+</body></html>

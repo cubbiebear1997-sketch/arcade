@@ -1,0 +1,2328 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}</style></head><body>
+<title>Hub Control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Barlow:wght@400;500;600;700&display=swap">
+
+<style>
+:root{
+  --panel:#141210;
+  --panel-2:#1c1917;
+  --board:#0b0a09;
+  --flap:#201d19;
+  --flap-hi:#2a2622;
+  --ink:#f0e9d8;
+  --ink-dim:#7d7566;
+  --amber:#e2a13c;
+  --amber-dim:#96702a;
+  --red:#c8442f;
+  --green:#5f9d63;
+  --paper:#e2ddc8;
+  --paper-2:#d5cfb6;
+  --paper-3:#c8c1a4;
+  --chartink:#26332a;
+  --chartink-2:#4d5b4f;
+  --chartline:#9aa78f;
+  --you:#1d5c78;
+  --them:#a52f52;
+  --brass:#9a8551;
+  --brass-dim:#5d5133;
+  --cw: clamp(8px, 0.78vw, 13px);
+  --rh: clamp(15px, 1.5vw, 23px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--panel);
+  color:var(--ink);
+  font-family:"Barlow","Helvetica Neue",Arial,sans-serif;
+  overflow:hidden;
+  height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.tnum{font-variant-numeric:tabular-nums}
+
+/* ─────────── shell ─────────── */
+#app{display:flex;flex-direction:column;height:100vh;min-height:0}
+
+/* status rail */
+#rail{
+  display:flex;align-items:stretch;gap:0;
+  background:linear-gradient(180deg,#221e19,#171410);
+  border-bottom:1px solid #000;
+  box-shadow:0 2px 0 rgba(154,133,81,.18), 0 6px 18px rgba(0,0,0,.5);
+  flex:0 0 auto;
+}
+.rail-brand{
+  display:flex;flex-direction:column;justify-content:center;
+  padding:9px 18px 8px;border-right:1px solid #000;
+  background:linear-gradient(180deg,#2a251e,#1b1814);
+  min-width:150px;
+}
+.rail-brand b{
+  font-family:"Saira Condensed",sans-serif;font-weight:700;font-size:23px;
+  letter-spacing:.16em;color:var(--amber);line-height:1;
+}
+.rail-brand span{font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.2em;color:var(--ink-dim);margin-top:3px}
+.stat{
+  display:flex;flex-direction:column;justify-content:center;gap:2px;
+  padding:9px 15px;border-right:1px solid #000;min-width:96px;
+}
+.stat .k{font-family:"IBM Plex Mono",monospace;font-size:8.5px;letter-spacing:.17em;color:var(--ink-dim);text-transform:uppercase}
+.stat .v{font-family:"Saira Condensed",sans-serif;font-weight:600;font-size:19px;line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.stat .sub{font-family:"IBM Plex Mono",monospace;font-size:9px;color:var(--ink-dim);font-variant-numeric:tabular-nums}
+.stat.goal{flex:1;min-width:160px}
+.stat.pos{border-right:none}
+#clockbox{background:#0b0a09;min-width:118px}
+#clockbox .v{color:var(--amber);font-size:24px}
+.up{color:var(--green)}.down{color:var(--red)}.amb{color:var(--amber)}
+
+#goalbar{height:5px;background:#0b0a09;border:1px solid #000;position:relative;overflow:hidden;margin-top:3px}
+#goalbar i{display:block;height:100%;background:linear-gradient(90deg,var(--amber-dim),var(--amber));width:0;transition:width .5s}
+#goalbar u{position:absolute;top:0;bottom:0;width:1px;background:var(--ink-dim)}
+
+/* speed controls */
+.speeds{display:flex;align-items:center;gap:4px;padding:0 12px;border-right:1px solid #000}
+.spd{
+  font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.08em;
+  padding:6px 8px;border:1px solid #35302a;color:var(--ink-dim);background:#0f0d0b;
+  border-radius:1px;transition:.12s;
+}
+.spd:hover{color:var(--ink);border-color:var(--brass-dim)}
+.spd.on{background:var(--amber);color:#17130c;border-color:var(--amber);font-weight:600}
+.spd.wide{padding:6px 10px}
+
+/* ─────────── main split ─────────── */
+#main{flex:1;display:flex;min-height:0}
+#left{
+  /* the board is a fixed grid: 43 flap cells + 37px of intra-group gaps + 4.5 group gaps + 28px padding */
+  flex:0 0 calc(var(--cw) * 47.5 + 66px);
+  max-width:58vw;min-width:0;overflow:hidden;
+  display:flex;flex-direction:column;min-height:0;
+  background:var(--board);border-right:1px solid #000;
+  box-shadow:inset -14px 0 24px -14px #000;
+}
+#right{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--panel)}
+
+/* ─────────── the board ─────────── */
+.valance{
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;min-width:0;
+  padding:10px 16px 8px;
+  background:linear-gradient(180deg,#2b2620 0%,#1a1713 62%,#100e0c 100%);
+  border-bottom:2px solid #000;
+}
+.valance h1{
+  font-family:"Saira Condensed",sans-serif;font-weight:700;font-size:clamp(17px,1.5vw,24px);
+  letter-spacing:.3em;color:var(--ink);text-transform:uppercase;
+}
+.valance .sub{font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.14em;color:var(--brass);white-space:nowrap}
+.colhead{
+  display:flex;gap:calc(var(--cw)*.9);padding:7px 14px 6px;
+  font-family:"IBM Plex Mono",monospace;font-size:8.5px;letter-spacing:.15em;
+  color:var(--amber-dim);border-bottom:1px solid #1b1815;background:#0e0c0b;
+}
+#boardrows{flex:1;padding:8px 14px 12px;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.brow{display:flex;gap:calc(var(--cw)*.9);align-items:center}
+.grp{display:flex;gap:1px}
+.flap{
+  width:var(--cw);height:var(--rh);
+  background:linear-gradient(180deg,var(--flap-hi) 0%,var(--flap) 48%,#131110 50%,#1a1714 100%);
+  border-radius:1.5px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:"Saira Condensed",sans-serif;font-weight:600;
+  font-size:calc(var(--rh)*.72);line-height:1;
+  color:var(--ink);
+  position:relative;overflow:hidden;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.55), 0 1px 0 rgba(255,255,255,.03);
+  will-change:transform;
+}
+.flap::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.75)}
+.flap.f{animation:flip .085s linear}
+@keyframes flip{
+  0%{transform:perspective(60px) rotateX(0deg)}
+  49%{transform:perspective(60px) rotateX(-88deg)}
+  51%{transform:perspective(60px) rotateX(88deg)}
+  100%{transform:perspective(60px) rotateX(0deg)}
+}
+.c-amber{color:var(--amber)}
+.c-red{color:var(--red)}
+.c-dim{color:var(--ink-dim)}
+.c-green{color:var(--green)}
+.brow.alert .flap{background:linear-gradient(180deg,#3a1a15 0%,#2a1210 48%,#180a09 50%,#210e0c 100%)}
+.brow.gone{opacity:.42}
+@media (prefers-reduced-motion:reduce){.flap.f{animation:none}}
+
+.board-foot{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:8px 16px;border-top:1px solid #1b1815;background:#0e0c0b;min-width:0;overflow:hidden;
+  font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.1em;color:var(--ink-dim);
+}
+#tickerwrap{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 92%,transparent)}
+#ticker{display:inline-block;animation:slide 42s linear infinite}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+#ticker span{padding:0 22px;color:var(--brass)}
+.sndbtn{border:1px solid #35302a;padding:4px 8px;font-size:9px;letter-spacing:.1em;color:var(--ink-dim);white-space:nowrap;flex:0 0 auto}
+.sndbtn.on{color:var(--amber);border-color:var(--amber-dim)}
+
+/* ─────────── the chart ─────────── */
+#chartwrap{flex:1;min-height:0;position:relative;padding:10px 10px 0;display:flex}
+#chart{
+  flex:1;position:relative;background:var(--paper);
+  border:1px solid #000;border-radius:2px;
+  box-shadow:0 8px 26px rgba(0,0,0,.55), inset 0 0 60px rgba(120,110,80,.18);
+  overflow:hidden;
+}
+#chart svg{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+.chart-tag{
+  position:absolute;left:10px;top:9px;z-index:3;pointer-events:none;
+  font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.19em;color:var(--chartink-2);
+}
+.chart-legend{
+  position:absolute;right:9px;top:9px;z-index:3;pointer-events:none;
+  background:rgba(226,221,200,.88);border:1px solid var(--chartline);
+  padding:7px 10px;font-family:"IBM Plex Mono",monospace;font-size:9px;color:var(--chartink);
+  display:flex;flex-direction:column;gap:5px;letter-spacing:.06em;
+}
+.chart-legend i{display:inline-block;width:16px;height:0;border-top:2px solid;margin-right:7px;vertical-align:middle}
+#tip{
+  position:absolute;z-index:6;pointer-events:none;opacity:0;transition:opacity .1s;
+  background:#0f0d0b;border:1px solid var(--brass-dim);padding:8px 11px;
+  font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--ink);
+  box-shadow:0 6px 20px rgba(0,0,0,.6);line-height:1.5;white-space:nowrap;
+}
+#tip b{color:var(--amber);font-weight:600}
+#tip .m{color:var(--ink-dim)}
+
+/* ─────────── ops drawers ─────────── */
+#ops{flex:0 0 auto;display:flex;flex-direction:column;min-height:0;padding:10px}
+#tabs{display:flex;gap:0;border-bottom:1px solid #000;flex:0 0 auto}
+.tab{
+  font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.16em;
+  padding:9px 16px;color:var(--ink-dim);border:1px solid transparent;border-bottom:none;
+  background:#100e0c;transition:.12s;position:relative;
+}
+.tab:hover{color:var(--ink)}
+.tab.on{color:#17130c;background:var(--amber);font-weight:600}
+.tab .badge{
+  position:absolute;top:3px;right:5px;width:6px;height:6px;border-radius:50%;
+  background:var(--red);box-shadow:0 0 6px var(--red);
+}
+.tab.on .badge{background:#17130c;box-shadow:none}
+#tabspacer{flex:1;border-bottom:1px solid #000}
+#drawer{
+  flex:0 0 auto;height:clamp(190px,26vh,272px);overflow-y:auto;overflow-x:hidden;
+  background:var(--panel-2);border:1px solid #000;border-top:none;padding:11px 12px 14px;
+}
+#drawer::-webkit-scrollbar{width:8px}
+#drawer::-webkit-scrollbar-thumb{background:#332e27}
+#drawer::-webkit-scrollbar-track{background:#0f0d0b}
+
+.dtable{width:100%;border-collapse:collapse;font-family:"IBM Plex Mono",monospace;font-size:10.5px}
+.dtable th{
+  text-align:left;font-weight:500;font-size:8.5px;letter-spacing:.14em;color:var(--amber-dim);
+  padding:0 9px 6px 0;border-bottom:1px solid #2b2620;text-transform:uppercase;white-space:nowrap;
+}
+.dtable td{padding:6px 9px 6px 0;border-bottom:1px solid #1e1a17;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dtable tr:hover td{background:#221e1a}
+.dtable td.r,.dtable th.r{text-align:right;padding-left:22px}
+.dtable td:last-child,.dtable th:last-child{padding-right:0}
+.dtable .nm{color:var(--ink);font-weight:500}
+.contested{box-shadow:inset 3px 0 0 var(--red)}
+.chip{
+  display:inline-block;padding:2px 6px;font-size:8.5px;letter-spacing:.1em;
+  border:1px solid currentColor;border-radius:1px;
+}
+.mini{
+  font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.08em;
+  padding:4px 9px;border:1px solid var(--brass-dim);color:var(--brass);
+  background:#0f0d0b;transition:.12s;border-radius:1px;
+}
+.mini:hover{background:var(--amber);color:#17130c;border-color:var(--amber)}
+.mini:disabled{opacity:.3;cursor:not-allowed}
+.mini:disabled:hover{background:#0f0d0b;color:var(--brass);border-color:var(--brass-dim)}
+.mini.danger{border-color:#5c2a20;color:#c8705f}
+.mini.danger:hover{background:var(--red);color:#fff;border-color:var(--red)}
+.mini.go{border-color:var(--amber);color:var(--amber)}
+
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.drawer-head h3{font-family:"Saira Condensed",sans-serif;font-weight:600;font-size:15px;letter-spacing:.16em;text-transform:uppercase}
+.drawer-head p{font-family:"IBM Plex Mono",monospace;font-size:9.5px;color:var(--ink-dim);letter-spacing:.05em}
+.empty{padding:26px 10px;text-align:center;color:var(--ink-dim);font-family:"IBM Plex Mono",monospace;font-size:10.5px;line-height:1.7}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:9px}
+.card{border:1px solid #2b2620;background:#131110;padding:10px 11px;display:flex;flex-direction:column;gap:6px}
+.card h4{font-family:"Saira Condensed",sans-serif;font-size:15px;font-weight:600;letter-spacing:.08em}
+.card .rows{font-family:"IBM Plex Mono",monospace;font-size:9.5px;color:var(--ink-dim);display:flex;flex-direction:column;gap:3px}
+.card .rows b{color:var(--ink);font-weight:500;float:right;font-variant-numeric:tabular-nums}
+.gauge{height:4px;background:#0b0a09;border:1px solid #2b2620;position:relative;overflow:hidden}
+.gauge i{display:block;height:100%;background:var(--amber)}
+
+/* ─────────── modal ─────────── */
+#veil{
+  position:fixed;inset:0;background:rgba(6,5,4,.82);backdrop-filter:blur(2px);
+  display:none;align-items:center;justify-content:center;z-index:50;padding:24px;
+}
+#veil.on{display:flex}
+.modal{
+  background:var(--panel-2);border:1px solid var(--brass-dim);
+  box-shadow:0 30px 80px rgba(0,0,0,.8);
+  max-width:min(880px,94vw);width:100%;max-height:88vh;overflow-y:auto;
+}
+.modal.wide{max-width:min(1180px,96vw)}
+.modal.slim{max-width:min(560px,94vw)}
+.mhead{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:14px 20px;background:linear-gradient(180deg,#2b2620,#1a1713);border-bottom:1px solid #000;
+  position:sticky;top:0;z-index:2;
+}
+.mhead h2{font-family:"Saira Condensed",sans-serif;font-weight:700;font-size:21px;letter-spacing:.2em;text-transform:uppercase}
+.mhead .x{font-size:19px;color:var(--ink-dim);padding:2px 8px;line-height:1}
+.mhead .x:hover{color:var(--red)}
+.mbody{padding:18px 20px 20px}
+.mbody p.lede{font-size:13.5px;line-height:1.65;color:#c9c0ad;margin-bottom:15px;max-width:80ch}
+.mfoot{
+  display:flex;justify-content:space-between;align-items:center;gap:14px;
+  padding:13px 20px;border-top:1px solid #000;background:#100e0c;position:sticky;bottom:0;
+}
+.btn{
+  font-family:"Saira Condensed",sans-serif;font-weight:600;font-size:15px;letter-spacing:.16em;
+  text-transform:uppercase;padding:10px 22px;border:1px solid var(--brass-dim);
+  color:var(--ink);background:#151210;transition:.12s;border-radius:1px;
+}
+.btn:hover{border-color:var(--amber);color:var(--amber)}
+.btn.primary{background:var(--amber);color:#17130c;border-color:var(--amber)}
+.btn.primary:hover{background:#f3b455;color:#17130c}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn:disabled:hover{border-color:var(--brass-dim);color:var(--ink)}
+
+.pickgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.pickgrid.five{grid-template-columns:repeat(5,1fr)}
+@media(max-width:1100px){.pickgrid.five{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}}
+.pick{
+  border:1px solid #2b2620;background:#131110;padding:14px;text-align:left;
+  display:flex;flex-direction:column;gap:8px;transition:.14s;cursor:pointer;
+}
+.pick:hover{border-color:var(--brass)}
+.pick.sel{border-color:var(--amber);background:#1d1712;box-shadow:inset 0 0 0 1px var(--amber)}
+.pick h4{font-family:"Saira Condensed",sans-serif;font-size:22px;font-weight:700;letter-spacing:.12em;color:var(--amber)}
+.pick .nm{font-family:"Barlow",sans-serif;font-size:12.5px;color:var(--ink);margin-top:-4px}
+.pick .d{font-family:"IBM Plex Mono",monospace;font-size:9.5px;color:var(--ink-dim);line-height:1.7}
+.pick .d b{color:var(--ink);font-weight:500}
+
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.16em;color:var(--amber-dim);text-transform:uppercase}
+.seg{display:flex;gap:0;border:1px solid #2b2620;width:fit-content;max-width:100%;flex-wrap:wrap}
+.seg button{
+  font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.08em;
+  padding:7px 13px;color:var(--ink-dim);border-right:1px solid #2b2620;transition:.12s;
+}
+.seg button:last-child{border-right:none}
+.seg button:hover{color:var(--ink);background:#221e1a}
+.seg button.on{background:var(--amber);color:#17130c;font-weight:600}
+.seg button:disabled{opacity:.28;cursor:not-allowed}
+select,input[type=text]{
+  font-family:"IBM Plex Mono",monospace;font-size:11px;background:#0f0d0b;color:var(--ink);
+  border:1px solid #2b2620;padding:8px 10px;border-radius:1px;width:100%;
+}
+.split2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:780px){.split2{grid-template-columns:1fr}}
+
+.pnl{border:1px solid #2b2620;background:#0f0d0b;padding:12px 14px;font-family:"IBM Plex Mono",monospace;font-size:11px}
+.pnl .ln{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dotted #262119;font-variant-numeric:tabular-nums}
+.pnl .ln:last-child{border-bottom:none}
+.pnl .ln.tot{border-top:1px solid var(--brass-dim);margin-top:5px;padding-top:8px;font-size:13px}
+.pnl .ln span:first-child{color:var(--ink-dim)}
+.pnl .ln b{font-weight:600}
+
+.evlist{display:flex;flex-direction:column;gap:9px}
+.ev{display:flex;gap:11px;align-items:flex-start;border-left:2px solid var(--brass-dim);padding:2px 0 2px 11px}
+.ev.bad{border-color:var(--red)}
+.ev.good{border-color:var(--green)}
+.ev .t{font-family:"IBM Plex Mono",monospace;font-size:8.5px;letter-spacing:.14em;color:var(--ink-dim);min-width:64px;padding-top:2px;text-transform:uppercase}
+.ev .b{font-size:12.5px;line-height:1.55;color:#cfc6b3}
+.ev .b b{color:var(--ink)}
+
+.bigstat{display:flex;flex-direction:column;gap:2px}
+.bigstat .k{font-family:"IBM Plex Mono",monospace;font-size:8.5px;letter-spacing:.16em;color:var(--ink-dim);text-transform:uppercase}
+.bigstat .v{font-family:"Saira Condensed",sans-serif;font-weight:700;font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+.statrow{display:flex;gap:26px;flex-wrap:wrap;margin-bottom:16px}
+
+/* standings + expansion plan */
+.stand{display:flex;flex-direction:column;gap:1px;font-family:"IBM Plex Mono",monospace;font-size:11px}
+.strow{display:grid;grid-template-columns:26px minmax(132px,1fr) 66px 80px 92px 92px;gap:9px;align-items:center;
+  padding:7px 10px;background:#131110;border-left:3px solid transparent}
+.strow.you{background:#1d1712;border-left-color:var(--amber)}
+.strow .pos{color:var(--ink-dim);font-size:10px}
+.strow .who{font-weight:500;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strow .n{text-align:right;font-variant-numeric:tabular-nums}
+.strow.hd{background:none;color:var(--amber-dim);font-size:8.5px;letter-spacing:.14em;padding-bottom:4px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}
+.slab{border:1px solid #2b2620;background:#131110;padding:10px 12px;display:flex;flex-direction:column;gap:7px}
+.slab.now{border-color:#c8791a;box-shadow:inset 0 0 0 1px rgba(200,121,26,.35)}
+.slab h5{font-family:"IBM Plex Mono",monospace;font-size:8.5px;letter-spacing:.16em;color:var(--amber-dim);text-transform:uppercase}
+.slab .mk{display:flex;justify-content:space-between;align-items:baseline;gap:8px;
+  font-family:"Saira Condensed",sans-serif;font-size:17px;font-weight:600;letter-spacing:.06em}
+.slab .mk>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.slab .mk small{white-space:nowrap;flex:0 0 auto}
+.slab .mk small{font-family:"IBM Plex Mono",monospace;font-size:9.5px;font-weight:400;letter-spacing:.04em;color:var(--ink-dim)}
+.slab .mk.yours small{color:var(--green)}
+.slab .mk.rival small{color:#c8705f}
+
+.pxbig{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}
+.pxbig b{font-family:"Saira Condensed",sans-serif;font-size:38px;font-weight:700;line-height:1;color:var(--amber);font-variant-numeric:tabular-nums}
+.pxbig span{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink-dim)}
+.buyrow{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+
+#toasts{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;flex-direction:column-reverse;gap:8px;pointer-events:none}
+.toast{
+  background:#17140f;border:1px solid var(--brass-dim);border-left:3px solid var(--amber);
+  padding:10px 15px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink);
+  box-shadow:0 8px 24px rgba(0,0,0,.6);animation:tin .22s ease-out;max-width:340px;line-height:1.5;
+}
+.toast.bad{border-left-color:var(--red)}
+.toast.good{border-left-color:var(--green)}
+@keyframes tin{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+
+@media(max-width:760px){ :root{--cw:9px;--rh:18px} }
+@media(max-width:560px){ :root{--cw:7px;--rh:16px} .valance h1{font-size:15px;letter-spacing:.2em} }
+@media(max-width:1000px){
+  #main{flex-direction:column;overflow-y:auto}
+  #left{flex:0 0 auto;max-width:none;width:100%;border-right:none;border-bottom:1px solid #000}
+  #right{min-height:560px}
+  #rail{flex-wrap:wrap}
+}
+</style>
+
+<div id="app">
+  <div id="rail">
+    <div class="rail-brand"><b id="brandname">HUB</b><span id="brandsub">NETWORK OPS</span></div>
+    <div class="stat" id="clockbox"><div class="k">Q<span id="qnum" class="tnum">1</span>/10 · day <span id="daynum" class="tnum">1</span>/10</div><div class="v tnum" id="clock">05:00</div></div>
+    <div class="speeds">
+      <button class="spd on" data-s="0">❚❚</button>
+      <button class="spd" data-s="1">1×</button>
+      <button class="spd" data-s="2">2×</button>
+      <button class="spd" data-s="4">4×</button>
+      <button class="spd wide" id="skipday">SKIP DAY ▸</button>
+    </div>
+    <div class="stat"><div class="k">Cash</div><div class="v tnum" id="cash">—</div><div class="sub" id="debt">no debt</div></div>
+    <div class="stat"><div class="k">Jet-A</div><div class="v tnum" id="fuel">—</div><div class="sub" id="fuelsub">—</div></div>
+    <div class="stat"><div class="k">Slots</div><div class="v tnum" id="slots">—</div><div class="sub" id="gatesub">—</div></div>
+    <div class="stat"><div class="k">Loyalty</div><div class="v tnum" id="brand">—</div><div class="sub" id="brandsub2">—</div></div>
+    <div class="stat"><div class="k">MRD share price</div><div class="v tnum" id="px">—</div><div class="sub" id="pxsub">—</div></div>
+    <div class="stat"><div class="k">Shares held</div><div class="v tnum" id="sh">—</div><div class="sub" id="shsub">—</div></div>
+    <div class="stat goal pos">
+      <div class="k">Portfolio · <span id="ranklbl">—</span></div>
+      <div class="v tnum" id="port">—</div>
+      <div id="goalbar"><i></i><u style="left:0%"></u></div>
+    </div>
+  </div>
+
+  <div id="main">
+    <div id="left">
+      <div class="valance">
+        <h1>Departures</h1>
+        <div class="sub" id="hubtag">— · — · —</div>
+      </div>
+      <div class="colhead" id="colhead"></div>
+      <div id="boardrows"></div>
+      <div class="board-foot">
+        <div id="tickerwrap"><div id="ticker"></div></div>
+        <button class="sndbtn" id="brief">?  BRIEFING</button>
+        <button class="sndbtn" id="snd">♪ OFF</button>
+      </div>
+    </div>
+
+    <div id="right">
+      <div id="chartwrap">
+        <div id="chart">
+          <div class="chart-tag" id="charttag">SECTIONAL · CONTINENTAL U.S. · 1:∞</div>
+          <div class="chart-legend">
+            <div><i style="border-color:#1d5c78"></i>YOUR AIRWAYS</div>
+            <div><i style="border-color:#6b7a68;border-top-style:dashed"></i>RIVAL REGIONALS</div>
+            <div><i style="border-color:#a52f52;border-top-style:dashed"></i>MERIDIAN</div>
+            <div><i style="border-color:#c8791a;border-top-style:dotted"></i>ANNOUNCED BUYOUT</div>
+          </div>
+          <div id="tip"></div>
+        </div>
+      </div>
+      <div id="ops">
+        <div id="tabs">
+          <button class="tab on" data-t="network">NETWORK</button>
+          <button class="tab" data-t="fleet">FLEET</button>
+          <button class="tab" data-t="gates">GATES &amp; SLOTS</button>
+          <button class="tab" data-t="fuel">FUEL DESK</button>
+          <button class="tab" data-t="meridian">MERIDIAN</button>
+          <button class="tab" data-t="market">STOCK &amp; STANDINGS</button>
+          <button class="tab" data-t="capital">CAPITAL</button>
+          <div id="tabspacer"></div>
+        </div>
+        <div id="drawer"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="veil"><div class="modal" id="modal"></div></div>
+<div id="toasts"></div>
+
+<script>
+"use strict";
+/* ══════════════════════════════════════════════════════════════
+   HUB CONTROL — airline network builder
+   ══════════════════════════════════════════════════════════════ */
+
+/* ───────────── airport table ───────────── */
+const AP = [
+["ATL","ATLANTA",33.64,-84.43,5],["ORD","CHICAGO",41.98,-87.90,5],["DFW","DALLAS FT WORTH",32.90,-97.04,5],
+["DEN","DENVER",39.86,-104.67,5],["LAX","LOS ANGELES",33.94,-118.41,5],["JFK","NEW YORK JFK",40.64,-73.78,5,1],
+["SFO","SAN FRANCISCO",37.62,-122.38,4],["SEA","SEATTLE",47.45,-122.31,4],["LAS","LAS VEGAS",36.08,-115.15,4],
+["MCO","ORLANDO",28.43,-81.31,4],["MIA","MIAMI",25.79,-80.29,4],["PHX","PHOENIX",33.44,-112.01,4],
+["IAH","HOUSTON",29.98,-95.34,4],["BOS","BOSTON",42.36,-71.01,4],["MSP","MINNEAPOLIS",44.88,-93.22,3],
+["DTW","DETROIT",42.21,-83.35,3],["PHL","PHILADELPHIA",39.87,-75.24,3],["LGA","NEW YORK LGA",40.78,-73.87,4,1],
+["FLL","FT LAUDERDALE",26.07,-80.15,3],["CLT","CHARLOTTE",35.21,-80.94,4],["DCA","WASHINGTON DCA",38.85,-77.04,3,1],
+["SLC","SALT LAKE CITY",40.79,-111.98,3],["SAN","SAN DIEGO",32.73,-117.19,3],["TPA","TAMPA",27.98,-82.53,3],
+["PDX","PORTLAND",45.59,-122.60,3],["STL","ST LOUIS",38.75,-90.37,2],["BNA","NASHVILLE",36.13,-86.68,3],
+["AUS","AUSTIN",30.19,-97.67,3],["MCI","KANSAS CITY",39.30,-94.71,2],["RDU","RALEIGH DURHAM",35.88,-78.79,2],
+["CLE","CLEVELAND",41.41,-81.85,2],["PIT","PITTSBURGH",40.49,-80.23,2],["IND","INDIANAPOLIS",39.72,-86.29,2],
+["CMH","COLUMBUS",39.99,-82.89,2],["MKE","MILWAUKEE",42.95,-87.90,2],["OMA","OMAHA",41.30,-95.89,1],
+["SAT","SAN ANTONIO",29.53,-98.47,2],["MSY","NEW ORLEANS",29.99,-90.26,2],["JAX","JACKSONVILLE",30.49,-81.69,2],
+["BUF","BUFFALO",42.94,-78.73,1],["BOI","BOISE",43.56,-116.22,1],["ABQ","ALBUQUERQUE",35.04,-106.61,2],
+["OKC","OKLAHOMA CITY",35.39,-97.60,2],["TUL","TULSA",36.20,-95.89,1],["DSM","DES MOINES",41.53,-93.66,1],
+["GRR","GRAND RAPIDS",42.88,-85.52,1],["RIC","RICHMOND",37.51,-77.32,1],["ORF","NORFOLK",36.89,-76.20,1],
+["CHS","CHARLESTON",32.90,-80.04,1],["SAV","SAVANNAH",32.13,-81.20,1],["ROC","ROCHESTER",43.12,-77.67,1],
+["SYR","SYRACUSE",43.11,-76.10,1],["ELP","EL PASO",31.81,-106.38,1],["TUS","TUCSON",32.12,-110.94,1],
+["RNO","RENO",39.50,-119.77,1],["PWM","PORTLAND ME",43.65,-70.31,1],["BTV","BURLINGTON",44.47,-73.15,1],
+["GSO","GREENSBORO",36.10,-79.94,1],["LIT","LITTLE ROCK",34.73,-92.22,1],["MEM","MEMPHIS",35.04,-89.98,2],
+["CVG","CINCINNATI",39.05,-84.66,2],["SDF","LOUISVILLE",38.17,-85.74,1],["BHM","BIRMINGHAM",33.56,-86.75,1],
+["SMF","SACRAMENTO",38.70,-121.59,2],["SJC","SAN JOSE",37.36,-121.93,2],["SNA","ORANGE COUNTY",33.68,-117.87,2],
+["GEG","SPOKANE",47.62,-117.53,1],["MSN","MADISON",43.14,-89.34,1],["ICT","WICHITA",37.65,-97.43,1],
+["FSD","SIOUX FALLS",43.58,-96.74,1],["BIL","BILLINGS",45.81,-108.54,1],["FAR","FARGO",46.92,-96.82,1],
+["COS","COLO SPRINGS",38.81,-104.70,1],["TYS","KNOXVILLE",35.81,-83.99,1],["GSP","GREENVILLE",34.90,-82.22,1],
+["PBI","WEST PALM",26.68,-80.09,2],["RSW","FT MYERS",26.54,-81.75,2],["PNS","PENSACOLA",30.47,-87.19,1],
+["ALB","ALBANY",42.75,-73.80,1],["PVD","PROVIDENCE",41.72,-71.43,1],["BDL","HARTFORD",41.94,-72.68,1]
+].map(a=>({c:a[0],n:a[1],lat:a[2],lon:a[3],t:a[4],sc:!!a[5]}));
+const APX = {}; AP.forEach(a=>APX[a.c]=a);
+/* "NEW YORK JFK" reads as "JFK NEW YORK JFK" next to its code — trim the repeat */
+function apn(c){ const a=APX[c]; return a? a.n.replace(new RegExp("\\s*"+c+"$"),"") : c; }
+
+/* coarse CONUS coastline for the chart, as [lon,lat] */
+const OUTLINE=[[-124.7,48.4],[-122.8,49.0],[-95.2,49.0],[-95.0,49.4],[-94.8,49.0],[-89.5,48.0],[-88.0,46.9],
+[-84.8,46.5],[-84.4,46.0],[-82.5,45.4],[-82.4,43.0],[-82.9,42.3],[-83.1,41.9],[-80.5,42.3],[-79.0,42.8],
+[-79.0,43.3],[-76.5,44.1],[-74.7,45.0],[-71.5,45.0],[-71.1,45.3],[-69.2,47.5],[-67.8,47.1],[-67.0,45.2],
+[-67.1,44.8],[-69.0,44.0],[-70.2,43.6],[-70.8,42.9],[-70.9,41.6],[-71.4,41.5],[-72.9,41.3],[-74.0,40.7],
+[-74.0,39.5],[-75.0,38.8],[-75.9,37.0],[-76.3,37.9],[-75.5,35.2],[-78.9,33.8],[-80.9,32.0],[-81.4,30.7],
+[-80.1,26.9],[-80.4,25.2],[-81.8,26.0],[-82.8,27.9],[-83.0,29.1],[-84.9,29.7],[-87.5,30.4],[-89.4,29.2],
+[-91.5,29.2],[-93.8,29.7],[-95.3,28.9],[-97.4,27.8],[-97.1,26.0],[-99.1,26.4],[-101.4,29.8],[-103.0,29.0],
+[-104.5,29.6],[-106.5,31.8],[-108.2,31.3],[-111.1,31.3],[-114.8,32.5],[-117.1,32.5],[-118.5,34.0],
+[-120.6,34.5],[-122.0,36.9],[-122.5,37.8],[-124.0,40.4],[-124.2,43.3],[-124.0,46.2],[-124.7,48.4]];
+
+/* ───────────── fleet types ───────────── */
+const TYPES = [
+ {id:"DH8",nm:"DH8-400",cls:"Turboprop",   seats:76, range:900, burn:1.05, price: 2.4, cyc:1750, cruise:360},
+ {id:"CR9",nm:"CRJ-900", cls:"Regional jet",seats:90, range:1600,burn:1.85, price: 4.2, cyc:2400, cruise:470},
+ {id:"A20",nm:"A220-300",cls:"Narrowbody", seats:145,range:3400,burn:2.70, price: 9.0, cyc:3900, cruise:500},
+ {id:"73M",nm:"737-900", cls:"Narrowbody", seats:178,range:3200,burn:3.55, price:11.0, cyc:4600, cruise:510},
+ {id:"767",nm:"767-300", cls:"Widebody",   seats:245,range:5500,burn:6.10, price:19.0, cyc:7900, cruise:520}
+];
+const TYX={}; TYPES.forEach(t=>TYX[t.id]=t);
+
+/* ───────────── hubs ───────────── */
+const HUBS = [
+ {c:"ORD",nm:"O'Hare",blurb:"The biggest connecting bank in the country and the ugliest weather. Everything is reachable and everything is expensive. Meridian comes for the midwest early.",
+  cash:26, gates:3, gateCost:6.0, rent:11, demand:1.18, wx:0.20},
+ {c:"DFW",nm:"Dallas / Ft. Worth",blurb:"Concrete for days. Cheap gates, room to grow, and a central position that reaches every corridor Meridian will ever want.",
+  cash:24, gates:4, gateCost:3.4, rent:7, demand:1.02, wx:0.09},
+ {c:"DEN",nm:"Denver",blurb:"Perfect geography, thin air. Long taxi times raise your fuel burn, but the whole west is yours before anyone else gets there.",
+  cash:26, gates:3, gateCost:4.2, rent:8, demand:1.00, wx:0.15},
+ {c:"CLT",nm:"Charlotte",blurb:"A small city with an enormous airport. Cheap gates and a quiet start — Meridian works the southeast late, so your routes have time to mature.",
+  cash:21, gates:4, gateCost:2.7, rent:6, demand:0.90, wx:0.11},
+ {c:"LAX",nm:"Los Angeles",blurb:"The highest fares in the country. Gate space is nearly impossible and the east coast is a long haul, but a mature west-coast route sells for a fortune.",
+  cash:30, gates:2, gateCost:8.5, rent:14, demand:1.26}
+];
+
+/* ── the rival regionals: the people you are actually racing ── */
+const RIVALS = [
+ {id:0, nm:"CASCADE AIR",       short:"CASCADE",  hub:"SEA", col:"#3f7d68",
+  style:"expander",  blurb:"Opens routes faster than anyone and worries about the balance sheet later.", cash:22, buyRate:0.30, grab:0.80},
+ {id:1, nm:"GULF COAST AIRWAYS",short:"GULF",     hub:"IAH", col:"#a86a2e",
+  style:"developer", blurb:"Builds few routes and runs them until they are worth a fortune.",            cash:26, buyRate:0.45, grab:0.38},
+ {id:2, nm:"KEYSTONE LINES",    short:"KEYSTONE", hub:"PIT", col:"#6d5a8c",
+  style:"hoarder",   blurb:"A small airline with a very large brokerage account.",                       cash:19, buyRate:0.72, grab:0.30}
+];
+const RIVX={}; RIVALS.forEach(r=>RIVX[r.id]=r);
+
+const SLOTS_PER_GATE = 7;
+const QUARTERS   = 10;    /* the whole run */
+const Q_DAYS     = 10;    /* live operating days inside each quarter */
+const CAMPAIGN   = QUARTERS*Q_DAYS;
+const LEAD       = 2;     /* quarters of notice before Meridian absorbs a market */
+const MIN_START = 300, MIN_END = 1355;
+
+/* ───────────── helpers ───────────── */
+const $ = s=>document.querySelector(s);
+const el = (t,c,x)=>{const e=document.createElement(t); if(c)e.className=c; if(x!=null)e.textContent=x; return e;};
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function money(m){ /* m in $M */
+  const a=Math.abs(m);
+  if(a>=1000) return (m<0?"-$":"$")+(a/1000).toFixed(2)+"B";
+  if(a>=100) return (m<0?"-$":"$")+a.toFixed(0)+"M";
+  if(a>=1) return (m<0?"-$":"$")+a.toFixed(1)+"M";
+  if(a<0.0005) return "$0";
+  return (m<0?"-$":"$")+Math.round(a*1000)+"K";
+}
+function k(n){ /* whole dollars → short */
+  const a=Math.abs(n);
+  if(a>=1e6) return (n<0?"-$":"$")+(a/1e6).toFixed(2)+"M";
+  if(a>=1e3) return (n<0?"-$":"$")+(a/1e3).toFixed(1)+"K";
+  return (n<0?"-$":"$")+Math.round(a);
+}
+function hhmm(m){m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");}
+function dist(a,b){
+  const R=3958.8, dLat=(b.lat-a.lat)*Math.PI/180, dLon=(b.lon-a.lon)*Math.PI/180;
+  const la=a.lat*Math.PI/180, lb=b.lat*Math.PI/180;
+  const h=Math.sin(dLat/2)**2+Math.cos(la)*Math.cos(lb)*Math.sin(dLon/2)**2;
+  return Math.round(2*R*Math.asin(Math.sqrt(h)));
+}
+
+/* ───────────── audio: the clatter ───────────── */
+const Snd = {
+  on:false, ctx:null, last:0,
+  init(){ if(!this.ctx){ try{ this.ctx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } },
+  click(){
+    if(!this.on||!this.ctx) return;
+    const now=this.ctx.currentTime;
+    if(now-this.last<0.014) return;
+    this.last=now;
+    const b=this.ctx.createBuffer(1,220,this.ctx.sampleRate), d=b.getChannelData(0);
+    for(let i=0;i<220;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/220,7);
+    const s=this.ctx.createBufferSource(); s.buffer=b;
+    const f=this.ctx.createBiquadFilter(); f.type="bandpass"; f.frequency.value=1500+Math.random()*900; f.Q.value=1.6;
+    const g=this.ctx.createGain(); g.gain.value=0.055+Math.random()*0.03;
+    s.connect(f); f.connect(g); g.connect(this.ctx.destination); s.start();
+  },
+  tone(freq,dur,vol){
+    if(!this.on||!this.ctx) return;
+    const o=this.ctx.createOscillator(), g=this.ctx.createGain();
+    o.type="triangle"; o.frequency.value=freq;
+    g.gain.setValueAtTime(0,this.ctx.currentTime);
+    g.gain.linearRampToValueAtTime(vol||.09,this.ctx.currentTime+.01);
+    g.gain.exponentialRampToValueAtTime(.0001,this.ctx.currentTime+(dur||.3));
+    o.connect(g); g.connect(this.ctx.destination); o.start(); o.stop(this.ctx.currentTime+(dur||.3)+.02);
+  },
+  chime(){ this.tone(880,.22,.05); setTimeout(()=>this.tone(1174,.34,.045),150); }
+};
+
+/* ───────────── split-flap engine ───────────── */
+const GLYPHS="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -%:·";
+const FIELDS=[{k:"flt",len:6},{k:"dest",len:16},{k:"gate",len:3},{k:"time",len:5},{k:"load",len:4},{k:"status",len:9}];
+let ROWS=11;
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function fitBoard(){
+  const wrap=$("#boardrows"); if(!wrap) return;
+  const h=wrap.clientHeight-20;
+  const rh=parseFloat(getComputedStyle($("#boardrows")).getPropertyValue("--rh"))||20;
+  const n=clamp(Math.floor((h+3)/(rh+3)),8,26);
+  if(n!==ROWS){ ROWS=n; Board.build(); boardDirty=true; flushBoard(); }
+}
+const Board = {
+  cells:[], queue:[], running:false,
+  build(){
+    const ch=$("#colhead"); ch.innerHTML="";
+    ["FLIGHT","DESTINATION","GTE","DEPART","LOAD","STATUS"].forEach((t,i)=>{
+      const d=el("div",null,t);
+      d.style.width=`calc(var(--cw) * ${FIELDS[i].len} + ${FIELDS[i].len-1}px)`;
+      ch.appendChild(d);
+    });
+    const wrap=$("#boardrows"); wrap.innerHTML=""; this.cells=[];
+    for(let r=0;r<ROWS;r++){
+      const row=el("div","brow"); const rc=[];
+      FIELDS.forEach(f=>{
+        const g=el("div","grp");
+        for(let i=0;i<f.len;i++){ const c=el("div","flap"," "); c.dataset.v=" "; g.appendChild(c); rc.push(c); }
+        row.appendChild(g);
+      });
+      wrap.appendChild(row); this.cells.push({row,c:rc});
+    }
+  },
+  /* txt: full padded string; cls: color class; alert: bool */
+  set(r,txt,cls,alert,gone){
+    const R=this.cells[r]; if(!R) return;
+    R.row.classList.toggle("alert",!!alert);
+    R.row.classList.toggle("gone",!!gone);
+    let i=0;
+    FIELDS.forEach((f,fi)=>{
+      const seg=(txt[fi]||"").toUpperCase().slice(0,f.len).padEnd(f.len," ");
+      for(let j=0;j<f.len;j++,i++){
+        const cell=R.c[i], want=seg[j];
+        const c = (cls&&cls[fi])||"";
+        if(cell.dataset.cls!==c){ cell.className="flap"+(c?" "+c:""); cell.dataset.cls=c; }
+        if(cell.dataset.v!==want) this.push(cell,want);
+      }
+    });
+  },
+  push(cell,target){
+    cell.dataset.v=target;
+    if(reduceMotion){ cell.textContent=target; return; }
+    const ex=this.queue.find(q=>q.cell===cell);
+    if(ex){ ex.target=target; return; }
+    this.queue.push({cell,target,steps:2+Math.floor(Math.random()*4),next:performance.now()+Math.random()*220});
+    if(!this.running){ this.running=true; requestAnimationFrame(this.loop.bind(this)); }
+  },
+  loop(t){
+    let audible=0;
+    for(let i=this.queue.length-1;i>=0;i--){
+      const q=this.queue[i];
+      if(t<q.next) continue;
+      if(q.steps>0){
+        q.cell.textContent=GLYPHS[Math.floor(Math.random()*GLYPHS.length)];
+        q.steps--; q.next=t+38+Math.random()*22;
+        q.cell.classList.remove("f"); void q.cell.offsetWidth; q.cell.classList.add("f");
+        if(audible<3){ Snd.click(); audible++; }
+      } else {
+        q.cell.textContent=q.target;
+        q.cell.classList.remove("f"); void q.cell.offsetWidth; q.cell.classList.add("f");
+        this.queue.splice(i,1);
+      }
+    }
+    if(this.queue.length) requestAnimationFrame(this.loop.bind(this));
+    else this.running=false;
+  }
+};
+
+/* ───────────── the chart ───────────── */
+const SVGNS="http://www.w3.org/2000/svg";
+function sv(t,at){const e=document.createElementNS(SVGNS,t);for(const k in at)e.setAttribute(k,at[k]);return e;}
+const Chart = {
+  svg:null,w:0,h:0,gRoute:null,gAir:null,gPlane:null,planes:[],
+  proj(lat,lon){
+    const x=(lon+125.5)/(-66.0+125.5)*this.w;
+    const y=(50.2-lat)/(50.2-24.4)*this.h;
+    return [x*0.965+this.w*0.018, y*0.94+this.h*0.03];
+  },
+  build(){
+    const box=$("#chart");
+    const old=box.querySelector("svg"); if(old) old.remove();
+    this.w=box.clientWidth||900; this.h=box.clientHeight||480;
+    const svg=sv("svg",{viewBox:`0 0 ${this.w} ${this.h}`,preserveAspectRatio:"none"});
+    this.svg=svg;
+
+    const defs=sv("defs");
+    const hatch=sv("pattern",{id:"hatch",width:6,height:6,patternTransform:"rotate(45)",patternUnits:"userSpaceOnUse"});
+    hatch.appendChild(sv("line",{x1:0,y1:0,x2:0,y2:6,stroke:"#b7ae8e","stroke-width":1.6}));
+    defs.appendChild(hatch); svg.appendChild(defs);
+
+    /* graticule */
+    const g0=sv("g",{});
+    for(let lon=-125;lon<=-65;lon+=5){
+      const a=this.proj(24,lon),b=this.proj(50,lon);
+      g0.appendChild(sv("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:"#9aa78f","stroke-width":.5,"stroke-dasharray":"1 5"}));
+    }
+    for(let lat=25;lat<=50;lat+=5){
+      const a=this.proj(lat,-125),b=this.proj(lat,-66);
+      g0.appendChild(sv("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:"#9aa78f","stroke-width":.5,"stroke-dasharray":"1 5"}));
+      const t=sv("text",{x:a[0]+5,y:a[1]-4,fill:"#8b9a80","font-size":8,"font-family":"IBM Plex Mono, monospace"});
+      t.textContent=lat+"°N"; g0.appendChild(t);
+    }
+    svg.appendChild(g0);
+
+    /* landmass */
+    const pts=OUTLINE.map(p=>this.proj(p[1],p[0]));
+    const d="M"+pts.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join("L")+"Z";
+    svg.appendChild(sv("path",{d,fill:"#d8d2ba",stroke:"none"}));
+    svg.appendChild(sv("path",{d,fill:"url(#hatch)",opacity:.28,stroke:"none"}));
+    svg.appendChild(sv("path",{d,fill:"none",stroke:"#6f7d69","stroke-width":1.1,"stroke-linejoin":"round"}));
+
+    /* compass + scale */
+    const cx=this.w-46, cy=this.h-56;
+    const cg=sv("g",{opacity:.72});
+    cg.appendChild(sv("circle",{cx,cy,r:15,fill:"none",stroke:"#6f7d69","stroke-width":.8}));
+    cg.appendChild(sv("path",{d:`M${cx},${cy-19}L${cx-4},${cy+3}L${cx},${cy-2}L${cx+4},${cy+3}Z`,fill:"#26332a"}));
+    const nt=sv("text",{x:cx,y:cy+26,fill:"#4d5b4f","font-size":8,"text-anchor":"middle","font-family":"IBM Plex Mono, monospace"});
+    nt.textContent="N"; cg.appendChild(nt);
+    svg.appendChild(cg);
+    const sa=this.proj(26.2,-124.5), sb=this.proj(26.2,-118.5);
+    const sg=sv("g",{opacity:.75});
+    sg.appendChild(sv("line",{x1:sa[0],y1:sa[1],x2:sb[0],y2:sb[1],stroke:"#26332a","stroke-width":1.4}));
+    sg.appendChild(sv("line",{x1:sa[0],y1:sa[1]-3,x2:sa[0],y2:sa[1]+3,stroke:"#26332a","stroke-width":1.4}));
+    sg.appendChild(sv("line",{x1:sb[0],y1:sb[1]-3,x2:sb[0],y2:sb[1]+3,stroke:"#26332a","stroke-width":1.4}));
+    const st=sv("text",{x:(sa[0]+sb[0])/2,y:sa[1]-7,fill:"#4d5b4f","font-size":8,"text-anchor":"middle","font-family":"IBM Plex Mono, monospace"});
+    st.textContent="≈350 NM"; sg.appendChild(st); svg.appendChild(sg);
+
+    this.gRoute=sv("g",{}); svg.appendChild(this.gRoute);
+    this.gAir=sv("g",{});   svg.appendChild(this.gAir);
+    this.gPlane=sv("g",{}); svg.appendChild(this.gPlane);
+    box.appendChild(svg);
+    this.drawAirports();
+  },
+  arc(a,b,lift){
+    const p=this.proj(a.lat,a.lon), q=this.proj(b.lat,b.lon);
+    const mx=(p[0]+q[0])/2, my=(p[1]+q[1])/2;
+    const dx=q[0]-p[0], dy=q[1]-p[1], L=Math.hypot(dx,dy)||1;
+    const nx=-dy/L, ny=dx/L, off=L*(lift||0.13);
+    return `M${p[0].toFixed(1)},${p[1].toFixed(1)}Q${(mx+nx*off).toFixed(1)},${(my+ny*off).toFixed(1)} ${q[0].toFixed(1)},${q[1].toFixed(1)}`;
+  },
+  drawAirports(){
+    if(!this.gAir) return;
+    this.gAir.innerHTML="";
+    AP.forEach(a=>{
+      const [x,y]=this.proj(a.lat,a.lon);
+      const isHub = G && a.c===G.hub;
+      const served = G && G.routes.some(r=>r.to===a.c && r.alive);
+      const g=sv("g",{class:"apt","data-c":a.c,style:"cursor:pointer"});
+      if(isHub){
+        g.appendChild(sv("circle",{cx:x,cy:y,r:9,fill:"none",stroke:"#1d5c78","stroke-width":1.6}));
+        g.appendChild(sv("circle",{cx:x,cy:y,r:4.2,fill:"#1d5c78"}));
+        [[0,-13],[0,13],[-13,0],[13,0]].forEach(o=>
+          g.appendChild(sv("line",{x1:x+o[0]*.72,y1:y+o[1]*.72,x2:x+o[0],y2:y+o[1],stroke:"#1d5c78","stroke-width":1.5})));
+      } else {
+        const r = 1.6+a.t*0.85;
+        g.appendChild(sv("circle",{cx:x,cy:y,r:r+3.4,fill:"transparent"}));
+        g.appendChild(sv("circle",{cx:x,cy:y,r,fill:served?"#1d5c78":"none",stroke:served?"#1d5c78":"#5d6b58","stroke-width":1.1}));
+      }
+      if(isHub || a.t>=4 || served){
+        const t=sv("text",{x:x+ (isHub?12:6+a.t*0.8), y:y+3.4, fill:isHub?"#1d5c78":"#3b4a3d",
+          "font-size":isHub?10.5:9,"font-weight":isHub?700:500,"font-family":"IBM Plex Mono, monospace","pointer-events":"none"});
+        t.textContent=a.c; g.appendChild(t);
+      }
+      this.gAir.appendChild(g);
+    });
+  },
+  drawRoutes(){
+    if(!this.gRoute) return;
+    const hub=APX[G.hub];
+    const have=new Set();
+    [...this.gRoute.children].forEach(c=>{ if(!G.routes.some(r=>r.alive&&"r"+r.id===c.dataset.id) && !c.dataset.m) c.remove(); });
+    G.routes.filter(r=>r.alive).forEach(r=>{
+      const id="r"+r.id;
+      let p=this.gRoute.querySelector(`[data-id="${id}"]`);
+      const to=APX[r.to];
+      if(!p){
+        p=sv("path",{d:this.arc(hub,to),fill:"none",stroke:"#1d5c78","stroke-width":1.5,"stroke-linecap":"round","data-id":id});
+        const L=600; p.style.strokeDasharray=L; p.style.strokeDashoffset=L;
+        this.gRoute.appendChild(p);
+        requestAnimationFrame(()=>{ p.style.transition="stroke-dashoffset 1.1s ease-out"; p.style.strokeDashoffset=0; });
+        setTimeout(()=>{ p.style.strokeDasharray=""; p.style.transition=""; },1300);
+      }
+      p.setAttribute("stroke-width", 0.9+Math.min(r.freq,6)*0.42);
+      p.setAttribute("opacity", r.contested?0.95:0.92);
+      p.setAttribute("stroke", r.contested?"#7a4a63":"#1d5c78");
+      if(r.contested) p.setAttribute("stroke-dasharray","9 4"); else p.removeAttribute("stroke-dasharray");
+    });
+    /* meridian */
+    [...this.gRoute.querySelectorAll("[data-m]")].forEach(c=>c.remove());
+    G.mRoutes.forEach((c,i)=>{
+      const to=APX[c]; if(!to) return;
+      this.gRoute.appendChild(sv("path",{d:this.arc(hub,to,-0.17),fill:"none",stroke:"#a52f52",
+        "stroke-width":1.5,"stroke-dasharray":"5 4",opacity:.8,"data-m":1}));
+    });
+    this.drawAirports();
+  },
+  launch(r){
+    if(!this.gPlane||this.planes.length>10) return;
+    const hub=APX[G.hub], to=APX[r.to];
+    const path=sv("path",{d:this.arc(hub,to),fill:"none",stroke:"none"});
+    this.gPlane.appendChild(path);
+    const len=path.getTotalLength();
+    const dot=sv("path",{d:"M0,-4.2L3,3.6L0,1.9L-3,3.6Z",fill:"#12384a"});
+    this.gPlane.appendChild(dot);
+    const obj={path,dot,len,t0:performance.now(),dur:2600+Math.min(r.dist,3000)*0.9};
+    this.planes.push(obj);
+    if(this.planes.length===1) requestAnimationFrame(this.flyLoop.bind(this));
+  },
+  flyLoop(now){
+    for(let i=this.planes.length-1;i>=0;i--){
+      const p=this.planes[i], u=(now-p.t0)/p.dur;
+      if(u>=1){ p.path.remove(); p.dot.remove(); this.planes.splice(i,1); continue; }
+      const pt=p.path.getPointAtLength(u*p.len);
+      const pt2=p.path.getPointAtLength(Math.min(u+0.01,1)*p.len);
+      const ang=Math.atan2(pt2.y-pt.y,pt2.x-pt.x)*180/Math.PI+90;
+      p.dot.setAttribute("transform",`translate(${pt.x},${pt.y}) rotate(${ang})`);
+      p.dot.setAttribute("opacity", u<.08? u/.08 : u>.9? (1-u)/.1 : 1);
+    }
+    if(this.planes.length) requestAnimationFrame(this.flyLoop.bind(this));
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   THE GAME
+   Meridian Air is a flag carrier expanding across the country on a
+   published path. You are one of four regionals. Where Meridian
+   arrives, it buys the routes it finds — the more developed the
+   route, and the fewer people flying it, the more it pays.
+   You turn that cash into Meridian stock. Most valuable portfolio
+   after ten quarters wins.
+   ═══════════════════════════════════════════════════════════════ */
+let G=null, rid=1, fid=1, timer=null, railTick=0;
+
+function newGame(hubDef){
+  G={
+    hub:hubDef.c, hubDef, quarter:1, qDay:1, day:1, min:MIN_START, speed:0,
+    cash:hubDef.cash, debt:0, creditLimit:18, creditBonus:0,
+    gates:hubDef.gates, gateCost:hubDef.gateCost, rent:hubDef.rent,
+    freeGates: 6+Math.floor(Math.random()*4),
+    brand:52, fuel:3.05, fuelBase:3.05, fuelHist:[3.05], hedge:null,
+    routes:[], fleet:[], flights:[], boardAlerts:[],
+    px:14.00, pxHist:[14.00], shares:0, divTotal:0,
+    path:[], pipeline:[], rumors:[], absorbed:[], mRoutes:[], buyouts:[],
+    rivals:RIVALS.map(r=>({...r, routes:[], shares:Math.round(0.22e6+Math.random()*0.10e6), cashNow:r.cash, taken:0})),
+    slotCert:{}, dayLog:[], dayLogPrev:[], qLog:[],
+    daily:{rev:0,fuel:0,ops:0,net:0,pax:0,flights:0,cancels:0},
+    history:[], qHistory:[], wx:0, wxName:"CLEAR", over:false, autoPause:true,
+    lastRev:0,lastFuel:0,lastOps:0,lastFixed:0,lastPax:0,lastFlights:0,lastCancels:0, econ:1
+  };
+
+  /* Meridian's route to the whole country: big markets first, with a
+     regional drift so the expansion sweeps rather than teleports. */
+  const seed=AP.filter(a=>a.c!==G.hub);
+  seed.forEach(a=>a._w = a.t*10 + rnd(-4.5,4.5) - Math.abs(a.lon+96)*0.045);
+  G.path = seed.sort((a,b)=>b._w-a._w).map(a=>a.c);
+
+  /* four aircraft, three flying, one parked and waiting for you */
+  ["CR9","CR9","DH8","CR9"].forEach(t=>addPlane(t,true));
+  const hub=APX[G.hub];
+  const cands=AP.filter(a=>a.c!==G.hub && !a.sc)
+    .map(a=>({a,d:dist(hub,a)})).filter(o=>o.d>240&&o.d<1100)
+    .sort((x,y)=>(y.a.t*900-y.d)-(x.a.t*900-x.d)).slice(0,10);
+  [0,2,4].forEach((i,n)=>{ const c=cands[i]; if(c) openRoute(c.a.c, G.fleet[n].id, 3, 1, true); });
+
+  /* rivals start with a few routes of their own */
+  G.rivals.forEach(rv=>{
+    const rh=APX[rv.hub];
+    AP.filter(a=>a.c!==rv.hub).map(a=>({a,d:dist(rh,a)})).filter(o=>o.d>240&&o.d<1400)
+      .sort((x,y)=>y.a.t-x.a.t).slice(0,4).forEach(o=>rv.routes.push({c:o.a.c,age:rnd(25,80)}));
+  });
+
+  refillPipeline(true);
+  buildSchedule();
+}
+
+/* ─────────── Meridian's published plan ─────────── */
+function refillPipeline(initial){
+  const from = initial?0:LEAD;
+  for(let o=from;o<=LEAD;o++){
+    let have=G.pipeline.filter(p=>p.out===o).length;
+    const want=1+(Math.random()<0.45?1:0);
+    let guard=0;
+    while(have<want && G.path.length && guard++<20){
+      const c=G.path.shift();
+      if(!c||c===G.hub||G.absorbed.includes(c)||G.pipeline.some(p=>p.c===c)) continue;
+      G.pipeline.push({c,out:o}); have++;
+    }
+  }
+  /* rumours: three that are real, two that are not — you cannot tell which */
+  const real=G.path.slice(0,3);
+  const fake=AP.filter(a=>a.c!==G.hub && !real.includes(a.c) && !G.absorbed.includes(a.c) && !G.pipeline.some(p=>p.c===a.c))
+    .sort(()=>Math.random()-.5).slice(0,2).map(a=>a.c);
+  G.rumors=[...real,...fake].sort(()=>Math.random()-.5);
+}
+function planFor(out){ return G.pipeline.filter(p=>p.out===out).map(p=>p.c); }
+function isAnnounced(c){ return G.pipeline.some(p=>p.c===c); }
+function quartersOut(c){ const p=G.pipeline.find(p=>p.c===c); return p?p.out:null; }
+
+/* ─────────── fleet & routes ─────────── */
+function addPlane(tid,free){
+  const t=TYX[tid];
+  const p={id:fid++, t:tid, tail:"N"+(100+Math.floor(Math.random()*800))+String.fromCharCode(65+Math.floor(Math.random()*26))+"H",
+    route:null, age:0, book:t.price};
+  G.fleet.push(p);
+  if(!free) G.cash-=t.price;
+  return p;
+}
+function slotsUsed(){ return G.routes.filter(r=>r.alive).reduce((s,r)=>s+r.freq,0); }
+function slotsTotal(){ return G.gates*SLOTS_PER_GATE; }
+
+function openRoute(to,planeId,freq,fareTier,silent){
+  const hub=APX[G.hub], d=dist(hub,APX[to]);
+  const p=G.fleet.find(f=>f.id===planeId);
+  const r={id:rid++, to, dist:d, type:p.t, plane:p.id, freq, fareMult:[0.84,1,1.19][fareTier],
+    fareTier, alive:true, age:0, opened:G.day, revLife:0};
+  p.route=r.id;
+  G.routes.push(r);
+  if(!silent) G.cash -= routeStartCost(to,d);
+  return r;
+}
+function routeStartCost(to,d){ const a=APX[to]; return 0.30 + d*0.00018 + a.t*0.12; }
+function closeRoute(r,scrap){
+  r.alive=false;
+  const p=G.fleet.find(f=>f.id===r.plane); if(p) p.route=null;
+  if(scrap) G.cash += routeStartCost(r.to,r.dist)*0.28;
+  Chart.drawRoutes();
+}
+function rivalsOn(code){ return G.rivals.filter(rv=>rv.routes.some(x=>x.c===code)); }
+
+/* ─────────── economics ─────────── */
+function demandMod(){ return G.econ==null?1:G.econ; }
+function baseFare(d,tier){ return 72 + d*0.155 + tier*14; }
+function marketSize(to,d){
+  const t=APX[to].t;
+  const pull=(t*t*0.9+4)*G.hubDef.demand;
+  const decay = d<300?0.55 : d<600?1.0 : d<1600?1.06 : d<2400?0.92 : 0.74;
+  return pull*decay*14;
+}
+function loadFactor(r){
+  const cap=TYX[r.type].seats*r.freq;
+  const mkt=marketSize(r.to,r.dist)*demandMod();
+  const comp=rivalsOn(r.to).length;
+  const share = comp===0?1 : comp===1?(0.60+G.brand/100*0.18) : (0.44+G.brand/100*0.16);
+  const freqPull=clamp(0.62+0.16*r.freq,0.62,1.15);
+  let lf=(mkt*freqPull*share)/cap;
+  lf *= r.fareMult<1?1.13 : r.fareMult>1?0.83 : 1;
+  lf *= 0.86 + (G.brand/100)*0.28;
+  return clamp(lf,0.18,0.965);
+}
+function effFuel(){
+  if(G.hedge && G.hedge.days>0) return G.fuel*(1-G.hedge.frac)+G.hedge.price*G.hedge.frac;
+  return G.fuel;
+}
+function routeEcon(r,fuelP){
+  const t=TYX[r.type], d=r.dist;
+  const fare=baseFare(d,APX[r.to].t)*r.fareMult;
+  const lf=loadFactor(r), seats=t.seats, pax=Math.round(seats*lf);
+  const rev=pax*fare;
+  const fuel=d*t.burn*(fuelP!=null?fuelP:effFuel())*(G.hub==="DEN"?1.05:1);
+  const ops=t.cyc + d*0.95 + seats*2.4;
+  return {fare,seats,lf,pax,rev,fuel,ops,net:rev-fuel-ops};
+}
+
+/* what Meridian would pay for a route today — the number the whole game turns on */
+function buyoutValue(r){
+  const e=routeEcon(r);
+  const daily=Math.max(0,e.net*r.freq);
+  const maturity = 0.5 + 1.0*clamp(r.age/70,0,1);
+  const comp=rivalsOn(r.to).length;
+  const exclusive = comp===0?1.40 : comp===1?0.85 : 0.65;
+  const load = 0.80 + e.lf*0.50;
+  const floor = 0.35 + r.dist*0.00022;
+  return Math.max(floor, daily*70/1e6 * maturity * exclusive * load);
+}
+function buyoutBreakdown(r){
+  const e=routeEcon(r), comp=rivalsOn(r.to).length;
+  return {
+    daily:e.net*r.freq, maturity:0.5+1.0*clamp(r.age/70,0,1),
+    exclusive: comp===0?1.40:comp===1?0.85:0.65, comp,
+    load:0.80+e.lf*0.50, lf:e.lf, total:buyoutValue(r)
+  };
+}
+
+/* ─────────── the score ─────────── */
+function airlineValue(){
+  const fleetV=G.fleet.reduce((s,p)=>s+p.book,0);
+  const gateV=G.gates*G.gateCost*0.78;
+  const routeV=G.routes.filter(r=>r.alive).reduce((s,r)=>s+buyoutValue(r)*0.55,0);
+  return fleetV+gateV+routeV;
+}
+function portfolio(){ return G.cash + G.shares*G.px/1e6 + airlineValue() - G.debt; }
+function rivalAirlineValue(rv){
+  return rv.routes.reduce((s,x)=>s + 1.6 + 1.4*clamp(x.age/70,0,1) + APX[x.c].t*0.25, 0);
+}
+function rivalPortfolio(rv){ return rv.cashNow + rv.shares*G.px/1e6 + rivalAirlineValue(rv); }
+function standings(){
+  const rows=[{you:true,nm:"YOUR AIRLINE",short:G.hub+" AIR",col:"#e2a13c",shares:G.shares,cash:G.cash-G.debt,
+               airline:airlineValue(),routes:G.routes.filter(r=>r.alive).length,val:portfolio()}];
+  G.rivals.forEach(rv=>rows.push({you:false,nm:rv.nm,short:rv.short,col:rv.col,shares:rv.shares,cash:rv.cashNow,
+               airline:rivalAirlineValue(rv),routes:rv.routes.length,val:rivalPortfolio(rv)}));
+  return rows.sort((a,b)=>b.val-a.val);
+}
+function myRank(){ return standings().findIndex(r=>r.you)+1; }
+const ORD=["","1st","2nd","3rd","4th"];
+
+/* ─────────── daily schedule ─────────── */
+function buildSchedule(){
+  G.flights=[];
+  const span=MIN_END-MIN_START-40;
+  G.routes.filter(r=>r.alive).forEach(r=>{
+    const e=routeEcon(r), phase=(r.id*0.6180339887)%1;
+    for(let i=0;i<r.freq;i++){
+      const jitter=Math.round(rnd(-22,22));
+      const t=MIN_START+20+Math.round(span*((i+phase)/r.freq))+jitter;
+      G.flights.push({id:"HB"+(1000+Math.floor(Math.random()*8900)), rid:r.id, to:r.to,
+        time:clamp(t,MIN_START,MIN_END), gate:gateLabel(r.id,i), status:0,
+        lf:clamp(e.lf+gauss()*0.055,0.15,0.99), econ:e, done:false, delayed:0});
+    }
+  });
+  G.flights.sort((a,b)=>a.time-b.time);
+}
+function gateLabel(rid,i){ const L="ABCDEFGH"; const g=(rid*3+i)%Math.max(1,G.gates); return L[g%8]+(1+((rid+i)%9)); }
+
+/* ─────────── the clock ─────────── */
+const TICK_MS=110, MIN_PER_TICK=4;
+function setSpeed(s){
+  if(!G)return;
+  G.speed=s;
+  document.querySelectorAll(".spd[data-s]").forEach(b=>b.classList.toggle("on",+b.dataset.s===s));
+}
+function loop(){
+  if(!G||G.over) return;
+  if(G.speed>0){ for(let i=0;i<G.speed;i++) step(MIN_PER_TICK); }
+  renderClock();
+  if((railTick=(railTick+1)%9)===0) renderRail();
+}
+function step(dm){
+  if(G.min>=MIN_END+30){ endDay(); return; }
+  const prev=G.min; G.min+=dm;
+  G.flights.forEach(f=>{
+    if(f.done) return;
+    const dep=f.time+f.delayed;
+    if(f.status===0 && dep-25<=G.min) f.status=1;
+    if(dep<=G.min) resolveFlight(f);
+  });
+  if(Math.floor(prev/60)!==Math.floor(G.min/60)) renderBoard();
+  else renderBoardLight();
+}
+function resolveFlight(f){
+  const r=G.routes.find(x=>x.id===f.rid);
+  f.done=true;
+  if(!r||!r.alive){ f.status=4; return; }
+  const roll=Math.random();
+  if(roll < G.wx*0.42){ f.status=4; G.daily.cancels++; G.brand=clamp(G.brand-0.09,0,100);
+    G.cash-=(TYX[r.type].cyc*0.55)/1e6; renderBoard(); return; }
+  if(roll < G.wx*0.42+0.035 && f.delayed<1){ f.status=3; f.delayed=rnd(35,110)|0; f.done=false; renderBoard(); return; }
+  f.status=2;
+  const e=routeEcon(r);
+  const pax=Math.round(e.seats*f.lf), rev=pax*e.fare, net=rev-e.fuel-e.ops;
+  G.cash+=net/1e6;
+  G.daily.rev+=rev; G.daily.fuel+=e.fuel; G.daily.ops+=e.ops; G.daily.pax+=pax; G.daily.flights++;
+  r.revLife+=rev;
+  Chart.launch(r);
+  G.brand=clamp(G.brand + (f.delayed>0?-0.05:0.022),0,100);
+  renderBoard();
+}
+
+/* ─────────── end of an operating day ─────────── */
+function endDay(){
+  const d=G.daily;
+  const rentCost=G.gates*G.rent/1000;
+  const parkCost=G.fleet.filter(p=>!p.route).length*0.008;
+  const interest=G.debt*0.00030;
+  const overhead=0.012+G.routes.filter(r=>r.alive).length*0.004;
+  const fixed=rentCost+parkCost+interest+overhead;
+  G.cash-=fixed;
+  d.net=d.rev/1e6-d.fuel/1e6-d.ops/1e6-fixed;
+  G.lastRev=d.rev; G.lastFuel=d.fuel; G.lastOps=d.ops; G.lastFixed=fixed;
+  G.lastPax=d.pax; G.lastFlights=d.flights; G.lastCancels=d.cancels;
+  G.history.push({day:G.day, net:d.net, cash:G.cash, port:portfolio(), px:G.px});
+
+  const flown=Math.max(1,d.flights+d.cancels), rate=d.cancels/flown;
+  G.brand=clamp(G.brand+(clamp(58-rate*130,18,62)-G.brand)*0.05,0,100);
+
+  G.fleet.forEach(p=>{ p.age++; p.book=Math.max(TYX[p.t].price*0.34,p.book*0.99935); });
+  G.routes.filter(r=>r.alive).forEach(r=>r.age++);
+  G.rivals.forEach(rv=>rv.routes.forEach(x=>x.age++));
+
+  fuelStep(); worldEvent();
+  G.creditLimit = 12 + G.fleet.reduce((s,p)=>s+p.book,0)*0.55 + G.creditBonus;
+
+  G.wx = clamp(Math.random()<0.20 ? G.hubDef.wx*rnd(0.8,2.2) : G.hubDef.wx*rnd(0.05,0.5), 0, 0.34);
+  G.wxName = G.wx>0.24?"SEVERE":G.wx>0.13?"MARGINAL":"CLEAR";
+
+  G.day++; G.min=MIN_START;
+  G.daily={rev:0,fuel:0,ops:0,net:0,pax:0,flights:0,cancels:0};
+  buildSchedule();
+  G.dayLogPrev=G.dayLog.slice(); G.qLog.push(...G.dayLog); G.dayLog=[];
+  checkEnd(); if(G.over) return;
+
+  if(G.qDay>=Q_DAYS){ endQuarter(); return; }
+  G.qDay++;
+  renderAll();
+  if(G.autoPause){ setSpeed(0); dayReport(); }
+  else renderBoard();
+}
+
+/* ─────────── settlement: Meridian arrives ─────────── */
+function endQuarter(){
+  const taking=planFor(0);
+  const events=[];
+  let proceeds=0;
+
+  taking.forEach(c=>{
+    const mine=G.routes.filter(r=>r.alive&&r.to===c);
+    mine.forEach(r=>{
+      const b=buyoutBreakdown(r);
+      proceeds+=b.total; G.cash+=b.total;
+      G.buyouts.push({q:G.quarter, to:c, amount:b.total, age:r.age, lf:b.lf, comp:b.comp});
+      const p=G.fleet.find(f=>f.id===r.plane); if(p) p.route=null;
+      r.alive=false;
+      events.push({kind:"good",html:`<b>Meridian acquires ${G.hub}–${c}</b> for <b>${money(b.total)}</b>. `+
+        `${r.age} days old, ${Math.round(b.lf*100)}% loads, ${b.comp===0?"no other carrier on it":b.comp+" rival"+(b.comp>1?"s":"")+" flying it"}. `+
+        `Your ${TYX[r.type].nm} comes back to you, parked.`});
+      pushAlert("MERIDIAN BUYS "+c,"c-green");
+    });
+    /* rivals get paid too */
+    G.rivals.forEach(rv=>{
+      const hit=rv.routes.filter(x=>x.c===c);
+      if(!hit.length) return;
+      const take=hit.length*(1.5+Math.random()*2.8)*(0.6+clamp(hit[0].age/70,0,1));
+      rv.cashNow+=take; rv.taken+=hit.length;
+      rv.routes=rv.routes.filter(x=>x.c!==c);
+      events.push({kind:"",html:`${rv.nm} is bought out of <b>${c}</b> for about <b>${money(take)}</b>.`});
+    });
+    G.absorbed.push(c);
+    if(!G.mRoutes.includes(c)) G.mRoutes.push(c);
+  });
+
+  /* share price: expansion, drift, and the quarter's news */
+  const before=G.px;
+  G.px += taking.length*rnd(0.55,1.15);
+  G.px *= 1 + rnd(0.015,0.055);
+  const news=pickNews();
+  G.px = clamp(G.px*news.mult, 4, 400);
+  const div=(0.26+G.quarter*0.035);
+  const divPaid=G.shares*div/1e6;
+  G.cash+=divPaid; G.divTotal+=divPaid;
+  G.rivals.forEach(rv=>{ rv.cashNow+=rv.shares*div/1e6; });
+
+  /* rivals act */
+  const rivalLog=rivalTurn(taking);
+
+  G.pipeline=G.pipeline.filter(p=>p.out>0);
+  G.pipeline.forEach(p=>p.out--);
+  refillPipeline();
+
+  G.qHistory.push({q:G.quarter, px:G.px, port:portfolio(), proceeds, div:divPaid, shares:G.shares});
+  G.pxHist.push(G.px);
+
+  const report={q:G.quarter, taking, proceeds, divPaid, div, news, before, events:[...events,...rivalLog]};
+  G.quarter++; G.qDay=1;
+  buildSchedule(); Chart.drawRoutes(); renderAll();
+
+  if(G.quarter>QUARTERS){ finish(); return; }
+  setSpeed(0);
+  boardRoom(report);
+  G.qLog=[];
+}
+
+const NEWS=[
+ {t:"A congressional subsidy for trunk carriers clears committee.",mult:1.10},
+ {t:"Meridian posts a record load factor for the quarter.",mult:1.07},
+ {t:"A machinists' walkout grounds Meridian for nine days.",mult:0.90},
+ {t:"Fuel costs squeeze the whole industry's margins.",mult:0.93},
+ {t:"Meridian takes delivery of its first widebodies.",mult:1.06},
+ {t:"An accident inquiry names Meridian's maintenance program.",mult:0.87},
+ {t:"The route board grants Meridian two transcontinental authorities.",mult:1.09},
+ {t:"Nothing much moves. The market closes flat.",mult:1.00},
+ {t:"A rate war breaks out on the eastern seaboard.",mult:0.94},
+ {t:"Meridian announces a dividend increase.",mult:1.05}
+];
+function pickNews(){ return pick(NEWS); }
+
+function rivalTurn(taking){
+  const log=[];
+  const open=AP.filter(a=>!G.absorbed.includes(a.c));
+  G.rivals.forEach(rv=>{
+    /* operating income, roughly proportional to how much network they run */
+    rv.cashNow += rv.routes.length*rnd(0.40,0.84);
+    /* expand — toward whatever Meridian has announced, if they are that sort */
+    const want=Math.random()<rv.grab ? 2 : 1;
+    for(let i=0;i<want;i++){
+      const targets=G.pipeline.map(p=>p.c).filter(c=>!rv.routes.some(x=>x.c===c) && !G.absorbed.includes(c));
+      const any=open.filter(a=>a.c!==rv.hub && !rv.routes.some(x=>x.c===a.c)).map(a=>a.c);
+      const pickList = (rv.style==="developer" ? (Math.random()<0.4?targets:any) : (targets.length&&Math.random()<0.7?targets:any));
+      if(!pickList.length) continue;
+      const c=pick(pickList);
+      const cost=1.4+APX[c].t*0.45;
+      if(rv.cashNow<cost+1.5) continue;
+      rv.cashNow-=cost; rv.routes.push({c,age:0});
+      if(isAnnounced(c)) log.push({kind:"bad",html:`<b>${rv.nm} files on ${c}</b> — a market Meridian has already announced. Anyone flying it now splits the buyout.`});
+    }
+    /* buy stock */
+    const spend=rv.cashNow*rv.buyRate*rnd(0.6,1.15);
+    if(spend>0.4){
+      const n=Math.floor(spend*1e6/G.px);
+      rv.shares+=n; rv.cashNow-=spend;
+      log.push({kind:"",html:`${rv.nm} buys <b>${sharesFmt(n)}</b> Meridian shares.`});
+    }
+  });
+  return log;
+}
+
+/* ─────────── fuel & world ─────────── */
+function fuelStep(){
+  G.fuelBase += gauss()*0.018 + (3.05-G.fuelBase)*0.022;
+  G.fuelBase = clamp(G.fuelBase,2.05,5.2);
+  G.fuel += (G.fuelBase-G.fuel)*0.17 + gauss()*0.055;
+  G.fuel = clamp(G.fuel,1.75,7.2);
+  G.fuelHist.push(G.fuel); if(G.fuelHist.length>80) G.fuelHist.shift();
+  if(G.hedge){ G.hedge.days--; if(G.hedge.days<=0){ G.hedge=null; logDay("","Your fuel hedge expired. You are back on spot Jet-A."); } }
+}
+const EVENTS=[
+ {p:.055,f:()=>{const s=rnd(.35,.95); G.fuelBase+=s; G.fuel+=s*.75;
+   logDay("bad","<b>Refinery fire on the Gulf Coast.</b> Jet-A jumps $"+s.toFixed(2)+" a gallon.");}},
+ {p:.05,f:()=>{const s=rnd(.25,.7); G.fuelBase-=s; G.fuel-=s*.7;
+   logDay("good","<b>Crude slides on a demand scare.</b> Jet-A falls $"+s.toFixed(2)+".");}},
+ {p:.05,f:()=>{G.econ=clamp((G.econ||1)-rnd(.06,.14),.7,1.35);
+   logDay("bad","<b>Consumer confidence drops.</b> Bookings soften across the network.");}},
+ {p:.05,f:()=>{G.econ=clamp((G.econ||1)+rnd(.05,.13),.7,1.35);
+   logDay("good","<b>Corporate travel budgets loosen.</b> Demand firms up.");}},
+ {p:.04,f:()=>{const n=1+Math.floor(Math.random()*2); G.freeGates+=n;
+   logDay("good","<b>A regional carrier folds.</b> "+n+" gate"+(n>1?"s":"")+" released at "+G.hub+".");}},
+ {p:.035,f:()=>{
+   const c=AP.filter(a=>a.c!==G.hub&&!G.absorbed.includes(a.c)&&!G.routes.some(r=>r.alive&&r.to===a.c)&&a.t<=3);
+   if(!c.length) return; const a=pick(c); G.incentive={c:a.c,days:12,pct:.55};
+   logDay("good","<b>"+a.n+" is offering a launch incentive</b> — 55% off route startup if you open it inside 12 days.");}},
+ {p:.03,f:()=>{G.brand=clamp(G.brand+rnd(3,7),0,100);
+   logDay("good","<b>A travel magazine names you a carrier to watch.</b> Loyalty ticks up.");}},
+ {p:.03,f:()=>{G.brand=clamp(G.brand-rnd(3,7),0,100);
+   logDay("bad","<b>A viral video of a gate agent argument.</b> Loyalty takes a hit.");}},
+ {p:.028,f:()=>{const c=rnd(.35,1.2); G.cash-=c;
+   logDay("bad","<b>Unscheduled engine inspection</b> ordered on your fleet. "+money(c)+" out the door.");}},
+ {p:.025,f:()=>{G.creditBonus+=rnd(4,11);
+   logDay("good","<b>Your lender loosens the covenant.</b> The revolver grows beyond the fleet formula.");}}
+];
+function worldEvent(){
+  if(G.incentive){ G.incentive.days--; if(G.incentive.days<=0) G.incentive=null; }
+  EVENTS.forEach(e=>{ if(Math.random()<e.p) e.f(); });
+}
+
+/* ─────────── endgame ─────────── */
+function checkEnd(){
+  if(G.over) return;
+  if(G.cash<0){
+    const room=G.creditLimit-G.debt;
+    if(room>0){ const need=Math.min(room,-G.cash+2); G.debt+=need; G.cash+=need;
+      logDay("bad","<b>Automatic revolver draw of "+money(need)+".</b> You are running on borrowed money."); }
+  }
+  if(G.cash<-0.001 && G.shares>0){
+    const need=Math.ceil((-G.cash+2)*1e6/G.px);
+    const sell=Math.min(need,G.shares);
+    G.shares-=sell; G.cash+=sell*G.px/1e6*0.94;
+    logDay("bad","<b>Forced sale of "+sharesFmt(sell)+" shares at a 6% discount</b> to cover the bills. This is the worst way to hold stock.");
+  }
+  if(G.cash<-0.001 && G.shares<=0 && G.debt>=G.creditLimit-0.01){ finish("bankrupt"); }
+}
+function finish(why){
+  if(G.over) return;
+  G.over=true; setSpeed(0);
+  if(why!=="bankrupt"){
+    /* Meridian tenders for whatever is left, paid in its own stock */
+    const av=airlineValue();
+    const n=Math.floor(av*1e6/G.px);
+    G.tender={value:av, shares:n};
+    G.shares+=n;
+    G.routes.filter(r=>r.alive).forEach(r=>r.alive=false);
+  }
+  endScreen(why);
+}
+
+/* ─────────── logging ─────────── */
+function logDay(kind,html){ G.dayLog.push({kind,html}); }
+function pushAlert(txt,cls){ G.boardAlerts.push({txt,cls,until:G.day*1440+G.min+420}); renderBoard(); }
+function toast(msg,kind){
+  const t=el("div","toast"+(kind?" "+kind:""));
+  t.innerHTML=msg; $("#toasts").appendChild(t);
+  setTimeout(()=>{t.style.transition="opacity .3s";t.style.opacity=0;setTimeout(()=>t.remove(),320);},3400);
+}
+function sharesFmt(n){
+  if(n>=1e6) return (n/1e6).toFixed(2)+"M";
+  if(n>=1e3) return Math.round(n/1e3)+"K";
+  return String(Math.round(n));
+}
+
+/* ═══════════════ RENDER ═══════════════ */
+let boardDirty=true;
+function renderBoard(){ boardDirty=true; }
+function renderBoardLight(){ boardDirty=true; }
+
+function flushBoard(){
+  if(!boardDirty||!G) return; boardDirty=false;
+  const rows=[];
+  G.boardAlerts=G.boardAlerts.filter(a=>a.until>G.day*1440+G.min);
+  G.boardAlerts.slice(-2).forEach(a=>{
+    rows.push({t:["•••",a.txt,"","","","ADVISORY"],c:["c-red",a.cls||"c-red","","","","c-red"],alert:true});
+  });
+  const room=ROWS-rows.length;
+  let idx=G.flights.findIndex(f=>!f.done); if(idx<0) idx=G.flights.length;
+  const start=Math.max(0,idx-3);
+  for(let i=0;i<room;i++){
+    const f=G.flights[start+i];
+    if(!f){ rows.push({t:["","","","","",""],c:[]}); continue; }
+    const st=["ON TIME","BOARDING","DEPARTED","DELAYED","CANCELLED"][f.status];
+    const sc=["","c-amber","c-dim","c-amber","c-red"][f.status];
+    const load=f.status===4?"  --":(Math.round(f.lf*100)+"%").padStart(4," ");
+    rows.push({t:[f.id,APX[f.to].n,f.gate,hhmm(f.time+f.delayed),load,st],
+      c:["",f.status===4?"c-dim":"",f.status===2?"c-dim":"","",f.status===2?"c-dim":"",sc],
+      gone:f.status===2||f.status===4});
+  }
+  rows.forEach((r,i)=>Board.set(i,r.t,r.c,r.alert,r.gone));
+}
+
+function renderClock(){
+  if(!G) return;
+  $("#clock").textContent=hhmm(G.min);
+  $("#daynum").textContent=G.qDay;
+  $("#qnum").textContent=G.quarter;
+  $("#cash").textContent=money(G.cash);
+  $("#cash").className="v tnum "+(G.cash<6?"down":"");
+  flushBoard();
+}
+
+function renderRail(){
+  if(!G) return;
+  const st=standings(), rank=myRank();
+  $("#brandname").textContent=G.hub+" AIR";
+  $("#brandsub").textContent="REGIONAL CARRIER";
+  $("#hubtag").textContent=G.hub+" · "+G.hubDef.nm.toUpperCase()+" · WX "+G.wxName;
+  $("#cash").textContent=money(G.cash);
+  $("#debt").textContent=G.debt>0.01?("debt "+money(G.debt)):"no debt";
+  $("#debt").className="sub "+(G.debt>G.creditLimit*0.7?"down":"");
+  const ef=effFuel();
+  $("#fuel").textContent="$"+ef.toFixed(2);
+  $("#fuel").className="v tnum "+(ef>3.9?"down":ef<2.7?"up":"");
+  $("#fuelsub").textContent=G.hedge?("hedged "+Math.round(G.hedge.frac*100)+"% · "+G.hedge.days+"d"):("spot $"+G.fuel.toFixed(2));
+  $("#slots").textContent=slotsUsed()+"/"+slotsTotal();
+  $("#gatesub").textContent=G.gates+(G.gates===1?" gate · ":" gates · ")+G.freeGates+" free";
+  $("#brand").textContent=Math.round(G.brand);
+  $("#brandsub2").textContent=G.brand>70?"strong":G.brand>45?"fair":"weak";
+  $("#brand").className="v tnum "+(G.brand>70?"up":G.brand<40?"down":"");
+
+  const prev=G.pxHist.length>1?G.pxHist[G.pxHist.length-2]:G.pxHist[0];
+  const up=G.px>=prev;
+  $("#px").textContent="$"+G.px.toFixed(2);
+  $("#px").className="v tnum "+(up?"up":"down");
+  $("#pxsub").textContent=(up?"▲ ":"▼ ")+(Math.abs(G.px-prev)/Math.max(0.01,prev)*100).toFixed(1)+"% this quarter";
+  $("#sh").textContent=sharesFmt(G.shares);
+  $("#shsub").textContent=money(G.shares*G.px/1e6)+" at market";
+
+  $("#ranklbl").textContent=ORD[rank]+" of 4";
+  $("#port").textContent=money(portfolio());
+  $("#port").className="v tnum "+(rank===1?"up":rank===4?"down":"amb");
+  const lead=st[0].val||1;
+  $("#goalbar i").style.width=clamp(portfolio()/lead*100,0,100)+"%";
+  $("#goalbar i").style.background=rank===1?"linear-gradient(90deg,#3f7a4e,#5f9d63)":"linear-gradient(90deg,var(--amber-dim),var(--amber))";
+
+  const bits=[
+    "MERIDIAN "+("$"+G.px.toFixed(2)),
+    "YOU HOLD "+sharesFmt(G.shares)+" SHARES",
+    "JET-A $"+G.fuel.toFixed(2)+"/GAL",
+    "LOAD FACTOR "+Math.round(avgLF()*100)+"%",
+    G.routes.filter(r=>r.alive).length+" ROUTES",
+    "NEXT BUYOUT: "+(planFor(0).join(", ")||"—"),
+    "QUARTER "+G.quarter+" OF "+QUARTERS,
+    "STANDING "+ORD[rank].toUpperCase()
+  ];
+  const line=bits.map(b=>"<span>"+b+"</span>").join("");
+  if(G._tick!==line){ G._tick=line; $("#ticker").innerHTML=line+line; }
+}
+function avgLF(){
+  const live=G.routes.filter(r=>r.alive);
+  return live.length? live.reduce((s,r)=>s+loadFactor(r),0)/live.length : 0;
+}
+function renderAll(){ renderRail(); renderBoard(); flushBoard(); Chart.drawRoutes(); renderDrawer(); }
+
+/* ═══════════════ DRAWERS ═══════════════ */
+let tab="network";
+function renderDrawer(){
+  const d=$("#drawer"); if(!G) return;
+  d.innerHTML="";
+  ({network:dNetwork,fleet:dFleet,gates:dGates,fuel:dFuel,meridian:dMeridian,market:dMarket,capital:dCapital})[tab](d);
+  const mt=document.querySelector('.tab[data-t="meridian"]');
+  mt.querySelector(".badge")?.remove();
+  if(G.routes.some(r=>r.alive&&quartersOut(r.to)!==null)) mt.appendChild(el("i","badge"));
+}
+function head(d,title,sub,btns){
+  const h=el("div","drawer-head"), l=el("div");
+  l.appendChild(el("h3",null,title)); if(sub) l.appendChild(el("p",null,sub));
+  h.appendChild(l);
+  const r=el("div"); r.style.display="flex"; r.style.gap="7px"; r.style.flexWrap="wrap";
+  (btns||[]).forEach(b=>{ const x=el("button","mini"+(b.go?" go":"")+(b.danger?" danger":""),b.label);
+    if(b.dis) x.disabled=true; x.onclick=b.fn; r.appendChild(x); });
+  h.appendChild(r); d.appendChild(h);
+}
+function tableEl(cols){
+  const t=el("table","dtable"), th=el("thead"), tr=el("tr");
+  cols.forEach(c=>tr.appendChild(el("th",c.r?"r":null,c.t)));
+  th.appendChild(tr); t.appendChild(th);
+  const tb=el("tbody"); t.appendChild(tb); return {t,tb};
+}
+function tag(code){
+  const q=quartersOut(code);
+  if(G.absorbed.includes(code)) return '<span class="chip" style="color:#7d7566">ABSORBED</span>';
+  if(q===0) return '<span class="chip" style="color:#c8791a">BUYOUT THIS QUARTER</span>';
+  if(q!=null) return '<span class="chip" style="color:#c8791a">BUYOUT IN '+q+'Q</span>';
+  if(G.rumors.includes(code)) return '<span class="chip" style="color:#96702a">RUMOURED</span>';
+  return "";
+}
+
+function dNetwork(d){
+  const live=G.routes.filter(r=>r.alive);
+  head(d,"Route network", live.length+" routes · "+slotsUsed()+" of "+slotsTotal()+" daily slots · avg load "+Math.round(avgLF()*100)+"% · book value if bought today "+money(live.reduce((s,r)=>s+buyoutValue(r),0)),
+    [{label:"+ OPEN ROUTE",go:true,fn:()=>openRouteModal()}]);
+  if(!live.length){ d.appendChild(el("div","empty","No routes. Click any airport on the chart, or use OPEN ROUTE.\nBuild where Meridian is heading — a route they buy is worth far more than one they don't.")); return; }
+  const {t,tb}=tableEl([{t:"Dest"},{t:"Age",r:1},{t:"Aircraft"},{t:"Freq",r:1},{t:"Load",r:1},{t:"Net / day",r:1},{t:"Buyout now",r:1},{t:"Status"},{t:"",r:1}]);
+  live.sort((a,b)=>buyoutValue(b)-buyoutValue(a)).forEach(r=>{
+    const e=routeEcon(r), tr=el("tr");
+    if(quartersOut(r.to)===0) tr.className="contested";
+    const comp=rivalsOn(r.to).length;
+    [["nm",r.to+"  "+APX[r.to].n.slice(0,13)],["r",r.age+"d"],["",TYX[r.type].nm],["r",r.freq+"×"],
+     ["r",Math.round(e.lf*100)+"%"],["r",k(e.net*r.freq)],["r",money(buyoutValue(r))]].forEach((c,i)=>{
+      const td=el("td",c[0],c[1]);
+      if(i===5) td.style.color=e.net>0?"var(--green)":"var(--red)";
+      if(i===4) td.style.color=e.lf<0.55?"var(--red)":e.lf>0.8?"var(--green)":"";
+      if(i===6) td.style.color="var(--amber)";
+      tr.appendChild(td);
+    });
+    const stt=el("td"); stt.innerHTML=tag(r.to)+(comp?' <span class="chip" style="color:#c8705f">'+comp+' RIVAL'+(comp>1?'S':'')+'</span>':'');
+    tr.appendChild(stt);
+    const td=el("td","r"); const b=el("button","mini","TUNE"); b.onclick=()=>tuneModal(r); td.appendChild(b);
+    tr.appendChild(td); tb.appendChild(tr);
+  });
+  d.appendChild(t);
+}
+
+function dFleet(d){
+  const idle=G.fleet.filter(p=>!p.route).length;
+  head(d,"Fleet", G.fleet.length+" aircraft · "+idle+" parked · book value "+money(G.fleet.reduce((s,p)=>s+p.book,0)),
+    [{label:"+ BUY AIRCRAFT",go:true,fn:()=>buyPlaneModal()},
+     {label:"SELL PARKED",danger:true,dis:!idle,fn:()=>{
+       const p=G.fleet.find(x=>!x.route); if(!p) return;
+       G.cash+=p.book*0.82; G.fleet=G.fleet.filter(x=>x!==p);
+       toast("Sold "+p.tail+" for "+money(p.book*0.82)+".","good"); renderAll();}}]);
+  const cards=el("div","cards");
+  G.fleet.forEach(p=>{
+    const t=TYX[p.t], r=G.routes.find(x=>x.id===p.route&&x.alive), c=el("div","card");
+    c.appendChild(el("h4",null,t.nm));
+    const rows=el("div","rows");
+    rows.innerHTML=`<div>${p.tail} <b>${t.seats} seats</b></div>
+      <div>range <b>${t.range.toLocaleString()} mi</b></div>
+      <div>burn <b>${t.burn.toFixed(2)} gal/mi</b></div>
+      <div>book <b>${money(p.book)}</b></div>
+      <div style="color:${r?'var(--amber)':'var(--red)'}">${r?"flying "+G.hub+"–"+r.to+" "+r.freq+"×":"PARKED — earning nothing"}</div>`;
+    c.appendChild(rows); cards.appendChild(c);
+  });
+  d.appendChild(cards);
+}
+
+function dGates(d){
+  const used=slotsUsed(), tot=slotsTotal();
+  head(d,"Gates & slots", G.gates+" gates at "+G.hub+" · "+SLOTS_PER_GATE+" departures per gate per day · "+G.freeGates+" unclaimed",
+   [{label:"LEASE GATE ("+money(G.gateCost)+")",go:true,dis:G.freeGates<1||G.cash<G.gateCost,fn:()=>{
+      G.cash-=G.gateCost; G.gates++; G.freeGates--;
+      toast("Leased a gate. "+SLOTS_PER_GATE+" new daily slots.","good"); renderAll();}}]);
+  const wrap=el("div"); wrap.style.marginBottom="12px";
+  const g=el("div","gauge"), i=el("i");
+  i.style.width=clamp(used/tot*100,0,100)+"%";
+  i.style.background=used/tot>0.92?"var(--red)":"var(--amber)";
+  g.appendChild(i); wrap.appendChild(g);
+  const lbl=el("div"); lbl.className="mono";
+  lbl.style.cssText="font-size:10px;color:var(--ink-dim);margin-top:6px;letter-spacing:.08em";
+  lbl.textContent=used+" of "+tot+" daily departure slots committed. "+(tot-used)+" free.";
+  wrap.appendChild(lbl); d.appendChild(wrap);
+  const {t,tb}=tableEl([{t:"Slot-controlled airport"},{t:"Status"},{t:"Cost",r:1},{t:"",r:1}]);
+  AP.filter(a=>a.sc).forEach(a=>{
+    const tr=el("tr"), owned=!!G.slotCert[a.c], cost=1.4+a.t*0.55;
+    tr.appendChild(el("td","nm",a.c+"  "+a.n));
+    const st=el("td",null,owned?"CERTIFICATED":"no slot pair");
+    st.style.color=owned?"var(--green)":"var(--ink-dim)"; tr.appendChild(st);
+    tr.appendChild(el("td","r",money(cost)));
+    const td=el("td","r");
+    if(!owned){ const b=el("button","mini","BUY PAIR"); b.disabled=G.cash<cost;
+      b.onclick=()=>{G.cash-=cost;G.slotCert[a.c]=1;toast("Slot pair acquired at "+a.c+".","good");renderAll();};
+      td.appendChild(b); } else td.textContent="—";
+    tr.appendChild(td); tb.appendChild(tr);
+  });
+  d.appendChild(t);
+}
+
+function dFuel(d){
+  const ef=effFuel();
+  const burn=G.routes.filter(r=>r.alive).reduce((s,r)=>s+r.dist*TYX[r.type].burn*r.freq,0);
+  head(d,"Fuel desk","Daily burn "+Math.round(burn).toLocaleString()+" gal · spot $"+G.fuel.toFixed(2)+" · effective $"+ef.toFixed(2)+
+    (G.hedge?" · hedged "+Math.round(G.hedge.frac*100)+"% for "+G.hedge.days+" more days":""),[]);
+  const spark=el("div"); spark.style.cssText="margin:2px 0 14px"; spark.innerHTML=lineChart(G.fuelHist,"#e2a13c",52);
+  d.appendChild(spark);
+  if(G.hedge){ d.appendChild(el("div","empty","Locked at $"+G.hedge.price.toFixed(2)+" on "+Math.round(G.hedge.frac*100)+
+    "% of your burn. "+G.hedge.days+" days remain. You cannot stack hedges.")); return; }
+  const cards=el("div","cards");
+  [[0.4,20],[0.7,20],[0.7,40],[1.0,30]].forEach(o=>{
+    const [frac,days]=o;
+    const prem=burn*days*frac*(0.115+(G.fuel<G.fuelBase?0.05:0))/1e6;
+    const c=el("div","card");
+    c.appendChild(el("h4",null,Math.round(frac*100)+"% · "+days+" days"));
+    const rows=el("div","rows");
+    rows.innerHTML=`<div>lock price <b>$${G.fuel.toFixed(2)}</b></div>
+      <div>premium <b>${money(prem)}</b></div>
+      <div style="color:var(--ink-dim)">covers ${Math.round(burn*days*frac/1000).toLocaleString()}K gal</div>`;
+    c.appendChild(rows);
+    const b=el("button","mini go","LOCK IT"); b.disabled=G.cash<prem||burn<=0;
+    b.onclick=()=>{ G.cash-=prem; G.hedge={price:G.fuel,frac,days};
+      toast("Hedged "+Math.round(frac*100)+"% of burn at $"+G.fuel.toFixed(2)+".","good"); renderAll(); };
+    c.appendChild(b); cards.appendChild(c);
+  });
+  d.appendChild(cards);
+}
+
+function dMeridian(d){
+  head(d,"Meridian's expansion","They publish where they are going. Build there, run it well, and they buy it from you — mature, busy, uncontested routes pay the most.",
+   [{label:"HOW THE PRICE IS SET",fn:()=>briefing()}]);
+  const plan=el("div","plan");
+  [[0,"Absorbing at the end of this quarter"],[1,"Announced for next quarter"],[2,"Announced, two quarters out"]].forEach(([o,t])=>{
+    const codes=planFor(o), s=el("div","slab"+(o===0?" now":""));
+    s.appendChild(el("h5",null,t));
+    if(!codes.length) s.appendChild(el("div","mk","—"));
+    codes.forEach(c=>{
+      const mine=G.routes.find(r=>r.alive&&r.to===c), comp=rivalsOn(c).length;
+      const row=el("div","mk"+(mine?" yours":comp?" rival":""));
+      row.innerHTML=`<span>${c} <span style="font-size:11px;color:var(--ink-dim)">${apn(c)}</span></span>`+
+        `<small>${mine?"yours · "+money(buyoutValue(mine)):comp?comp+" rival"+(comp>1?"s":"")+" there":"open"}</small>`;
+      s.appendChild(row);
+    });
+    plan.appendChild(s);
+  });
+  const rum=el("div","slab");
+  rum.appendChild(el("h5",null,"Rumoured next — two of these five are wrong"));
+  G.rumors.forEach(c=>{
+    const mine=G.routes.find(r=>r.alive&&r.to===c);
+    const row=el("div","mk"+(mine?" yours":""));
+    row.innerHTML=`<span style="font-size:15px">${c} <span style="font-size:10.5px;color:var(--ink-dim)">${apn(c)}</span></span><small>${mine?"yours":""}</small>`;
+    rum.appendChild(row);
+  });
+  plan.appendChild(rum);
+  d.appendChild(plan);
+  if(G.buyouts.length){
+    const h=el("div"); h.className="mono";
+    h.style.cssText="margin:16px 0 8px;font-size:8.5px;letter-spacing:.16em;color:var(--amber-dim)";
+    h.textContent="SOLD TO MERIDIAN — "+money(G.buyouts.reduce((s,b)=>s+b.amount,0))+" ACROSS "+G.buyouts.length+" ROUTES";
+    d.appendChild(h);
+    const {t,tb}=tableEl([{t:"Quarter"},{t:"Market"},{t:"Age",r:1},{t:"Load",r:1},{t:"Rivals",r:1},{t:"Paid",r:1}]);
+    G.buyouts.slice().reverse().forEach(b=>{
+      const tr=el("tr");
+      [["","Q"+b.q],["nm",b.to+"  "+APX[b.to].n],["r",b.age+"d"],["r",Math.round(b.lf*100)+"%"],["r",String(b.comp)],["r",money(b.amount)]]
+        .forEach((c,i)=>{ const td=el("td",c[0],c[1]); if(i===5) td.style.color="var(--amber)"; tr.appendChild(td); });
+      tb.appendChild(tr);
+    });
+    d.appendChild(t);
+  }
+}
+
+function dMarket(d){
+  const rank=myRank();
+  head(d,"Meridian stock","$"+G.px.toFixed(2)+" a share · you hold "+sharesFmt(G.shares)+" worth "+money(G.shares*G.px/1e6)+
+    " · "+money(G.divTotal)+" of dividends collected · standing "+ORD[rank]+" of 4",[]);
+  const grid=el("div"); grid.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:20px";
+  if(window.innerWidth<900) grid.style.gridTemplateColumns="1fr";
+
+  const left=el("div");
+  const big=el("div","pxbig");
+  big.innerHTML=`<b>$${G.px.toFixed(2)}</b><span>opened at $14.00 · ${((G.px/14-1)*100).toFixed(0)}% since</span>`;
+  left.appendChild(big);
+  const ch=el("div"); ch.innerHTML=lineChart(G.pxHist,"#e2a13c",58,true); left.appendChild(ch);
+  const buy=el("div","buyrow"); buy.style.marginTop="12px";
+  [1,3,6,12].forEach(m=>{
+    const b=el("button","mini go","BUY "+money(m));
+    b.disabled=G.cash<m;
+    b.onclick=()=>{ const n=Math.floor(m*1e6/G.px); G.cash-=m; G.shares+=n;
+      toast("Bought <b>"+sharesFmt(n)+"</b> shares at $"+G.px.toFixed(2)+".","good"); renderAll(); };
+    buy.appendChild(b);
+  });
+  const bmax=el("button","mini go","BUY MAX");
+  bmax.disabled=G.cash<0.5;
+  bmax.onclick=()=>{ const m=Math.max(0,G.cash-1); const n=Math.floor(m*1e6/G.px);
+    if(n<1) return; G.cash-=m; G.shares+=n;
+    toast("Bought <b>"+sharesFmt(n)+"</b> shares at $"+G.px.toFixed(2)+". Keeping $1M for the fuel bill.","good"); renderAll(); };
+  buy.appendChild(bmax);
+  const sell=el("button","mini danger","SELL "+money(3));
+  sell.disabled=G.shares*G.px/1e6<3;
+  sell.onclick=()=>{ const n=Math.floor(3*1e6/G.px); G.shares-=n; G.cash+=3;
+    toast("Sold "+sharesFmt(n)+" shares."); renderAll(); };
+  buy.appendChild(sell);
+  left.appendChild(buy);
+  const note=el("div"); note.className="mono";
+  note.style.cssText="font-size:9.5px;color:var(--ink-dim);margin-top:9px;line-height:1.6;letter-spacing:.04em";
+  note.innerHTML="Every market Meridian absorbs pushes the price up. Shares bought early are worth several times "+
+    "what late ones are — but early is exactly when you need the cash for aircraft.";
+  left.appendChild(note);
+  grid.appendChild(left);
+
+  const right=el("div");
+  const st=el("div","stand");
+  const hd=el("div","strow hd");
+  hd.innerHTML="<div></div><div>AIRLINE</div><div class='n'>SHARES</div><div class='n'>STOCK</div><div class='n'>ROUTES+CASH</div><div class='n'>PORTFOLIO</div>";
+  st.appendChild(hd);
+  standings().forEach((row,i)=>{
+    const e=el("div","strow"+(row.you?" you":""));
+    e.innerHTML=`<div class="pos">${ORD[i+1]}</div>
+      <div class="who" title="${row.nm}"><span class="dot" style="background:${row.col}"></span>${row.short}</div>
+      <div class="n">${sharesFmt(row.shares)}</div>
+      <div class="n">${money(row.shares*G.px/1e6)}</div>
+      <div class="n">${money(row.cash+row.airline)}</div>
+      <div class="n" style="color:${row.you?'var(--amber)':'var(--ink)'}">${money(row.val)}</div>`;
+    st.appendChild(e);
+  });
+  right.appendChild(st);
+  const rn=el("div"); rn.className="mono";
+  rn.style.cssText="font-size:9.5px;color:var(--ink-dim);margin-top:10px;line-height:1.7;letter-spacing:.04em";
+  rn.innerHTML=G.rivals.map(rv=>`<span class="dot" style="background:${rv.col}"></span><b style="color:${rv.col}">${rv.short}</b> — ${rv.blurb} <span style="color:#5d5133">${rv.routes.length} routes, ${rv.taken} sold to Meridian</span>`).join("<br>");
+  right.appendChild(rn);
+  grid.appendChild(right);
+  d.appendChild(grid);
+}
+
+function dCapital(d){
+  head(d,"Capital","Cash "+money(G.cash)+" · revolver "+money(G.debt)+" drawn of "+money(G.creditLimit)+" (secured on the fleet) · airline break-up value "+money(airlineValue()),
+   [{label:"BORROW $5M",dis:G.debt+5>G.creditLimit,fn:()=>{G.debt+=5;G.cash+=5;toast("Drew $5M on the revolver.");renderAll();}},
+    {label:"REPAY $5M",dis:G.debt<0.5||G.cash<Math.min(5,G.debt),fn:()=>{const a=Math.min(5,G.debt);G.debt-=a;G.cash-=a;toast("Repaid "+money(a)+".","good");renderAll();}}]);
+  const row=el("div","statrow");
+  [["Cash",money(G.cash),G.cash<6?"var(--red)":""],
+   ["Shares",sharesFmt(G.shares),""],
+   ["Share value",money(G.shares*G.px/1e6),"var(--amber)"],
+   ["Debt","-"+money(G.debt),G.debt>0.1?"var(--red)":""],
+   ["Portfolio",money(portfolio()),myRank()===1?"var(--green)":"var(--amber)"],
+   ["Fleet + gates + routes",money(airlineValue()),""]
+  ].forEach(s=>{
+    const b=el("div","bigstat"); b.appendChild(el("div","k",s[0]));
+    const v=el("div","v",s[1]); if(s[2])v.style.color=s[2]; b.appendChild(v); row.appendChild(b);
+  });
+  d.appendChild(row);
+  if(G.history.length>1){
+    const me=G.history.map(h=>h.port);
+    const s=el("div");
+    s.innerHTML=lineChart(me,"#e2a13c",60)+
+      `<div class="mono" style="font-size:9px;color:var(--ink-dim);margin-top:5px;letter-spacing:.1em">YOUR PORTFOLIO, DAY BY DAY</div>`;
+    d.appendChild(s);
+  }
+}
+
+function lineChart(arr,col,h,dots){
+  const a=arr.length>1?arr:[arr[0]||0,arr[0]||0];
+  const mn=Math.min(...a), mx=Math.max(...a), flat=(mx-mn)<1e-9, r=flat?1:(mx-mn), W=800, H=h||58;
+  const y=v=>flat? (H*0.5).toFixed(1) : (H-(v-mn)/r*H*0.88-H*0.06).toFixed(1);
+  const p=a.map((v,i)=>(i/Math.max(1,a.length-1)*W).toFixed(1)+","+y(v)).join("L");
+  const lastY=y(a[a.length-1]);
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:${H}px;background:#0f0d0b;border:1px solid #2b2620">
+    <path d="M${p}L${W},${H}L0,${H}Z" fill="${col}" opacity=".10"/>
+    <path d="M${p}" fill="none" stroke="${col}" stroke-width="1.8"/>
+    ${dots?`<circle cx="${W}" cy="${lastY}" r="3" fill="${col}"/>`:""}
+  </svg>`;
+}
+
+/* ═══════════════ CHART LAYERS ═══════════════ */
+Chart.drawAirports=function(){
+  if(!this.gAir) return;
+  this.gAir.innerHTML="";
+  AP.forEach(a=>{
+    const [x,y]=this.proj(a.lat,a.lon);
+    const isHub=G&&a.c===G.hub;
+    const served=G&&G.routes.some(r=>r.to===a.c&&r.alive);
+    const absorbed=G&&G.absorbed.includes(a.c);
+    const q=G?quartersOut(a.c):null;
+    const rumor=G&&G.rumors.includes(a.c)&&q==null&&!absorbed;
+    const g=sv("g",{class:"apt","data-c":a.c,style:"cursor:pointer"});
+    if(isHub){
+      g.appendChild(sv("circle",{cx:x,cy:y,r:9,fill:"none",stroke:"#1d5c78","stroke-width":1.6}));
+      g.appendChild(sv("circle",{cx:x,cy:y,r:4.2,fill:"#1d5c78"}));
+      [[0,-13],[0,13],[-13,0],[13,0]].forEach(o=>
+        g.appendChild(sv("line",{x1:x+o[0]*.72,y1:y+o[1]*.72,x2:x+o[0],y2:y+o[1],stroke:"#1d5c78","stroke-width":1.5})));
+    } else {
+      const rad=1.6+a.t*0.85;
+      g.appendChild(sv("circle",{cx:x,cy:y,r:rad+4,fill:"transparent"}));
+      if(absorbed){
+        g.appendChild(sv("rect",{x:x-3.6,y:y-3.6,width:7.2,height:7.2,fill:"#a52f52",opacity:.85}));
+        g.appendChild(sv("line",{x1:x-6,y1:y-6,x2:x+6,y2:y+6,stroke:"#a52f52","stroke-width":.9,opacity:.6}));
+        g.appendChild(sv("line",{x1:x+6,y1:y-6,x2:x-6,y2:y+6,stroke:"#a52f52","stroke-width":.9,opacity:.6}));
+      } else {
+        g.appendChild(sv("circle",{cx:x,cy:y,r:rad,fill:served?"#1d5c78":"none",stroke:served?"#1d5c78":"#5d6b58","stroke-width":1.1}));
+      }
+      if(q!=null){
+        g.appendChild(sv("circle",{cx:x,cy:y,r:rad+4.5,fill:"none",stroke:"#c8791a","stroke-width":1.5,"stroke-dasharray":q===0?"":"3 2.5"}));
+        if(q===0) g.appendChild(sv("circle",{cx:x,cy:y,r:rad+8,fill:"none",stroke:"#c8791a","stroke-width":.9,opacity:.55}));
+        const lab=sv("text",{x:x,y:y-rad-9,fill:"#a0631a","font-size":8,"font-weight":700,"text-anchor":"middle",
+          "font-family":"IBM Plex Mono, monospace","pointer-events":"none"});
+        lab.textContent=q===0?"NOW":"Q+"+q; g.appendChild(lab);
+      } else if(rumor){
+        g.appendChild(sv("circle",{cx:x,cy:y,r:rad+4,fill:"none",stroke:"#b09a55","stroke-width":1,"stroke-dasharray":"1.5 3",opacity:.85}));
+      }
+    }
+    if(isHub||a.t>=4||served||q!=null||absorbed){
+      const t=sv("text",{x:x+(isHub?12:6+a.t*0.8),y:y+3.4,
+        fill:isHub?"#1d5c78":absorbed?"#8d3049":q!=null?"#a0631a":"#3b4a3d",
+        "font-size":isHub?10.5:9,"font-weight":isHub?700:500,
+        "font-family":"IBM Plex Mono, monospace","pointer-events":"none"});
+      t.textContent=a.c; g.appendChild(t);
+    }
+    this.gAir.appendChild(g);
+  });
+};
+Chart.drawRoutes=function(){
+  if(!this.gRoute) return;
+  const hub=APX[G.hub];
+  [...this.gRoute.children].forEach(c=>{
+    if(c.dataset.id && !G.routes.some(r=>r.alive&&"r"+r.id===c.dataset.id)) c.remove();
+    if(c.dataset.m||c.dataset.rv) c.remove();
+  });
+  G.routes.filter(r=>r.alive).forEach(r=>{
+    const id="r"+r.id;
+    let p=this.gRoute.querySelector(`[data-id="${id}"]`);
+    if(!p){
+      p=sv("path",{d:this.arc(hub,APX[r.to]),fill:"none",stroke:"#1d5c78","stroke-width":1.5,"stroke-linecap":"round","data-id":id});
+      const L=600; p.style.strokeDasharray=L; p.style.strokeDashoffset=L;
+      this.gRoute.appendChild(p);
+      requestAnimationFrame(()=>{ p.style.transition="stroke-dashoffset 1.1s ease-out"; p.style.strokeDashoffset=0; });
+      setTimeout(()=>{ p.style.strokeDasharray=""; p.style.transition=""; },1300);
+    }
+    const q=quartersOut(r.to);
+    p.setAttribute("stroke-width",0.9+Math.min(r.freq,6)*0.42);
+    p.setAttribute("stroke",q!=null?"#3f7a8e":"#1d5c78");
+    p.setAttribute("opacity",.93);
+  });
+  /* rivals */
+  G.rivals.forEach(rv=>{
+    const rh=APX[rv.hub]; if(!rh) return;
+    rv.routes.forEach(x=>{
+      const to=APX[x.c]; if(!to) return;
+      this.gRoute.appendChild(sv("path",{d:this.arc(rh,to,0.10),fill:"none",stroke:rv.col,
+        "stroke-width":1,"stroke-dasharray":"3 3.5",opacity:.5,"data-rv":1}));
+    });
+  });
+  /* meridian's own network */
+  G.mRoutes.forEach(c=>{
+    const to=APX[c]; if(!to) return;
+    this.gRoute.appendChild(sv("path",{d:this.arc(hub,to,-0.17),fill:"none",stroke:"#a52f52",
+      "stroke-width":1.4,"stroke-dasharray":"5 4",opacity:.6,"data-m":1}));
+  });
+  this.drawAirports();
+};
+
+/* ═══════════════ MODALS ═══════════════ */
+function showModal(html,cls){
+  const m=$("#modal"); m.className="modal"+(cls?" "+cls:"");
+  m.innerHTML=html; $("#veil").classList.add("on"); return m;
+}
+function closeModal(){ $("#veil").classList.remove("on"); $("#modal").innerHTML=""; }
+
+function startModal(){
+  let sel=1;
+  const m=showModal(`
+   <div class="mhead" style="position:static"><h2>Hub Control</h2>
+     <div class="mono" style="font-size:9.5px;letter-spacing:.16em;color:var(--brass)">CHOOSE YOUR HUB</div></div>
+   <div class="mbody">
+     <p class="lede"><b>Meridian Air is going to eat the country, and you are going to get rich on it.</b>
+     They publish exactly which markets they are moving into, two quarters ahead. Build a route there first, run it well,
+     and when they arrive they <b>buy it from you</b> — the older it is, the fuller the aeroplanes, and the fewer rivals on it,
+     the more they pay. Your aircraft comes back to you free.</p>
+     <p class="lede" style="color:var(--amber)">You turn that money into <b>Meridian stock</b>, which climbs every time they
+     absorb another market. <b>Three other regionals are doing the same thing</b> — Cascade, Gulf Coast and Keystone — and racing you
+     to the announced markets. After ten quarters, whoever holds the most valuable portfolio wins. That is the whole game.</p>
+     <div class="pickgrid five" id="hubpick"></div>
+   </div>
+   <div class="mfoot">
+     <div class="mono" style="font-size:10px;color:var(--ink-dim)">Desktop recommended · sound optional · the board tells you everything</div>
+     <button class="btn primary" id="go">Take the job</button>
+   </div>`,"wide");
+  const grid=m.querySelector("#hubpick");
+  HUBS.forEach((h,i)=>{
+    const b=el("button","pick"+(i===sel?" sel":""));
+    b.innerHTML=`<h4>${h.c}</h4><div class="nm">${h.nm}</div>
+      <div class="d">starting cash <b>${money(h.cash)}</b><br>
+      gates held <b>${h.gates}</b> · lease <b>${money(h.gateCost)}</b><br>
+      local demand <b>${(h.demand*100).toFixed(0)}%</b><br>
+      weather risk <b>${h.wx>0.17?"high":h.wx>0.10?"moderate":"low"}</b></div>
+      <div style="font-size:11.5px;line-height:1.55;color:#a89e8b;font-family:Barlow,sans-serif">${h.blurb}</div>`;
+    b.onclick=()=>{ sel=i; grid.querySelectorAll(".pick").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); };
+    grid.appendChild(b);
+  });
+  m.querySelector("#go").onclick=()=>{
+    Snd.init(); closeModal(); newGame(HUBS[sel]);
+    Chart.build(); Chart.drawRoutes(); renderAll(); fitBoard(); setSpeed(1);
+  };
+}
+
+function briefing(){
+  if(!G) return;
+  showModal(`
+   <div class="mhead"><h2>Briefing</h2><button class="x" onclick="closeModal()">✕</button></div>
+   <div class="mbody">
+     <p class="lede"><b>You are not trying to beat Meridian.</b> You are trying to be standing in the right place when they arrive,
+     with a route worth buying — and then to own more of their stock than Cascade, Gulf Coast or Keystone do.
+     Ten quarters, ten operating days each. Highest portfolio at the end wins.</p>
+     <div class="split2">
+       <div class="pnl">
+         <div class="ln"><span style="color:var(--amber)">WHAT A BUYOUT PAYS</span><b></b></div>
+         <div class="ln"><span>Base</span><b>≈ 70 days of the route's profit</b></div>
+         <div class="ln"><span>× age</span><b>0.5 new → 1.5 at 70 days old</b></div>
+         <div class="ln"><span>× exclusivity</span><b>1.40 alone · 0.85 one rival · 0.65 two</b></div>
+         <div class="ln"><span>× load factor</span><b>0.80 empty → 1.28 full</b></div>
+         <div class="ln tot"><span>So the best route to sell is</span><b>old, busy and yours alone</b></div>
+       </div>
+       <div class="evlist">
+         <div class="ev"><div class="t">THE BET</div><div class="b">Announced markets are safe but late — everyone can see them, so rivals pile in and your exclusivity multiplier collapses. <b>Rumoured</b> markets give you the time to mature a route and the chance to be alone on it. Two of the five rumours each quarter are wrong.</div></div>
+         <div class="ev"><div class="t">THE STOCK</div><div class="b">Meridian opens at $14 and climbs with every market it absorbs. A dollar spent on shares in quarter one is worth several by quarter ten — but quarter one is when you need aircraft. That squeeze is the game.</div></div>
+         <div class="ev"><div class="t">RUNNING IT</div><div class="b">Every departure needs a slot (${SLOTS_PER_GATE} per gate per day) and every route needs its own parked aircraft. Three or four departures a day is usually the sweet spot. The fuel desk sells hedges. Space pauses; 1 / 2 / 4 set speed; click any airport to open or tune a route.</div></div>
+         <div class="ev"><div class="t">THE END</div><div class="b">After quarter ten Meridian tenders for whatever is left of your airline and pays in its own stock. Then the four portfolios are counted.</div></div>
+       </div>
+     </div>
+   </div>
+   <div class="mfoot"><div></div><button class="btn primary" onclick="closeModal()">Back to the board</button></div>`);
+}
+
+function openRouteModal(pre){
+  const hub=APX[G.hub];
+  let to=pre||null, planeId=null, freq=3, tier=1;
+  const idle=G.fleet.filter(p=>!p.route);
+  const m=showModal(`
+   <div class="mhead"><h2>Open a route</h2><button class="x" onclick="closeModal()">✕</button></div>
+   <div class="mbody"><div class="split2">
+     <div>
+       <div class="field"><label>Destination</label><select id="dest"></select></div>
+       <div class="field"><label>Aircraft (must be parked)</label><select id="plane"></select></div>
+       <div class="field"><label>Daily frequency — each one costs a slot</label><div class="seg" id="freq"></div></div>
+       <div class="field"><label>Fare position</label><div class="seg" id="tier"></div></div>
+       <div id="mrd"></div>
+     </div>
+     <div><div class="pnl" id="pnl"></div></div>
+   </div></div>
+   <div class="mfoot"><div class="mono" id="warn" style="font-size:10.5px;color:var(--ink-dim)"></div>
+     <div style="display:flex;gap:9px">
+       <button class="btn" id="order">Order aircraft</button>
+       <button class="btn primary" id="ok">Open route</button>
+     </div></div>`);
+  const ds=m.querySelector("#dest");
+  AP.filter(a=>a.c!==G.hub && !G.absorbed.includes(a.c) && !G.routes.some(r=>r.alive&&r.to===a.c))
+    .map(a=>({a,d:dist(hub,a)}))
+    .sort((x,y)=>{
+      const qa=quartersOut(x.a.c), qb=quartersOut(y.a.c);
+      const ra=G.rumors.includes(x.a.c), rb=G.rumors.includes(y.a.c);
+      const sa=(qa!=null?0:ra?1:2), sb=(qb!=null?0:rb?1:2);
+      return sa-sb || x.a.n.localeCompare(y.a.n);
+    })
+    .forEach(o=>{
+      const q=quartersOut(o.a.c), r=G.rumors.includes(o.a.c);
+      const flag=q===0?"  ◆ BUYOUT THIS QUARTER":q!=null?"  ◆ BUYOUT IN "+q+"Q":r?"  ◇ RUMOURED":"";
+      const op=el("option",null,o.a.c+" — "+o.a.n+"  ("+o.d.toLocaleString()+" mi"+(o.a.sc?", slot-controlled":"")+")"+flag);
+      op.value=o.a.c; ds.appendChild(op);
+    });
+  if(to) ds.value=to; else to=ds.value;
+  const ps=m.querySelector("#plane");
+  function fillPlanes(){
+    ps.innerHTML=""; const d=dist(hub,APX[to]);
+    const ok=idle.filter(p=>TYX[p.t].range>=d);
+    if(!ok.length){ const op=el("option",null,"— no parked aircraft with the range —"); op.value=""; ps.appendChild(op); planeId=null; return; }
+    ok.forEach(p=>{ const op=el("option",null,TYX[p.t].nm+"  "+p.tail+"  ("+TYX[p.t].seats+" seats, "+TYX[p.t].range.toLocaleString()+" mi)"); op.value=p.id; ps.appendChild(op); });
+    planeId=+ps.value;
+  }
+  const fs=m.querySelector("#freq");
+  for(let i=1;i<=6;i++){ const b=el("button",i===freq?"on":null,i+"×");
+    b.onclick=()=>{freq=i;[...fs.children].forEach(c=>c.classList.remove("on"));b.classList.add("on");upd();}; fs.appendChild(b); }
+  const ts=m.querySelector("#tier");
+  ["DISCOUNT","STANDARD","PREMIUM"].forEach((t,i)=>{ const b=el("button",i===tier?"on":null,t);
+    b.onclick=()=>{tier=i;[...ts.children].forEach(c=>c.classList.remove("on"));b.classList.add("on");upd();}; ts.appendChild(b); });
+
+  function upd(){
+    const a=APX[to], d=dist(hub,a), p=G.fleet.find(f=>f.id===planeId);
+    const pnl=m.querySelector("#pnl"), warn=m.querySelector("#warn"), ok=m.querySelector("#ok"), mrd=m.querySelector("#mrd");
+    let cost=routeStartCost(to,d);
+    if(G.incentive&&G.incentive.c===to) cost*=(1-G.incentive.pct);
+    const q=quartersOut(to), comp=rivalsOn(to).length;
+    mrd.innerHTML = q!=null
+      ? `<div class="pnl" style="border-color:#6b4517"><div class="ln"><span style="color:#c8791a">MERIDIAN IS COMING HERE</span><b>${q===0?"this quarter":"in "+q+" quarter"+(q>1?"s":"")}</b></div>
+         <div class="ln"><span>${comp?comp+" rival"+(comp>1?"s":"")+" already flying it — your buyout multiplier drops to "+(comp===1?"0.85":"0.65"):"Nobody else is on it. Full 1.40 exclusivity multiplier."}</span></div></div>`
+      : G.rumors.includes(to)
+      ? `<div class="pnl"><div class="ln"><span style="color:var(--amber-dim)">RUMOURED</span><b>unconfirmed</b></div>
+         <div class="ln"><span>Two of this quarter's five rumours are wrong. Get in early and you get age, exclusivity and a big multiplier — or nothing.</span></div></div>`
+      : "";
+    if(!p){
+      const withRange=TYPES.filter(t=>t.range>=d);
+      pnl.innerHTML=`
+        <div class="ln"><span>Great-circle distance</span><b>${d.toLocaleString()} mi</b></div>
+        <div class="ln"><span>Market tier</span><b>${"★".repeat(a.t)}</b></div>
+        <div class="ln"><span>Average fare at standard</span><b>$${Math.round(baseFare(d,a.t))}</b></div>
+        <div class="ln"><span>Startup cost</span><b>${money(cost)}</b></div>
+        <div class="ln tot"><span>Blocked</span><b style="color:var(--red)">No parked aircraft</b></div>
+        <div class="ln"><span>${withRange.length?"Smallest type that can fly it":"Nothing in the catalogue reaches this far"}</span><b>${withRange.length?withRange[0].nm+" · "+money(withRange[0].price):"—"}</b></div>`;
+      warn.textContent="Every route needs its own parked aircraft. Order one, or free one up by closing a route.";
+      warn.style.color="var(--amber)"; ok.disabled=true; return;
+    }
+    const fake={to,dist:d,type:p.t,freq,fareMult:[0.84,1,1.19][tier],fareTier:tier,alive:true,age:0};
+    const e=routeEcon(fake), daily=e.net*freq;
+    const at30={...fake,age:30}, at70={...fake,age:70};
+    pnl.innerHTML=`
+      <div class="ln"><span>Great-circle distance</span><b>${d.toLocaleString()} mi</b></div>
+      <div class="ln"><span>Market tier</span><b>${"★".repeat(a.t)}</b></div>
+      <div class="ln"><span>Average fare</span><b>$${Math.round(e.fare)}</b></div>
+      <div class="ln"><span>Projected load</span><b style="color:${e.lf>.75?'var(--green)':e.lf<.55?'var(--red)':'var(--amber)'}">${Math.round(e.lf*100)}%</b></div>
+      <div class="ln"><span>Revenue / day</span><b>${k(e.rev*freq)}</b></div>
+      <div class="ln"><span>Fuel / day @ $${effFuel().toFixed(2)}</span><b style="color:var(--red)">-${k(e.fuel*freq)}</b></div>
+      <div class="ln"><span>Crew, handling, landing</span><b style="color:var(--red)">-${k(e.ops*freq)}</b></div>
+      <div class="ln tot"><span>Contribution / day</span><b style="color:${daily>0?'var(--green)':'var(--red)'}">${k(daily)}</b></div>
+      <div class="ln"><span>Startup cost</span><b>${money(cost)}${G.incentive&&G.incentive.c===to?' <span style="color:var(--green)">(incentive)</span>':''}</b></div>
+      <div class="ln tot"><span style="color:var(--amber)">IF MERIDIAN BUYS IT</span><b></b></div>
+      <div class="ln"><span>on day one</span><b>${money(buyoutValue(fake))}</b></div>
+      <div class="ln"><span>after 30 days</span><b>${money(buyoutValue(at30))}</b></div>
+      <div class="ln"><span>after 70 days</span><b style="color:var(--amber)">${money(buyoutValue(at70))}</b></div>`;
+    const slotsLeft=slotsTotal()-slotsUsed();
+    let msg="", bad=false;
+    if(freq>slotsLeft){ msg="Not enough slots — you have "+slotsLeft+" free. Lease a gate."; bad=true; }
+    else if(a.sc&&!G.slotCert[a.c]){ msg=a.c+" is slot-controlled. Buy a slot pair in GATES & SLOTS first."; bad=true; }
+    else if(G.cash<cost){ msg="Not enough cash. Borrow in CAPITAL."; bad=true; }
+    else if(daily<0) msg="This route loses money at today's fuel price — but it may still be worth owning when Meridian arrives.";
+    else msg="Uses "+freq+" of your "+slotsLeft+" free slots.";
+    warn.textContent=msg; warn.style.color=bad?"var(--red)":"var(--ink-dim)";
+    ok.disabled=bad;
+  }
+  ds.onchange=()=>{ to=ds.value; fillPlanes(); upd(); };
+  ps.onchange=()=>{ planeId=+ps.value||null; upd(); };
+  fillPlanes(); upd();
+  m.querySelector("#order").onclick=()=>{ closeModal(); buyPlaneModal(); };
+  m.querySelector("#ok").onclick=()=>{
+    const d=dist(hub,APX[to]);
+    let cost=routeStartCost(to,d);
+    if(G.incentive&&G.incentive.c===to){ cost*=(1-G.incentive.pct); G.incentive=null; }
+    G.cash-=cost;
+    openRoute(to,planeId,freq,tier,true);
+    buildSchedule(); closeModal(); Chart.drawRoutes(); renderAll();
+    toast("Route opened: <b>"+G.hub+"–"+to+"</b>, "+freq+"× daily.","good"); Snd.chime();
+  };
+}
+
+function tuneModal(r){
+  let freq=r.freq, tier=r.fareTier;
+  const b=buyoutBreakdown(r), q=quartersOut(r.to);
+  const m=showModal(`
+   <div class="mhead"><h2>${G.hub} – ${r.to}</h2><button class="x" onclick="closeModal()">✕</button></div>
+   <div class="mbody"><div class="split2">
+     <div>
+       <div class="field"><label>Daily frequency</label><div class="seg" id="freq"></div></div>
+       <div class="field"><label>Fare position</label><div class="seg" id="tier"></div></div>
+       <div class="field"><label>Re-equip (parked aircraft with the range)</label><select id="plane"></select></div>
+       <div class="pnl" style="${q!=null?'border-color:#6b4517':''}">
+         <div class="ln"><span style="color:${q!=null?'#c8791a':'var(--ink-dim)'}">${q!=null?'MERIDIAN ARRIVES '+(q===0?'THIS QUARTER':'IN '+q+'Q'):"Not on the published plan"}</span><b>${r.age} days old</b></div>
+         <div class="ln"><span>base — 70 days of profit</span><b>${money(Math.max(0,b.daily)*70/1e6)}</b></div>
+         <div class="ln"><span>× age ${r.age}d</span><b>${b.maturity.toFixed(2)}</b></div>
+         <div class="ln"><span>× exclusivity (${b.comp} rival${b.comp===1?'':'s'})</span><b style="color:${b.comp?'var(--red)':'var(--green)'}">${b.exclusive.toFixed(2)}</b></div>
+         <div class="ln"><span>× load ${Math.round(b.lf*100)}%</span><b>${b.load.toFixed(2)}</b></div>
+         <div class="ln tot"><span>Buyout value today</span><b style="color:var(--amber)">${money(b.total)}</b></div>
+       </div>
+     </div>
+     <div><div class="pnl" id="pnl"></div></div>
+   </div></div>
+   <div class="mfoot">
+     <button class="btn" id="kill" style="border-color:#5c2a20;color:#c8705f">Close this route</button>
+     <button class="btn primary" id="ok">Apply</button></div>`);
+  const fs=m.querySelector("#freq");
+  for(let i=1;i<=6;i++){ const bb=el("button",i===freq?"on":null,i+"×");
+    bb.onclick=()=>{freq=i;[...fs.children].forEach(c=>c.classList.remove("on"));bb.classList.add("on");upd();}; fs.appendChild(bb); }
+  const ts=m.querySelector("#tier");
+  ["DISCOUNT","STANDARD","PREMIUM"].forEach((t,i)=>{ const bb=el("button",i===tier?"on":null,t);
+    bb.onclick=()=>{tier=i;[...ts.children].forEach(c=>c.classList.remove("on"));bb.classList.add("on");upd();}; ts.appendChild(bb); });
+  const ps=m.querySelector("#plane");
+  const cur=G.fleet.find(p=>p.id===r.plane);
+  const op0=el("option",null,"Keep "+TYX[r.type].nm+" "+(cur?cur.tail:"")); op0.value=""; ps.appendChild(op0);
+  G.fleet.filter(p=>!p.route&&TYX[p.t].range>=r.dist).forEach(p=>{
+    const op=el("option",null,"Swap to "+TYX[p.t].nm+" "+p.tail+" ("+TYX[p.t].seats+" seats)"); op.value=p.id; ps.appendChild(op); });
+  ps.onchange=upd;
+  function upd(){
+    const pid=ps.value?+ps.value:r.plane;
+    const p=G.fleet.find(f=>f.id===pid)||cur;
+    const fake={...r,freq,fareTier:tier,fareMult:[0.84,1,1.19][tier],type:p.t};
+    const e=routeEcon(fake), daily=e.net*freq;
+    const dSlots=freq-r.freq, left=slotsTotal()-slotsUsed();
+    m.querySelector("#pnl").innerHTML=`
+      <div class="ln"><span>Load factor</span><b style="color:${e.lf>.75?'var(--green)':e.lf<.55?'var(--red)':'var(--amber)'}">${Math.round(e.lf*100)}%</b></div>
+      <div class="ln"><span>Average fare</span><b>$${Math.round(e.fare)}</b></div>
+      <div class="ln"><span>Revenue / day</span><b>${k(e.rev*freq)}</b></div>
+      <div class="ln"><span>Fuel / day</span><b style="color:var(--red)">-${k(e.fuel*freq)}</b></div>
+      <div class="ln"><span>Ops / day</span><b style="color:var(--red)">-${k(e.ops*freq)}</b></div>
+      <div class="ln tot"><span>Contribution / day</span><b style="color:${daily>0?'var(--green)':'var(--red)'}">${k(daily)}</b></div>
+      <div class="ln"><span>Slot change</span><b>${dSlots>0?"+"+dSlots+" (need "+dSlots+" of "+left+" free)":dSlots<0?dSlots+" freed":"none"}</b></div>
+      <div class="ln"><span>Buyout at these settings</span><b style="color:var(--amber)">${money(buyoutValue(fake))}</b></div>
+      <div class="ln"><span>Lifetime revenue</span><b>${k(r.revLife)}</b></div>`;
+    m.querySelector("#ok").disabled = dSlots>left;
+  }
+  upd();
+  m.querySelector("#ok").onclick=()=>{
+    if(ps.value){ const np=G.fleet.find(f=>f.id===+ps.value);
+      if(cur) cur.route=null; np.route=r.id; r.plane=np.id; r.type=np.t; }
+    r.freq=freq; r.fareTier=tier; r.fareMult=[0.84,1,1.19][tier];
+    buildSchedule(); closeModal(); renderAll(); toast("Schedule updated for "+r.to+".");
+  };
+  m.querySelector("#kill").onclick=()=>{
+    if(!confirm("Close "+G.hub+"–"+r.to+"? You recover about a quarter of the startup cost and lose the buyout.")) return;
+    closeRoute(r,true); buildSchedule(); closeModal(); renderAll(); toast("Route closed.","bad");
+  };
+}
+
+function buyPlaneModal(){
+  const m=showModal(`
+   <div class="mhead"><h2>Order aircraft</h2><button class="x" onclick="closeModal()">✕</button></div>
+   <div class="mbody"><p class="lede">Aircraft hold most of their value and come back to you when Meridian buys a route,
+   so an airframe is closer to a deposit than an expense. Range decides which markets you can reach; seats decide how much of one you can take.</p>
+   <div class="pickgrid" id="pg"></div></div>
+   <div class="mfoot"><div class="mono" id="cashline" style="font-size:10.5px;color:var(--ink-dim)">Cash ${money(G.cash)} · revolver headroom ${money(G.creditLimit-G.debt)}</div>
+   <button class="btn" onclick="closeModal()">Done</button></div>`);
+  const pg=m.querySelector("#pg");
+  TYPES.forEach(t=>{
+    const c=el("button","pick");
+    c.innerHTML=`<h4>${t.nm}</h4><div class="nm">${t.cls}</div>
+      <div class="d">seats <b>${t.seats}</b><br>range <b>${t.range.toLocaleString()} mi</b><br>
+      burn <b>${t.burn.toFixed(2)} gal/mi</b><br>cycle cost <b>$${t.cyc.toLocaleString()}</b><br>
+      price <b style="color:var(--amber)">${money(t.price)}</b></div>`;
+    c.onclick=()=>{
+      if(G.cash<t.price){ toast("Not enough cash for a "+t.nm+".","bad"); return; }
+      const p=addPlane(t.id,false);
+      toast("Delivered <b>"+p.tail+"</b>, a "+t.nm+". It's parked until you assign it.","good");
+      renderAll(); m.querySelector("#cashline").textContent="Cash "+money(G.cash)+" · revolver headroom "+money(G.creditLimit-G.debt);
+    };
+    pg.appendChild(c);
+  });
+}
+
+function dayReport(){
+  const h=G.history[G.history.length-1]; if(!h) return;
+  const prev=G.day-1, dd=G.dayLogPrev||[];
+  const soon=planFor(0);
+  const m=showModal(`
+   <div class="mhead"><h2>Day ${prev} closed</h2>
+     <div class="mono" style="font-size:10px;letter-spacing:.14em;color:var(--brass)">Q${G.quarter} · DAY ${G.qDay} OF ${Q_DAYS} · ${G.wxName} TOMORROW</div></div>
+   <div class="mbody">
+     <div class="statrow">
+       <div class="bigstat"><div class="k">Net for the day</div><div class="v" style="color:${h.net>0?'var(--green)':'var(--red)'}">${k(h.net*1e6)}</div></div>
+       <div class="bigstat"><div class="k">Passengers</div><div class="v">${(G.lastPax||0).toLocaleString()}</div></div>
+       <div class="bigstat"><div class="k">Flights flown</div><div class="v">${G.lastFlights||0}${G.lastCancels?'<span style="font-size:14px;color:var(--red)"> / '+G.lastCancels+' cancelled</span>':''}</div></div>
+       <div class="bigstat"><div class="k">Portfolio</div><div class="v" style="color:var(--amber)">${money(portfolio())}</div></div>
+     </div>
+     <div class="split2">
+       <div class="pnl">
+         <div class="ln"><span>Ticket revenue</span><b>${k(G.lastRev||0)}</b></div>
+         <div class="ln"><span>Fuel</span><b style="color:var(--red)">-${k(G.lastFuel||0)}</b></div>
+         <div class="ln"><span>Crew, handling, landing</span><b style="color:var(--red)">-${k(G.lastOps||0)}</b></div>
+         <div class="ln"><span>Gate rent, parking, interest, overhead</span><b style="color:var(--red)">-${k((G.lastFixed||0)*1e6)}</b></div>
+         <div class="ln tot"><span>Net</span><b style="color:${h.net>0?'var(--green)':'var(--red)'}">${k(h.net*1e6)}</b></div>
+         <div class="ln"><span>Cash on hand</span><b>${money(G.cash)}</b></div>
+         <div class="ln"><span>Meridian absorbs at quarter end</span><b style="color:#c8791a">${soon.join(", ")||"—"}</b></div>
+       </div>
+       <div class="evlist" id="evs"></div>
+     </div>
+   </div>
+   <div class="mfoot">
+     <label class="mono" style="font-size:10.5px;color:var(--ink-dim);display:flex;gap:7px;align-items:center;cursor:pointer">
+       <input type="checkbox" id="ap" ${G.autoPause?"checked":""} style="width:auto"> Pause at the end of every day</label>
+     <button class="btn primary" id="next">Start day ${G.qDay}</button>
+   </div>`);
+  const evs=m.querySelector("#evs");
+  if(!dd.length) evs.appendChild(el("div","empty","A quiet day. Nothing moved but the airplanes."));
+  dd.forEach(l=>{
+    const e=el("div","ev "+(l.kind||""));
+    e.appendChild(el("div","t",l.kind==="bad"?"WARNING":l.kind==="good"?"GOOD":"NOTICE"));
+    const b=el("div","b"); b.innerHTML=l.html; e.appendChild(b); evs.appendChild(e);
+  });
+  m.querySelector("#ap").onchange=ev2=>{ G.autoPause=ev2.target.checked; };
+  m.querySelector("#next").onclick=()=>{ closeModal(); setSpeed(1); };
+}
+
+/* ─────────── the board room: where the quarter is settled ─────────── */
+function boardRoom(rep){
+  const rank=myRank(), st=standings();
+  const move=((G.px/rep.before-1)*100);
+  const next=planFor(0), soon=planFor(1);
+  const m=showModal(`
+   <div class="mhead"><h2>Quarter ${rep.q} settled</h2>
+     <div class="mono" style="font-size:10px;letter-spacing:.14em;color:var(--brass)">BOARD ROOM · ${G.hub} AIR · ${ORD[rank].toUpperCase()} OF FOUR</div></div>
+   <div class="mbody">
+     <div class="statrow">
+       <div class="bigstat"><div class="k">Buyout proceeds</div><div class="v" style="color:${rep.proceeds>0?'var(--green)':'var(--ink-dim)'}">${rep.proceeds>0?money(rep.proceeds):"—"}</div></div>
+       <div class="bigstat"><div class="k">Dividend on ${sharesFmt(G.shares)} shares</div><div class="v">${money(rep.divPaid)}</div></div>
+       <div class="bigstat"><div class="k">Meridian stock</div><div class="v" style="color:${move>=0?'var(--green)':'var(--red)'}">$${G.px.toFixed(2)}<span style="font-size:15px"> ${move>=0?"▲":"▼"}${Math.abs(move).toFixed(1)}%</span></div></div>
+       <div class="bigstat"><div class="k">Cash to deploy</div><div class="v" style="color:var(--amber)">${money(G.cash)}</div></div>
+       <div class="bigstat"><div class="k">Portfolio</div><div class="v">${money(portfolio())}</div></div>
+     </div>
+     <div class="pnl" style="margin-bottom:16px"><div class="ln"><span>THE QUARTER'S NEWS</span><b>${move>=0?"+":""}${move.toFixed(1)}%</b></div>
+       <div class="ln"><span style="color:#c9c0ad;font-size:12px">${rep.news.t}</span></div></div>
+     <div class="split2">
+       <div>
+         <div class="mono" style="font-size:8.5px;letter-spacing:.16em;color:var(--amber-dim);margin-bottom:9px">WHAT HAPPENED</div>
+         <div class="evlist" id="evs"></div>
+       </div>
+       <div>
+         <div class="mono" style="font-size:8.5px;letter-spacing:.16em;color:var(--amber-dim);margin-bottom:9px">STANDINGS</div>
+         <div class="stand" id="st"></div>
+         <div class="mono" style="font-size:8.5px;letter-spacing:.16em;color:var(--amber-dim);margin:16px 0 9px">BUY MERIDIAN AT $${G.px.toFixed(2)}</div>
+         <div class="buyrow" id="buy"></div>
+         <div class="mono" id="holding" style="font-size:10px;color:var(--ink-dim);margin-top:9px"></div>
+         <div class="pnl" style="margin-top:16px">
+           <div class="ln"><span style="color:#c8791a">ABSORBED AT THE END OF Q${G.quarter}</span><b>${next.join(", ")||"—"}</b></div>
+           <div class="ln"><span>Announced for Q${G.quarter+1}</span><b>${soon.join(", ")||"—"}</b></div>
+           <div class="ln"><span>Rumoured (two are wrong)</span><b>${G.rumors.join(", ")}</b></div>
+         </div>
+       </div>
+     </div>
+   </div>
+   <div class="mfoot">
+     <label class="mono" style="font-size:10.5px;color:var(--ink-dim);display:flex;gap:7px;align-items:center;cursor:pointer">
+       <input type="checkbox" id="ap" ${G.autoPause?"checked":""} style="width:auto"> Also pause at the end of every day</label>
+     <button class="btn primary" id="next">Open quarter ${G.quarter}</button>
+   </div>`,"wide");
+
+  const evs=m.querySelector("#evs");
+  const seen=new Set(), all=[];
+  [...rep.events, ...G.qLog.filter(l=>l.kind==="bad"||l.kind==="good")].forEach(l=>{
+    if(seen.has(l.html)) return; seen.add(l.html); all.push(l);
+  });
+  all.splice(9);
+  if(!all.length) evs.appendChild(el("div","empty","Meridian stayed where it was. Nothing changed hands."));
+  all.forEach(l=>{
+    const e=el("div","ev "+(l.kind||""));
+    e.appendChild(el("div","t",l.kind==="bad"?"WATCH":l.kind==="good"?"PAID":"NOTICE"));
+    const b=el("div","b"); b.innerHTML=l.html; e.appendChild(b); evs.appendChild(e);
+  });
+
+  function paint(){
+    const stw=m.querySelector("#st"); stw.innerHTML="";
+    const hd=el("div","strow hd");
+    hd.innerHTML="<div></div><div>AIRLINE</div><div class='n'>SHARES</div><div class='n'>STOCK</div><div class='n'>ROUTES+CASH</div><div class='n'>PORTFOLIO</div>";
+    stw.appendChild(hd);
+    standings().forEach((row,i)=>{
+      const e=el("div","strow"+(row.you?" you":""));
+      e.innerHTML=`<div class="pos">${ORD[i+1]}</div>
+        <div class="who" title="${row.nm}"><span class="dot" style="background:${row.col}"></span>${row.short}</div>
+        <div class="n">${sharesFmt(row.shares)}</div>
+        <div class="n">${money(row.shares*G.px/1e6)}</div>
+        <div class="n">${money(row.cash+row.airline)}</div>
+        <div class="n" style="color:${row.you?'var(--amber)':'var(--ink)'}">${money(row.val)}</div>`;
+      stw.appendChild(e);
+    });
+    const bw=m.querySelector("#buy"); bw.innerHTML="";
+    [1,3,6,12].forEach(v=>{
+      const b=el("button","mini go","BUY "+money(v));
+      b.disabled=G.cash<v;
+      b.onclick=()=>{ const n=Math.floor(v*1e6/G.px); G.cash-=v; G.shares+=n; paint(); renderRail(); };
+      bw.appendChild(b);
+    });
+    const bmax=el("button","mini go","BUY MAX");
+    bmax.disabled=G.cash<1.5;
+    bmax.onclick=()=>{ const v=Math.max(0,G.cash-1); const n=Math.floor(v*1e6/G.px);
+      if(n<1) return; G.cash-=v; G.shares+=n; paint(); renderRail(); };
+    bw.appendChild(bmax);
+    m.querySelector("#holding").innerHTML="You hold <b style='color:var(--amber)'>"+sharesFmt(G.shares)+
+      "</b> shares worth "+money(G.shares*G.px/1e6)+" · "+money(G.cash)+" cash left";
+    m.querySelector(".statrow .bigstat:nth-child(4) .v").textContent=money(G.cash);
+  }
+  paint();
+  m.querySelector("#ap").onchange=e=>{ G.autoPause=e.target.checked; };
+  m.querySelector("#next").onclick=()=>{ closeModal(); renderAll(); setSpeed(1); };
+}
+
+/* ─────────── the count ─────────── */
+function endScreen(why){
+  const st=standings(), rank=myRank(), me=st.find(r=>r.you);
+  const best=G.buyouts.slice().sort((a,b)=>b.amount-a.amount)[0];
+  const totalBuy=G.buyouts.reduce((s,b)=>s+b.amount,0);
+  const title = why==="bankrupt" ? "Out of money"
+    : rank===1 ? "You out-traded all of them"
+    : rank===2 ? "Second — and it was close"
+    : rank===3 ? "Third" : "Fourth of four";
+  const body = why==="bankrupt"
+    ? "The revolver is drawn to the last dollar, the stock is sold, and the fuel bill came anyway. The fleet goes to the lender on Monday."
+    : rank===1
+    ? `Ten quarters, ${money(totalBuy)} taken off Meridian for routes you built in their path, and a stake in the airline that ate the country. ${st[1].nm} finished ${money(me.val-st[1].val)} behind.`
+    : `${st[0].nm} finished with ${money(st[0].val)} against your ${money(me.val)}. ${
+        G.shares*G.px/1e6 < me.val*0.5 ? "You held too much cash and not enough stock — the shares tripled and you watched." :
+        totalBuy < 12 ? "You never got enough routes into Meridian's path. The buyouts are where the money is." :
+        "Close. A quarter or two more of maturity on the right routes would have done it."}`;
+  showModal(`
+   <div class="mhead"><h2>${title}</h2>
+     <div class="mono" style="font-size:10px;letter-spacing:.16em;color:var(--brass)">FINAL COUNT · ${G.hub} AIR · Q${Math.min(G.quarter,QUARTERS)}</div></div>
+   <div class="mbody">
+     <p class="lede">${body}</p>
+     ${G.tender?`<div class="pnl" style="margin-bottom:16px"><div class="ln"><span style="color:var(--amber)">MERIDIAN'S CLOSING TENDER</span><b></b></div>
+       <div class="ln"><span>Fleet, gates and remaining routes valued at</span><b>${money(G.tender.value)}</b></div>
+       <div class="ln"><span>Paid in stock at $${G.px.toFixed(2)}</span><b style="color:var(--green)">${sharesFmt(G.tender.shares)} shares</b></div></div>`:""}
+     <div class="mono" style="font-size:8.5px;letter-spacing:.16em;color:var(--amber-dim);margin-bottom:9px">FINAL STANDINGS</div>
+     <div class="stand" id="st"></div>
+     <div class="statrow" style="margin-top:20px">
+       <div class="bigstat"><div class="k">Your portfolio</div><div class="v" style="color:${rank===1?'var(--green)':'var(--amber)'}">${money(me.val)}</div></div>
+       <div class="bigstat"><div class="k">Shares held</div><div class="v">${sharesFmt(G.shares)}</div></div>
+       <div class="bigstat"><div class="k">Meridian closed at</div><div class="v">$${G.px.toFixed(2)}</div></div>
+       <div class="bigstat"><div class="k">Routes sold to Meridian</div><div class="v">${G.buyouts.length}</div></div>
+       <div class="bigstat"><div class="k">Total buyout proceeds</div><div class="v">${money(totalBuy)}</div></div>
+     </div>
+     ${best?`<div class="pnl"><div class="ln"><span>Best single sale</span><b>${G.hub}–${best.to} · ${money(best.amount)} in Q${best.q}</b></div>
+       <div class="ln"><span>Dividends collected</span><b>${money(G.divTotal)}</b></div>
+       <div class="ln"><span>Meridian's stock since you started</span><b>+${((G.px/14-1)*100).toFixed(0)}%</b></div></div>`:""}
+   </div>
+   <div class="mfoot"><div></div><button class="btn primary" onclick="location.reload()">Run it again</button></div>`,"wide");
+  const stw=$("#modal").querySelector("#st");
+  const hd=el("div","strow hd");
+  hd.innerHTML="<div></div><div>AIRLINE</div><div class='n'>SHARES</div><div class='n'>STOCK</div><div class='n'>ROUTES+CASH</div><div class='n'>PORTFOLIO</div>";
+  stw.appendChild(hd);
+  st.forEach((row,i)=>{
+    const e=el("div","strow"+(row.you?" you":""));
+    e.innerHTML=`<div class="pos">${ORD[i+1]}</div>
+      <div class="who" title="${row.nm}"><span class="dot" style="background:${row.col}"></span>${row.short}</div>
+      <div class="n">${sharesFmt(row.shares)}</div>
+      <div class="n">${money(row.shares*G.px/1e6)}</div>
+      <div class="n">${money(row.cash+row.airline)}</div>
+      <div class="n" style="color:${row.you?'var(--amber)':'var(--ink)'}">${money(row.val)}</div>`;
+    stw.appendChild(e);
+  });
+  Snd.chime();
+}
+
+/* ═══════════════ WIRING ═══════════════ */
+document.querySelectorAll(".spd[data-s]").forEach(b=>b.onclick=()=>{ Snd.init(); setSpeed(+b.dataset.s); });
+$("#skipday").onclick=()=>{ if(!G||G.over) return; Snd.init();
+  let guard=0; while(G.min<MIN_END+30 && guard++<800) step(MIN_PER_TICK*6);
+  if(G.min>=MIN_END+30) endDay();
+  if(!G.over) renderAll(); };
+document.querySelectorAll(".tab[data-t]").forEach(b=>b.onclick=()=>{
+  tab=b.dataset.t;
+  document.querySelectorAll(".tab[data-t]").forEach(x=>x.classList.toggle("on",x===b));
+  renderDrawer();
+});
+$("#brief").onclick=()=>briefing();
+$("#snd").onclick=()=>{ Snd.init(); Snd.on=!Snd.on; $("#snd").classList.toggle("on",Snd.on); $("#snd").textContent=Snd.on?"♪ ON":"♪ OFF"; };
+$("#veil").onclick=e=>{ if(e.target.id==="veil"&&G&&!G.over&&!$("#modal").querySelector("#next")) closeModal(); };
+document.addEventListener("keydown",e=>{
+  if(!G||G.over) return;
+  if(e.key===" "){ e.preventDefault(); setSpeed(G.speed>0?0:1); }
+  if(e.key==="Escape" && !$("#modal").querySelector("#next")) closeModal();
+  if(e.key==="1")setSpeed(1); if(e.key==="2")setSpeed(2); if(e.key==="4")setSpeed(4);
+});
+
+const tip=$("#tip");
+$("#chart").addEventListener("mousemove",e=>{
+  const g=e.target.closest(".apt");
+  if(!g||!G){ tip.style.opacity=0; return; }
+  const a=APX[g.dataset.c], hub=APX[G.hub];
+  const d=dist(hub,a), r=G.routes.find(x=>x.alive&&x.to===a.c);
+  const rect=$("#chart").getBoundingClientRect();
+  const q=quartersOut(a.c), comp=rivalsOn(a.c);
+  let h;
+  if(a.c===G.hub) h=`<b>${a.n}</b> — YOUR HUB<br><span class="m">${G.gates} gates · ${slotsUsed()}/${slotsTotal()} slots</span>`;
+  else if(G.absorbed.includes(a.c)) h=`<b>${a.c}</b> ${a.n}<br><span class="m" style="color:#c8705f">Absorbed by Meridian — closed to everyone</span>`;
+  else {
+    h=`<b>${a.c}</b> ${a.n}<br><span class="m">${d.toLocaleString()} mi · market ${"★".repeat(a.t)}${a.sc?" · slot-controlled":""}</span>`;
+    if(q!=null) h+=`<br><span style="color:#c8791a">MERIDIAN BUYS THIS ${q===0?"AT QUARTER END":"IN "+q+" QUARTER"+(q>1?"S":"")}</span>`;
+    else if(G.rumors.includes(a.c)) h+=`<br><span style="color:#b09a55">rumoured next</span>`;
+    if(comp.length) h+=`<br><span class="m">${comp.map(c=>c.short).join(", ")} flying it</span>`;
+    h+= r ? `<br>${r.freq}× daily · ${Math.round(loadFactor(r)*100)}% load · ${k(routeEcon(r).net*r.freq)}/day<br><span style="color:var(--amber)">buyout value ${money(buyoutValue(r))}</span>`
+          : `<br><span class="m">not served — click to open a route</span>`;
+  }
+  tip.innerHTML=h;
+  tip.style.opacity=1;
+  tip.style.left=Math.min(e.clientX-rect.left+14, rect.width-tip.offsetWidth-8)+"px";
+  tip.style.top=Math.max(4,e.clientY-rect.top-tip.offsetHeight-10)+"px";
+});
+$("#chart").addEventListener("mouseleave",()=>tip.style.opacity=0);
+$("#chart").addEventListener("click",e=>{
+  const g=e.target.closest(".apt"); if(!g||!G||G.over) return;
+  const c=g.dataset.c;
+  if(c===G.hub){ tab="gates"; document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.dataset.t==="gates")); renderDrawer(); return; }
+  if(G.absorbed.includes(c)){ toast("Meridian owns "+c+" now. Nobody else flies there.","bad"); return; }
+  const r=G.routes.find(x=>x.alive&&x.to===c);
+  if(r) tuneModal(r); else openRouteModal(c);
+});
+let rz; window.addEventListener("resize",()=>{ clearTimeout(rz); rz=setTimeout(()=>{ if(G){ fitBoard(); Chart.build(); Chart.drawRoutes(); } },220); });
+
+Board.build();
+timer=setInterval(loop,TICK_MS);
+startModal();
+</script>
+
+
+</body></html>

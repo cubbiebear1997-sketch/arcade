@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rebel League</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Caprasimo&family=Work+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a 1970s arena game program. Brown press-board ground, cream program pages,
+   three-band supergraphic stripes in the league's colors running through every page head. */
+:root{
+  --ground:#2a170d; --paper:#f6e7c6; --paper2:#ebd5a4; --ink:#2b170c; --mute:#7a5a3c;
+  --orange:#e2571c; --mustard:#f0ab1b; --brown:#6b3a1c; --yes:#1f7a4d; --no:#b8321f;
+  --s1:#e2571c; --s2:#f0ab1b; --s3:#6b3a1c;
+  --display:'Caprasimo','Cooper Black',Georgia,serif;
+  --loud:'Bungee','Impact','Arial Black',sans-serif;
+  --body:'Work Sans','Helvetica Neue',Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.4}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#app{max-width:1400px;margin:0 auto;padding:14px 16px 40px}
+.stripes{height:18px;background:linear-gradient(var(--s1) 0 33.3%,var(--s2) 33.3% 66.6%,var(--s3) 66.6%);border-radius:9px}
+.mast{background:var(--paper);border-radius:22px;padding:14px 18px 12px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;position:relative;overflow:hidden}
+.mast:before{content:"";position:absolute;right:-70px;top:-150px;width:340px;height:340px;border-radius:50%;
+  background:radial-gradient(circle,transparent 0 38%,var(--s1) 38% 48%,var(--s2) 48% 58%,var(--s3) 58% 68%,transparent 68%);opacity:.9;pointer-events:none;z-index:0}
+.mast>*{position:relative;z-index:1}
+.logo{font-family:var(--display);font-size:38px;line-height:.9;color:var(--s1);text-shadow:3px 3px 0 var(--ink);letter-spacing:.5px;margin:0}
+.logo small{display:block;font-family:var(--loud);font-size:11px;color:var(--ink);text-shadow:none;letter-spacing:2px;margin-top:7px}
+.hud{display:flex;flex-wrap:wrap;gap:8px;flex:1;position:relative}
+.tick{background:var(--ink);color:var(--paper);border-radius:12px;padding:6px 12px;min-width:104px}
+.tick b{display:block;font-family:var(--loud);font-size:19px;line-height:1.1;color:var(--mustard);font-variant-numeric:tabular-nums}
+.tick span{font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;font-weight:700}
+.tick.hot b{color:#ff8a5c}
+.goal{margin:10px 0;background:var(--s1);color:#fff;border-radius:14px;padding:8px 16px;font-weight:700;font-size:14px}
+.goal b{font-family:var(--loud);font-weight:400;letter-spacing:1px}
+.grid{display:grid;grid-template-columns:minmax(300px,1fr) minmax(380px,1.35fr) minmax(270px,.9fr);gap:14px;align-items:start}
+.page{background:var(--paper);border-radius:20px;padding:0 0 14px;overflow:hidden}
+.page>.stripes{border-radius:0;height:14px}
+.page h2{font-family:var(--display);font-size:24px;margin:12px 16px 2px;line-height:1;color:var(--ink)}
+.page h2 em{font-style:normal;color:var(--s1)}
+.sub{margin:2px 16px 10px;color:var(--mute);font-size:13px;font-weight:500}
+.inner{padding:0 16px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{font-family:var(--loud);font-weight:400;font-size:10px;letter-spacing:1px;text-align:left;padding:5px 6px;background:var(--ink);color:var(--paper)}
+td{padding:6px 6px;border-bottom:2px dotted var(--paper2);vertical-align:middle;font-variant-numeric:tabular-nums}
+td.n,th.n{text-align:right}
+.club{font-weight:700}
+.club i{font-style:normal;color:var(--s1)}
+.mk{font-size:10px;color:var(--mute);font-weight:600;display:block}
+.bar{height:9px;background:var(--paper2);border-radius:5px;overflow:hidden;min-width:44px}
+.bar u{display:block;height:100%;background:var(--s1);border-radius:5px}
+.chip{display:inline-block;font-family:var(--loud);font-size:9.5px;letter-spacing:.8px;padding:3px 7px;border-radius:9px;color:#fff;white-space:nowrap}
+.c-ok{background:var(--yes)} .c-shaky{background:var(--mustard);color:var(--ink)} .c-brink{background:var(--no)} .c-want{background:var(--ink);color:var(--mustard)}
+.neg{color:var(--no);font-weight:700}.pos{color:var(--yes);font-weight:700}
+.dead td{opacity:.45;text-decoration:line-through}
+.plays{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.play{min-width:0;background:#fff8e6;border:3px solid var(--ink);border-radius:14px;padding:8px 9px 9px;text-align:left;display:flex;flex-direction:column;gap:3px;min-height:104px}
+.play:hover:not(:disabled){background:var(--mustard)}
+.play:disabled{opacity:.42;cursor:not-allowed;border-style:dashed}
+.play .k{font-family:var(--loud);font-size:11px;background:var(--ink);color:var(--paper);border-radius:6px;padding:1px 6px;align-self:flex-start}
+.play b{font-family:var(--display);font-weight:400;font-size:16.5px;line-height:1.05}
+.play small{font-size:11.5px;color:var(--brown);line-height:1.25}
+.play .cost{margin-top:auto;font-weight:800;font-size:12px}
+.play.on{background:var(--s2)}
+.pips{font-family:var(--loud);letter-spacing:3px;color:var(--s1)}
+.big{display:block;width:100%;margin-top:12px;background:var(--s1);color:#fff;border:0;border-radius:16px;padding:13px;font-family:var(--loud);font-size:17px;letter-spacing:1px;box-shadow:0 5px 0 var(--ink)}
+.big:hover{filter:brightness(1.08)} .big:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+.big small{font-family:var(--body);font-weight:600;font-size:11px;opacity:.85;letter-spacing:0;margin-left:8px}
+.panel{background:var(--paper2);border-radius:14px;padding:10px 12px;margin-top:10px}
+.panel h3{font-family:var(--display);font-weight:400;font-size:18px;margin:0 0 6px}
+.opt{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#fff8e6;border:3px solid var(--ink);border-radius:12px;padding:8px 10px;margin-top:7px;width:100%;text-align:left}
+button.opt:hover:not(:disabled){background:var(--mustard)}
+.opt:disabled{opacity:.45;cursor:not-allowed}
+.opt .k{font-family:var(--loud);font-size:11px;background:var(--ink);color:var(--paper);border-radius:6px;padding:1px 6px;margin-right:8px}
+.opt .t{flex:1}
+.opt .t small{display:block;color:var(--brown);font-size:12px}
+.opt select{border:2px solid var(--ink);border-radius:8px;background:#fff;padding:3px;max-width:150px}
+.opt .go{background:var(--ink);color:var(--paper);border:0;border-radius:9px;padding:6px 10px;font-family:var(--loud);font-size:11px}
+.hist{background:var(--ink);color:var(--paper);border-radius:14px;padding:10px 12px;margin-top:10px;font-size:13.5px}
+.hist b{font-family:var(--loud);font-weight:400;font-size:11px;letter-spacing:1.5px;color:var(--mustard);display:block;margin-bottom:3px}
+.note{font-size:13.5px;margin:6px 0}
+.flash{background:var(--yes);color:#fff;border-radius:10px;padding:6px 10px;font-weight:700;margin-top:8px;font-size:13.5px}
+.flash.bad{background:var(--no)}
+.votes{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
+.v{border:3px solid var(--no);border-radius:11px;padding:4px 7px 6px;background:#fff8e6;font-size:12px;font-weight:700}
+.v.y{border-color:var(--yes);background:var(--yes);color:#fff}
+.v em{float:right;font-style:normal;font-family:var(--loud);font-size:9.5px;color:var(--no)}
+.v.y em{color:#fff}
+.v .bar{margin-top:4px;height:6px;min-width:0}.v .bar u{background:var(--no)}.v.y .bar u{background:#fff}
+.tally{font-family:var(--loud);font-size:30px;line-height:1;margin:6px 16px 2px;color:var(--ink)}
+.tally span{font-size:12px;letter-spacing:1px;color:var(--mute);margin-left:6px}
+.wire{font-size:12.5px;max-height:330px;overflow:auto}
+.wire p{margin:0;padding:5px 0;border-bottom:2px dotted var(--paper2)}
+.wire i{font-style:normal;font-family:var(--loud);font-size:9.5px;color:var(--s1);margin-right:6px}
+/* cover */
+.cover{background:var(--paper);border-radius:26px;padding:26px 22px 22px;position:relative;overflow:hidden}
+.cover:before{content:"";position:absolute;left:50%;top:-330px;width:900px;height:900px;margin-left:-450px;border-radius:50%;
+  background:radial-gradient(circle,transparent 0 44%,#e2571c 44% 49%,#f0ab1b 49% 54%,#6b3a1c 54% 59%,transparent 59%);pointer-events:none}
+.cover>*{position:relative}
+.cover h1{font-family:var(--display);font-weight:400;font-size:clamp(56px,11vw,128px);line-height:.82;margin:8px 0 0;color:#e2571c;text-shadow:5px 5px 0 var(--ink);text-align:center}
+.price{position:absolute;right:20px;top:18px;background:var(--ink);color:var(--mustard);font-family:var(--loud);border-radius:50%;width:74px;height:74px;display:grid;place-items:center;font-size:20px;transform:rotate(9deg)}
+.kick{font-family:var(--loud);letter-spacing:3px;font-size:12px;text-align:center}
+.pitch{max-width:62ch;margin:18px auto 6px;text-align:center;font-size:16px;font-weight:500}
+.pitch b{background:var(--mustard);padding:0 4px}
+.lgs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+.lg{border:4px solid var(--ink);border-radius:18px;background:#fff8e6;padding:0 0 12px;text-align:left;overflow:hidden;display:flex;flex-direction:column}
+.lg:hover{transform:translateY(-3px);box-shadow:0 6px 0 var(--ink)}
+.lg .stripes{border-radius:0;height:22px}
+.lg h3{font-family:var(--display);font-weight:400;font-size:42px;margin:8px 12px 0;line-height:1}
+.lg p{margin:4px 12px;font-size:13px}
+.lg .vs{font-family:var(--loud);font-size:11px;letter-spacing:1px;color:var(--mute)}
+.lg .real{margin-top:auto;padding-top:8px;font-weight:700}
+.lg .best{font-family:var(--loud);font-size:11px;color:var(--yes)}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px;font-size:13.5px}
+.how div{background:var(--paper2);border-radius:14px;padding:10px 12px}
+.how b{font-family:var(--display);font-weight:400;font-size:17px;display:block}
+/* ending */
+.grade{font-family:var(--display);font-size:120px;line-height:.9;color:var(--s1);text-shadow:5px 5px 0 var(--ink);float:right;margin:0 10px 0 14px}
+.end h2{font-size:38px}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.conf i{position:absolute;top:-20px;width:10px;height:16px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){.conf{display:none}.lg:hover{transform:none}}
+@media (max-width:1080px){.grid{grid-template-columns:1fr 1fr}#stage{grid-column:1/-1;order:-1}}
+@media (max-width:700px){
+  #app{padding:10px 16px 30px}.grid{grid-template-columns:1fr}.lgs{grid-template-columns:1fr 1fr}.how{grid-template-columns:1fr}
+  .plays{grid-template-columns:1fr 1fr}.logo{font-size:30px}.tick{min-width:0;flex:1 1 30%}.hide-s{display:none}
+  .grade{font-size:84px}.price{width:58px;height:58px;font-size:15px}.opt{flex-wrap:wrap}
+}
+@media (max-width:420px){.lgs{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script id="engine">
+/* ================= ENGINE (no DOM) ================= */
+const SCN={
+aba:{name:'ABA',full:'American Basketball Association',est:'NBA',sport:'basketball',y0:1967,split:true,G:78,s:.8,treasury:3.5,tvOdds:8,tvVal:.18,seasons:10,minTeams:5,par:4,parPts:560,fee:3.2,bank:[1.6,3.6],stub:[30,64],diff:'Hard',stripes:['#c8281e','#f6f1e4','#1d4f9c'],
+ tag:'A red, white and blue ball, a three-point line, and no TV money.',
+ hawks:['New York','Boston','Los Angeles'],
+ teams:[['Pittsburgh','Pipers',3],['Minnesota','Muskies',3],['Indiana','Pacers',3],['Kentucky','Colonels',2],['New Jersey','Americans',4,'New York'],['New Orleans','Buccaneers',2],['Dallas','Chaparrals',3],['Denver','Rockets',2],['Houston','Mavericks',3],['Anaheim','Amigos',3,'Los Angeles'],['Oakland','Oaks',3,'San Francisco']],
+ clubs:['Boston','New York','Philadelphia','Baltimore','Cincinnati','Detroit','St. Louis','Los Angeles','San Francisco','Chicago','Seattle','San Diego'],
+ cities:[['San Antonio','Spurs',2],['Utah','Stars',2],['Memphis','Pros',2],['Miami','Floridians',3],['Carolina','Cougars',2],['Virginia','Squires',2],['Washington','Caps',3],['San Diego','Conquistadors',3,'San Diego']],
+ rules:[{n:'The three-point shot',f:5,flop:.05,h:'The ABA played with it from 1967. The NBA adopted it in 1979.'},{n:'A red, white and blue ball',f:4,flop:.1,h:'The tricolor ball became the league\'s signature. It still shows up in the NBA three-point contest.'},{n:'A slam dunk contest',f:5,flop:.05,h:'First held at the 1976 ABA All-Star Game in Denver. The NBA launched its own in 1984.'}],
+ kids:{n:'Sign the hardship cases',d:'Take college underclassmen the NBA will not touch.',h:'Denver signed Spencer Haywood in 1969 after his sophomore year under a "hardship" exemption. The NBA\'s four-year rule fell in court in 1971.'},
+ chal:'Interleague exhibition',pos:['guard','forward','center'],
+ real:'Nine seasons. In June 1976 the NBA took four clubs (Nets, Nuggets, Pacers, Spurs) at $3.2M apiece. Kentucky\'s owner took a buyout. The owners of the Spirits of St. Louis took a share of the four survivors\' TV money in perpetuity, a deal that eventually paid them hundreds of millions.',
+ realLine:'4 clubs in at $3.2M each'},
+afl:{name:'AFL',full:'American Football League',est:'NFL',sport:'football',y0:1960,split:false,G:14,s:1.2,treasury:3,tvOdds:34,tvVal:.38,seasons:10,minTeams:6,par:10,parPts:1000,fee:1.8,bank:[2,4.2],stub:[56,94],diff:'Fair',stripes:['#e2571c','#f0ab1b','#14315e'],
+ tag:'Eight owners the NFL turned down. They called themselves the Foolish Club.',
+ hawks:['New York','Chicago Bears','Los Angeles'],
+ teams:[['Boston','Patriots',4],['Buffalo','Bills',2],['New York','Titans',5,'New York'],['Houston','Oilers',3],['Dallas','Texans',3,'Dallas'],['Denver','Broncos',2],['Los Angeles','Chargers',5,'Los Angeles'],['Oakland','Raiders',3,'San Francisco']],
+ clubs:['Baltimore','Chicago Bears','St. Louis','Cleveland','Dallas','Detroit','Green Bay','Los Angeles','New York','Philadelphia','Pittsburgh','San Francisco','Washington'],
+ cities:[['Miami','Dolphins',3],['Cincinnati','Bengals',3],['Kansas City','Chiefs',3],['San Diego','Chargers',3],['Atlanta','Rebels',3],['New Orleans','Pelicans',3],['Seattle','Kings',3],['Chicago','Fire',5,'Chicago Bears']],
+ rules:[{n:'Names on the jerseys',f:4,flop:.05,h:'AFL clubs put player names on the back from 1960. The NFL followed after the merger.'},{n:'The two-point conversion',f:4,flop:.05,h:'The AFL used it for all ten seasons. The NFL dropped it at the merger and did not bring it back until 1994.'},{n:'Share the TV money equally',f:5,flop:.05,h:'The AFL split its first ABC contract evenly among all clubs in 1960. The NFL adopted the same model in 1962.'}],
+ kids:{n:'Win the draft war',d:'Outbid the NFL for the college class.',h:'Both leagues drafted the same seniors. The Jets landed Joe Namath in January 1965 for a reported $427,000.'},
+ chal:'A championship game',pos:['quarterback','halfback','end'],
+ real:'The merger was announced June 8, 1966. Every AFL club went in: the eight originals plus Miami and Cincinnati, for an $18M indemnity paid over 20 years. The leagues fully combined in 1970, after the AFL\'s Jets and Chiefs won Super Bowls III and IV.',
+ realLine:'All 10 clubs in for an $18M indemnity'},
+wha:{name:'WHA',full:'World Hockey Association',est:'NHL',sport:'hockey',y0:1972,split:true,G:78,s:1.6,treasury:3.2,tvOdds:8,tvVal:.18,seasons:8,minTeams:6,par:4,parPts:660,fee:6,bank:[1.2,2.8],stub:[40,78],diff:'Hard',stripes:['#12706b','#f0ab1b','#1c2c5b'],
+ tag:'No reserve clause, a million-dollar check, and teenagers on the ice.',
+ hawks:['Montreal','Toronto','Boston','Vancouver','Los Angeles'],
+ teams:[['Alberta','Oilers',2],['Chicago','Cougars',5,'Chicago'],['Cleveland','Crusaders',3],['Houston','Aeros',3],['Los Angeles','Sharks',5,'Los Angeles'],['Minnesota','Fighting Saints',3,'Minnesota'],['New England','Whalers',4,'Boston'],['New York','Raiders',5,'NY Rangers'],['Ottawa','Nationals',2],['Philadelphia','Blazers',4,'Philadelphia'],['Quebec','Nordiques',2],['Winnipeg','Jets',2]],
+ clubs:['Montreal','Toronto','Boston','NY Rangers','Chicago','Detroit','Philadelphia','Pittsburgh','St. Louis','Minnesota','Los Angeles','California','Buffalo','Vancouver','Atlanta','NY Islanders'],
+ cities:[['Cincinnati','Stingers',2],['Indianapolis','Racers',2],['Phoenix','Roadrunners',2],['San Diego','Mariners',3],['Birmingham','Bulls',2],['Calgary','Cowboys',2],['Denver','Spurs',2],['Toronto','Toros',5,'Toronto'],['Vancouver','Blazers',3,'Vancouver'],['Michigan','Stags',4,'Detroit']],
+ rules:[{n:'Overtime in the regular season',f:4,flop:.05,h:'The WHA settled ties with sudden-death overtime. The NHL brought regular-season overtime back in 1983.'},{n:'Import the Europeans',f:5,flop:.1,h:'Winnipeg signed Swedes Anders Hedberg and Ulf Nilsson in 1974 and built the league\'s best line around them.'},{n:'No reserve clause',f:3,flop:.05,h:'WHA contracts carried no reserve clause. A federal judge struck down the NHL\'s attempt to enforce its own in November 1972.'}],
+ kids:{n:'Sign the underage juniors',d:'Take 17- and 18-year-olds the NHL draft cannot.',h:'The NHL would not draft players under 20. The WHA signed teenagers, including a 17-year-old Wayne Gretzky in 1978.'},
+ chal:'Exhibition series',pos:['center','winger','defenseman'],
+ real:'Seven seasons. In 1979 the NHL took Edmonton, Winnipeg, Quebec and New England (renamed Hartford) for $6M each and called it expansion. Cincinnati and Birmingham were paid to fold. The first vote failed until a fan boycott of Molson beer in Canada flipped it.',
+ realLine:'4 clubs in at $6M each'},
+usfl:{name:'USFL',full:'United States Football League',est:'NFL',sport:'football',y0:1983,split:false,G:18,s:6,treasury:3,tvOdds:55,tvVal:.3,seasons:6,minTeams:8,par:0,parPts:420,fee:25,bank:[1.2,3],stub:[76,120],diff:'Brutal',stripes:['#c8281e','#f6f1e4','#1c2c5b'],
+ tag:'Spring football, a Heisman winner, and 28 owners who will not blink.',
+ hawks:['Dallas','NY Giants','Washington','Chicago','Pittsburgh'],
+ teams:[['Arizona','Wranglers',3],['Birmingham','Stallions',2],['Boston','Breakers',4,'New England'],['Chicago','Blitz',5,'Chicago'],['Denver','Gold',3,'Denver'],['Los Angeles','Express',5,'LA Rams'],['Michigan','Panthers',4,'Detroit'],['New Jersey','Generals',5,'NY Giants'],['Oakland','Invaders',3],['Philadelphia','Stars',4,'Philadelphia'],['Tampa Bay','Bandits',3,'Tampa Bay'],['Washington','Federals',4,'Washington']],
+ clubs:['Atlanta','Baltimore','Buffalo','Chicago','Cincinnati','Cleveland','Dallas','Denver','Detroit','Green Bay','Houston','Kansas City','LA Raiders','LA Rams','Miami','Minnesota','New England','New Orleans','NY Giants','NY Jets','Philadelphia','Pittsburgh','St. Louis','San Diego','San Francisco','Seattle','Tampa Bay','Washington'],
+ cities:[['Jacksonville','Bulls',2],['Memphis','Showboats',2],['Oklahoma','Outlaws',2],['San Antonio','Gunslingers',2],['Orlando','Renegades',2],['Portland','Breakers',2],['Houston','Gamblers',4,'Houston'],['Pittsburgh','Maulers',3,'Pittsburgh']],
+ rules:[{n:'The two-point conversion',f:3,flop:.05,h:'The USFL used it from 1983. The NFL added it in 1994.'},{n:'A coach\'s replay challenge',f:4,flop:.1,h:'The USFL tried a replay challenge system in 1985. The NFL adopted instant replay review in 1986.'},{n:'A salary cap',f:1,flop:.5,cap:true,h:'The USFL set a team cap near $1.8M. Owners ignored it almost immediately.'}],
+ kids:{n:'Sign the underclassmen',d:'Take juniors the NFL draft will not.',h:'The New Jersey Generals signed Heisman winner Herschel Walker in February 1983, a year before the NFL could draft him.'},
+ chal:'A challenge bowl',pos:['quarterback','running back','receiver'],
+ real:'Three spring seasons. The owners voted to move to the fall for 1986 and sued the NFL. On July 29, 1986 a jury found the NFL was a monopoly and set damages at $1, trebled to $3. The USFL never played again. Nobody got in.',
+ realLine:'0 clubs in. Damages: $3'}
+};
+const FIRST=['Lonnie','Dutch','Earl','Skip','Marvin','Reggie','Gus','Hank','Rudy','Cliff','Walt','Lester','Otis','Buck','Ray','Vern','Cal','Duke','Mack','Sonny'];
+const LAST=['Tolliver','Brannigan','Castile','Whitlock','Dupree','Kowalczyk','Maddox','Fontaine','Ruggles','Pruitt','Halvorsen','Delacroix','Stubbs','Varga','McAllen','Booker','Lindqvist','Tremblay','Sandoval','Oakes'];
+let S=null,R=Math.random;
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const rnd=(a,b)=>a+R()*(b-a),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),pick=a=>a[Math.floor(R()*a.length)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const cfg=()=>SCN[S.key],sc=()=>cfg().s,E=()=>cfg().est;
+const alive=()=>S.teams.filter(t=>t.alive);
+const yes=()=>S.est.filter(e=>e.pain>=e.stub).length;
+const need=()=>Math.ceil(S.est.length*.75);
+const club=n=>S.est.find(e=>e.name===n);
+function label(y){const c=cfg(),a=c.y0+y;return c.split?a+'–'+String((a+1)%100).padStart(2,'0'):''+a}
+function say(m,k){S.log.unshift({y:S.yr,m,k:k||''});if(S.log.length>60)S.log.pop()}
+function money(v){const a=Math.abs(v),sg=v<0?'-':'';return a<.995?sg+'$'+Math.round(a*100)*10+'K':sg+'$'+a.toFixed(a<10?1:0)+'M'}
+function allPain(d){S.est.forEach(e=>e.pain=Math.max(0,e.pain+d))}
+function allFans(d){alive().forEach(t=>t.f=clamp(t.f+d,15,95))}
+function pay(x){if(S.treasury<x-1e-9)return false;S.treasury-=x;return true}
+function addTeam(city,nick,m,shared,f,t){const c=cfg();const tm={id:S.teams.length,city,name:city+' '+nick,m,shared:shared||null,f,t,bank:rnd(c.bank[0],c.bank[1])*c.s*(.7+m*.1),stars:0,alive:true,w:0,l:0,net:0,gate:0,brink:false,pct:.5};S.teams.push(tm);return tm}
+function newGame(key,seed){
+  R=mulberry(seed);const c=SCN[key];
+  S={key,seed,yr:0,phase:'off',treasury:c.treasury*c.s,infl:1,tv:null,tvDeals:0,suit:null,suitDone:false,evidence:0,squeeze:0,moves:3,used:{},teams:[],est:[],log:[],rules:[],
+     leg:{rules:0,chal:0,suit:0,folded:0,three:false},cities:c.cities.map(x=>x.slice()),seen:[],block:0,planted:0,roomUses:0,tableCool:0,pend:[],lure:null,fall:false,over:null,res:null,ev:null,offer:null,targets:[],cityOffers:[]};
+  c.teams.forEach(t=>addTeam(t[0],t[1],t[2],t[3],rnd(42,58),rnd(44,58)));
+  c.clubs.forEach(n=>S.est.push({name:n,pain:0,stub:rnd(c.stub[0],c.stub[1])+(c.hawks.includes(n)?14:0)}));
+  say(`The ${c.full} opens for business. The ${c.est} says it will not last a year.`);
+  setupOff();
+}
+function setupOff(){
+  S.phase='off';S.moves=3;S.used={};S.offer=null;
+  const cl=shuffle(S.est.map((e,i)=>i)).slice(0,3),c=cfg();
+  S.targets=cl.map(i=>{const r=R();return{name:pick(FIRST)+' '+pick(LAST),pos:pick(c.pos),club:i,L:r<.5?1:r<.85?2:3,gone:false}});
+  S.cityOffers=shuffle(S.cities).slice(0,3);
+}
+function attract(t){return t.m*12+t.f*.6+t.t*.3-(t.shared?18:0)+(t.bank>0?5:0)}
+function leverage(){return (yes()-need())+(S.tv?2:0)+(S.suit?1:0)+S.leg.suit*4+S.leg.chal}
+function wanted(t){return attract(t)>=102-4*Math.max(0,leverage())}
+function cost(a,x){const s=sc();switch(a){
+  case'raid':return .55*s*S.targets[x].L;case'kids':return .3*s;case'tv':return .3*s;case'rule':return .2*s;case'chal':return .2*s;
+  case'room':return .5*s*(1+S.roomUses*.5);case'sue':return .6*s;case'prop':return 1*s;case'move':return .3*s;default:return 0}}
+function tvOdds(){const al=alive(),c=cfg();const avgF=al.reduce((a,t)=>a+t.f,0)/al.length;
+  return Math.round(clamp(c.tvOdds+(avgF-45)*.8+al.filter(t=>t.m>=4).length*3+al.reduce((a,t)=>a+t.stars,0)*2-S.squeeze*7-(S.fall?15:0),5,90))}
+function chalOdds(){const top=Math.max(...alive().map(t=>t.t));return Math.round(clamp(30+(top-62)*2.2,12,80))}
+function bestDest(){return alive().slice().sort((a,b)=>(b.m*10+b.bank/sc()*5-b.stars*8)-(a.m*10+a.bank/sc()*5-a.stars*8))[0]}
+function boost(t,L){t.t=clamp(t.t+3+3*L,20,95);t.f=clamp(t.f+2+3*L,15,95);t.stars++}
+/* why(action) -> reason it is unavailable, or '' */
+function why(a){
+  if(S.moves<=0)return'No moves left';
+  const c=cfg();
+  if(a==='raid'){if(S.targets.every(t=>t.gone))return'No targets left this year';if(S.treasury<Math.min(...S.targets.filter(t=>!t.gone).map((t,i)=>.55*sc()*t.L)))return'Not enough in the treasury'}
+  if(a==='kids'&&S.used.kids)return'Done this offseason';
+  if(a==='tv'){if(S.used.tv)return'Pitched already';if(S.tv&&S.tv.yrs>1)return'Under contract '+S.tv.yrs+' more years'}
+  if(a==='expand'){if(S.used.expand)return'One new club a year';if(!S.cityOffers.length)return'No cities left'}
+  if(a==='rule'){if(S.used.rule)return'One a year';if(S.rules.length>=c.rules.length)return'All tried'}
+  if(a==='chal'){if(S.used.chal)return'Done this offseason';if(S.yr<2)return'They will not take the call yet'}
+  if(a==='sue'){if(S.suit)return'In court, verdict in '+S.suit.left;if(S.suitDone)return'Already tried'}
+  if(['kids','tv','rule','chal','room','sue'].includes(a)&&S.treasury<cost(a)-1e-9)return'Not enough in the treasury';
+  if(a==='room'&&S.est.every(e=>e.pain>=e.stub))return'Everyone is a yes';
+  return'';
+}
+const ACT={
+ raid(i,tid){const tg=S.targets[i];if(!tg||tg.gone||S.moves<=0||!pay(cost('raid',i)))return;const e=S.est[tg.club],t=S.teams[tid];
+   e.pain+=18+6*tg.L;allPain(1.5);S.infl+=.04*tg.L;tg.gone=true;S.moves--;
+   if(R()<.15){S.pend.push({tid,L:tg.L});say(`${t.name} sign ${tg.name} away from ${e.name}. A judge makes him sit out a year.`,'raid')}
+   else{boost(t,tg.L);say(`${t.name} sign ${tg.name} away from ${e.name}. ${e.name} is furious.`,'raid')}},
+ kids(){if(why('kids')||!pay(cost('kids')))return;S.used.kids=1;S.moves--;const lo=alive().sort((a,b)=>a.t-b.t).slice(0,2);lo.forEach(t=>t.t=clamp(t.t+6,20,95));allPain(2);
+   say(`${cfg().kids.n}: young talent lands with ${lo.map(t=>t.city).join(' and ')}.`,'kids')},
+ tv(){if(why('tv')||!pay(cost('tv')))return;S.used.tv=1;S.moves--;const o=tvOdds();
+   if(R()*100<o){const c=cfg();S.tv={val:c.tvVal*c.s*(1+S.tvDeals*.4),yrs:3};S.tvDeals++;allPain(10);say(`A network signs on: ${money(S.tv.val)} a club for three seasons. The ${E()} notices.`,'tv')}
+   else say(`The networks pass. (${o}% shot.)`,'tv')},
+ expand(i){const ci=S.cityOffers[i];if(why('expand')||!ci)return;S.used.expand=1;S.moves--;const t=addTeam(ci[0],ci[1],ci[2],ci[3],ci[3]?38:44,38);
+   const fee=(1.2+.3*ci[2])*sc();S.treasury+=fee;S.cities=S.cities.filter(x=>x!==ci);S.cityOffers=S.cityOffers.filter(x=>x!==ci);
+   if(t.shared&&club(t.shared))club(t.shared).pain+=12;say(`The ${t.name} join. Their owner writes a ${money(fee)} entry check.`,'expand')},
+ rule(i){const c=cfg(),r=c.rules[i];if(why('rule')||S.rules.includes(i)||!pay(cost('rule')))return;S.used.rule=1;S.moves--;S.rules.push(i);
+   if(R()<r.flop){say(`${r.n}: the owners shrug it off. A flop.`,'rule')}
+   else{allFans(r.f);S.leg.rules++;if(r.cap)S.infl=Math.max(1,S.infl-.06);say(`${r.n} is a hit. Crowds are up everywhere.`,'rule')}
+   S.lastRule=r.h},
+ prop(tid){const t=S.teams[tid];if(S.moves<=0||!t||!t.alive||!pay(cost('prop')))return;S.moves--;t.bank+=1.2*sc();t.brink=t.bank<0;say(`The league office props up the ${t.name}.`,'prop')},
+ move(tid){const t=S.teams[tid],ci=moveCity();if(S.moves<=0||!t||!t.alive||!ci||!pay(cost('move')))return;S.moves--;const old=t.name,c=cfg();
+   t.city=ci[0];t.name=ci[0]+' '+ci[1];t.m=ci[2];t.shared=ci[3]||null;t.f=42;t.bank=rnd(c.bank[0],c.bank[1])*c.s*(.7+t.m*.1);t.brink=false;
+   S.cities=S.cities.filter(x=>x!==ci);S.cityOffers=S.cityOffers.filter(x=>x!==ci);say(`The ${old} pack the trucks and become the ${t.name}. New owner, new money.`,'move')},
+ chal(){if(why('chal')||!pay(cost('chal')))return;S.used.chal=1;S.moves--;const o=chalOdds(),top=alive().sort((a,b)=>b.t-a.t)[0];
+   if(R()*100<o){allPain(8);allFans(4);S.leg.chal++;say(`${cfg().chal}: the ${top.name} beat the ${E()}'s best. The papers go wild.`,'chal')}
+   else{allFans(-3);allPain(-4);say(`${cfg().chal}: the ${top.name} get run off the floor. "Minor league," says the ${E()}.`,'chal')}},
+ room(){if(why('room')||!pay(cost('room')))return;S.moves--;S.roomUses++;const e=S.est.filter(e=>e.pain<e.stub).sort((a,b)=>(a.stub-a.pain)-(b.stub-b.pain))[0];e.pain+=14;
+   say(`You work on ${e.name} over a long dinner. ${e.pain>=e.stub?'They will vote yes.':'They are listening.'}`,'room')},
+ sue(){if(why('sue')||!pay(cost('sue')))return;S.moves--;S.suit={left:3};S.suitDone=true;allPain(3);say(`You file an antitrust suit against the ${E()}. Verdict in three seasons.`,'sue')}
+};
+function moveCity(){return S.cities.filter(c=>!c[3]).sort((a,b)=>b[2]-a[2])[0]||S.cities[0]}
+function foldTeam(t,why){t.alive=false;S.leg.folded++;allPain(-2);allFans(-1.5);say(`The ${t.name} fold. ${why||''}`,'fold')}
+function playSeason(){
+  const c=cfg(),s=c.s,res={folds:[],flips:[],unflips:[],react:'',suit:'',champ:''};
+  const before=S.est.filter(e=>e.pain>=e.stub).map(e=>e.name);
+  S.teams.forEach(t=>{if(t.alive&&t.bank<0){foldTeam(t,'The owner is out of money.');res.folds.push(t.name)}});
+  if(alive().length<c.minTeams){endGame('collapse');return}
+  S.pend.forEach(p=>{const t=S.teams[p.tid];if(t.alive)boost(t,p.L)});S.pend=[];
+  const al=alive(),avgT=al.reduce((a,t)=>a+t.t,0)/al.length;
+  al.forEach(t=>t.pct=clamp(.5+(t.t-avgT)/70+rnd(-.09,.09),.12,.88));
+  const mean=al.reduce((a,t)=>a+t.pct,0)/al.length;
+  const pen=(S.key==='usfl'&&!S.fall)?.92:.72;
+  al.forEach(t=>{t.pct=clamp(t.pct+.5-mean,.1,.9);t.w=Math.round(c.G*t.pct);t.l=c.G-t.w;
+    t.gate=s*(.45+.16*t.m)*(t.f/100)*(.55+.9*t.pct)*(t.shared?pen:1);
+    const tv=S.tv?S.tv.val:0,payroll=s*(.2+.75*t.t/100)*S.infl,ops=.15*s;
+    t.net=t.gate+tv-payroll-ops;t.bank+=t.net;t.brink=t.bank<0;
+    t.f=clamp(t.f+(t.pct-.5)*22+(t.stars?1:0)-1.5+rnd(-2,2),15,95);t.t=clamp(t.t+rnd(-2,2),20,95)});
+  const top=al.slice().sort((a,b)=>b.pct-a.pct).slice(0,4);res.champ=top[Math.floor(R()*R()*top.length)].name;
+  top.length&&(S.teams.find(t=>t.name===res.champ).f=clamp(S.teams.find(t=>t.name===res.champ).f+4,15,95));
+  S.treasury+=.08*s*al.length+(S.tv?S.tv.val*al.length*.15:0);
+  S.infl+=.01;
+  /* pressure on the establishment */
+  const avgF=al.reduce((a,t)=>a+t.f,0)/al.length;
+  const g=(S.infl-1)*10+(S.tv?3:0)+(S.suit?3:0)+(avgF>60?2:0)+(S.fall?5:0);
+  S.est.forEach(e=>e.pain=e.pain*.93+g);
+  al.forEach(t=>{if(t.shared&&club(t.shared))club(t.shared).pain+=3+(t.f>55?3:0)+(t.pct>.6?1:0)});
+  if(S.tv){S.tv.yrs--;if(S.tv.yrs<=0){S.tv=null;say('The TV contract runs out.','tv')}}
+  if(S.suit){if(!pay(.4*s)){S.suit=null;res.suit='You cannot pay the lawyers. The suit is dropped.'}else{S.suit.left--;if(S.suit.left<=0){S.suit=null;
+      const pBig=clamp(12+S.evidence*11,12,70)/100,r=R();
+      if(r<pBig){allPain(22);S.treasury+=3*s;S.leg.suit=1;res.suit=`VERDICT: the ${E()} is a monopoly, and the damages are real. ${money(3*s)} to the treasury.`}
+      else if(r<pBig+(1-pBig)*.5){allPain(4);S.leg.three=true;res.suit=`VERDICT: the ${E()} is a monopoly. Damages: $1, trebled to $3.`}
+      else{allPain(-8);res.suit='VERDICT: case dismissed. Their lawyers buy the champagne.'}
+      say(res.suit,'sue')}}}
+  /* establishment answers */
+  const r=R(),starTeams=al.filter(t=>t.stars>0),open=al.filter(t=>!t.shared&&!club(t.city));
+  S.lure=null;
+  if(r<.26&&starTeams.length){const t=starTeams.sort((a,b)=>b.t-a.t)[0];t.stars--;t.t=clamp(t.t-7,20,95);t.f=clamp(t.f-4,15,95);res.react=`The ${E()} raids back and takes a star from the ${t.name}.`}
+  else if(r<.44&&S.planted<3&&open.length){const t=open.sort((a,b)=>b.m*b.f-a.m*a.f)[0];t.shared=t.city;S.est.push({name:t.city,pain:8,stub:rnd(30,50),exp:true});S.planted++;S.evidence++;
+    res.react=`The ${E()} awards a franchise to ${t.city}, right on top of your ${t.name}. One more owner gets a vote.`}
+  else if(r<.62){S.squeeze++;S.evidence++;res.react=`The ${E()} leans on the networks and the arenas to shut you out. Your lawyers take notes.`}
+  else if(r<.76&&S.yr>=1){const t=al.slice().sort((a,b)=>attract(b)-attract(a))[0];S.lure=t.id;res.react=`The ${E()} is whispering to the owner of the ${t.name}.`}
+  else res.react=`The ${E()} stands pat and waits for you to go broke.`;
+  say(res.react,'est');
+  if(S.block>0)S.block--;if(S.tableCool>0)S.tableCool--;
+  const after=S.est.filter(e=>e.pain>=e.stub).map(e=>e.name);
+  res.flips=after.filter(n=>!before.includes(n));res.unflips=before.filter(n=>!after.includes(n));
+  res.label=label(S.yr);S.yr++;S.res=res;S.ev=pickEvent();S.phase='results';
+  say(`${res.label}: the ${res.champ} are champions.`,'champ');
+}
+function afterResults(){
+  const c=cfg(),y=yes(),n=need();
+  if(S.block<=0&&S.tableCool<=0&&y>=n){buildOffer(false);S.phase='table';return}
+  if(S.block<=0&&S.tableCool<=0&&y>=n-2&&y<n&&S.yr>=3&&R()<.35){buildOffer(true);S.phase='table';return}
+  if(S.yr>=c.seasons){endGame('patience');return}
+  setupOff();
+}
+function buildOffer(low){const L=low?-2:leverage(),al=alive().sort((a,b)=>attract(b)-attract(a));let inn;
+  if(low)inn=al.slice(0,2);else{const cap=Math.max(2,Math.round(al.length*(.2+.06*L))),cut=102-4*L;inn=al.filter(t=>attract(t)>=cut).slice(0,cap);if(inn.length<2)inn=al.slice(0,2)}
+  S.offer={low,L,in:inn.map(t=>t.id),feeR:low?1.6:clamp(1.5-.1*L,.5,1.6),odds:Math.round(clamp(20+L*10,10,85))}}
+const TABLE={
+ sign(){const o=S.offer,s=sc();const out=alive().filter(t=>!o.in.includes(t.id)).sort((a,b)=>attract(b)-attract(a)),bought=[],gone=[];
+   out.forEach(t=>{if(pay(.8*s))bought.push(t.name);else gone.push(t.name)});
+   S.over={type:'merger',in:o.in.map(i=>S.teams[i].name),bought,gone,feeR:o.feeR};S.phase='over'},
+ hold(){S.est.forEach(e=>e.stub+=2);S.tableCool=0;say(S.offer.low?`You turn down the ${E()}'s lowball.`:`You walk out of the room. The ${E()} owners dig in a little.`,'table');S.offer=null;
+   if(S.yr>=cfg().seasons){endGame('patience');return}setupOff()},
+ all(){const o=S.offer;if(o.low)return;if(R()*100<o.odds){o.in=alive().map(t=>t.id);o.feeR=Math.max(.5,o.feeR-.1);o.won=true;say(`You demand every club or no deal. The ${E()} blinks.`,'table')}
+   else{allPain(-12);S.tableCool=1;say(`You demand every club. The ${E()} walks. Talks are off for a year.`,'table');S.offer=null;if(S.yr>=cfg().seasons){endGame('patience');return}setupOff()}}
+};
+function endGame(type){S.over={type,in:[],bought:[],gone:alive().map(t=>t.name),feeR:1};S.phase='over'}
+function score(){const o=S.over,c=cfg(),b=[];
+  if(o.type==='merger'){b.push([o.in.length+' clubs absorbed',Math.round(o.in.length*100*(1.3-.3*o.feeR))]);if(o.bought.length)b.push([o.bought.length+' owners bought out',o.bought.length*25])}
+  if(S.leg.rules)b.push([S.leg.rules+' innovations that stuck',S.leg.rules*15]);
+  if(S.leg.chal)b.push([S.leg.chal+' wins over the '+c.est,S.leg.chal*25]);
+  if(S.leg.suit)b.push(['Won in court',50]);
+  if(S.leg.folded)b.push([S.leg.folded+' clubs folded along the way',-S.leg.folded*20]);
+  const total=b.reduce((a,x)=>a+x[1],0),r=total/c.parPts;
+  let g=r>=1.7?'S':r>=1.35?'A':r>=1?'B':r>=.65?'C':(o.type==='merger'||r>=.25)?'D':'F';
+  return{b,total,g,r}}
+/* ---------- events ---------- */
+const T=id=>S.teams[id];
+const starTeam=()=>alive().filter(t=>t.stars>0).sort((a,b)=>b.t-a.t)[0];
+const poorest=()=>alive().sort((a,b)=>a.bank-b.bank)[0];
+const sharedTeam=()=>alive().filter(t=>t.shared&&club(t.shared)).sort((a,b)=>b.f-a.f)[0];
+const softNo=()=>S.est.filter(e=>e.pain<e.stub).sort((a,b)=>(a.stub-a.pain)-(b.stub-b.pain))[0];
+const EV=[
+{id:'lure',ok:()=>S.lure!=null&&T(S.lure).alive,rep:true,t:()=>`The ${E()} wants just one of you`,d:()=>`The ${T(S.lure).name} got a quiet invitation: jump leagues alone and leave the rest behind.`,
+ o:[{l:'Pay their owner a loyalty bonus',c:()=>.7*sc(),fx(){T(S.lure).bank+=.5*sc();return'The owner stays. For now.'}},
+    {l:'Make every owner post a bond',fx(){alive().forEach(t=>t.bank-=.15*sc());S.evidence++;return'Every owner signs. Nobody jumps alone. The bonds sting.'}},
+    {l:'Let them go',fx(){const t=T(S.lure);t.alive=false;S.est.push({name:t.city+' ('+cfg().name+')',pain:60,stub:40});allPain(-6);allFans(-3);return`The ${t.name} switch leagues. Your other owners take it badly.`}}],
+ h:{aba:'In 1975 the Nets and Nuggets applied to join the NBA on their own. A court order kept them in the ABA for one more season.',afl:'The AFL\'s Minneapolis group defected to the NFL in January 1960, before a game was played. Oakland took the open slot.',wha:'A 1977 plan would have brought six WHA clubs into the NHL. The NHL owners voted it down.',usfl:'By 1985 several USFL owners were openly positioning their clubs to be the ones the NFL would take.'}},
+{id:'players',k:'aba',ok:()=>S.yr>=3,t:'The players sue to stop any merger',d:()=>`Two leagues bidding means two paychecks to choose from. The ${E()} players go to court to keep it that way.`,
+ o:[{l:'Fight it in court',c:()=>.5*sc(),fx(){if(R()<.5)return'The judge clears the path.';S.block=2;return'You lose the motion. No merger talks for two seasons.'}},
+    {l:'Promise them free agency',fx(){S.infl+=.08;allPain(4);return'The players drop it. Salaries jump in both leagues.'}},
+    {l:'Ignore it',fx(){S.block=2;return'An injunction lands. No merger talks for two seasons.'}}],
+ h:'Oscar Robertson and the NBA players filed suit in 1970. It blocked a merger the owners had already agreed to in 1971, and was not settled until 1976.'},
+{id:'babysit',k:'afl',ok:()=>S.yr>=1,t:'The babysitters',d:()=>`The ${E()} is hiding draft prospects in hotel rooms so your scouts cannot find them.`,
+ o:[{l:'Hire your own babysitters',c:()=>.3*sc(),fx(){alive().forEach(t=>t.t=clamp(t.t+3,20,95));S.infl+=.03;return'You win your share of the class. Bonuses climb.'}},
+    {l:'Tell the newspapers',fx(){S.evidence++;allPain(2);return'It reads badly for them. Your lawyers keep the clippings.'}},
+    {l:'Stay out of it',fx(){alive().forEach(t=>t.t=clamp(t.t-2,20,95));return'The best seniors sign with the other league.'}}],
+ h:'In the mid-1960s NFL clubs assigned "babysitters" to keep college stars away from AFL recruiters until draft day.'},
+{id:'qbraid',k:'afl',ok:()=>S.yr>=4,t:'Go after their quarterbacks',d:()=>`Your hardest owner wants to sign the ${E()}'s starting quarterbacks to future contracts. All of them.`,
+ o:[{l:'Do it',c:()=>1*sc(),fx(){allPain(12);S.infl+=.1;return`Panic in the ${E()}. Payrolls explode on both sides.`}},
+    {l:'Just threaten it',fx(){allPain(4);return'Word gets around. A few owners get nervous.'}},
+    {l:'Too expensive',fx(){return'You keep your powder dry.'}}],
+ h:'In spring 1966 Al Davis, the AFL\'s new commissioner, began signing NFL quarterbacks. Oakland signed Roman Gabriel and Houston made John Brodie a huge offer. The merger was announced weeks later.'},
+{id:'phenom',k:'wha',ok:()=>S.yr>=2,t:'A 17-year-old phenom',d:()=>`A skinny kid from Ontario is rewriting the junior record book. The ${E()} cannot touch him until he is 20.`,
+ o:[{l:'Sign him now',c:()=>.5*sc(),fx(){const t=bestDest();boost(t,3);allPain(3);return`He signs with the ${t.name}. The building sells out.`}},
+    {l:'Respect the age rule',fx(){return'He stays in junior. For now.'}}],
+ h:'Indianapolis Racers owner Nelson Skalbania signed Wayne Gretzky at 17 in 1978, then sold him to Edmonton after eight games.'},
+{id:'beer',k:'wha',ok:()=>yes()>=need()-4&&S.yr>=3,t:'The beer boycott',d:()=>`Fans in your Canadian cities are furious at the ${E()} clubs voting no. One of those clubs is owned by a brewery.`,
+ o:[{l:'Fan the flames',fx(){S.est.filter(e=>e.pain<e.stub).sort((a,b)=>b.stub-a.stub).slice(0,2).forEach(e=>e.pain+=18);return'Sales drop. Two of the hardest no votes start to wobble.'}},
+    {l:'Stay above it',fx(){allFans(2);return'You keep your hands clean.'}}],
+ h:'When the NHL\'s March 1979 vote failed, fans in Edmonton, Winnipeg and Quebec boycotted Molson, which owned the Canadiens. Montreal and Vancouver changed their votes and the deal passed.'},
+{id:'fall',k:'usfl',ok:()=>S.yr>=2&&!S.fall,t:'Move to the fall?',d:()=>`Your loudest owner wants to quit the spring and play head-to-head with the ${E()} in the fall. He says it is the only way to force a merger.`,
+ o:[{l:'Move to the fall',fx(){S.fall=true;S.tv=null;allPain(10);allFans(-8);return`You are in their season now. The spring TV deal is gone. The ${E()} feels it every week.`}},
+    {l:'Stay in the spring',fx(){allFans(2);return'Spring it is. The fans who like it stay.'}}],
+ h:'USFL owners voted in 1984 to move to a fall schedule starting in 1986. The league never played a fall game.'},
+{id:'qb40',k:'usfl',ok:()=>S.yr>=1,t:'The $40 million quarterback',d:()=>'A college quarterback will sign with you instead of the other league, if the contract is the biggest in the history of sports.',
+ o:[{l:'Sign him',fx(){const t=bestDest();boost(t,3);t.bank-=.6*sc();S.infl+=.1;allPain(4);return`He signs with the ${t.name}. Every agent in America raises his price.`}},
+    {l:'Pass',fx(){return'He goes to the other league.'}}],
+ h:'The Los Angeles Express signed Steve Young in 1984 to a contract reported at $40M, most of it an annuity paid over decades.'},
+{id:'starout',ok:()=>!!starTeam(),t:'Your star wants to jump back',d:()=>`The ${E()} has made the ${starTeam().name}'s biggest name an offer to come home.`,
+ o:[{l:'Match the offer',c:()=>.6*sc(),fx(){S.infl+=.03;return'He stays. His teammates want raises.'}},
+    {l:'Hold him to his contract',fx(){if(R()<.5){S.evidence++;return'The judge sides with you. He plays.'}const t=starTeam();t.stars--;t.t-=7;t.f-=5;return'The judge lets him go.'}},
+    {l:'Let him walk',fx(){const t=starTeam();t.stars--;t.t=clamp(t.t-7,20,95);t.f=clamp(t.f-5,15,95);return'He is gone. So are some season tickets.'}}],
+ h:'Rick Barry jumped from the NBA\'s Warriors to the ABA\'s Oakland Oaks in 1967, and a court made him sit out a full season first. He later jumped back.'},
+{id:'ownerdone',ok:()=>poorest().bank<1*sc(),rep:true,t:'An owner has had enough',d:()=>`The man who owns the ${poorest().name} says he is done writing checks.`,
+ o:[{l:'Find a local buyer',fx(){const t=poorest();if(R()<.6){t.bank=1.6*sc();t.brink=false;return'A car dealer with deep pockets steps in.'}return'Nobody bites.'}},
+    {l:'The league runs the club',c:()=>.8*sc(),fx(){const t=poorest();t.bank=Math.max(t.bank,0)+.9*sc();t.brink=false;return'The league office takes over the payroll.'}},
+    {l:'Let it die',fx(){const t=poorest();foldTeam(t,'');return`The ${t.name} are finished.`}}],
+ h:'Rebel leagues burned through owners. Most of the WHA\'s twelve original cities were gone by its last season, and ABA franchises moved or folded nearly every year.'},
+{id:'arena',ok:()=>!!sharedTeam(),t:'Locked out of the building',d:()=>`The ${E()} club in town is leaning on the arena. The ${sharedTeam().name} are getting the worst dates.`,
+ o:[{l:'Pay the premium rent',fx(){sharedTeam().bank-=.4*sc();return'The good dates cost real money.'}},
+    {l:'Play in a smaller building',fx(){const t=sharedTeam();t.f=clamp(t.f-8,15,95);return'The crowds shrink with the building.'}},
+    {l:'Take it to the papers',fx(){S.evidence++;const t=sharedTeam();club(t.shared).pain+=5;t.f=clamp(t.f-3,15,95);return'It looks like bullying. Your lawyers file it away.'}}],
+ h:'The establishment\'s best weapon was the building. WHA clubs in New York and Chicago played in the NHL\'s shadow and were gone within three seasons.'},
+{id:'dinner',ok:()=>!!softNo(),t:'A quiet invitation',d:()=>`The owner in ${softNo().name} wants to meet. No lawyers, no press.`,
+ o:[{l:'Go alone',fx(){softNo().pain+=12;return'You find you can do business.'}},
+    {l:'Go, then leak it',fx(){softNo().pain-=10;allPain(4);return`The story runs. He is embarrassed, but the rest of the ${E()} starts wondering who else is talking.`}},
+    {l:'Decline',fx(){return'You send your regrets.'}}],
+ h:'The AFL–NFL deal began with secret meetings in 1966 between Dallas\'s Tex Schramm and Kansas City\'s Lamar Hunt, including one in a parked car at Love Field.'},
+{id:'network',ok:()=>!!S.tv,t:'The network gets cold feet',d:()=>'Ratings are soft and the network wants out of your contract early.',
+ o:[{l:'Give them a discount',fx(){S.tv.val*=.7;return'You take the haircut and stay on the air.'}},
+    {l:'Hold them to it',fx(){if(R()<.4){S.tv=null;return'They pay the penalty and pull the plug.'}return'They grumble and honor the deal.'}}],
+ h:'NBC\'s five-year, $36M contract starting in 1965 is what let AFL owners outbid the NFL. The ABA never landed a national deal of any size.'}
+];
+const val=x=>typeof x==='function'?x():x;
+function pickEvent(){
+  let e=EV.find(v=>v.id==='lure'&&v.ok());
+  if(!e){const mine=EV.filter(v=>v.k===S.key&&!S.seen.includes(v.id)&&v.ok());if(mine.length&&R()<.6)e=mine[0]}
+  if(!e){const g=EV.filter(v=>!v.k&&v.id!=='lure'&&(v.rep||!S.seen.includes(v.id))&&v.ok());if(g.length&&R()<.85)e=pick(g)}
+  if(!e)return null;S.seen.push(e.id);
+  return{id:e.id,title:val(e.t),desc:val(e.d),opts:e.o.map(o=>({l:o.l,c:o.c?o.c():0})),chosen:null,out:'',hist:typeof e.h==='string'?e.h:e.h[S.key]};
+}
+function chooseEvent(i){const e=EV.find(v=>v.id===S.ev.id),o=e.o[i];if(S.ev.chosen!=null||!o)return;const c=o.c?o.c():0;if(c&&!pay(c))return;
+  S.ev.chosen=i;S.ev.out=o.fx();say(S.ev.title+': '+S.ev.out,'event');S.lure=null}
+if(typeof module!=='undefined')module.exports={SCN,newGame,ACT,TABLE,playSeason,afterResults,chooseEvent,why,cost,score,get S(){return S},yes,need,alive,tvOdds,chalOdds,bestDest,attract,moveCity};
+</script>
+
+<script id="ui">
+/* ================= UI ================= */
+const $=id=>document.getElementById(id);
+let sub=null; // open sub-panel in the playbook
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function vault(){try{return JSON.parse(localStorage.getItem('rebel-league-vault')||'{}')}catch(e){return{}}}
+function saveVault(key,r){try{const v=vault(),o=v[key];if(!o||r.total>o.total){v[key]=r;localStorage.setItem('rebel-league-vault',JSON.stringify(v))}}catch(e){}}
+function stripeVars(key){const c=SCN[key].stripes;return`--s1:${c[0]};--s2:${c[1]};--s3:${c[2]}`}
+function dots(m){return'●'.repeat(m)+'○'.repeat(5-m)}
+
+function renderCover(){
+  const v=vault();
+  $('app').innerHTML=`<div class="cover">
+    <div class="price">75¢</div>
+    <div class="kick">OFFICIAL SOUVENIR PROGRAM</div>
+    <h1>Rebel<br>League</h1>
+    <p class="pitch">Start a league the establishment says cannot last. Steal their stars, invade their cities, drag them into court. <b>Your goal is to get absorbed:</b> flip three-quarters of their owners to YES, then get as many of your clubs through the door as you can before your owners run out of money.</p>
+    <div class="lgs">${Object.keys(SCN).map((k,i)=>{const c=SCN[k],b=v[k];return`<button class="lg" data-start="${k}" style="${stripeVars(k)}">
+      <div class="stripes"></div><h3>${c.name}</h3>
+      <p class="vs">${i+1} · VS THE ${c.est} · ${c.y0} · ${c.diff.toUpperCase()}</p>
+      <p>${esc(c.tag)}</p>
+      <p class="real">History: ${esc(c.realLine)}</p>
+      <p class="best">${b?`YOUR BEST: ${b.g} · ${b.n} IN · ${b.total} PTS`:'NOT YET PLAYED'}</p></button>`}).join('')}</div>
+    <div class="how">
+      <div><b>1. Three moves an offseason</b>Raid a star, add a city, pitch the networks, try a new rule, rescue a broke club, or sue.</div>
+      <div><b>2. Watch the vote board</b>Every establishment owner has a breaking point. Hurt the right ones and they flip to YES.</div>
+      <div><b>3. Cut the deal</b>At three-quarters YES they come to the table. Sign, hold out for more clubs, or demand everybody.</div>
+    </div></div>`;
+}
+
+function hud(){const c=cfg(),left=c.seasons-S.yr,y=yes(),n=need();
+  return`<header class="mast" style="${stripeVars(S.key)}">
+    <h1 class="logo">Rebel League<small>${c.name} vs ${c.est} · ${S.phase==='off'?'OFFSEASON BEFORE '+label(S.yr):S.phase==='over'?'FINAL':'AFTER '+label(S.yr-1)}</small></h1>
+    <div class="hud">
+      <div class="tick"><b>${y} / ${S.est.length}</b><span>${c.est} yes votes · need ${n}</span></div>
+      <div class="tick ${S.treasury<.5*c.s?'hot':''}"><b>${money(S.treasury)}</b><span>League treasury</span></div>
+      <div class="tick"><b>${alive().length}</b><span>Clubs alive · min ${c.minTeams}</span></div>
+      <div class="tick ${left<=2?'hot':''}"><b>${Math.max(0,left)}</b><span>Seasons of patience</span></div>
+      <div class="tick"><b>${S.tv?money(S.tv.val)+'/club':'NONE'}</b><span>TV deal${S.tv?' · '+S.tv.yrs+' yr':''}</span></div>
+    </div></header>`;
+}
+function status(t){if(!t.alive)return'<span class="chip c-brink">FOLDED</span>';if(t.bank<0)return'<span class="chip c-brink">FOLDS NEXT</span>';
+  if(t.bank<.8*sc())return'<span class="chip c-shaky">SHAKY</span>';return wanted(t)?`<span class="chip c-want">${E()} WANTS</span>`:'<span class="chip c-ok">SOLID</span>'}
+function leaguePage(){const res=S.phase==='results';const ts=S.teams.filter(t=>t.alive||res&&S.res.folds.includes(t.name)).sort((a,b)=>res?b.pct-a.pct:attract(b)-attract(a));
+  return`<section class="page" id="league"><div class="stripes"></div><h2>Your <em>${cfg().name}</em></h2>
+   <p class="sub">${res?'Final standings, '+S.res.label:'Ranked by how badly the '+E()+' wants them'}. ★ star · ⚔ shares a city with the ${E()}</p>
+   <div class="inner" style="overflow-x:auto"><table><tr><th>Club</th><th class="n">W–L</th><th>Fans</th><th class="n">${res?'Season':'Owner'}</th><th class="n hide-s">${res?'Owner':''}</th><th></th></tr>
+   ${ts.map(t=>`<tr class="${t.alive?'':'dead'}"><td class="club">${esc(t.name)} <i>${'★'.repeat(Math.max(0,t.stars))}${t.shared?' ⚔':''}</i><span class="mk">market ${dots(t.m)}</span></td>
+     <td class="n">${S.yr?t.w+'–'+t.l:'—'}</td><td><div class="bar"><u style="width:${t.f}%"></u></div></td>
+     <td class="n ${res?(t.net<0?'neg':'pos'):(t.bank<0?'neg':'')}">${money(res?t.net:t.bank)}</td><td class="n hide-s ${t.bank<0?'neg':''}">${res?money(t.bank):''}</td><td>${status(t)}</td></tr>`).join('')}
+   </table></div></section>`;
+}
+function votePage(){const y=yes(),n=need();
+  return`<section class="page"><div class="stripes"></div><h2>The <em>Vote</em></h2>
+   <div class="tally">${y} YES<span>NEED ${n} OF ${S.est.length}</span></div><p class="sub">The bar shows how close each ${E()} owner is to breaking.</p>
+   <div class="inner votes">${S.est.slice().sort((a,b)=>(b.pain/b.stub)-(a.pain/a.stub)).map(e=>{const p=Math.min(100,Math.round(e.pain/e.stub*100)),yy=e.pain>=e.stub;
+     return`<div class="v ${yy?'y':''}"><em>${yy?'YES':'NO'}</em>${esc(e.name)}<div class="bar"><u style="width:${p}%"></u></div></div>`}).join('')}</div></section>`;
+}
+function wirePage(){return`<section class="page" style="margin-top:14px"><div class="stripes"></div><h2>The <em>Wire</em></h2>
+   <div class="inner wire">${S.log.slice(0,16).map(l=>`<p><i>${label(Math.max(0,l.y-(l.k==='champ'||l.k==='est'||l.k==='event'||l.k==='fold'?1:0)))}</i>${esc(l.m)}</p>`).join('')}</div></section>`}
+
+function playCard(k,key,name,desc,costTxt){const w=why(key);return`<button class="play ${sub===key?'on':''}" data-play="${key}" ${w?'disabled':''}>
+  <span class="k">${k}</span><b>${esc(name)}</b><small>${esc(w||desc)}</small><span class="cost">${costTxt}</span></button>`}
+function offStage(){const c=cfg(),s=c.s,rescue=alive().filter(t=>t.bank<.8*s);
+  let h=`<h2>The <em>Playbook</em></h2><p class="sub">Offseason before ${label(S.yr)}. Moves left: <span class="pips">${'●'.repeat(S.moves)}${'○'.repeat(3-S.moves)}</span></p><div class="inner">`;
+  if(S.lastRule){h+=`<div class="hist"><b>WHAT REALLY HAPPENED</b>${esc(S.lastRule)}</div>`}
+  h+=`<div class="plays" style="margin-top:8px">
+   ${playCard(1,'raid','Raid a star',`Sign a name away from an ${E()} club. That owner takes it hard.`,'from '+money(.55*s))}
+   ${playCard(2,'kids',c.kids.n,c.kids.d,money(cost('kids')))}
+   ${playCard(3,'tv','Pitch the networks',`${tvOdds()}% shot at a national contract. Every club gets paid.`,money(cost('tv')))}
+   ${playCard(4,'expand','Plant a flag','Add a club. The new owner pays the league an entry fee.','+ cash')}
+   ${playCard(5,'rule','Try a new rule','Give the fans something the other league will not.',money(cost('rule')))}
+   ${playCard(6,'rescue','Rescue a club',rescue.length?rescue.length+' club'+(rescue.length>1?'s':'')+' in trouble.':'Every owner is solvent.','prop up or move')}
+   ${playCard(7,'chal',c.chal,`${chalOdds()}% to beat their best. Lose and you look minor league.`,money(cost('chal')))}
+   ${playCard(8,'room','Work the room','Lean on the owner closest to flipping.',money(cost('room')))}
+   ${playCard(9,'sue','Go to court',`Antitrust suit. Three seasons, ${Math.min(70,12+S.evidence*11)}% at a real win. Their dirty tricks are your evidence.`,money(cost('sue'))+' + fees')}
+  </div>`;
+  if(sub==='raid'){const d=bestDest();h+=`<div class="panel"><h3>Who do you want?</h3>${S.targets.map((t,i)=>{const e=S.est[t.club],yy=e.pain>=e.stub,cs=cost('raid',i);
+     return`<div class="opt"><span class="t"><span class="k">${i+1}</span><b>${esc(t.name)}</b> ${'★'.repeat(t.L)} · ${t.pos}<small>from ${esc(e.name)} (${yy?'already YES':Math.round(e.pain/e.stub*100)+'% to breaking'}) · ${money(cs)}</small></span>
+       <select id="dest${i}" aria-label="Team that signs ${esc(t.name)}">${alive().map(x=>`<option value="${x.id}" ${x.id===d.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
+       <button class="go" data-raid="${i}" ${t.gone||S.treasury<cs?'disabled':''}>${t.gone?'SIGNED':'SIGN'}</button></div>`}).join('')}</div>`}
+  if(sub==='expand'){h+=`<div class="panel"><h3>Where?</h3>${S.cityOffers.map((ci,i)=>`<button class="opt" data-expand="${i}"><span class="t"><span class="k">${i+1}</span><b>${esc(ci[0]+' '+ci[1])}</b> · market ${dots(ci[2])}
+     <small>${ci[3]?'Head-to-head with '+E()+' '+esc(ci[3])+'. Hurts them, hurts your gate.':'Open city. No competition.'} Entry fee ${money((1.2+.3*ci[2])*s)} to the treasury.</small></span></button>`).join('')}</div>`}
+  if(sub==='rule'){h+=`<div class="panel"><h3>What is the gimmick?</h3>${c.rules.map((r,i)=>S.rules.includes(i)?'':`<button class="opt" data-rule="${i}"><span class="t"><span class="k">${i+1}</span><b>${esc(r.n)}</b><small>${r.flop>=.4?'Long shot.':'Fans will notice.'} ${money(cost('rule'))}</small></span></button>`).join('')}</div>`}
+  if(sub==='rescue'){const mc=moveCity();h+=`<div class="panel"><h3>Who needs saving?</h3>${rescue.length?rescue.sort((a,b)=>a.bank-b.bank).map((t,i)=>`<div class="opt"><span class="t"><b>${esc(t.name)}</b><small>Owner at ${money(t.bank)}${t.bank<0?'. Folds before the season unless you act.':''}</small></span>
+     <button class="go" data-prop="${t.id}" ${S.treasury<cost('prop')?'disabled':''}>PROP UP ${money(cost('prop'))}</button>
+     ${mc?`<button class="go" data-move="${t.id}" ${S.treasury<cost('move')?'disabled':''}>MOVE TO ${esc(mc[0]).toUpperCase()} ${money(cost('move'))}</button>`:''}</div>`).join(''):'<p class="note">Nobody. Every owner can cover next season.</p>'}</div>`}
+  const doomed=alive().filter(t=>t.bank<0).length;
+  h+=`<button class="big" id="primary" data-go="season">PLAY ${label(S.yr)} ▶<small>Space${doomed?' · '+doomed+' club'+(doomed>1?'s':'')+' will fold':''}</small></button></div>`;
+  return h;
+}
+function resultsStage(){const r=S.res,e=S.ev;
+  let h=`<h2>${r.label} <em>in review</em></h2><p class="sub">Champions: ${esc(r.champ)}</p><div class="inner">`;
+  if(r.folds.length)h+=`<div class="flash bad">FOLDED: ${esc(r.folds.join(', '))}</div>`;
+  if(r.flips.length)h+=`<div class="flash">FLIPPED TO YES: ${esc(r.flips.join(', '))}</div>`;
+  if(r.unflips.length)h+=`<div class="flash bad">BACK TO NO: ${esc(r.unflips.join(', '))}</div>`;
+  if(r.suit)h+=`<div class="flash ${/real|\$3/.test(r.suit)?'':'bad'}">${esc(r.suit)}</div>`;
+  h+=`<p class="note"><b>Their move:</b> ${esc(r.react)}</p>`;
+  if(e){h+=`<div class="panel"><h3>${esc(e.title)}</h3><p class="note">${esc(e.desc)}</p>`;
+    if(e.chosen==null)h+=e.opts.map((o,i)=>`<button class="opt" data-ev="${i}" ${o.c>S.treasury?'disabled':''}><span class="t"><span class="k">${i+1}</span><b>${esc(o.l)}</b>${o.c?`<small>${money(o.c)} from the treasury</small>`:''}</span></button>`).join('');
+    else h+=`<p class="note"><b>${esc(e.opts[e.chosen].l)}.</b> ${esc(e.out)}</p>`;
+    h+=`</div>`;if(e.chosen!=null)h+=`<div class="hist"><b>WHAT REALLY HAPPENED</b>${esc(e.hist)}</div>`}
+  if(!e||e.chosen!=null)h+=`<button class="big" id="primary" data-go="next">CONTINUE ▶<small>Space</small></button>`;
+  return h+'</div>';
+}
+function tableStage(){const o=S.offer,c=cfg(),inn=o.in.map(i=>S.teams[i]),out=alive().filter(t=>!o.in.includes(t.id));
+  return`<h2>The ${c.est} <em>${o.low?'floats an offer':'comes to the table'}</em></h2><p class="sub">${o.low?'They do not have the votes yet. This is a feeler, and it is cheap.':yes()+' of '+S.est.length+' owners voted yes.'}</p><div class="inner">
+   <div class="panel"><h3>The offer</h3>
+    <p class="note"><b>They take ${inn.length} club${inn.length>1?'s':''}:</b> ${esc(inn.map(t=>t.name).join(', '))}</p>
+    <p class="note"><b>Entry fee:</b> ${money(c.fee*o.feeR)} per club (history: ${money(c.fee)})</p>
+    <p class="note"><b>Left outside (${out.length}):</b> ${out.length?esc(out.map(t=>t.name).join(', ')):'nobody'}. The treasury buys out as many of those owners as it can at ${money(.8*c.s)} each.</p></div>
+   <button class="opt" data-table="sign"><span class="t"><span class="k">1</span><b>Sign it</b><small>The war ends today with ${inn.length} club${inn.length>1?'s':''} in.</small></span></button>
+   <button class="opt" data-table="hold"><span class="t"><span class="k">2</span><b>${o.low?'Not interested':'Walk out and keep fighting'}</b><small>${S.yr>=c.seasons?'Your owners are out of patience. Walking out ends the league.':'Come back stronger next year. '+(c.seasons-S.yr)+' seasons of patience left.'}</small></span></button>
+   ${o.low?'':`<button class="opt" data-table="all" ${o.won?'disabled':''}><span class="t"><span class="k">3</span><b>Everybody or nobody</b><small>${o.won?'They already blinked.':o.odds+'% they blink and take all '+alive().length+'. If not, talks are off for a year.'}</small></span></button>`}
+  </div>`;
+}
+function overStage(){const o=S.over,c=cfg(),r=score(),win=o.type==='merger';
+  const head=win?'Merger!':o.type==='collapse'?'The league folds':'The owners walk';
+  const sub2=win?`After ${S.yr} seasons the ${c.est} lets you in.`:o.type==='collapse'?`Too few clubs left to make a schedule. The ${c.est} sends flowers.`:`${c.seasons} seasons, no deal. The checks stop.`;
+  return`<div class="end"><div class="grade">${r.g}</div><h2>${head}</h2><p class="sub">${sub2}${S.leg.three?' Your antitrust winnings: $3.':''}</p><div class="inner">
+   ${win?`<div class="flash">IN THE ${c.est}: ${esc(o.in.join(', '))}</div>`:''}
+   ${o.bought.length?`<p class="note"><b>Bought out:</b> ${esc(o.bought.join(', '))}</p>`:''}
+   ${o.gone.length?`<p class="note"><b>Gone:</b> ${esc(o.gone.join(', '))}</p>`:''}
+   <div class="panel"><h3>Legacy: ${r.total} points</h3><table>${r.b.map(x=>`<tr><td>${esc(x[0])}</td><td class="n ${x[1]<0?'neg':''}">${x[1]>0?'+':''}${x[1]}</td></tr>`).join('')}
+    <tr><td><b>History's score</b></td><td class="n"><b>${c.parPts}</b></td></tr></table></div>
+   <div class="hist"><b>WHAT REALLY HAPPENED TO THE ${c.name}</b>${esc(c.real)}</div>
+   <button class="big" id="primary" data-go="cover">NEW LEAGUE ▶<small>Space</small></button></div></div>`;
+}
+function confetti(){const d=document.createElement('div');d.className='conf';const cs=SCN[S.key].stripes.concat(['#f0ab1b']);
+  for(let i=0;i<90;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'%';p.style.background=cs[i%cs.length];p.style.animationDuration=2+Math.random()*3+'s';p.style.animationDelay=Math.random()*1.5+'s';d.appendChild(p)}
+  document.body.appendChild(d);setTimeout(()=>d.remove(),7000)}
+function render(){
+  if(!S){renderCover();return}
+  const c=cfg();let stage=S.phase==='off'?offStage():S.phase==='results'?resultsStage():S.phase==='table'?tableStage():overStage();
+  $('app').innerHTML=`<div style="${stripeVars(S.key)}">${hud()}
+   <div class="goal"><b>THE GOAL:</b> flip ${need()} of ${S.est.length} ${c.est} owners to YES, then get as many clubs in as you can. History: ${esc(c.realLine)}.</div>
+   <main class="grid">${leaguePage()}<section class="page" id="stage"><div class="stripes"></div>${stage}</section><aside>${votePage()}${wirePage()}</aside></main></div>`;
+}
+function finish(){const r=score();saveVault(S.key,{g:r.g,total:r.total,n:S.over.in.length});if(S.over.type==='merger')confetti()}
+function act(fn){const was=S&&S.phase;fn();if(S&&S.phase==='over'&&was!=='over')finish();render()}
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+  if(d.start){sub=null;newGame(d.start,(Date.now()^Math.random()*1e9)>>>0);render();return}
+  if(!S)return;
+  if(d.play){const k=d.play;if(['raid','expand','rule','rescue'].includes(k)){sub=sub===k?null:k;render()}else act(()=>{sub=null;ACT[k]()});return}
+  if(d.raid!=null){const i=+d.raid;act(()=>ACT.raid(i,+$('dest'+i).value));return}
+  if(d.expand!=null){act(()=>{ACT.expand(+d.expand);sub=null});return}
+  if(d.rule!=null){act(()=>{ACT.rule(+d.rule);sub=null});return}
+  if(d.prop!=null){act(()=>ACT.prop(+d.prop));return}
+  if(d.move!=null){act(()=>ACT.move(+d.move));return}
+  if(d.ev!=null){act(()=>chooseEvent(+d.ev));return}
+  if(d.table){act(()=>TABLE[d.table]());return}
+  if(d.go==='season'){act(()=>{sub=null;S.lastRule=null;playSeason()});return}
+  if(d.go==='next'){act(()=>afterResults());return}
+  if(d.go==='cover'){S=null;render();return}
+});
+document.addEventListener('keydown',ev=>{if(ev.target.tagName==='SELECT'||ev.metaKey||ev.ctrlKey||ev.altKey)return;const k=ev.key;
+  const click=sel=>{const b=document.querySelector(sel);if(b&&!b.disabled){b.click();return true}};
+  if(k===' '||k==='Enter'){if(ev.target.tagName==='BUTTON'&&k==='Enter')return;if(click('#primary'))ev.preventDefault();return}
+  if(k==='Escape'&&sub){sub=null;render();return}
+  if(!/^[1-9]$/.test(k))return;const n=+k;
+  if(!S){click(`[data-start="${Object.keys(SCN)[n-1]}"]`);return}
+  if(S.phase==='off'){
+    if(sub==='raid'){click(`[data-raid="${n-1}"]`);return}
+    if(sub==='expand'){click(`[data-expand="${n-1}"]`);return}
+    if(sub==='rule'){const bs=document.querySelectorAll('[data-rule]');bs[n-1]&&bs[n-1].click();return}
+    click(`[data-play="${['raid','kids','tv','expand','rule','rescue','chal','room','sue'][n-1]}"]`);return}
+  if(S.phase==='results'){click(`[data-ev="${n-1}"]`);return}
+  if(S.phase==='table'){click(`[data-table="${['sign','hold','all'][n-1]}"]`);return}
+});
+/* keep a run alive across a republish */
+function start(data){if(data&&data.S){S=data.S;R=mulberry((S.seed^(S.yr*7919+S.log.length))>>>0)}render()}
+window.claude?.hot?.snapshot?.(()=>({S}));
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>

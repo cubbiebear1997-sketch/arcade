@@ -1,0 +1,2534 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}</style></head><body>
+<title>Charter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#dfe7d6; --paper2:#eef2e6; --paper3:#f6f8f0; --paperdark:#cdd8c2;
+  --ink:#0d3b2e; --ink2:#1e5c47; --ink3:#3d7360; --inkfade:#7d9a8b;
+  --rule:#9db3a2; --rule2:#b9c9bc;
+  --gold:#9a7420; --gold2:#c9a344;
+  --ox:#78202e; --ox2:#a33547;
+  --blue:#20406b;
+  --shadow:rgba(13,59,46,.16);
+  --mono:'Courier Prime',ui-monospace,monospace;
+  --disp:'Cinzel',Georgia,serif;
+  --body:'Spectral',Georgia,serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--body);
+  font-size:15px; line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(13,59,46,.030) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(90deg, rgba(13,59,46,.022) 0 1px, transparent 1px 5px);
+}
+button{font-family:inherit;color:inherit}
+h1,h2,h3,h4{margin:0;font-family:var(--disp);font-weight:600;letter-spacing:.06em}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+
+/* ── engraved chrome ───────────────────────────── */
+.plate{
+  background:var(--paper2);
+  border:1px solid var(--ink);
+  box-shadow:0 0 0 1px var(--paper2), 0 0 0 2px var(--ink3), 0 2px 0 0 var(--shadow);
+  position:relative;
+}
+.plate::before{
+  content:'';position:absolute;inset:4px;border:1px solid var(--rule2);pointer-events:none;
+}
+.plate-flat{background:var(--paper2);border:1px solid var(--rule);}
+.hd{
+  font-family:var(--disp);font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--ink);border-bottom:1px solid var(--ink);padding:7px 12px 6px;
+  background:linear-gradient(180deg,var(--paperdark),var(--paper2));
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+}
+.hd .sub{font-family:var(--mono);font-size:10px;letter-spacing:.05em;color:var(--ink3);font-weight:400;text-transform:none}
+.rule{height:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding-top:2px;margin:8px 0}
+.hair{height:1px;background:var(--rule2);margin:8px 0}
+
+/* ── layout ────────────────────────────────────── */
+#app{max-width:1560px;margin:0 auto;padding:12px 14px 90px}
+#masthead{position:relative;margin-bottom:10px}
+.mast-inner{
+  border:2px solid var(--ink);padding:0;background:var(--paper2);
+  box-shadow:0 0 0 1px var(--paper2),0 0 0 3px var(--ink3);
+  position:relative;overflow:hidden;
+}
+.mast-guil{position:absolute;inset:0;opacity:.5;pointer-events:none}
+.mast-row{display:flex;align-items:stretch;position:relative}
+.mast-seal{width:120px;display:flex;align-items:center;justify-content:center;border-right:1px solid var(--rule);flex:none}
+.mast-mid{flex:1;text-align:center;padding:10px 8px 8px;min-width:0}
+.mast-mid h1{font-size:40px;letter-spacing:.3em;font-weight:700;line-height:1;text-indent:.3em;
+  background:linear-gradient(180deg,var(--ink2),var(--ink) 60%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.mast-mid .tagline{font-family:var(--mono);font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--ink3);margin-top:5px}
+.mast-right{width:250px;flex:none;border-left:1px solid var(--rule);padding:8px 12px;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.mast-right .yr{font-family:var(--disp);font-size:34px;font-weight:700;line-height:1;letter-spacing:.05em}
+.mast-right .era{font-family:var(--mono);font-size:10px;color:var(--ox);letter-spacing:.08em;text-transform:uppercase}
+.mast-left-lbl{width:250px;flex:none;border-right:1px solid var(--rule);padding:8px 12px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.mast-left-lbl .bn{font-family:var(--disp);font-size:15px;font-weight:600;line-height:1.15}
+.mast-left-lbl .bs{font-family:var(--mono);font-size:10px;color:var(--ink3);letter-spacing:.06em}
+
+#grid{display:grid;grid-template-columns:392px minmax(0,1fr) 320px;gap:12px;align-items:start}
+
+/* ── map ───────────────────────────────────────── */
+#mapwrap{position:relative;background:var(--paper3);overflow:hidden}
+#mapview{display:block;width:100%;cursor:crosshair;touch-action:none}
+.cty{stroke:#26594a;stroke-width:1.1;vector-effect:non-scaling-stroke;cursor:pointer}
+.cty:hover{stroke:var(--ox);stroke-width:2.4}
+.cty.sel{stroke:var(--ox);stroke-width:3}
+.hq{pointer-events:none}
+#maptools{display:flex;gap:4px;padding:6px 8px;border-top:1px solid var(--ink);background:var(--paperdark);flex-wrap:wrap;align-items:center}
+.mbtn{font-family:var(--mono);font-size:10px;letter-spacing:.06em;background:var(--paper2);border:1px solid var(--ink3);
+  padding:3px 7px;cursor:pointer;text-transform:uppercase}
+.mbtn:hover{background:var(--ink);color:var(--paper3)}
+.mbtn.on{background:var(--ink);color:var(--paper3)}
+#legend{padding:7px 10px;font-size:11px;border-top:1px solid var(--rule2);background:var(--paper2)}
+.lgrow{display:flex;align-items:center;gap:6px;margin:2px 0;font-family:var(--mono);font-size:10px}
+.sw{width:13px;height:11px;border:1px solid var(--ink);flex:none}
+#tip{position:fixed;pointer-events:none;z-index:99;background:var(--ink);color:var(--paper3);
+  padding:6px 9px;font-family:var(--mono);font-size:11px;line-height:1.4;border:1px solid var(--gold2);
+  box-shadow:0 3px 10px rgba(0,0,0,.3);display:none;max-width:250px}
+#tip b{color:var(--gold2);font-family:var(--disp);letter-spacing:.08em}
+
+/* ── tabs ──────────────────────────────────────── */
+#tabs{display:flex;gap:0;margin-bottom:-1px;position:relative;z-index:2;flex-wrap:wrap}
+.tab{font-family:var(--disp);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+  padding:9px 15px;border:1px solid var(--rule);border-bottom:1px solid var(--ink);background:var(--paperdark);
+  cursor:pointer;color:var(--ink3);margin-right:3px}
+.tab:hover{color:var(--ink);background:var(--paper2)}
+.tab.on{background:var(--paper2);color:var(--ink);border-color:var(--ink);border-bottom-color:var(--paper2);
+  box-shadow:inset 0 3px 0 -1px var(--gold)}
+.tab .badge{display:inline-block;background:var(--ox);color:#fff;font-family:var(--mono);font-size:9px;
+  padding:0 4px;margin-left:5px;vertical-align:1px}
+#stage{min-height:560px;padding:14px 16px}
+.pane{display:none}
+.pane.on{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+/* ── typographic bits ──────────────────────────── */
+.sec{font-family:var(--disp);font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
+  border-bottom:1px solid var(--ink);padding-bottom:4px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline}
+.sec .n{font-family:var(--mono);font-size:10px;letter-spacing:.05em;color:var(--ink3);font-weight:400;text-transform:none}
+.lede{font-size:14px;line-height:1.55;color:var(--ink2)}
+.small{font-size:12px;color:var(--ink3)}
+.tiny{font-family:var(--mono);font-size:10px;letter-spacing:.05em;color:var(--ink3)}
+.pos{color:#1a6b3f} .neg{color:var(--ox)} .warn{color:#8a5a12}
+em.q{font-style:italic;color:var(--ink2)}
+
+/* ── stat rows ─────────────────────────────────── */
+.srow{display:flex;justify-content:space-between;align-items:baseline;padding:3px 0;border-bottom:1px dotted var(--rule2);gap:8px}
+.srow:last-child{border-bottom:none}
+.srow .k{font-size:12px;color:var(--ink3);white-space:nowrap}
+.srow .v{font-family:var(--mono);font-size:13px;font-weight:700;text-align:right}
+.big{font-family:var(--mono);font-size:26px;font-weight:700;line-height:1.05;letter-spacing:-.03em}
+
+/* ── buttons ───────────────────────────────────── */
+.btn{font-family:var(--disp);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+  background:var(--paper2);border:1px solid var(--ink);padding:8px 14px;cursor:pointer;color:var(--ink);
+  box-shadow:2px 2px 0 0 var(--ink3);transition:all .1s}
+.btn:hover:not(:disabled){background:var(--ink);color:var(--paper3);box-shadow:1px 1px 0 0 var(--ink3);transform:translate(1px,1px)}
+.btn:disabled{opacity:.35;cursor:not-allowed;box-shadow:none}
+.btn.sm{font-size:10px;padding:5px 10px;letter-spacing:.1em;box-shadow:1px 1px 0 0 var(--ink3)}
+.btn.gold{border-color:var(--gold);box-shadow:2px 2px 0 0 var(--gold2);color:#5f4712}
+.btn.gold:hover:not(:disabled){background:var(--gold);color:#fff}
+.btn.ox{border-color:var(--ox);box-shadow:2px 2px 0 0 var(--ox2);color:var(--ox)}
+.btn.ox:hover:not(:disabled){background:var(--ox);color:#fff}
+
+/* ── advance bar ───────────────────────────────── */
+#advbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--paper2);
+  border-top:2px solid var(--ink);box-shadow:0 -2px 0 0 var(--ink3),0 -8px 20px rgba(13,59,46,.14)}
+#advinner{max-width:1560px;margin:0 auto;padding:9px 16px;display:flex;align-items:center;gap:16px}
+#advnote{flex:1;font-size:13px;color:var(--ink2);min-width:0}
+#advnote b{font-family:var(--disp);letter-spacing:.05em}
+.bigbtn{font-family:var(--disp);font-size:14px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+  background:var(--ink);color:var(--paper3);border:1px solid var(--ink);padding:12px 26px;cursor:pointer;
+  box-shadow:3px 3px 0 0 var(--gold2);white-space:nowrap}
+.bigbtn:hover{background:var(--ink2);transform:translate(1px,1px);box-shadow:2px 2px 0 0 var(--gold2)}
+.bigbtn:disabled{opacity:.4;cursor:not-allowed}
+
+/* ── tables ────────────────────────────────────── */
+table.led{width:100%;border-collapse:collapse;font-size:12.5px}
+table.led th{font-family:var(--mono);font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink3);
+  text-align:right;padding:4px 6px;border-bottom:1px solid var(--ink);font-weight:400;white-space:nowrap}
+table.led th:first-child,table.led td:first-child{text-align:left}
+table.led td{padding:5px 6px;border-bottom:1px dotted var(--rule2);text-align:right;font-family:var(--mono);font-size:12px;white-space:nowrap}
+table.led td:first-child{font-family:var(--body);font-size:13px;white-space:normal}
+table.led tr.me{background:rgba(154,116,32,.14)}
+table.led tr.me td{font-weight:700}
+table.led tr.dead td{opacity:.42;text-decoration:line-through}
+table.led tr.click{cursor:pointer}
+table.led tr.click:hover{background:rgba(13,59,46,.07)}
+
+/* ── deal cards ────────────────────────────────── */
+.deal{border:1px solid var(--rule);background:var(--paper3);padding:10px 12px;margin-bottom:8px;position:relative}
+.deal.hot{border-color:var(--gold);box-shadow:inset 0 0 0 1px rgba(201,163,68,.35)}
+.deal .dn{font-family:var(--disp);font-size:14px;font-weight:600;letter-spacing:.04em}
+.deal .dm{font-family:var(--mono);font-size:10.5px;color:var(--ink3);letter-spacing:.04em;margin-top:1px}
+.deal .dstats{display:flex;gap:14px;flex-wrap:wrap;margin:7px 0 8px}
+.deal .dstat{font-family:var(--mono);font-size:11px}
+.deal .dstat span{display:block;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--inkfade)}
+.deal .drow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.stampbox{position:absolute;top:8px;right:10px}
+.stamp{font-family:var(--disp);font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--ox);
+  border:2px solid var(--ox);padding:2px 7px;transform:rotate(-7deg);opacity:.8;text-transform:uppercase}
+.stamp.g{color:#1a6b3f;border-color:#1a6b3f}
+.stamp.b{color:var(--blue);border-color:var(--blue)}
+
+/* ── board ─────────────────────────────────────── */
+.boardgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:9px}
+.dir{border:1px solid var(--rule);background:var(--paper3);padding:9px 10px;display:flex;gap:9px;align-items:flex-start}
+.dir .av{width:38px;height:44px;flex:none;border:1px solid var(--ink);background:var(--paperdark);
+  display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-size:14px;font-weight:700;color:var(--ink2)}
+.dir .dn{font-family:var(--disp);font-size:12.5px;font-weight:600;line-height:1.15}
+.dir .dr{font-size:10.5px;color:var(--ink3);font-style:italic;line-height:1.25;margin:1px 0 4px}
+.mood{height:6px;background:var(--paperdark);border:1px solid var(--rule);position:relative}
+.mood i{display:block;height:100%;background:var(--ink2)}
+.dir .say{font-size:11.5px;font-style:italic;color:var(--ink2);margin-top:5px;line-height:1.35}
+
+/* ── meters ────────────────────────────────────── */
+.meter{height:14px;background:var(--paperdark);border:1px solid var(--ink);position:relative;overflow:hidden}
+.meter i{display:block;height:100%;transition:width .5s ease}
+.meter .mk{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ox)}
+.meterlbl{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9.5px;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:3px}
+
+/* ── sliders ───────────────────────────────────── */
+.lever{margin-bottom:14px}
+.lever .lt{font-family:var(--disp);font-size:11px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;
+  display:flex;justify-content:space-between;align-items:baseline}
+.lever .lt span{font-family:var(--mono);font-size:11px;letter-spacing:0;text-transform:none;color:var(--ox);font-weight:700}
+.lever .ld{font-size:11.5px;color:var(--ink3);font-style:italic;margin:2px 0 5px;line-height:1.3;min-height:30px}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;background:transparent;margin:0;height:20px;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--paperdark);border:1px solid var(--ink)}
+input[type=range]::-moz-range-track{height:6px;background:var(--paperdark);border:1px solid var(--ink)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:20px;background:var(--ink);
+  border:1px solid var(--gold2);margin-top:-8px;cursor:grab}
+input[type=range]::-moz-range-thumb{width:12px;height:18px;background:var(--ink);border:1px solid var(--gold2);border-radius:0;cursor:grab}
+.tickrow{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;color:var(--inkfade);
+  letter-spacing:.05em;text-transform:uppercase;margin-top:1px}
+
+/* ── log ───────────────────────────────────────── */
+#log{max-height:230px;overflow-y:auto;padding:8px 10px;font-size:12.5px}
+.lg{padding:4px 0;border-bottom:1px dotted var(--rule2);display:flex;gap:7px;line-height:1.35}
+.lg:last-child{border:none}
+.lg .y{font-family:var(--mono);font-size:10px;color:var(--gold);flex:none;padding-top:2px;font-weight:700}
+.lg.big{background:rgba(154,116,32,.1);margin:0 -10px;padding:5px 10px}
+.lg.bad .t{color:var(--ox)}
+.lg.good .t{color:#1a6b3f}
+
+/* ── modal ─────────────────────────────────────── */
+#modal{position:fixed;inset:0;z-index:120;background:rgba(13,59,46,.55);display:none;
+  align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+#modal.on{display:flex}
+#modalbox{max-width:760px;width:100%;background:var(--paper2);border:2px solid var(--ink);
+  box-shadow:0 0 0 1px var(--paper2),0 0 0 4px var(--ink3),0 20px 50px rgba(0,0,0,.35);position:relative;margin:auto}
+#modalbody{padding:20px 24px;max-height:78vh;overflow-y:auto}
+.mtitle{font-family:var(--disp);font-size:22px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;text-align:center;line-height:1.2}
+.msub{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);text-align:center;margin-top:5px}
+.mfoot{padding:12px 24px;border-top:1px solid var(--ink);background:var(--paperdark);display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap}
+
+/* ── start screen ──────────────────────────────── */
+#start{position:fixed;inset:0;z-index:200;background:var(--paper);overflow-y:auto;
+  background-image:repeating-linear-gradient(0deg,rgba(13,59,46,.03) 0 1px,transparent 1px 5px)}
+#startinner{max-width:1080px;margin:0 auto;padding:26px 20px 60px}
+.townpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:10px;margin-top:12px}
+.town{border:1px solid var(--rule);background:var(--paper3);padding:11px 13px;cursor:pointer;transition:all .12s;position:relative}
+.town:hover{border-color:var(--ink);box-shadow:2px 2px 0 0 var(--ink3);transform:translate(-1px,-1px)}
+.town.on{border-color:var(--gold);background:#fbf7e8;box-shadow:2px 2px 0 0 var(--gold2)}
+.town .tn{font-family:var(--disp);font-size:14px;font-weight:700;letter-spacing:.05em}
+.town .tc{font-family:var(--mono);font-size:10px;color:var(--ink3);letter-spacing:.06em;text-transform:uppercase}
+.town .td{font-size:12px;color:var(--ink2);margin-top:5px;line-height:1.35;font-style:italic}
+.town .tdiff{position:absolute;top:9px;right:11px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;
+  text-transform:uppercase;border:1px solid;padding:1px 5px}
+input.txt{font-family:var(--disp);font-size:16px;background:var(--paper3);border:1px solid var(--ink);
+  padding:8px 11px;width:100%;color:var(--ink);letter-spacing:.04em}
+input.txt:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 2px rgba(201,163,68,.3)}
+
+/* ── misc ──────────────────────────────────────── */
+.pill{display:inline-block;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;
+  border:1px solid;padding:1px 6px;margin-right:4px;white-space:nowrap}
+.chartbox{background:var(--paper3);border:1px solid var(--rule)}
+.scroller{overflow-x:auto}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.threecol{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:1380px){
+  #grid{grid-template-columns:340px minmax(0,1fr) 290px}
+}
+@media(max-width:1180px){
+  #grid{grid-template-columns:1fr}
+  #mapwrap{max-width:420px}
+  .mast-left-lbl,.mast-right{width:180px}
+  .twocol,.threecol{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+  .mast-seal{display:none}.mast-left-lbl{display:none}
+  .mast-mid h1{font-size:26px}
+  #advinner{padding:7px 10px;gap:9px}
+  #advnote{font-size:11px}
+  .bigbtn{font-size:11px;padding:9px 14px}
+  #app{padding:8px 8px 84px}
+}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:var(--paperdark)}
+::-webkit-scrollbar-thumb{background:var(--ink3);border:1px solid var(--paperdark)}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <pattern id="guil" width="88" height="88" patternUnits="userSpaceOnUse">
+    <g fill="none" stroke="#0d3b2e" stroke-width=".45" opacity=".5">
+      <circle cx="44" cy="44" r="40"/><circle cx="44" cy="44" r="33"/><circle cx="44" cy="44" r="26"/>
+      <circle cx="44" cy="44" r="19"/><circle cx="44" cy="44" r="12"/><circle cx="44" cy="44" r="5"/>
+      <ellipse cx="44" cy="44" rx="41" ry="16"/><ellipse cx="44" cy="44" rx="16" ry="41"/>
+      <ellipse cx="44" cy="44" rx="38" ry="26" transform="rotate(35 44 44)"/>
+      <ellipse cx="44" cy="44" rx="38" ry="26" transform="rotate(-35 44 44)"/>
+      <ellipse cx="44" cy="44" rx="38" ry="26" transform="rotate(70 44 44)"/>
+      <ellipse cx="44" cy="44" rx="38" ry="26" transform="rotate(-70 44 44)"/>
+    </g>
+  </pattern>
+  <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="6" stroke="#0d3b2e" stroke-width="1.1" opacity=".38"/>
+  </pattern>
+  <g id="seal">
+    <circle cx="40" cy="40" r="37" fill="none" stroke="#9a7420" stroke-width="1.6"/>
+    <circle cx="40" cy="40" r="33" fill="none" stroke="#9a7420" stroke-width=".7"/>
+    <circle cx="40" cy="40" r="26" fill="none" stroke="#9a7420" stroke-width=".7"/>
+    <g stroke="#9a7420" stroke-width=".55" fill="none" opacity=".85">
+      <ellipse cx="40" cy="40" rx="30" ry="12"/><ellipse cx="40" cy="40" rx="12" ry="30"/>
+      <ellipse cx="40" cy="40" rx="28" ry="19" transform="rotate(45 40 40)"/>
+      <ellipse cx="40" cy="40" rx="28" ry="19" transform="rotate(-45 40 40)"/>
+    </g>
+    <text x="40" y="46" text-anchor="middle" font-family="Cinzel,serif" font-size="17" font-weight="700" fill="#9a7420">C</text>
+  </g>
+ </defs>
+</svg>
+
+<div id="start"><div id="startinner"></div></div>
+<div id="tip"></div>
+<div id="modal"><div id="modalbox"><div id="modalbody"></div><div class="mfoot" id="modalfoot"></div></div></div>
+
+<div id="app" style="display:none">
+
+  <div id="masthead"><div class="mast-inner">
+    <svg class="mast-guil" width="100%" height="100%" preserveAspectRatio="none"><rect width="100%" height="100%" fill="url(#guil)" opacity=".28"/></svg>
+    <div class="mast-row">
+      <div class="mast-left-lbl">
+        <div class="bn" id="m-bank">—</div>
+        <div class="bs" id="m-hq">—</div>
+        <div class="bs" id="m-charter">—</div>
+      </div>
+      <div class="mast-seal"><svg width="80" height="80"><use href="#seal"/></svg></div>
+      <div class="mast-mid">
+        <h1>CHARTER</h1>
+        <div class="tagline">Illinois Community Banking · 1975 – 2030</div>
+      </div>
+      <div class="mast-right">
+        <div class="yr num" id="m-year">1975</div>
+        <div class="era" id="m-era">Unit Banking Era</div>
+        <div class="bs tiny" id="m-tenure">Year 1 as President</div>
+      </div>
+    </div>
+  </div></div>
+
+  <div id="grid">
+
+    <!-- LEFT : MAP -->
+    <div class="plate" id="mapcol">
+      <div class="hd">State of Illinois <span class="sub" id="map-sub">102 Counties</span></div>
+      <div id="mapwrap"><svg id="mapview" viewBox="0 0 1000 1793" preserveAspectRatio="xMidYMid meet"></svg></div>
+      <div id="maptools">
+        <button class="mbtn on" data-mode="owner">Ownership</button>
+        <button class="mbtn" data-mode="deposits">Deposits</button>
+        <button class="mbtn" data-mode="share">My Share</button>
+        <button class="mbtn" data-mode="targets">Targets</button>
+        <span style="flex:1"></span>
+        <button class="mbtn" id="zin">+</button><button class="mbtn" id="zout">–</button><button class="mbtn" id="zrst">Fit</button>
+      </div>
+      <div id="legend"></div>
+    </div>
+
+    <!-- CENTER : STAGE -->
+    <div>
+      <div id="tabs">
+        <div class="tab on" data-p="board">Board Room</div>
+        <div class="tab" data-p="deals">Deal Book<span class="badge" id="dealbadge" style="display:none">0</span></div>
+        <div class="tab" data-p="ops">Operations</div>
+        <div class="tab" data-p="street">The Street</div>
+        <div class="tab" data-p="county" id="tab-county" style="display:none">County</div>
+      </div>
+      <div class="plate" id="stage">
+        <div class="pane on" id="p-board"></div>
+        <div class="pane" id="p-deals"></div>
+        <div class="pane" id="p-ops"></div>
+        <div class="pane" id="p-street"></div>
+        <div class="pane" id="p-county"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT : LEDGER -->
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="plate">
+        <div class="hd">Statement of Condition <span class="sub" id="soc-yr">FY1975</span></div>
+        <div style="padding:10px 12px" id="soc"></div>
+      </div>
+      <div class="plate">
+        <div class="hd">Board Confidence</div>
+        <div style="padding:10px 12px" id="conf"></div>
+      </div>
+      <div class="plate">
+        <div class="hd">Holding Companies <span class="sub">by assets</span></div>
+        <div style="padding:6px 8px" id="standings"></div>
+      </div>
+      <div class="plate">
+        <div class="hd">Minute Book</div>
+        <div id="log"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="advbar"><div id="advinner">
+  <div id="advnote">—</div>
+  <button class="btn sm" id="btn-save" title="Save progress in this browser">Save</button>
+  <button class="bigbtn" id="advance">Close the Books</button>
+</div></div>
+<script>
+/* ═══════════════════ CHARTER — DATA ═══════════════════ */
+const GEO = {"w":1000,"h":1793,"counties":[{"id":"17001","n":"Adams","c":[78.7,818.2],"p":[[0,748.8,147.7,751.3,146.8,780,146.8,864.2,146.8,892.6,34.9,892,14.3,855.8,17,831.6,2.7,802,0,748.8]]},{"id":"17003","n":"Alexander","c":[542.3,1722.1],"p":[[503.1,1678.5,562.2,1678.2,573,1682.6,559.5,1752.6,581.9,1764.8,591.8,1792.7,559.5,1766.2,547,1784.1,502.2,1705.5,503.1,1678.5]]},{"id":"17005","n":"Bond","c":[516.2,1174.8],"p":[[465.5,1138.4,478.1,1129.2,562.2,1129.2,561.3,1222,475.4,1221.4,465.5,1138.4]]},{"id":"17007","n":"Boone","c":[668.5,60.3],"p":[[639.2,4.5,680.4,5.3,697.4,5,698.3,115.1,639.2,115.6,639.2,4.5]]},{"id":"17009","n":"Brown","c":[187.3,825.7],"p":[[146.8,780,201.4,780.3,223.8,819.9,247.1,817.6,229.2,853.9,232.8,865.8,146.8,864.2,146.8,780]]},{"id":"17011","n":"Bureau","c":[492.7,358.3],"p":[[409.1,299.9,467.3,299.6,582.8,299.6,583.7,388.8,540.7,391.8,535.4,413.8,508.5,413.6,508.5,441.1,465.5,441.1,465.5,413.6,410.9,413.3,409.1,299.9]]},{"id":"17013","n":"Calhoun","c":[207.3,1079.7],"p":[[141.5,1008.5,222,1009.9,224.7,1100.2,232.8,1140.3,262.3,1148.7,229.2,1180.7,209.5,1159.6,195.2,1065.6,141.5,1008.5]]},{"id":"17015","n":"Carroll","c":[391.4,142.7],"p":[[295.4,102.3,394.8,101.2,453,100.3,453.9,187.5,337.5,188.1,336.6,154.4,334.8,127.1,295.4,102.3]]},{"id":"17017","n":"Cass","c":[312.4,822.1],"p":[[247.1,817.6,286.5,773.6,303.5,795.9,376,778.6,376.9,845.8,376.9,855,229.2,853.9,247.1,817.6]]},{"id":"17019","n":"Champaign","c":[824.6,768.6],"p":[[759.2,722.3,759.2,684.4,890.8,684.1,889.9,852.7,758.3,853,759.2,722.3]]},{"id":"17021","n":"Christian","c":[554.9,961.5],"p":[[570.3,874.5,589.1,878.4,590,925.8,617.7,926,618.6,1026.1,590,1025,492.4,1025,491.5,968.1,491.5,930.2,525.5,897.6,570.3,874.5]]},{"id":"17023","n":"Clark","c":[928.3,1031.5],"p":[[883.6,982,991,983.4,991,1025.2,973.1,1053.9,963.3,1087.1,886.3,1081.5,872,1081.8,871.1,1015.2,883.6,982]]},{"id":"17025","n":"Clay","c":[752,1217.3],"p":[[701,1194.7,701,1166,783.3,1167.1,809.3,1187.7,799.5,1256.8,811.1,1268.2,700.1,1266,701,1194.7]]},{"id":"17027","n":"Clinton","c":[519.5,1265.2],"p":[[448.5,1250.1,476.3,1249.9,475.4,1221.4,561.3,1222,590,1223.7,589.1,1299.5,538.9,1296.9,470.9,1309.5,448.5,1327.9,448.5,1250.1]]},{"id":"17029","n":"Coles","c":[819.3,970.1],"p":[[756.5,926.9,858.5,926.6,882.7,915.7,883.6,982,871.1,1015.2,756.5,1016.6,756.5,993.2,756.5,926.9]]},{"id":"17031","n":"Cook","c":[919.8,216.3],"p":[[814.7,115.1,824.5,115.1,933.8,115.6,953.4,140.5,971.4,215.1,992.8,259.7,991.9,336.9,926.6,336.9,925.7,308.2,896.2,308.8,896.2,280.6,866.6,267,895.3,256.9,893.5,166.9,808.4,169.4,814.7,115.1]]},{"id":"17033","n":"Crawford","c":[933.3,1138.2],"p":[[886.3,1081.5,963.3,1087.1,991.9,1168.2,990.2,1186,897,1186.9,887.2,1186.9,886.3,1081.5]]},{"id":"17035","n":"Cumberland","c":[815.4,1048.4],"p":[[756.5,1068.4,756.5,1016.6,871.1,1015.2,872,1081.8,784.2,1082.6,756.5,1068.4]]},{"id":"17039","n":"De Witt","c":[648.9,757.5],"p":[[587.3,722.3,730.5,722.6,688.5,795.9,588.2,798.1,587.3,722.3]]},{"id":"17037","n":"DeKalb","c":[682.3,199.5],"p":[[639.2,115.6,698.3,115.1,726.9,115.1,724.3,256.1,723.4,284.5,640.1,285.6,639.2,200.1,639.2,115.6]]},{"id":"17041","n":"Douglas","c":[820.3,889],"p":[[755.6,881.4,758.3,853,889.9,852.7,882.7,915.7,858.5,926.6,756.5,926.9,755.6,881.4]]},{"id":"17043","n":"DuPage","c":[852.4,212.5],"p":[[808.4,169.4,893.5,166.9,895.3,256.9,866.6,267,866.6,253,808.4,254.4,808.4,169.4]]},{"id":"17045","n":"Edgar","c":[937.8,918.2],"p":[[889.9,852.7,990.2,851.9,991,941.1,991,983.4,883.6,982,882.7,915.7,889.9,852.7]]},{"id":"17047","n":"Edwards","c":[858.8,1326.8],"p":[[837.1,1278,885.4,1277.7,876.5,1378.3,836.2,1379.4,837.1,1278]]},{"id":"17049","n":"Effingham","c":[727.5,1118.2],"p":[[673.2,1068.2,756.5,1068.4,784.2,1082.6,783.3,1167.1,701,1166,672.3,1166.8,673.2,1068.2]]},{"id":"17051","n":"Fayette","c":[618.8,1137.9],"p":[[562.2,1129.2,562.2,1067.6,590,1067.6,673.2,1068.2,672.3,1166.8,701,1166,701,1194.7,590,1195.2,590,1223.7,561.3,1222,562.2,1129.2]]},{"id":"17053","n":"Ford","c":[818,620.3],"p":[[759.2,613.6,815.6,613.4,812,491.3,840.6,490.2,844.2,655.4,889.9,656.3,890.8,684.1,759.2,684.4,759.2,613.6]]},{"id":"17055","n":"Franklin","c":[641.6,1465.1],"p":[[592.7,1422.1,698.3,1422.1,697.4,1492.9,697.4,1507.1,587.3,1507.3,580.1,1478.6,592.7,1422.1]]},{"id":"17057","n":"Fulton","c":[323.2,660.3],"p":[[263.2,724.3,264.1,610.3,264.1,581.9,378.7,582.7,377.8,610.9,406.4,611.1,407.3,647.4,393.9,672.4,365.3,692.2,345.6,737.7,325,754.1,262.3,752.4,263.2,724.3]]},{"id":"17059","n":"Gallatin","c":[816,1542.3],"p":[[780.7,1492.6,780.7,1492.3,851.4,1497.9,866.6,1527.7,834.4,1571.4,840.6,1600.7,780.7,1592.6,780.7,1492.6]]},{"id":"17061","n":"Greene","c":[277.6,1022.7],"p":[[222,1009.9,230.1,968.9,299.9,969.5,336.6,969.5,338.4,1053.4,297.2,1065.1,297.2,1081.8,231.9,1080.4,224.7,1100.2,222,1009.9]]},{"id":"17063","n":"Grundy","c":[769.3,396.5],"p":[[725.2,341.1,811.1,339.1,812.9,424.1,811.1,452.3,727.8,454.2,725.2,341.1]]},{"id":"17065","n":"Hamilton","c":[739.6,1436.2],"p":[[698.3,1422.1,699.2,1379.4,781.6,1379.7,780.7,1492.3,780.7,1492.6,697.4,1492.9,698.3,1422.1]]},{"id":"17067","n":"Hancock","c":[86.3,683.4],"p":[[1.8,733.2,21.5,691.1,32.2,686.7,35.8,618.7,79.7,607,149.5,606.4,148.6,721.5,147.7,751.3,0,748.8,1.8,733.2]]},{"id":"17069","n":"Hardin","c":[805,1620.8],"p":[[770.8,1649.2,770.8,1592.3,780.7,1592.6,840.6,1600.7,858.5,1623,784.2,1655.6,770.8,1649.2,770.8,1649.5,770.8,1649.2]]},{"id":"17071","n":"Henderson","c":[144.3,548.1],"p":[[97.6,588,103,546.2,134.3,515,138.8,466.8,179.1,467.1,178.2,607.5,149.5,606.4,79.7,607,97.6,588]]},{"id":"17073","n":"Henry","c":[342.6,375.4],"p":[[266.8,383.5,267.7,341.4,326.8,313.2,328.6,299.9,409.1,299.9,410.9,413.3,408.2,441.1,378.7,440.9,265.9,440.3,266.8,383.5]]},{"id":"17075","n":"Iroquois","c":[917.4,571.5],"p":[[840.6,490.2,991.9,486,991.9,574.9,991.9,654.6,889.9,656.3,844.2,655.4,840.6,490.2]]},{"id":"17077","n":"Jackson","c":[529,1532.9],"p":[[476.3,1477.3,580.1,1478.6,587.3,1507.3,586.4,1592.3,512.1,1592.3,494.2,1601.8,496,1562.2,458.4,1543,456.6,1526.6,476.3,1477.3]]},{"id":"17079","n":"Jasper","c":[836.3,1133.8],"p":[[783.3,1167.1,784.2,1082.6,872,1081.8,886.3,1081.5,887.2,1186.9,809.3,1187.7,783.3,1167.1]]},{"id":"17081","n":"Jefferson","c":[643.9,1365.1],"p":[[588.2,1393.6,588.2,1308.9,699.2,1308.7,699.2,1379.4,698.3,1422.1,592.7,1422.1,588.2,1393.6]]},{"id":"17083","n":"Jersey","c":[287,1109.6],"p":[[338.4,1053.4,338.4,1138.1,307.1,1138.4,306.2,1163.2,262.3,1148.7,232.8,1140.3,224.7,1100.2,231.9,1080.4,297.2,1081.8,297.2,1065.1,338.4,1053.4]]},{"id":"17085","n":"Jo Daviess","c":[323.7,47],"p":[[214.9,0,268.6,0.6,393,0.8,394.8,101.2,295.4,102.3,267.7,74.7,256.9,41.2,214.9,0]]},{"id":"17087","n":"Johnson","c":[654.9,1638.4],"p":[[613.2,1680.1,614.1,1593.5,697.4,1592.6,696.5,1677.6,641.9,1688.8,613.2,1680.1]]},{"id":"17089","n":"Kane","c":[767.5,184.8],"p":[[726.9,115.1,814.7,115.1,808.4,169.4,808.4,254.4,724.3,256.1,726.9,115.1]]},{"id":"17091","n":"Kankakee","c":[908,444.8],"p":[[811.1,452.3,812.9,424.1,871.1,422.7,870.2,394.6,991.9,392.7,991.9,435.6,991.9,486,840.6,490.2,812,491.3,811.1,452.3]]},{"id":"17093","n":"Kendall","c":[766.9,297.8],"p":[[724.3,256.1,808.4,254.4,811.1,339.1,725.2,341.1,723.4,284.5,724.3,256.1]]},{"id":"17095","n":"Knox","c":[322,511.7],"p":[[265.9,468.7,265.9,440.3,378.7,440.9,378.7,497.7,378.7,582.7,264.1,581.9,265.9,468.7]]},{"id":"17097","n":"Lake","c":[873.1,60.9],"p":[[824.5,4.2,923.9,5.6,915,67.2,933.8,115.6,824.5,115.1,824.5,4.2]]},{"id":"17099","n":"LaSalle","c":[652.7,377.9],"p":[[640.1,285.6,723.4,284.5,725.2,341.1,727.8,454.2,641.9,455.1,641.9,512.8,612.4,513.6,612.4,455.4,583.7,455.6,583.7,388.8,582.8,299.6,582.8,285.4,640.1,285.6]]},{"id":"17101","n":"Lawrence","c":[942.2,1229.4],"p":[[897,1186.9,990.2,1186,1000,1221.7,960.6,1278.3,896.2,1277.7,897,1186.9]]},{"id":"17103","n":"Lee","c":[550.2,247],"p":[[467.3,197,639.2,200.1,640.1,285.6,582.8,285.4,582.8,299.6,467.3,299.6,467.3,197]]},{"id":"17105","n":"Livingston","c":[734.9,524.6],"p":[[727.8,454.2,811.1,452.3,812,491.3,815.6,613.4,759.2,613.6,730.5,613.9,727.8,567.9,641.9,569.3,641.9,512.8,641.9,455.1,727.8,454.2]]},{"id":"17107","n":"Logan","c":[532.7,773.2],"p":[[474.5,710.1,558.6,708.4,587.3,722.3,588.2,798.1,589.1,840.5,570.3,840.8,504,835.5,480.8,821.5,474.5,774.2,474.5,710.1]]},{"id":"17115","n":"Macon","c":[634.4,859.7],"p":[[570.3,840.8,589.1,840.5,588.2,798.1,688.5,795.9,687.6,881.2,671.4,926.3,617.7,926,590,925.8,589.1,878.4,570.3,874.5,570.3,840.8]]},{"id":"17117","n":"Macoupin","c":[394,1053.5],"p":[[336.6,969.5,393.9,968.9,449.4,968.4,450.3,1138.7,338.4,1138.1,338.4,1053.4,336.6,969.5]]},{"id":"17119","n":"Madison","c":[399.2,1192.7],"p":[[338.4,1138.1,450.3,1138.7,465.5,1138.4,475.4,1221.4,476.3,1249.9,448.5,1250.1,329.5,1248.5,333.9,1212,345.6,1201.4,346.5,1187.2,306.2,1163.2,307.1,1138.4,338.4,1138.1]]},{"id":"17121","n":"Marion","c":[644.9,1251.8],"p":[[589.1,1299.5,590,1223.7,590,1195.2,701,1194.7,700.1,1266,699.2,1308.7,588.2,1308.9,589.1,1299.5]]},{"id":"17123","n":"Marshall","c":[538.9,479.8],"p":[[465.5,441.1,508.5,441.1,535.4,455.9,583.7,455.6,612.4,455.4,612.4,513.6,506.7,515,513,498,465.5,498,465.5,441.1]]},{"id":"17125","n":"Mason","c":[396.4,735.9],"p":[[325,754.1,345.6,737.7,365.3,692.2,393.9,672.4,445.8,672.4,445.8,710.3,474.5,710.1,474.5,774.2,382.3,767.7,376,778.6,303.5,795.9,286.5,773.6,325,754.1]]},{"id":"17127","n":"Massac","c":[698.8,1718.1],"p":[[641.9,1688.8,696.5,1677.6,752,1735.3,752,1765.1,733.2,1761.5,642.8,1713.6,641.9,1688.8]]},{"id":"17109","n":"McDonough","c":[206.3,665.7],"p":[[149.5,606.4,178.2,607.5,264.1,610.3,263.2,724.3,148.6,721.5,149.5,606.4]]},{"id":"17111","n":"McHenry","c":[761.2,59.8],"p":[[697.4,5,797.7,4.5,824.5,4.2,824.5,115.1,814.7,115.1,726.9,115.1,698.3,115.1,697.4,5]]},{"id":"17113","n":"McLean","c":[663.7,654.9],"p":[[557.7,621.2,590.9,620.3,628.5,598,641.9,569.3,727.8,567.9,730.5,613.9,759.2,613.6,759.2,684.4,759.2,722.3,730.5,722.6,587.3,722.3,558.6,708.4,557.7,621.2]]},{"id":"17129","n":"Menard","c":[422.7,805.1],"p":[[376,778.6,382.3,767.7,474.5,774.2,480.8,821.5,450.3,821.8,449.4,840.8,376.9,845.8,376,778.6]]},{"id":"17131","n":"Mercer","c":[189,423.1],"p":[[107.4,381.2,266.8,383.5,265.9,440.3,265.9,468.7,179.1,467.1,138.8,466.8,138.8,465.9,97.6,411.9,107.4,381.2]]},{"id":"17133","n":"Monroe","c":[331.7,1372.3],"p":[[290.1,1336.8,309.8,1293.6,366.2,1362.4,396.6,1362.7,400.2,1391.1,366.2,1390.3,366.2,1418.7,323.2,1434.1,312.4,1421.2,286.5,1393.4,290.1,1336.8]]},{"id":"17135","n":"Montgomery","c":[505.4,1062.9],"p":[[449.4,968.4,491.5,968.1,492.4,1025,590,1025,590,1067.6,562.2,1067.6,562.2,1129.2,478.1,1129.2,465.5,1138.4,450.3,1138.7,449.4,968.4]]},{"id":"17137","n":"Morgan","c":[325,905.4],"p":[[232.8,865.8,229.2,853.9,376.9,855,378.7,905.4,393.9,968.9,336.6,969.5,299.9,969.5,299.9,931.6,282.9,893.7,225.6,882,232.8,865.8]]},{"id":"17139","n":"Moultrie","c":[721.9,930.6],"p":[[687.6,881.2,755.6,881.4,756.5,926.9,756.5,993.2,727.8,992.9,671.4,926.3,687.6,881.2]]},{"id":"17141","n":"Ogle","c":[543.9,151.1],"p":[[453,100.3,525.5,99.5,581,98.7,581,116.2,639.2,115.6,639.2,200.1,467.3,197,453.9,187.5,453,100.3]]},{"id":"17143","n":"Peoria","c":[435.5,558.9],"p":[[378.7,582.7,378.7,497.7,465.5,498,513,498,506.7,515,486.1,571.3,460.2,629.8,407.3,647.4,406.4,611.1,377.8,610.9,378.7,582.7]]},{"id":"17145","n":"Perry","c":[532,1434.6],"p":[[476.3,1391.4,588.2,1393.6,592.7,1422.1,580.1,1478.6,476.3,1477.3,476.3,1391.4]]},{"id":"17147","n":"Piatt","c":[726.7,810.4],"p":[[688.5,795.9,730.5,722.6,759.2,722.3,758.3,853,755.6,881.4,687.6,881.2,688.5,795.9]]},{"id":"17149","n":"Pike","c":[154.5,936.3],"p":[[34.9,892,146.8,892.6,146.8,864.2,232.8,865.8,225.6,882,214,910.1,230.1,968.9,222,1009.9,141.5,1008.5,110.1,984.6,81.5,944.1,49.2,916,34.9,892]]},{"id":"17151","n":"Pope","c":[734.1,1651.7],"p":[[697.4,1592.6,770.8,1592.3,770.8,1649.2,770.8,1649.5,744.9,1694.9,768.1,1738.4,752,1765.1,752,1735.3,696.5,1677.6,697.4,1592.6]]},{"id":"17153","n":"Pulaski","c":[596.4,1713.5],"p":[[562.2,1678.2,613.2,1680.1,641.9,1688.8,642.8,1713.6,641,1713,605.2,1730.3,581.9,1764.8,559.5,1752.6,573,1682.6,562.2,1678.2]]},{"id":"17155","n":"Putnam","c":[551.5,425.4],"p":[[583.7,388.8,583.7,455.6,535.4,455.9,508.5,441.1,508.5,413.6,535.4,413.8,540.7,391.8,583.7,388.8]]},{"id":"17157","n":"Randolph","c":[418.1,1446],"p":[[323.2,1434.1,366.2,1418.7,366.2,1390.3,400.2,1391.1,449.4,1391.4,476.3,1391.4,476.3,1477.3,456.6,1526.6,413.6,1493.1,390.3,1503.2,375.1,1474.2,323.2,1434.1]]},{"id":"17159","n":"Richland","c":[851.4,1232],"p":[[809.3,1187.7,887.2,1186.9,897,1186.9,896.2,1277.7,885.4,1277.7,837.1,1278,811.1,1268.2,799.5,1256.8,809.3,1187.7]]},{"id":"17161","n":"Rock Island","c":[233.1,338.6],"p":[[107.4,381.2,114.6,354.5,179.1,342.5,213.1,338.6,290.1,297.9,296.3,253,314.2,235.5,328.6,299.9,326.8,313.2,267.7,341.4,266.8,383.5,107.4,381.2]]},{"id":"17165","n":"Saline","c":[739.1,1542.6],"p":[[697.4,1507.1,697.4,1492.9,780.7,1492.6,780.7,1592.6,770.8,1592.3,697.4,1592.6,697.4,1507.1]]},{"id":"17167","n":"Sangamon","c":[459.8,892.5],"p":[[376.9,845.8,449.4,840.8,450.3,821.8,480.8,821.5,504,835.5,570.3,840.8,570.3,874.5,525.5,897.6,491.5,930.2,491.5,968.1,449.4,968.4,393.9,968.9,378.7,905.4,376.9,855,376.9,845.8]]},{"id":"17169","n":"Schuyler","c":[220.2,762],"p":[[147.7,751.3,148.6,721.5,263.2,724.3,262.3,752.4,325,754.1,286.5,773.6,247.1,817.6,223.8,819.9,201.4,780.3,146.8,780,147.7,751.3]]},{"id":"17171","n":"Scott","c":[257.5,929.1],"p":[[225.6,882,282.9,893.7,299.9,931.6,299.9,969.5,230.1,968.9,214,910.1,225.6,882]]},{"id":"17173","n":"Shelby","c":[673,1010.2],"p":[[590,1025,618.6,1026.1,617.7,926,671.4,926.3,727.8,992.9,756.5,993.2,756.5,1016.6,756.5,1068.4,673.2,1068.2,590,1067.6,590,1025]]},{"id":"17163","n":"St. Clair","c":[391.9,1309.7],"p":[[310.7,1290,329.5,1248.5,448.5,1250.1,448.5,1327.9,449.4,1391.4,400.2,1391.1,396.6,1362.7,366.2,1362.4,309.8,1293.6,310.7,1290]]},{"id":"17175","n":"Stark","c":[425.8,459.4],"p":[[378.7,440.9,408.2,441.1,410.9,413.3,465.5,413.6,465.5,441.1,465.5,498,378.7,497.7,378.7,440.9]]},{"id":"17177","n":"Stephenson","c":[459.1,51],"p":[[393,0.8,415.4,1.1,524.6,2.8,525.5,99.5,453,100.3,394.8,101.2,393,0.8]]},{"id":"17179","n":"Tazewell","c":[496.8,649.2],"p":[[407.3,647.4,460.2,629.8,486.1,571.3,542.5,571,542.5,614.2,557.7,621.2,558.6,708.4,474.5,710.1,445.8,710.3,445.8,672.4,393.9,672.4,407.3,647.4]]},{"id":"17181","n":"Union","c":[560.3,1634.4],"p":[[494.2,1603.2,494.2,1601.8,512.1,1592.3,586.4,1592.3,614.1,1593.5,613.2,1680.1,562.2,1678.2,503.1,1678.5,519.2,1658.1,494.2,1603.2]]},{"id":"17183","n":"Vermilion","c":[940.8,753.7],"p":[[890.8,684.1,889.9,656.3,991.9,654.6,991.9,659.1,991,765.8,990.2,851.9,889.9,852.7,890.8,684.1]]},{"id":"17185","n":"Wabash","c":[910.5,1320.8],"p":[[885.4,1277.7,896.2,1277.7,960.6,1278.3,937.3,1328.2,910.5,1373.3,877.4,1379.4,876.5,1378.3,885.4,1277.7]]},{"id":"17187","n":"Warren","c":[221.8,538.2],"p":[[179.1,467.1,265.9,468.7,264.1,581.9,264.1,610.3,178.2,607.5,179.1,467.1]]},{"id":"17189","n":"Washington","c":[521.8,1347.7],"p":[[448.5,1327.9,470.9,1309.5,538.9,1296.9,589.1,1299.5,588.2,1308.9,588.2,1393.6,476.3,1391.4,449.4,1391.4,448.5,1327.9]]},{"id":"17191","n":"Wayne","c":[767.3,1323.8],"p":[[699.2,1308.7,700.1,1266,811.1,1268.2,837.1,1278,836.2,1379.4,781.6,1379.7,699.2,1379.4,699.2,1308.7]]},{"id":"17193","n":"White","c":[828.6,1434.4],"p":[[781.6,1379.7,836.2,1379.4,876.5,1378.3,877.4,1379.4,877.4,1388.1,892.6,1415.1,864.8,1446,871.1,1470,851.4,1497.9,780.7,1492.3,781.6,1379.7]]},{"id":"17195","n":"Whiteside","c":[395,244.4],"p":[[314.2,235.5,337.5,188.1,453.9,187.5,467.3,197,467.3,299.6,409.1,299.9,328.6,299.9,314.2,235.5]]},{"id":"17197","n":"Will","c":[879.2,344.3],"p":[[808.4,254.4,866.6,253,866.6,267,896.2,280.6,896.2,308.8,925.7,308.2,926.6,336.9,991.9,336.9,991.9,392.7,870.2,394.6,871.1,422.7,812.9,424.1,811.1,339.1,808.4,254.4]]},{"id":"17199","n":"Williamson","c":[642.1,1550.2],"p":[[587.3,1507.3,697.4,1507.1,697.4,1592.6,614.1,1593.5,586.4,1592.3,587.3,1507.3]]},{"id":"17201","n":"Winnebago","c":[584.2,55.9],"p":[[524.6,2.8,533.6,2.8,639.2,4.5,639.2,115.6,581,116.2,581,98.7,525.5,99.5,524.6,2.8]]},{"id":"17203","n":"Woodford","c":[574.4,559.4],"p":[[506.7,515,612.4,513.6,641.9,512.8,641.9,569.3,628.5,598,590.9,620.3,557.7,621.2,542.5,614.2,542.5,571,486.1,571.3,506.7,515]]}]};
+
+/* county → [seat, pop2020 (000s), class, r75 (pop1975/pop2020)] */
+const CTY = {
+"Adams":["Quincy",65.7,"micro",1.10],"Alexander":["Cairo",5.2,"coal",2.30],
+"Bond":["Greenville",16.7,"ag",1.02],"Boone":["Belvidere",53.6,"collar",0.55],
+"Brown":["Mount Sterling",6.6,"ag",0.95],"Bureau":["Princeton",33.2,"ag",1.14],
+"Calhoun":["Hardin",4.4,"ag",1.20],"Carroll":["Mount Carroll",15.5,"ag",1.25],
+"Cass":["Virginia",13.0,"ag",1.13],"Champaign":["Urbana",205.9,"metro",0.78],
+"Christian":["Taylorville",32.3,"ag",1.15],"Clark":["Marshall",15.4,"ag",1.08],
+"Clay":["Louisville",13.2,"coal",1.15],"Clinton":["Carlyle",36.9,"ag",0.88],
+"Coles":["Charleston",46.9,"micro",1.05],"Cook":["Chicago",5275.5,"chi",1.05],
+"Crawford":["Robinson",18.7,"coal",1.10],"Cumberland":["Toledo",10.4,"ag",1.00],
+"De Witt":["Clinton",15.8,"ag",1.14],"DeKalb":["Sycamore",100.4,"collar",0.72],
+"Douglas":["Tuscola",19.5,"ag",1.02],"DuPage":["Wheaton",932.9,"collar",0.53],
+"Edgar":["Paris",17.2,"ag",1.20],"Edwards":["Albion",5.9,"ag",1.30],
+"Effingham":["Effingham",34.2,"ag",0.75],"Fayette":["Vandalia",21.3,"ag",1.10],
+"Ford":["Paxton",13.2,"ag",1.20],"Franklin":["Benton",37.9,"coal",1.10],
+"Fulton":["Lewistown",33.6,"ag",1.28],"Gallatin":["Shawneetown",4.9,"coal",1.55],
+"Greene":["Carrollton",13.0,"ag",1.30],"Grundy":["Morris",52.5,"collar",0.60],
+"Hamilton":["McLeansboro",8.2,"ag",1.10],"Hancock":["Carthage",17.6,"ag",1.30],
+"Hardin":["Elizabethtown",3.8,"coal",1.45],"Henderson":["Oquawka",6.6,"ag",1.35],
+"Henry":["Cambridge",49.1,"ag",1.15],"Iroquois":["Watseka",27.1,"ag",1.28],
+"Jackson":["Murphysboro",53.0,"micro",1.15],"Jasper":["Newton",9.6,"ag",1.10],
+"Jefferson":["Mount Vernon",37.0,"coal",1.02],"Jersey":["Jerseyville",21.5,"ag",0.92],
+"Jo Daviess":["Galena",21.7,"rec",1.02],"Johnson":["Vienna",13.4,"coal",0.75],
+"Kane":["Geneva",516.5,"collar",0.50],"Kankakee":["Kankakee",107.5,"micro",0.92],
+"Kendall":["Yorkville",131.9,"collar",0.22],"Knox":["Galesburg",49.7,"micro",1.30],
+"Lake":["Waukegan",714.3,"collar",0.55],"LaSalle":["Ottawa",109.7,"micro",1.03],
+"Lawrence":["Lawrenceville",15.7,"coal",1.20],"Lee":["Dixon",34.1,"ag",1.10],
+"Livingston":["Pontiac",35.6,"ag",1.15],"Logan":["Lincoln",28.6,"ag",1.18],
+"Macon":["Decatur",104.0,"metro",1.22],"Macoupin":["Carlinville",45.0,"ag",1.05],
+"Madison":["Edwardsville",265.9,"metro",0.95],"Marion":["Salem",37.2,"coal",1.12],
+"Marshall":["Lacon",11.7,"ag",1.15],"Mason":["Havana",13.4,"ag",1.30],
+"Massac":["Metropolis",13.8,"coal",1.10],"McDonough":["Macomb",27.8,"micro",1.30],
+"McHenry":["Woodstock",310.2,"collar",0.38],"McLean":["Bloomington",171.0,"metro",0.62],
+"Menard":["Petersburg",12.4,"ag",0.85],"Mercer":["Aledo",15.4,"ag",1.15],
+"Monroe":["Waterloo",34.6,"collar",0.55],"Montgomery":["Hillsboro",28.4,"ag",1.12],
+"Morgan":["Jacksonville",33.7,"micro",1.12],"Moultrie":["Sullivan",14.5,"ag",1.02],
+"Ogle":["Oregon",51.0,"ag",0.90],"Peoria":["Peoria",179.2,"metro",1.10],
+"Perry":["Pinckneyville",20.9,"coal",1.02],"Piatt":["Monticello",16.7,"ag",1.00],
+"Pike":["Pittsfield",14.7,"ag",1.30],"Pope":["Golconda",3.9,"coal",1.15],
+"Pulaski":["Mound City",5.2,"coal",1.65],"Putnam":["Hennepin",5.6,"ag",1.00],
+"Randolph":["Chester",30.4,"ag",1.05],"Richland":["Olney",15.5,"coal",1.10],
+"Rock Island":["Rock Island",145.9,"metro",1.14],"Saline":["Harrisburg",23.8,"coal",1.20],
+"Sangamon":["Springfield",196.3,"metro",0.84],"Schuyler":["Rushville",6.8,"ag",1.25],
+"Scott":["Winchester",4.9,"ag",1.20],"Shelby":["Shelbyville",21.2,"ag",1.10],
+"St. Clair":["Belleville",257.4,"metro",1.10],"Stark":["Toulon",5.2,"ag",1.35],
+"Stephenson":["Freeport",44.5,"micro",1.18],"Tazewell":["Pekin",132.5,"metro",0.90],
+"Union":["Jonesboro",17.1,"ag",1.02],"Vermilion":["Danville",74.2,"micro",1.32],
+"Wabash":["Mount Carmel",11.2,"coal",1.20],"Warren":["Monmouth",17.0,"ag",1.25],
+"Washington":["Nashville",13.9,"ag",1.05],"Wayne":["Fairfield",16.2,"coal",1.20],
+"White":["Carmi",13.7,"coal",1.30],"Whiteside":["Morrison",55.8,"micro",1.15],
+"Will":["Joliet",696.4,"collar",0.36],"Williamson":["Marion",67.2,"coal",0.82],
+"Winnebago":["Rockford",285.4,"metro",0.87],"Woodford":["Eureka",38.5,"ag",0.80]
+};
+
+/* deposits per capita, 1975 nominal $, by class */
+const DPC75={chi:5400,collar:4300,metro:4100,micro:3900,ag:4900,coal:3200,rec:4400};
+/* ag / CRE concentration by class — drives which crisis hurts you */
+const CONC={
+  chi:{ag:.02,cre:.42,cons:.16}, collar:{ag:.08,cre:.34,cons:.30},
+  metro:{ag:.12,cre:.30,cons:.18}, micro:{ag:.26,cre:.22,cons:.12},
+  ag:{ag:.58,cre:.12,cons:.07},   coal:{ag:.30,cre:.16,cons:.09},
+  rec:{ag:.22,cre:.26,cons:.14}
+};
+
+/* ── macro history 1975-2030 ────────────────────────────
+   ff=fed funds, cpi=inflation, ag/cre/cons = charge-off stress multipliers,
+   pe = bank sector P/E, heat = M&A market temperature (0-2), peer = KBW-ish total return idx */
+const HIST={};
+(function(){
+const raw=[
+// yr,  ff,  cpi,  agS, creS, consS, pe, heat
+[1975, 5.8, 9.1, 1.1, 1.2, 1.1,  7.5, .5],
+[1976, 5.0, 5.8, 0.9, 1.0, 0.9,  8.4, .6],
+[1977, 5.5, 6.5, 0.9, 0.9, 0.9,  8.0, .6],
+[1978, 7.9, 7.6, 0.9, 0.9, 1.0,  7.2, .6],
+[1979,11.2,11.3, 1.1, 1.0, 1.1,  6.4, .5],
+[1980,13.4,13.5, 1.4, 1.3, 1.4,  6.2, .4],
+[1981,16.4,10.3, 1.9, 1.5, 1.5,  6.0, .4],
+[1982,12.3, 6.2, 2.6, 2.0, 1.7,  7.6, .7],
+[1983, 9.1, 3.2, 3.0, 1.5, 1.2,  9.2,1.0],
+[1984,10.2, 4.3, 3.2, 1.4, 1.1,  8.4,1.1],
+[1985, 8.1, 3.6, 3.6, 1.3, 1.0,  9.6,1.2],
+[1986, 6.8, 1.9, 3.0, 1.4, 1.0, 10.8,1.4],
+[1987, 6.7, 3.6, 2.2, 1.5, 1.0,  9.4,1.4],
+[1988, 7.6, 4.1, 1.4, 1.4, 1.0, 10.2,1.5],
+[1989, 9.2, 4.8, 1.1, 1.7, 1.1, 10.0,1.5],
+[1990, 8.1, 5.4, 1.1, 2.4, 1.4,  8.2,1.2],
+[1991, 5.7, 4.2, 1.1, 2.6, 1.6,  9.8,1.3],
+[1992, 3.5, 3.0, 0.9, 1.9, 1.3, 12.4,1.6],
+[1993, 3.0, 3.0, 0.9, 1.3, 1.1, 13.0,1.8],
+[1994, 4.2, 2.6, 0.8, 1.0, 1.0, 11.6,1.8],
+[1995, 5.8, 2.8, 0.8, 0.9, 1.0, 13.4,1.9],
+[1996, 5.3, 3.0, 0.8, 0.8, 1.1, 14.6,2.0],
+[1997, 5.5, 2.3, 0.8, 0.8, 1.1, 17.8,2.0],
+[1998, 5.4, 1.6, 0.9, 0.8, 1.2, 18.4,2.0],
+[1999, 5.0, 2.2, 0.9, 0.8, 1.2, 14.6,1.7],
+[2000, 6.2, 3.4, 0.9, 0.9, 1.2, 12.8,1.4],
+[2001, 3.9, 2.8, 0.9, 1.1, 1.4, 13.6,1.3],
+[2002, 1.7, 1.6, 0.9, 1.2, 1.4, 13.2,1.3],
+[2003, 1.1, 2.3, 0.8, 1.0, 1.2, 14.4,1.5],
+[2004, 1.4, 2.7, 0.8, 0.8, 1.0, 14.0,1.7],
+[2005, 3.2, 3.4, 0.8, 0.7, 0.9, 13.2,1.8],
+[2006, 5.0, 3.2, 0.8, 0.7, 0.9, 13.6,1.8],
+[2007, 5.0, 2.8, 0.9, 1.2, 1.1, 11.0,1.2],
+[2008, 1.9, 3.8, 1.0, 2.8, 2.0,  8.0, .5],
+[2009, 0.2,-0.4, 1.3, 4.4, 2.8,  9.5, .4],
+[2010, 0.2, 1.6, 1.2, 4.0, 2.4, 11.6, .8],
+[2011, 0.1, 3.2, 0.9, 2.8, 1.8, 10.4, .9],
+[2012, 0.1, 2.1, 0.7, 1.8, 1.4, 11.8,1.1],
+[2013, 0.1, 1.5, 0.6, 1.2, 1.1, 13.4,1.3],
+[2014, 0.1, 1.6, 0.7, 0.9, 1.0, 12.8,1.4],
+[2015, 0.1, 0.1, 0.9, 0.8, 1.0, 12.4,1.5],
+[2016, 0.4, 1.3, 1.1, 0.8, 1.0, 13.8,1.5],
+[2017, 1.0, 2.1, 1.1, 0.8, 1.0, 14.6,1.6],
+[2018, 1.8, 2.4, 1.1, 0.8, 1.0, 11.8,1.6],
+[2019, 2.2, 1.8, 1.1, 0.9, 1.0, 12.6,1.5],
+[2020, 0.4, 1.2, 1.2, 2.0, 1.6, 11.4, .6],
+[2021, 0.1, 4.7, 0.8, 1.1, 0.8, 12.8,1.7],
+[2022, 1.7, 8.0, 0.8, 1.0, 0.9,  9.8,1.2],
+[2023, 5.0, 4.1, 0.9, 1.8, 1.2,  8.6, .7],
+[2024, 5.2, 2.9, 1.0, 2.0, 1.3, 10.6,1.0],
+[2025, 3.9, 2.8, 1.0, 1.7, 1.2, 11.4,1.3],
+];
+raw.forEach(r=>HIST[r[0]]={ff:r[1],cpi:r[2],agS:r[3],creS:r[4],consS:r[5],pe:r[6],heat:r[7]});
+})();
+
+/* ── Illinois banking law: the real gates ─────────────── */
+const LAW=[
+ {y:1975,t:"Unit Banking",d:"Illinois forbids branch banking. One bank, one charter, one main office plus a drive-up facility. If you want to be in the next county, you have to buy the bank in the next county — and you can't. Grow deposits where you stand."},
+ {y:1976,t:"Chain Banking",d:"Holding companies are still illegal — so Illinois bankers do it the other way. You and your investors take control of a second bank directly, personally, and run it as an affiliate. No shared charter, no shared back office, no legal parent: just the same people on two boards. The state has looked the other way for decades. You may hold up to three, and only inside your own region."},
+ {y:1982,t:"Multi-Bank Holding Companies",d:"Illinois legalizes multi-bank holding companies inside five regional districts. You may now acquire banks in your own region and hold them as separate charters. The rollup begins."},
+ {y:1986,t:"Regional Reciprocal Interstate",d:"Illinois joins a reciprocal Midwest compact. Out-of-state holding companies can come in — and they are coming in. Acquisition prices step up."},
+ {y:1988,t:"Statewide Holding Companies",d:"Regional lines inside Illinois fall. Any Illinois bank is now a legal target, Cook County included."},
+ {y:1990,t:"Nationwide Reciprocal Entry",d:"Illinois opens to holding companies from any state that returns the favor. The big regionals are shopping."},
+ {y:1993,t:"Statewide Branch Banking",d:"Illinois finally permits statewide branching. You may collapse your subsidiary charters into branches of one bank — one back office, one board, one exam. Efficiency improves sharply. You may also open de novo branches anywhere."},
+ {y:1997,t:"Riegle-Neal Interstate Branching",d:"Interstate branching takes effect. Illinois franchises trade at national prices now, and the buyers are national."},
+ {y:1999,t:"Gramm-Leach-Bliley",d:"Financial modernization. Banks may sell insurance, run brokerage and trust, and book real fee income."},
+ {y:2003,t:"Check 21 & Consolidation",d:"Technology and interchange scale up. Branch networks matter less; systems matter more."},
+ {y:2010,t:"Dodd-Frank",d:"Compliance is now a line item. The CFPB arrives. Crossing $10 billion in assets costs you Durbin interchange and a dedicated exam team — a real cliff."},
+ {y:2018,t:"Regulatory Relief (EGRRCPA)",d:"Thresholds move up. Mid-size banks breathe. The deal market reopens."},
+ {y:2023,t:"The Rate Shock",d:"Deposits reprice violently and securities portfolios sit deep underwater. Regulators want capital and liquidity, not deals. Approvals slow to a crawl."},
+];
+function lawAt(y){let cur=LAW[0];for(const l of LAW)if(y>=l.y)cur=l;return cur;}
+function lawsBy(y){return LAW.filter(l=>l.y<=y);}
+
+/* the five 1982 holding-company regions (real IL districts, approximated) */
+const REGION={
+ 1:["Cook","DuPage","Lake","Kane","McHenry","Will","Kendall","Grundy","DeKalb","Boone","Kankakee"],
+ 2:["Winnebago","Stephenson","Jo Daviess","Carroll","Ogle","Lee","Whiteside","Rock Island","Henry","Bureau","Putnam","Mercer","Henderson","Warren","Knox","Stark","Marshall","LaSalle"],
+ 3:["Peoria","Tazewell","Woodford","McLean","Livingston","Ford","Iroquois","Fulton","McDonough","Hancock","Schuyler","Mason","Logan","De Witt","Champaign","Vermilion","Piatt","Douglas","Macon","Moultrie","Shelby","Christian","Menard","Cass","Brown","Adams","Pike","Scott","Morgan","Sangamon"],
+ 4:["Madison","St. Clair","Monroe","Randolph","Clinton","Washington","Bond","Montgomery","Macoupin","Greene","Jersey","Calhoun","Fayette","Marion","Perry","Jefferson"],
+ 5:["Effingham","Cumberland","Clark","Edgar","Coles","Jasper","Crawford","Richland","Lawrence","Clay","Wayne","Edwards","Wabash","White","Hamilton","Franklin","Williamson","Saline","Gallatin","Hardin","Pope","Johnson","Union","Jackson","Alexander","Pulaski","Massac"]
+};
+const CTY_REGION={};for(const r in REGION)REGION[r].forEach(c=>CTY_REGION[c]=+r);
+const REGION_NAME={1:"Northeastern",2:"Northwestern",3:"Central",4:"Southwestern",5:"Southeastern"};
+
+/* ── bank naming ─────────────────────────────────────── */
+const NAMEPAT=[
+ "First National Bank of {S}","{S} National Bank","{C} County State Bank","Farmers & Merchants Bank of {S}",
+ "Citizens State Bank of {S}","State Bank of {S}","{S} Trust & Savings Bank","First State Bank of {S}",
+ "Peoples Bank of {S}","Security Bank of {S}","Commercial National Bank of {S}","Bank of {S}",
+ "Farmers State Bank of {S}","Union National Bank of {S}","Home State Bank of {S}","{S} Savings Bank",
+ "Merchants National Bank of {S}","Exchange State Bank of {S}","{C} Trust Company","Old Second Bank of {S}",
+ "Prairie State Bank of {S}","Corn Belt Bank of {S}","{S} Building & Loan","Producers State Bank of {S}"
+];
+const CHI_NAMES=["Lakeview Trust & Savings","Pullman National Bank","Bridgeport Savings Bank","Halsted Street National",
+ "Marquette Park State Bank","Uptown Federal Savings","Cicero Avenue Trust","Devon Bank & Trust","South Shore National",
+ "Wicker Park Savings","Ravenswood National Bank","Archer Heights Trust","Roseland State Bank","Berwyn Trust & Savings",
+ "Jefferson Park Savings","Austin National Bank","Garfield Ridge State","Norwood Park Trust","Beverly Hills National",
+ "Logan Square Savings","Belmont Central Bank","Portage Park Trust","Hegewisch State Bank","Calumet City National",
+ "Oak Lawn Trust & Savings","Evanston Savings Bank","Skokie Valley National","Des Plaines State Bank","Harvey National Bank",
+ "Blue Island Trust","Elmwood Park Savings","Melrose Park State Bank","Chicago Heights National","Palatine Trust & Savings",
+ "Northfield Savings Bank","Wilmette State Bank","LaGrange Trust Company","Riverside National Bank","Norridge Savings",
+ "Mount Greenwood Bank","Bucktown Federal","Little Village State Bank","Pilsen Savings & Loan","Auburn Gresham National",
+ "Edgewater Trust","Rogers Park Savings Bank","Clearing Industrial Bank","Stony Island National","Ashburn State Bank",
+ "Midway Airport Trust","Kedzie Avenue Savings","Irving Park National","Humboldt Park State Bank","Brighton Park Trust",
+ "Chatham Savings Bank","West Town National","Canaryville State Bank","Back of the Yards Savings","Dearborn Street Trust",
+ "LaSalle Street National"];
+
+/* ── rival holding companies ─────────────────────────── */
+const RIVALS=[
+ {id:"r1",name:"Prairie Trust Corporation",abbr:"PTC",hq:"Bloomington",cty:"McLean",color:"#20406b",
+  style:"disciplined", disc:1.0, appetite:.55, bio:"Old money, ag roots, immaculate credit file. Will not chase a price and never has to explain a bad quarter."},
+ {id:"r2",name:"Cornerstone Bancshares",abbr:"CBS",hq:"Rockford",cty:"Winnebago",color:"#8a5a12",
+  style:"aggressive", disc:1.42, appetite:1.0, bio:"Serial acquirer with a chairman who measures himself in press releases. Pays up, funds hot, and has never seen a downturn."},
+ {id:"r3",name:"Metropolitan Illinois Corp.",abbr:"MIC",hq:"Chicago",cty:"Cook",color:"#5d2f6b",
+  style:"metro", disc:1.15, appetite:.7, bio:"Loop institution. Buys only what moves the needle, which means it ignores you until it doesn't."},
+ {id:"r4",name:"Egyptian Valley Bancorp",abbr:"EVB",hq:"Marion",cty:"Williamson",color:"#1f6b5c",
+  style:"scrappy", disc:.9, appetite:.8, bio:"Southern Illinois operator. Cheap deposits, thin overhead, and a long memory for who bid against them."},
+];
+/* the out-of-state predator, arrives after nationwide entry */
+const PREDATOR={id:"r5",name:"Meridian National Corporation",abbr:"MNC",hq:"Charlotte, N.C.",cty:null,color:"#7a2231",
+  style:"predator",disc:1.3,appetite:1.2,
+  bio:"A Southeastern super-regional with a stock multiple you cannot match and an acquisition department the size of your bank."};
+
+/* ── the board ───────────────────────────────────────── */
+const DIRECTORS=[
+ {id:"voss",name:"Harlan T. Voss",init:"HV",role:"Chairman · founding family · 17% holder",
+  w:{div:.34,credit:.20,tsr:.16,growth:.06,hq:.24},
+  joins:1975,retires:1997,heir:"vossjr",
+  lines:{good:"My grandfather chartered this bank. You have not embarrassed him.",
+         ok:"I'd like to see the dividend do a little more work.",
+         bad:"You are spending my family's money on other people's towns."}},
+ {id:"vossjr",name:"Katherine Voss Reiner",init:"KR",role:"Chairman · second generation · 11% holder",
+  w:{div:.24,credit:.18,tsr:.26,growth:.14,hq:.18},joins:1997,retires:2099,
+  lines:{good:"Dad would have hated half of this and loved the stock price.",
+         ok:"We're drifting. Pick a lane and be excellent in it.",
+         bad:"I've been taking calls I shouldn't be taking."}},
+ {id:"ainsley",name:"Dr. Ruth Ainsley",init:"RA",role:"Credit committee · retired examiner",
+  w:{credit:.52,capital:.30,tsr:.08,growth:-.10},joins:1975,retires:2004,
+  lines:{good:"Your loan file is the cleanest one I've read in forty years.",
+         ok:"Growth is not a credit strategy. Show me the reserve.",
+         bad:"I have seen this movie. It ends with an examiner in the boardroom."}},
+ {id:"brenneman",name:"Cal Brenneman",init:"CB",role:"Farm & rural markets · 4,000 acres",
+  w:{ag:.40,hq:.22,credit:.18,tsr:.20},joins:1975,retires:2012,
+  lines:{good:"You stayed with the farmers. That gets remembered out here.",
+         ok:"Don't forget who carried you through the seventies.",
+         bad:"You've turned into the bank we used to complain about."}},
+ {id:"delacroix",name:"Marguerite Delacroix",init:"MD",role:"Finance · former CFO, Peoria",
+  w:{roe:.34,eff:.28,capital:.16,tsr:.22},joins:1979,retires:2016,
+  lines:{good:"Efficiency ratio like that, the analysts will write it up for free.",
+         ok:"Your expense base is growing faster than your revenue. Fix it.",
+         bad:"We are an expensive bank with an average return. That's a choice."}},
+ {id:"ottinger",name:"Sam Ottinger",init:"SO",role:"Activist holder · 8% · joined by demand",
+  w:{tsr:.44,roe:.24,growth:.10,sell:.22},joins:1998,retires:2099,
+  lines:{good:"Keep printing this and I'll stop calling.",
+         ok:"There's a bid out there for this bank. Somebody should take it.",
+         bad:"I'm running a slate at the annual meeting. Consider this notice."}},
+ {id:"okonkwo",name:"Adaeze Okonkwo",init:"AO",role:"Community & compliance · civic counsel",
+  w:{community:.42,credit:.18,hq:.20,tsr:.20},joins:1994,retires:2099,
+  lines:{good:"CRA rating outstanding, no consent orders, branches still open. Good year.",
+         ok:"We're closing branches in the places that need them most.",
+         bad:"The regulators are asking questions I can't answer for you."}},
+ {id:"pruitt",name:"Gordon Pruitt",init:"GP",role:"Lead independent · retired regional CEO",
+  w:{growth:.26,tsr:.26,roe:.20,scale:.28},joins:1986,retires:2099,
+  lines:{good:"You're building something that outlives all of us in this room.",
+         ok:"Scale is coming whether we like it or not. Are we buying or being bought?",
+         bad:"We're too small to matter and too big to be charming. Worst place to be."}},
+];
+
+/* ── starting towns ──────────────────────────────────── */
+const STARTS=[
+ {cty:"Knox",diff:"Standard",tag:"Rail town, Maytag plant, county seat trade area.",
+  d:"Galesburg in 1975 is a working town with three banks on the square. You have the second-largest. The farm belt around you is about to have the best five years and then the worst five years of the century."},
+ {cty:"Effingham",diff:"Standard",tag:"Crossroads of I-57 and I-70.",
+  d:"Small, cheap, and pointed at the middle of the state. Every direction from Effingham is a legal acquisition once the law changes — if you can get there before Prairie Trust does."},
+ {cty:"McHenry",diff:"Easy",tag:"The edge of the Chicago sprawl.",
+  d:"Woodstock is farm country that is about to stop being farm country. Population triples by 2005. You will never grow deposits faster anywhere else — and you will never see a construction book blow up harder in 2008."},
+ {cty:"Williamson",diff:"Hard",tag:"Coal, and what comes after coal.",
+  d:"Marion sits in a county the coal economy is leaving. Cheap deposits, thin loan demand, and Egyptian Valley Bancorp already owns the room. You start behind and you start poor."},
+ {cty:"Adams",diff:"Standard",tag:"River port on the Mississippi.",
+  d:"Quincy is isolated enough that nobody bothers you and small enough that nobody funds you. A clean, sleepy franchise with time to compound — if the board lets you."},
+ {cty:"McLean",diff:"Hard",tag:"Insurance money, corn, a university.",
+  d:"Bloomington is the best mid-size market downstate, which is exactly why Prairie Trust Corporation is headquartered here. You will fight them for every deal in the region, from a much smaller balance sheet."},
+ {cty:"Madison",diff:"Standard",tag:"Metro East, across from St. Louis.",
+  d:"Edwardsville looks at St. Louis all day. Dense, industrial, and permanently contested — deposits are there for the taking but so is every competitor within sixty miles."},
+ {cty:"Jo Daviess",diff:"Hard",tag:"Galena — hills, tourists, and not much else.",
+  d:"The smallest, prettiest, least promising franchise on the board. Twenty-one thousand people. If you get to a billion dollars from here, you earned it twice."},
+];
+
+/* ═══════════════════ CHARTER — ENGINE ═══════════════════ */
+let S=null;
+let RNGS=12345;
+function rnd(){RNGS=(RNGS*1664525+1013904223)>>>0;return RNGS/4294967296;}
+function rr(a,b){return a+(b-a)*rnd();}
+function pick(a){return a[Math.floor(rnd()*a.length)];}
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
+
+/* ── money & format ───────────────────────────────────── */
+function $m(v){ // dollars → compact
+  const a=Math.abs(v);
+  if(a>=1e12)return (v<0?"-$":"$")+(a/1e12).toFixed(2)+"T";
+  if(a>=1e9) return (v<0?"-$":"$")+(a/1e9).toFixed(a>=1e10?1:2)+"B";
+  if(a>=1e6) return (v<0?"-$":"$")+(a/1e6).toFixed(a>=1e8?0:1)+"M";
+  if(a>=1e3) return (v<0?"-$":"$")+(a/1e3).toFixed(0)+"K";
+  return (v<0?"-$":"$")+a.toFixed(0);
+}
+function pct(v,d){return (v*100).toFixed(d===undefined?2:d)+"%";}
+function num(v,d){return v.toLocaleString('en-US',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});}
+
+/* ── macro helpers ────────────────────────────────────── */
+function hist(y){
+  if(HIST[y])return HIST[y];
+  // 2026-2030 : procedurally generated but plausible
+  if(!S) return HIST[2025];
+  if(!S.future[y]) S.future[y]=genFuture(y);
+  return S.future[y];
+}
+function genFuture(y){
+  const p=hist(y-1);
+  const ff=clamp(p.ff+rr(-1.4,1.0),0.1,7.5);
+  const cpi=clamp(p.cpi+rr(-1.1,1.1),0.2,6.5);
+  let creS=clamp(p.creS+rr(-.5,.55),.6,3.4), agS=clamp(p.agS+rr(-.35,.4),.5,3.0);
+  let consS=clamp(p.consS+rr(-.3,.35),.7,2.6);
+  if(rnd()<0.16){creS*=1.9;consS*=1.6;} // late-cycle recession roll
+  const pe=clamp(p.pe+rr(-2.4,2.6),6.5,17);
+  const heat=clamp(p.heat+rr(-.45,.5),.3,2);
+  return {ff:+ff.toFixed(2),cpi:+cpi.toFixed(2),agS,creS,consS,pe,heat,gen:true};
+}
+function nomi(y){ // nominal price/deposit index, 1975 = 1.00
+  if(S && S.nomiCache[y]!==undefined)return S.nomiCache[y];
+  let v=1;
+  for(let k=1976;k<=y;k++){const h=HIST[k]||hist(k);v*=(1+h.cpi/100+0.0165);}
+  if(S)S.nomiCache[y]=v;
+  return v;
+}
+function popOf(c,y){
+  const m=CTY[c], p20=m[1]*1000, p75=p20*m[3];
+  if(y<=2020) return p75+(p20-p75)*smooth((y-1975)/45);
+  return p20*Math.pow(p20/p75,(y-2020)/45*0.30);
+}
+function ctyDeposits(c,y){ return popOf(c,y)*DPC75[CTY[c][2]]*nomi(y); }
+function taxRate(y){ return y<1979?0.46:y<1987?0.44:y<2018?0.34:0.21; }
+function depBeta(y){
+  if(y<1978)return .28; if(y<1980)return .46; if(y<1982)return .58;
+  if(y<1990)return .62; if(y<2001)return .58; if(y<2008)return .55;
+  if(y<2016)return .26; if(y<2020)return .32; if(y<2022)return .13;
+  if(y<2023)return .26; if(y<2025)return .50; return .46;
+}
+function loanMixBase(y){
+  if(y<1980)return .56; if(y<1990)return .62; if(y<2000)return .70;
+  if(y<2008)return .80; if(y<2015)return .72; return .74;
+}
+const PEER_RET={1975:.40,1976:.30,1977:-.08,1978:-.02,1979:.02,1980:.10,1981:-.06,1982:.38,1983:.12,1984:.06,
+1985:.36,1986:.12,1987:-.20,1988:.18,1989:.02,1990:-.26,1991:.58,1992:.30,1993:.12,1994:-.06,1995:.48,1996:.32,
+1997:.52,1998:.02,1999:-.12,2000:.18,2001:-.06,2002:-.03,2003:.30,2004:.08,2005:-.03,2006:.16,2007:-.25,2008:-.48,
+2009:-.05,2010:.20,2011:-.25,2012:.30,2013:.35,2014:.02,2015:-.02,2016:.25,2017:.16,2018:-.20,2019:.32,2020:-.14,
+2021:.35,2022:-.24,2023:-.04,2024:.30,2025:.05};
+function peerRet(y){
+  if(PEER_RET[y]!==undefined)return PEER_RET[y]+0.035;
+  const h=hist(y), p=hist(y-1);
+  return clamp((h.pe/p.pe-1)*0.85+(1.5-h.creS)*0.07,-0.24,0.26)+0.035;
+}
+
+/* ── legality gates ───────────────────────────────────── */
+function canAcquire(y,fromCty,toCty){
+  if(y<1976) return {ok:false,why:"Unit banking. Illinois does not permit one bank to own another, by any structure."};
+  if(y<1982){
+    if(CTY_REGION[fromCty]!==CTY_REGION[toCty])
+      return {ok:false,why:"A chain runs on personal control, not a charter. It has to be close to home — inside the "+REGION_NAME[CTY_REGION[fromCty]]+" region."};
+    if(S && S.hc.p0.banks.length>=4)
+      return {ok:false,why:"Four banks is as far as a chain stretches before the Commissioner starts calling it a holding company. Wait for 1982."};
+    return {ok:true,chain:true};
+  }
+  if(y<1988){
+    if(CTY_REGION[fromCty]!==CTY_REGION[toCty])
+      return {ok:false,why:"Outside your holding-company region ("+REGION_NAME[CTY_REGION[fromCty]]+"). Illinois law, until 1988."};
+  }
+  return {ok:true};
+}
+const canBranch=y=>y>=1993;
+const canConsolidate=y=>y>=1993;
+const canFee=y=>y>=1999;
+
+/* ══════════════════ WORLD BUILD ══════════════════ */
+function nameFor(c,used){
+  const seat=CTY[c][0];
+  if(c==="Cook"){
+    for(let i=0;i<40;i++){const n=pick(CHI_NAMES);if(!used.has(n)){used.add(n);return n;}}
+    return "Chicago Bank & Trust No."+Math.floor(rnd()*900+100);
+  }
+  for(let i=0;i<60;i++){
+    const n=pick(NAMEPAT).replace("{S}",seat).replace("{C}",c);
+    if(!used.has(n)){used.add(n);return n;}
+  }
+  return seat+" Bank No."+Math.floor(rnd()*90+10);
+}
+
+function buildWorld(startCty,bankName,playerName){
+  S={
+    year:1975, ended:null, tab:'board', selCty:startCty, mapMode:'owner',
+    future:{}, nomiCache:{}, log:[], banks:{}, bankSeq:1, hc:{}, offers:[], deals:[], pending:[],
+    news:[], yearReport:null, warnCount:0, lastConfLow:0, seed:RNGS, n0:0
+  };
+  const used=new Set([bankName]);
+
+  // holding companies
+  const mk=(id,o)=>{S.hc[id]=Object.assign({id,banks:[],assets:0,deposits:0,equity:0,goodwill:0,loans:0,sec:0,
+    ni:0,shares:0,price:0,idx:100,divPS:0,consolidated:false,fee:0,tech:0.5,alive:true},o);};
+  mk('p0',{name:bankName,abbr:'YOU',color:'#9a7420',hq:startCty,player:true});
+  RIVALS.forEach(r=>mk(r.id,{name:r.name,abbr:r.abbr,color:r.color,hq:r.cty,disc:r.disc,appetite:r.appetite,style:r.style,bio:r.bio}));
+  mk('r5',{name:PREDATOR.name,abbr:PREDATOR.abbr,color:PREDATOR.color,hq:null,disc:PREDATOR.disc,
+    appetite:PREDATOR.appetite,style:'predator',bio:PREDATOR.bio,dormant:true});
+
+  // banks per county
+  for(const c in CTY){
+    const p75=popOf(c,1975);
+    let n = c==="Cook" ? 96 : clamp(Math.round(2+p75/6200),3,17);
+    const tot=ctyDeposits(c,1975);
+    // share draw
+    let w=[];for(let i=0;i<n;i++)w.push(Math.pow(rnd(),1.8)+0.06);
+    w.sort((a,b)=>b-a);
+    const sw=w.reduce((a,b)=>a+b,0);
+    for(let i=0;i<n;i++){
+      const id='b'+(S.bankSeq++);
+      S.banks[id]={id,name:nameFor(c,used),cty:c,sh:w[i]/sw,q:clamp(rr(.30,.82)+(i===0?.06:0),.12,.95),
+        own:'ind',fam:rr(.15,.95),eqR:rr(.068,.115),tag:null};
+    }
+  }
+  S.n0=Object.keys(S.banks).length;
+  // player's bank : second-largest in the home county, renamed
+  const home=Object.values(S.banks).filter(b=>b.cty===startCty).sort((a,b)=>b.sh-a.sh);
+  const mine=home[Math.min(1,home.length-1)];
+  mine.name=bankName; mine.own='p0'; mine.q=.62; mine.eqR=.088; mine.fam=1;
+  S.hc.p0.banks=[mine.id];
+  used.add(bankName);
+
+  // rivals seeded with their flagship + a couple of local banks
+  RIVALS.forEach(r=>{
+    const list=Object.values(S.banks).filter(b=>b.cty===r.cty&&b.own==='ind').sort((a,b)=>b.sh-a.sh);
+    const take=list.slice(0, r.cty==="Cook"?3:1);
+    take.forEach(b=>{b.own=r.id;b.q=clamp(.55+ (r.style==='disciplined'?.16:r.style==='aggressive'?-.06:.04),.2,.92);});
+    S.hc[r.id].banks=take.map(b=>b.id);
+  });
+
+  // player company setup
+  const P=S.hc.p0;
+  P.shares=1_000_000; P.public=false;
+  recompute();
+  P.equity=P.assets*0.094; P.price=P.equity/P.shares;
+  P.idx=100;
+
+  S.you={name:playerName,age:34,tenure:1,salary:48000,shares:Math.round(P.shares*0.031),
+    options:0,optStrike:0,savings:22000,payouts:0,fired:false};
+  S.peer=100;
+  S.board={};
+  DIRECTORS.forEach(d=>{ if(d.joins<=1975) S.board[d.id]={conf:62,last:0}; });
+  S.levers={appetite:0,pricing:0,expense:0,payout:.34,ag:.5,tech:0};
+  S.hist=[];
+  S.vint=[0,0,0,0];
+  S.flags={ipo:false,consolidated:false,feeBiz:false,consent:0,cra:1,closures:0,branches:0,refusedOffer:0,
+    tarp:false,crossed10:false,everSold:false};
+  S.actionsLog=[];
+  logit(1975,"You take the president's chair at "+bankName+". "+CTY[startCty][0]+", Illinois.","big");
+  logit(1975,"Illinois is a unit banking state: one bank, one office. There are 1,240 banks in Illinois — more than any state but Texas.");
+  refreshDeals();
+  return S;
+}
+
+function logit(y,t,cls){S.log.unshift({y,t,cls:cls||''});if(S.log.length>240)S.log.pop();}
+
+/* ══════════════════ AGGREGATION ══════════════════ */
+function recompute(){
+  const y=S.year;
+  for(const id in S.hc){
+    const H=S.hc[id]; let dep=0,q=0,ag=0,cre=0,cons=0,wsum=0;
+    H.banks=H.banks.filter(b=>S.banks[b]);
+    H.banks.forEach(bid=>{
+      const b=S.banks[bid], d=b.sh*ctyDeposits(b.cty,y);
+      dep+=d; q+=b.q*d; wsum+=d;
+      const k=CONC[CTY[b.cty][2]]; ag+=k.ag*d; cre+=k.cre*d; cons+=k.cons*d;
+    });
+    H.deposits=dep;
+    H.q=wsum>0?q/wsum:.5;
+    H.mix={ag:wsum?ag/wsum:.2,cre:wsum?cre/wsum:.25,cons:wsum?cons/wsum:.12};
+    H.counties=new Set(H.banks.map(b=>S.banks[b].cty));
+    const lm=loanMixBase(y)+((id==='p0'&&S.levers)?S.levers.appetite*0.07:0);
+    const ea=dep*1.09+ (H.equity||dep*.08);
+    H.loans=ea*lm; H.sec=ea-H.loans; H.assets=ea/0.945;
+    if(!H.equity)H.equity=H.assets*.085;
+  }
+}
+function marketRank(){
+  return Object.values(S.hc).filter(h=>h.alive&&(h.banks.length||h.player)).sort((a,b)=>b.assets-a.assets);
+}
+
+/* ══════════════════ THE YEAR ══════════════════ */
+function runYear(){
+  const y=S.year, h=hist(y), P=S.hc.p0, L=S.levers;
+  const rep={y,events:[],lines:[]};
+  S.dealsThisYear=0; S.acquiredDepYr=0;
+
+  /* ---- 1. organic deposit movement ---- */
+  let organic=0;
+  P.banks.forEach(bid=>{
+    const b=S.banks[bid];
+    let g = 0.004 + L.pricing*0.016 + (S.flags.branches?0.0015*Math.min(S.flags.branches,12):0) + (L.expense<0?0.004:-0.004*L.expense);
+    g += (S.levers.tech>0?0.004:0);
+    if(y<1983 && h.ff>9.5) g -= (h.ff-9.5)*0.0028;      // Reg Q disintermediation
+    if(y>=2023 && h.ff>4) g -= 0.010;                     // deposit competition
+    g += rr(-0.006,0.006);
+    const old=b.sh; b.sh=clamp(b.sh*(1+g),0.004,0.62);
+    organic+=(b.sh-old)*ctyDeposits(b.cty,y);
+  });
+  const depPrev=P.deposits;
+  recompute();
+
+  /* ---- 2. income statement ---- */
+  const lTgt=Math.max(0.039,0.042+0.0088*h.ff)+L.appetite*0.0082;
+  const sTgt=Math.max(0.016,0.012+0.0082*h.ff);
+  if(S.pY===undefined){S.pY=lTgt;S.pS=sTgt;}
+  S.pY+=(lTgt-S.pY)*0.34; S.pS+=(sTgt-S.pS)*0.30;   // the book reprices slowly
+  const lY=S.pY, sY=S.pS;
+  const cofT=Math.max(0.0025, depBeta(y)*h.ff/100 + 0.0022 + L.pricing*0.0055);
+  if(S.pC===undefined)S.pC=cofT;
+  S.pC+=(cofT-S.pC)*0.55;
+  const cof=S.pC;
+  const NII=P.loans*lY + P.sec*sY - P.deposits*cof - (P.assets-P.deposits-P.equity)*Math.max(0.01,h.ff/100+0.019);
+
+  let feeRate=0.0034 + Math.min(0.0016,(y-1975)*0.000038);
+  if(S.flags.feeBiz) feeRate+=0.0022;
+  if(y>=2011 && P.assets>10e9) feeRate-=0.0010;
+  const FEE=P.assets*feeRate;
+
+  let opex=0.0262 - 0.0022*Math.log10(Math.max(1,P.assets/45e6));
+  opex += L.expense*(-0.0022);
+  if(S.levers.tech>0) opex+=0.0011;
+  if(S.integ>0){ opex+=0.0016; S.integ--; }
+  S.saveNow=(S.saveNow||0)+(((S.saveTarget||0)-(S.saveNow||0))*0.5);
+  opex-=S.saveNow;
+  if(y>=2011) opex+=0.0010;
+  if(y>=2011 && P.assets>10e9) opex+=0.0013;
+  const nCharters=S.flags.consolidated?1:new Set(P.banks.map(b=>S.banks[b].cty)).size;
+  const charterCost=(nCharters-1)*430000*nomi(y);
+  const branchCost=S.flags.branches*280000*nomi(y);
+  const EXP=P.assets*opex + charterCost + branchCost;
+
+  S.vint.push(L.appetite); if(S.vint.length>5)S.vint.shift();
+  const lagApp=(S.vint[0]*.34+S.vint[1]*.30+S.vint[2]*.22+S.vint[3]*.14);
+  const stress=P.mix.ag*h.agS + P.mix.cre*h.creS + P.mix.cons*h.consS + (1-P.mix.ag-P.mix.cre-P.mix.cons)*1.0;
+  let coRate=0.0042*stress*Math.pow(1+0.86*lagApp,2)*(1.55-P.q);
+  if(y>=2008&&y<=2011) coRate*=1+P.mix.cons*1.1;
+  coRate=Math.max(0.0004,coRate*rr(.82,1.20));
+  const PROV=P.loans*coRate;
+
+  const pretax=NII+FEE-EXP-PROV;
+  const tax=pretax>0?pretax*taxRate(y):pretax*taxRate(y)*0.5;
+  let NI=pretax-tax;
+
+  /* securities marks: 2022-23 AOCI hit */
+  let aoci=0;
+  if(y>=2022&&y<=2023&&h.ff>1.4){ aoci=-P.sec*(y===2022?0.058:0.028); }
+
+  /* ---- 3. capital, dividend ---- */
+  const eq0=P.equity;
+  let div=Math.max(0, NI>0?NI*L.payout:(P.divCut?0:eq0*0.004));
+  const lev0=(P.equity-(P.goodwill||0))/P.assets;
+  if(lev0<0.065){ div*=0.35; rep.divRestrained=true; }
+  if(lev0<0.050){ div=0; rep.divCut=true; }
+  P.equity=P.equity+NI-div+aoci;
+  let lev=(P.equity-P.goodwill)/P.assets;
+  if(lev>0.135&&NI>0){                                  // the board will not sit on idle capital
+    const special=(lev-0.125)*P.assets;
+    P.equity-=special; div+=special; rep.special=special;
+    lev=(P.equity-P.goodwill)/P.assets;
+  }
+  if(lev<0.052 && (h.creS>2.0||h.agS>2.4) && P.public){  // emergency raise, at the worst possible moment
+    const need=(0.066-lev)*P.assets;
+    const px=Math.max(0.01,P.price*0.58);
+    P.shares+=need/px; P.equity+=need;
+    rep.emergency=need;
+    logit(y,"Emergency common raise of "+$m(need)+" at "+px.toFixed(2)+" — a "+pct(need/(need+px*(P.shares-need/px)),0)+" dilution, priced by people who knew you had no choice.",'bad');
+    lev=(P.equity-P.goodwill)/P.assets;
+  }
+  P.divPS=div/P.shares;
+
+  /* ---- 4. stock price ---- */
+  const eps=NI/P.shares, tbv=(P.equity-P.goodwill)/P.shares, roe=NI/Math.max(1,eq0);
+  S.epsHist=(S.epsHist||[]); S.epsHist.push(eps); if(S.epsHist.length>3)S.epsHist.shift();
+  const eh=S.epsHist, nEps= eh.length===3? eh[2]*0.55+eh[1]*0.30+eh[0]*0.15
+          : eh.length===2? eh[1]*0.68+eh[0]*0.32 : eh[0];
+  S.roeHist=(S.roeHist||[]); S.roeHist.push(roe); if(S.roeHist.length>3)S.roeHist.shift();
+  const nRoe=S.roeHist.reduce((a,b)=>a+b,0)/S.roeHist.length;
+  const roa=NI/Math.max(1,P.assets);
+  const sizeDrag=clamp(1.06-Math.log10(Math.max(1,P.assets/1.2e9*(1/nomi(y))))*0.075,0.72,1.06);
+  const capFac=clamp((lev-0.045)/0.033,0.35,1.05);
+  const qRoe=nRoe*capFac;
+  let peAdj=h.pe*clamp(0.62+qRoe*3.1+(P.growth3||0)*0.9,0.45,1.52)*sizeDrag*clamp(0.62+capFac*0.40,0.62,1.02);
+  if(lev<0.05)peAdj*=0.55;
+  const ptbv=clamp(0.42+(qRoe-0.05)*7.4,0.35,2.55)*sizeDrag*(lev<0.065?0.82:1);
+  let px = nEps>0 ? 0.62*nEps*peAdj+0.38*tbv*ptbv : tbv*Math.max(0.28,ptbv*0.55);
+  px=Math.max(px, tbv*(lev>0.055?0.55:lev>0.04?0.34:0.15));
+  const px0=P.price||px;
+  if(P.priceSet){ px=clamp(px, px0*0.58, px0*1.52); }   // the market moves, it does not teleport
+  P.priceSet=true;
+  P.price=px;
+  P.idx*= (px+P.divPS)/Math.max(0.01,px0);
+  S.peer*= (1+peerRet(y));
+
+  /* ---- 5. rivals ---- */
+  rivalTurn(y,h,rep);
+  backgroundConsolidation(y,h);
+
+  /* ---- 6. events ---- */
+  const ev=eventsFor(y,h,{lev,roa,roe,coRate,NI});
+  ev.forEach(e=>{rep.events.push(e);logit(y,e.t,e.cls);if(e.fx)e.fx();});
+
+  /* ---- 7. regulators ---- */
+  let seized=false;
+  if(lev<0.02){ seized=true; }
+  else if(lev<0.04){
+    S.flags.consent=Math.max(S.flags.consent,2);
+    rep.events.push({t:"The examiners issue a written agreement. No dividends, no acquisitions, and a capital plan due in 60 days.",cls:'bad'});
+    logit(y,"Consent order: capital below 4%. Dividends and acquisitions suspended.","bad");
+  } else if(S.flags.consent>0){ S.flags.consent--; if(S.flags.consent===0)logit(y,"Consent order lifted. You may bid again.","good"); }
+
+  /* ---- 8. personal ---- */
+  S.you.salary=Math.round(clamp(48000*nomi(y)*Math.pow(P.assets/60e6,0.22),40000,4.2e6));
+  S.you.savings=S.you.savings*(1+0.055+rr(-.10,.13))+S.you.salary*0.34;
+  if(P.public&&y>1980){ S.you.options+=Math.round(P.shares*0.0011); }
+  S.you.tenure++; S.you.age++;
+
+  /* ---- 9. board ---- */
+  const bstuff=boardTurn(y,{roa,roe,lev,div,eps,coRate,NI,organic,depPrev});
+  rep.board=bstuff;
+
+  /* ---- 10. assemble report ---- */
+  rep.fin={NII,FEE,EXP,PROV,pretax,tax,NI,div,eps,tbv,roe,roa,lev,px,px0,coRate,aoci,
+    dep:P.deposits,depPrev,assets:P.assets,nCharters,lY,sY,cof,nim:NII/Math.max(1,P.loans+P.sec)};
+  S.hist.push({y,assets:P.assets,dep:P.deposits,NI,eps,px,idx:P.idx,peer:S.peer,roa,lev,
+    conf:avgConf(),counties:P.counties.size,banks:P.banks.length,nw:netWorth()});
+  P.growth3=S.hist.length>3?Math.pow(P.assets/S.hist[S.hist.length-4].assets,1/3)-1:0.05;
+
+  /* ---- 11. endings ---- */
+  if(seized){ endGame('seized',rep); return rep; }
+  if(bstuff.fired){ endGame('fired',rep); return rep; }
+  S.year++;
+  if(S.year>2030){ endGame('survived',rep); return rep; }
+
+  makeOffers(S.year);
+  refreshDeals();
+  S.yearReport=rep;
+  return rep;
+}
+
+/* ══════════════════ EVENTS ══════════════════ */
+function eventsFor(y,h,m){
+  const E=[],P=S.hc.p0;
+  const law=LAW.find(l=>l.y===y);
+  if(law)E.push({t:"⚖ "+law.t+" — "+law.d,cls:'big'});
+  if(y===1980)E.push({t:"DIDMCA begins the phase-out of Regulation Q. Your depositors are about to learn what a money market fund is."});
+  if(y===1985&&P.mix.ag>.28)E.push({t:"The farm credit crisis peaks. Land values in your counties are down 45% from 1981. Every ag note you wrote at the top is now a workout."});
+  if(y===1986&&P.mix.ag>.30)E.push({t:"Sixty-two Illinois banks have failed in three years, nearly all of them farm banks. Yours is still open."});
+  if(y===1991)E.push({t:"FDICIA. Prompt corrective action is now law: capital ratios have teeth, and examiners have a checklist."});
+  if(y===1998)E.push({t:"Bank M&A hits an all-time record. Every conversation at the state convention starts with 'have you had the call yet.'"});
+  if(y===2001)E.push({t:"The Fed cuts eleven times. Your margin is about to get very thin and your borrowers are about to refinance everything."});
+  if(y===2008)E.push({t:"Lehman fails in September. Wholesale funding markets close. If you are funded with brokered deposits, you find out this week.",cls:'bad'});
+  if(y===2009&&h.creS>4)E.push({t:"The FDIC is closing Illinois banks on Friday afternoons. Assisted deals — clean deposits, loss-shared loans — are available to the well-capitalized.",cls:'big'});
+  if(y===2020)E.push({t:"Pandemic. PPP floods your balance sheet with deposits you did not ask for and fee income you did not expect."});
+  if(y===2023)E.push({t:"Silicon Valley Bank fails in 48 hours. Every board in America asks its CEO the same question about uninsured deposits and unrealized losses.",cls:'bad'});
+  if(y===2011&&P.assets>10e9&&!S.flags.crossed10){S.flags.crossed10=true;E.push({t:"You have crossed $10 billion. The Durbin amendment takes your debit interchange and the CFPB takes an office down the hall.",cls:'bad'});}
+
+  // random flavor / shocks
+  if(rnd()<0.20){
+    const pool=[
+      {t:"A loan officer in "+CTY[pick([...P.counties])||P.hq][0]+" is caught kiting notes for a builder. The loss is small; the examination is not.",cls:'bad',fx:()=>{S.hc.p0.equity-=S.hc.p0.assets*0.0016;}},
+      {t:"Your largest commercial borrower moves to a competitor over a quarter point.",cls:''},
+      {t:"A competitor across the square is sold to an out-of-town buyer. Three of their best lenders call you the same week.",cls:'good',fx:()=>{S.hc.p0.banks.forEach(b=>S.banks[b].sh*=1.014);}},
+      {t:"The state convention gives you a service award. It is worth nothing and it plays very well at home.",cls:'good'},
+      {t:"A tornado takes out half a downtown in your footprint. You waive fees for ninety days and the newspaper notices.",cls:'good',fx:()=>{S.flags.cra=Math.min(1.3,S.flags.cra+0.12);}},
+      {t:"An agricultural borrower's estate sale draws a crowd. Everyone in the county knows who held the note.",cls:''},
+      {t:"Data processing conversion goes badly. Statements are late for two months.",cls:'bad',fx:()=>{S.hc.p0.banks.forEach(b=>S.banks[b].sh*=0.985);}},
+    ];
+    E.push(pick(pool));
+  }
+  return E;
+}
+
+/* ══════════════════ RIVALS & BACKGROUND M&A ══════════════════ */
+function rivalTurn(y,h,rep){
+  if(y>=1990&&S.hc.r5.dormant){
+    S.hc.r5.dormant=false;
+    logit(y,"Meridian National Corporation opens an Illinois office. They are not here to lend.","bad");
+    rep.events.push({t:"⚑ "+PREDATOR.name+" enters Illinois. "+PREDATOR.bio,cls:'bad'});
+  }
+  const ilCap=y>=1994?stateCap(y)*ilDeposits(y):Infinity;
+  Object.values(S.hc).forEach(H=>{
+    if(H.player||!H.alive||H.dormant)return;
+    if(y>=1997&&H.deposits>ilCap){          // forced divestiture: over the statutory deposit cap
+      const shed=H.banks.slice().sort((a,b)=>S.banks[a].sh-S.banks[b].sh);
+      let over=H.deposits-ilCap;
+      for(const bid of shed){ if(over<=0)break; const bk=S.banks[bid];
+        const d=bk.sh*ctyDeposits(bk.cty,y);
+        const buyer=Object.values(S.banks).find(x=>x.cty===bk.cty&&x.own==='ind');
+        if(buyer){buyer.sh+=bk.sh*0.9;H.banks=H.banks.filter(x=>x!==bid);delete S.banks[bid];over-=d;}
+      }
+      H.counties=new Set(H.banks.map(x=>S.banks[x].cty));
+      logit(y,H.abbr+" is ordered to divest branches — it has hit the 30% Illinois deposit cap.");
+    }
+    if(y<1982)return;
+    let budget=H.assets*0.16*H.appetite*(0.5+h.heat*0.6)+ (H.style==='predator'?H.assets*0.10:0);
+    if(H.style==='predator'&&!H.seeded){H.seeded=true;H.equity=2.6e8*nomi(y);}
+    let tries=H.style==='aggressive'?3:H.style==='predator'?3:2;
+    while(tries-->0&&budget>0){
+      const t=bestTargetFor(H,y);
+      if(!t)break;
+      const px=askPrice(t,y)*H.disc*rr(.94,1.08);
+      if(px>budget)break;
+      if(y>=1994&&H.deposits+t.sh*ctyDeposits(t.cty,y)>stateCap(y)*ilDeposits(y))break;
+      // player competition
+      if(S.bidding[t.id]&&S.bidding[t.id].amt>=px){ continue; }
+      budget-=px;
+      absorb(H.id,t.id,px,y);
+      logit(y,H.abbr+" acquires "+t.name+" ("+t.cty+" Co.) for "+$m(px)+".");
+      if(t.cty===S.hc.p0.hq||S.hc.p0.counties.has(t.cty))
+        rep.events.push({t:H.name+" has bought "+t.name+" — they are now in "+t.cty+" County with you.",cls:'bad'});
+    }
+    // rival quality drift
+    if(H.style==='aggressive'&&y>1984) H.banks.forEach(b=>S.banks[b].q=clamp(S.banks[b].q-0.012,.1,.95));
+    if(H.style==='disciplined') H.banks.forEach(b=>S.banks[b].q=clamp(S.banks[b].q+0.006,.1,.96));
+  });
+  // rivals can blow up
+  Object.values(S.hc).forEach(H=>{
+    if(H.player||!H.alive||H.banks.length===0)return;
+    const risk=(H.style==='aggressive'?0.055:0.012)*(h.creS>2.2?3.4:h.agS>3?2.4:1);
+    if(rnd()<risk&&y>1983){
+      const eaten=marketRank().find(x=>x.id!==H.id&&!x.player&&x.assets>H.assets*1.2&&!x.dormant);
+      if(eaten){
+        H.banks.slice().forEach(b=>absorb(eaten.id,b,0,y));
+        H.alive=false;
+        logit(y,H.name+" is sold under pressure to "+eaten.abbr+" after credit losses.","bad");
+      }
+    }
+  });
+}
+function backgroundConsolidation(y,h){
+  if(y<1982)return;
+  const inds=Object.values(S.banks).filter(b=>b.own==='ind');
+  const target=Math.max(Math.round(S.n0*0.30), Math.round(S.n0*Math.pow(0.9775,(y-1975))));
+  const total=Object.keys(S.banks).length;
+  let kill=Math.max(0,Math.round((total-target)*0.22));
+  for(let i=0;i<kill&&inds.length>2;i++){
+    const a=inds.splice(Math.floor(rnd()*inds.length),1)[0];
+    // independents merge with each other; a holding company only picks one up occasionally, and pays
+    let pool=Object.values(S.banks).filter(b=>b.cty===a.cty&&b.id!==a.id&&b.own==='ind');
+    if(!pool.length&&rnd()<0.35) pool=Object.values(S.banks).filter(b=>b.cty===a.cty&&b.id!==a.id&&b.own!=='p0'&&b.own!=='ind');
+    if(!pool.length)continue;
+    const b=pool[Math.floor(rnd()*pool.length)];
+    b.sh+=a.sh*0.86; b.q=(b.q+a.q)/2;
+    if(S.banks[a.id].own!=='ind'){const H=S.hc[a.own];H.banks=H.banks.filter(x=>x!==a.id);}
+    delete S.banks[a.id];
+  }
+}
+
+/* ══════════════════ DEALS ══════════════════ */
+function askPrice(b,y){ return dealPrice(b,y)*(1.02+b.fam*0.30); }
+function dealPrice(b,y){
+  const h=hist(y);
+  const tb=b.sh*ctyDeposits(b.cty,y)*1.09/0.945*b.eqR;
+  let mult=(0.95+h.heat*0.62)*(0.72+0.56*b.q);
+  const cls=CTY[b.cty][2];
+  if(cls==='collar'||cls==='chi')mult*=1.14;
+  if(cls==='ag'&&y>=1983&&y<=1988)mult*=0.72;
+  if(b.tag==='failed')mult*=0.34;
+  mult*=(0.86+b.fam*0.30);
+  return Math.max(tb*0.32, tb*mult);
+}
+function bestTargetFor(H,y){
+  let best=null,bs=-1;
+  for(const id in S.banks){
+    const b=S.banks[id];
+    if(b.own!=='ind')continue;
+    if(H.hq){const g=canAcquire(y,H.hq,b.cty);if(!g.ok)continue;}
+    else if(y<1990)continue;
+    const dep=b.sh*ctyDeposits(b.cty,y);
+    if(dep<H.assets*0.004&&H.assets>3e8)continue;
+    let s=dep/Math.max(1,askPrice(b,y))*(0.55+b.q);
+    if(H.counties&&H.counties.has(b.cty))s*=1.5;
+    if(H.style==='metro'&&dep<2.4e8)s*=0.25;
+    if(H.style==='scrappy'&&CTY[b.cty][2]!=='coal'&&CTY[b.cty][2]!=='ag')s*=0.6;
+    s*=(0.85+rnd()*0.3);
+    if(s>bs){bs=s;best=b;}
+  }
+  return best;
+}
+function absorb(hcId,bankId,price,y){
+  const b=S.banks[bankId]; if(!b)return;
+  if(b.own!=='ind'&&S.hc[b.own]){const O=S.hc[b.own];O.banks=O.banks.filter(x=>x!==bankId);}
+  b.own=hcId; b.tag=null;
+  const H=S.hc[hcId]; H.banks.push(bankId);
+  if(price>0){
+    const tb=b.sh*ctyDeposits(b.cty,y)*1.09/0.945*b.eqR;
+    H.goodwill=(H.goodwill||0)+Math.max(0,price-tb);
+  }
+  H.counties=new Set(H.banks.map(x=>S.banks[x].cty));
+}
+
+function refreshDeals(){
+  const y=S.year,P=S.hc.p0;
+  S.bidding=S.bidding||{};
+  const out=[];
+  for(const id in S.banks){
+    const b=S.banks[id];
+    if(b.own!=='ind')continue;
+    const g=canAcquire(y,P.hq,b.cty);
+    const dep=b.sh*ctyDeposits(b.cty,y);
+    const px=askPrice(b,y);
+    const hh=hist(y).heat;
+    let willing = b.tag==='failed' || rnd() < (0.11+hh*0.14)*(1.45-b.fam)*(P.counties.has(b.cty)?1.5:CTY_REGION[b.cty]===CTY_REGION[P.hq]?1.25:1);
+    out.push({id,name:b.name,cty:b.cty,dep,px,q:b.q,legal:g.ok,why:g.why,fam:b.fam,tag:b.tag,
+      seat:CTY[b.cty][0],cls:CTY[b.cty][2],sh:b.sh,willing});
+  }
+  // rank by fit: legal, sized for your balance sheet, near your footprint
+  const home=P.hq;
+  out.forEach(d=>{
+    const rel=d.dep*1.09/0.945/Math.max(1,P.assets);        // target assets / your assets
+    let fit = rel<=0.55 ? (0.35+Math.min(rel,0.55)*1.5) : 0.55/rel*0.4;
+    if(P.counties.has(d.cty))fit*=1.9;
+    else if(CTY_REGION[d.cty]===CTY_REGION[home])fit*=1.35;
+    if(!d.legal)fit*=0.05;
+    if(d.tag==='failed')fit*=2.2;
+    d.fit=fit;
+  });
+  out.sort((a,b)=>b.fit-a.fit);
+  S.deals=out.filter(d=>d.willing||d.tag==='failed').slice(0,40);
+  S.deals.sort((a,b)=>b.dep-a.dep);
+  // FDIC failures in stress years
+  const h=hist(y);
+  if((h.agS>2.4||h.creS>2.2)&&y>=1983){
+    const cands=Object.values(S.banks).filter(b=>b.own==='ind'&&b.eqR<0.082&&b.q<0.55);
+    const n=Math.min(cands.length,Math.round(2+ (h.creS+h.agS)));
+    for(let i=0;i<n;i++){
+      const b=cands[Math.floor(rnd()*cands.length)]; if(!b||b.tag)continue;
+      b.tag='failed';
+      const ix=S.deals.findIndex(d=>d.id===b.id);
+      const dep=b.sh*ctyDeposits(b.cty,y);
+      const rec={id:b.id,name:b.name,cty:b.cty,dep,px:askPrice(b,y),q:b.q,legal:canAcquire(y,P.hq,b.cty).ok,
+        why:canAcquire(y,P.hq,b.cty).why,fam:b.fam,tag:'failed',seat:CTY[b.cty][0],cls:CTY[b.cty][2],sh:b.sh,willing:true};
+      if(ix>=0)S.deals[ix]=rec; else S.deals.unshift(rec);
+    }
+  }
+}
+
+const MIN_PF_LEV=0.060;
+const MAX_DEALS_YR=3;
+function ilDeposits(y){let t=0;for(const c in CTY)t+=ctyDeposits(c,y);return t;}
+function stateCap(y){return y>=1994?0.30:1.0;}
+function targetFin(b,y){
+  const dep=b.sh*ctyDeposits(b.cty,y);
+  const assets=dep*1.09/0.945;
+  return {dep,assets,tb:assets*b.eqR};
+}
+function proForma(b,price,y,stock){
+  const P=S.hc.p0,t=targetFin(b,y);
+  const gw=Math.max(0,price-t.tb);
+  let A,E,TE;
+  if(stock){ A=P.assets+t.assets+gw; E=P.equity+price; TE=(P.equity-(P.goodwill||0))+t.tb; }
+  else     { A=P.assets+t.assets-t.tb; E=P.equity;      TE=(P.equity-(P.goodwill||0))-gw; }
+  return {assets:A,equity:E,tang:TE,lev:TE/A,gw,tb:t.tb,tAssets:t.assets,dep:t.dep,
+    dilution: stock? price/(price+P.price*P.shares):0,
+    accretive: stock? (P.price/Math.max(.01,(P.equity-(P.goodwill||0))/P.shares)) > (price/Math.max(1,t.tb)) : null};
+}
+function playerAcquire(dealId,mult,stock){
+  const y=S.year,P=S.hc.p0,b=S.banks[dealId];
+  if(!b||b.own!=='ind')return {ok:false,msg:"That bank is no longer available."};
+  if(S.flags.consent>0)return {ok:false,msg:"You are under a consent order. The Fed will not approve an application."};
+  const g=canAcquire(y,P.hq,b.cty);
+  if(!g.ok)return {ok:false,msg:g.why};
+  const base=askPrice(b,y);
+  const price=base*mult;
+  const tb=targetFin(b,y).tb;
+  if(stock&&!P.public)return{ok:false,msg:"You have no public currency. A private bank pays cash."};
+  if(y<1982 && (S.dealsThisYear||0)>=1)
+    return{ok:false,msg:"A chain is put together one bank at a time, with your own money and your own name on the note. One a year is the pace."};
+  if((S.dealsThisYear||0)>=MAX_DEALS_YR)
+    return{ok:false,msg:"Three announced deals is all your integration team can carry in one year. The rest wait until the books close."};
+  const tf=targetFin(b,y);
+  if(tf.assets>P.assets*(S.year<1982?0.30:0.40))
+    return{ok:false,msg:"That institution is "+ (tf.assets/P.assets).toFixed(1)+"× your size. Nobody merges upward like that — the practical limit is about "+$m(P.assets*(S.year<1982?0.30:0.40))+" of acquired assets in one transaction."};
+  if((S.acquiredDepYr||0)+tf.dep > P.deposits*0.18)
+    return{ok:false,msg:"You can integrate about "+$m(P.deposits*0.18)+" of acquired deposits in a year and you have already announced "+$m(S.acquiredDepYr||0)+". Close the books and come back."};
+  if(y>=1994){
+    const cap=stateCap(y)*ilDeposits(y);
+    if(P.deposits+tf.dep>cap)
+      return{ok:false,msg:"Riegle-Neal caps any one company at 30% of Illinois deposits. You are at "+
+        pct(P.deposits/ilDeposits(y),1)+" and this deal would put you over. In Illinois, you are done buying."};
+  }
+  const pf=proForma(b,price,y,stock);
+  const floor = y<1982 ? 0.075 : MIN_PF_LEV;
+  if(pf.lev<floor)
+    return {ok:false,msg:"The Reserve Bank will not approve it. Pro-forma tangible leverage would be "+pct(pf.lev,2)+
+      " — below the "+pct(floor,2)+" a buyer needs to carry this. "+(P.public?"Raise equity, or pay in stock instead.":"Go public and raise capital first.")};
+  // seller decision — paper is worth less than cash to a retiring family
+  const need=(b.tag==='failed'?-0.12:0)+(stock?0.07:0)+rr(-0.055,0.055);
+  if(mult<1.0+need) return {ok:false,msg:"Rejected. The board of "+b.name+" will not take "+$m(price)+
+    ". They want at least "+$m(base*(1.0+need))+" — and they are in no hurry.",rejected:true};
+  // rival overbid?
+  let contest=null;
+  Object.values(S.hc).forEach(H=>{
+    if(H.player||!H.alive||H.dormant)return;
+    const want=bestTargetFor(H,y);
+    if(want&&want.id===b.id){
+      const theirs=base*H.disc*rr(.93,1.10);
+      if(theirs>price)contest={H,theirs};
+    }
+  });
+  if(contest){
+    return {ok:false,contest:true,msg:contest.H.name+" bids "+$m(contest.theirs)+" — above your "+$m(price)+". You can raise or walk.",
+      need:contest.theirs/base};
+  }
+  if(stock){
+    const sh=price/(P.price*0.94);           // paper is placed at a discount
+    if(sh>P.shares*0.28) return{ok:false,msg:"That is "+pct(sh/P.shares,0)+" of your shares. No board approves that much dilution in one transaction — the limit is about 28%."};
+    P.shares+=sh; P.equity+=price;
+  }
+  // integration: customers leave when the sign changes, and the bigger the deal the more of them go
+  const rel=tf.assets/Math.max(1,P.assets);
+  const attrition=clamp(0.035+0.20*rel+(S.year<1982?0.02:0),0.03,0.20);
+  b.sh*=(1-attrition);
+  b.q=b.q*0.6+P.q*0.4;
+  if(rel>0.14){ S.integ=(S.integ||0)+Math.min(5,1+Math.round(rel*7)); }
+  // you take out roughly a third of the target's overhead — duplicate back office, board, exam
+  S.saveTarget=Math.min(0.0030,(S.saveTarget||0)+0.0052*rel/(1+rel));
+  S.lastAttrition=attrition;
+  absorb('p0',b.id,price,y);
+  S.dealsThisYear=(S.dealsThisYear||0)+1;
+  S.acquiredDepYr=(S.acquiredDepYr||0)+tf.dep;
+  S.actionsLog.push({y,t:"Acquired "+b.name});
+  logit(y,"Acquired "+b.name+" ("+b.cty+" Co.) — "+$m(targetFin(b,y).dep)+" deposits for "+$m(price)+
+    " ("+(price/Math.max(1,tb)).toFixed(2)+"× book, "+(stock?"stock":"cash")+").",'good');
+  recompute();
+  refreshDeals();
+  return {ok:true,msg:"Deal signed. "+b.name+" joins the holding company."};
+}
+
+/* ══════════════════ CORPORATE ACTIONS ══════════════════ */
+function doIPO(){
+  const P=S.hc.p0;
+  if(P.public)return{ok:false,msg:"Already public."};
+  if(P.assets<9e7*nomi(S.year))return{ok:false,msg:"You are too small to interest an underwriter. Roughly "+$m(9e7*nomi(S.year))+" in assets is the threshold."};
+  const raise=P.equity*0.32;
+  const px=P.price*0.90;
+  const newSh=raise/px;
+  P.shares+=newSh; P.equity+=raise; P.public=true; S.flags.ipo=true;
+  S.you.optStrike=px; S.you.options=Math.round(P.shares*0.004);
+  logit(S.year,"Initial public offering: "+$m(raise)+" raised at "+px.toFixed(2)+" a share. You now have currency.",'big');
+  return{ok:true,msg:"You are a public company. Raised "+$m(raise)+"."};
+}
+function raiseEquity(amt){
+  const P=S.hc.p0;
+  if(!P.public)return{ok:false,msg:"Private banks raise capital from the family, and the family says no. Go public first."};
+  const px=P.price*(1-clamp(amt/(P.price*P.shares)*0.55,0.02,0.22));
+  const newSh=amt/px;
+  P.shares+=newSh;P.equity+=amt;
+  logit(S.year,"Common raise: "+$m(amt)+" at "+px.toFixed(2)+" ("+pct(newSh/P.shares,1)+" dilution).");
+  return{ok:true,msg:"Raised "+$m(amt)+" at "+px.toFixed(2)+"."};
+}
+function raiseDebt(amt){
+  const P=S.hc.p0,y=S.year;
+  if(y<1997)return{ok:false,msg:"Trust-preferred and holding-company sub debt are not a market you can access yet."};
+  if(amt>P.equity*0.30)return{ok:false,msg:"No underwriter will place more than about "+$m(P.equity*0.30)+" against this balance sheet."};
+  P.equity+=amt; P.debt=(P.debt||0)+amt;
+  logit(y,"Issued "+$m(amt)+" of subordinated notes. Counts as capital; costs you every quarter.");
+  return{ok:true,msg:"Placed "+$m(amt)+" of sub debt."};
+}
+function buyback(amt){
+  const P=S.hc.p0;
+  if(!P.public)return{ok:false,msg:"Nothing to buy back."};
+  if(amt>P.equity*0.18)return{ok:false,msg:"The board will not authorize more than "+$m(P.equity*0.18)+"."};
+  const sh=amt/(P.price*1.02);
+  P.shares-=sh;P.equity-=amt;
+  logit(S.year,"Repurchased "+num(sh)+" shares for "+$m(amt)+".");
+  return{ok:true,msg:"Repurchased "+pct(sh/(P.shares+sh),1)+" of shares."};
+}
+function consolidateCharters(){
+  const P=S.hc.p0,y=S.year;
+  if(!canConsolidate(y))return{ok:false,msg:"Illinois does not permit branch banking yet."};
+  if(S.flags.consolidated)return{ok:false,msg:"Already one charter."};
+  const n=new Set(P.banks.map(b=>S.banks[b].cty)).size;
+  const cost=n*310000*nomi(y);
+  P.equity-=cost;S.flags.consolidated=true;
+  logit(y,"Collapsed "+n+" subsidiary charters into a single state bank. One board, one core system, one exam.",'good');
+  return{ok:true,msg:"Consolidated "+n+" charters for "+$m(cost)+". Overhead falls permanently."};
+}
+function openBranch(cty){
+  const P=S.hc.p0,y=S.year;
+  if(!canBranch(y))return{ok:false,msg:"Branching is illegal in Illinois until 1993."};
+  const cost=1600000*nomi(y)/nomi(1993);
+  if(cost>P.equity*0.10)return{ok:false,msg:"Too expensive against your capital."};
+  P.equity-=cost;S.flags.branches++;
+  const id='b'+(S.bankSeq++);
+  S.banks[id]={id,name:"Branch — "+CTY[cty][0],cty,sh:0.008,q:0.68,own:'p0',fam:1,eqR:0.09,tag:'branch'};
+  P.banks.push(id);recompute();
+  logit(y,"Opened a de novo branch in "+CTY[cty][0]+" ("+cty+" Co.) for "+$m(cost)+".");
+  return{ok:true,msg:"Branch opened in "+CTY[cty][0]+". It will take years to matter."};
+}
+function startFeeBiz(){
+  const P=S.hc.p0,y=S.year;
+  if(!canFee(y))return{ok:false,msg:"Gramm-Leach-Bliley has not passed. Banks cannot own these businesses."};
+  if(S.flags.feeBiz)return{ok:false,msg:"Already built."};
+  const cost=P.assets*0.006;
+  P.equity-=cost;S.flags.feeBiz=true;
+  logit(y,"Built out insurance agency, trust and brokerage. Fee income steps up permanently.",'good');
+  return{ok:true,msg:"Fee businesses launched for "+$m(cost)+"."};
+}
+
+/* ══════════════════ OFFERS TO SELL ══════════════════ */
+function makeOffers(y){
+  S.offers=[];
+  const P=S.hc.p0,h=hist(y);
+  if(y<1982)return;
+  const tb=P.equity-P.goodwill;
+  if(tb<=0)return;
+  const buyers=marketRank().filter(H=>!H.player&&H.alive&&!H.dormant&&H.assets>P.assets*0.85);
+  buyers.forEach(H=>{
+    let chance=0.16*h.heat*(H.appetite||1);
+    if(P.assets<H.assets*0.5)chance*=1.4;
+    if(P.q>0.62)chance*=1.25;
+    if(h.creS>2.4)chance*=0.35;
+    if(y>=2023)chance*=0.55;
+    if(rnd()<chance){
+      let mult=(0.95+h.heat*0.62)*(0.72+0.56*P.q)*(H.disc||1)*rr(.96,1.14);
+      if(S.flags.refusedOffer>0)mult*=1+0.04*S.flags.refusedOffer;
+      S.offers.push({from:H.id,name:H.name,abbr:H.abbr,mult,price:tb*mult,
+        note: H.style==='predator'?"Cash and stock. They keep the charter for eighteen months and then it is gone."
+          : H.style==='aggressive'?"All stock, at a multiple that flatters both of us. Their currency is the risk."
+          : "Clean deal, cash, and they mean the succession promises."});
+    }
+  });
+  if(y>=2021&&P.assets>4e9&&rnd()<0.25*h.heat){
+    S.offers.push({from:'pe',name:"Kestrel Ridge Partners",abbr:"KRP",mult:(0.9+h.heat*0.5)*1.05,
+      price:tb*(0.9+h.heat*0.5)*1.05,note:"Private capital. They want the deposits and none of the branches."});
+  }
+}
+function acceptOffer(i){
+  const o=S.offers[i];if(!o)return;
+  S.flags.everSold=true;
+  const P=S.hc.p0;
+  const perShare=o.price/P.shares;
+  const yourStock=S.you.shares*perShare;
+  const optVal=Math.max(0,S.you.options*(perShare-S.you.optStrike));
+  const golden=S.you.salary*2.99;
+  S.you.payouts=yourStock+optVal+golden;
+  S.sale={buyer:o.name,mult:o.mult,price:o.price,perShare,yourStock,optVal,golden};
+  P.idx*= (perShare)/Math.max(0.01,P.price);
+  P.price=perShare;
+  endGame('sold',null);
+}
+
+/* ══════════════════ BOARD ══════════════════ */
+function seatBoard(y){
+  DIRECTORS.forEach(d=>{
+    if(d.joins===y&&!S.board[d.id]){S.board[d.id]={conf:58,last:0};logit(y,d.name+" joins the board. "+d.role+".");}
+    if(d.retires===y&&S.board[d.id]){delete S.board[d.id];logit(y,d.name+" retires from the board.");}
+  });
+}
+function avgConf(){
+  const v=Object.values(S.board).map(b=>b.conf);
+  return v.length?v.reduce((a,b)=>a+b,0)/v.length:50;
+}
+function boardTurn(y,m){
+  seatBoard(y+1);
+  const P=S.hc.p0;
+  const rel=(P.idx/S.peer);
+  const hh=S.hist;
+  const ownBar = hh.length>=6 ? (hh[hh.length-1].idx/hh[hh.length-6].idx) : 1.3;
+  const ownNow = hh.length>=3 ? (P.idx/hh[hh.length-3].idx) : 1.15;
+  const ratchet = clamp((Math.pow(ownNow,5/3)/Math.max(1.02,ownBar)-1)*2.2,-1.0,0.8);
+  const rel3=S.hist.length>=3?(P.idx/S.hist[S.hist.length-3].idx)/(S.peer/S.hist[S.hist.length-3].peer):rel;
+  const comp={
+    div:  clamp((m.div>0? (S.levers.payout-0.18)*3.6 : -1.4) + (P.divCut?-1.6:0),-1.5,1.2),
+    credit: clamp((0.0062-m.coRate)/0.0042,-1.6,1.2),
+    capital: clamp((m.lev-0.074)/0.022,-2.2,1.1),
+    tsr: clamp((rel3-1)*3.4,-1.6,1.5)*0.72 + ratchet*0.28,
+    growth: clamp((P.growth3||0.04)*7.2-0.50,-1.3,1.15),
+    roe: clamp((m.roe-0.108)*13,-1.5,1.4),
+    eff: clamp((0.66-(P.effR||0.63))*7,-1.3,1.2),
+    hq: clamp(1.1-(S.flags.closures*0.28)-(P.hq&&P.counties.has(P.hq)?0:2.2),-2,1.1),
+    ag: clamp((P.mix.ag-0.16)*4.6,-1.3,1.2),
+    community: clamp(S.flags.cra*1.05-(S.flags.consent>0?2.0:0)-(S.flags.closures*0.16),-2,1.2),
+    scale: clamp(Math.log10(Math.max(1,P.assets/(2.4e8*nomi(y))))*0.95-0.30,-1.3,1.4),
+    sell: clamp(-S.flags.refusedOffer*0.55,-1.6,0.2),
+  };
+  const out=[];
+  for(const id in S.board){
+    const d=DIRECTORS.find(x=>x.id===id);
+    let s=0,tw=0;
+    for(const k in d.w){s+=d.w[k]*(comp[k]||0);tw+=Math.abs(d.w[k]);}
+    s=s/Math.max(0.4,tw);
+    if(m.NI<0)s-=0.55;
+    const b=S.board[id];
+    b.last=s;
+    b.conf=clamp(b.conf*0.89+50*0.11 + s*13.5 + (m.lev<0.05?-8:0) + (S.flags.consent>0?-6:0),2,100);
+    out.push({id,name:d.name,init:d.init,role:d.role,conf:b.conf,s,
+      say: s>0.30?d.lines.good : s>-0.16?d.lines.ok : d.lines.bad});
+  }
+  const avg=avgConf();
+  let fired=false,warn=false;
+  if(avg<20){
+    S.lastConfLow++;
+    if(S.lastConfLow>=3||avg<10){fired=true;}
+    else {warn=true;logit(y,"The board meets without you for forty minutes. The lead director asks for a written plan.",'bad');}
+  } else S.lastConfLow=0;
+  return {dirs:out.sort((a,b)=>a.conf-b.conf),avg,fired,warn,comp};
+}
+
+/* ══════════════════ SCORING & ENDINGS ══════════════════ */
+function netWorth(){
+  const P=S.hc.p0;
+  return S.you.shares*P.price + Math.max(0,S.you.options*(P.price-S.you.optStrike)) + S.you.savings + S.you.payouts;
+}
+function usRank(assets){
+  // approximate US bank holding company asset thresholds by year (top 25 cutoff)
+  const y=S.year;
+  const t25=Math.pow(10,9.3+ (y-1975)*0.0345);   // ~$2B in 1975 → ~$120B in 2030
+  const t50=t25*0.42, t100=t25*0.16, t250=t25*0.055;
+  if(assets>=t25)return{r:"Top 25 U.S. holding company",t:t25,tier:4};
+  if(assets>=t50)return{r:"Top 50 U.S. holding company",t:t25,tier:3};
+  if(assets>=t100)return{r:"Top 100 U.S. holding company",t:t25,tier:2};
+  if(assets>=t250)return{r:"Top 250 U.S. holding company",t:t25,tier:1};
+  return{r:"Community bank",t:t25,tier:0};
+}
+function cagrRoa(){
+  if(!S.hist.length)return 0.009;
+  const n=Math.min(S.hist.length,18), h=S.hist.slice(-n);
+  return h.reduce((a,r)=>a+r.roa,0)/n;
+}
+function grade(){
+  const P=S.hc.p0;
+  const tsr=P.idx/100, peer=S.peer/100;
+  const alpha=tsr/peer;
+  const yrs=Math.max(1,S.hist.length);
+  const cagr=Math.pow(tsr,1/yrs)-1, pcagr=Math.pow(peer,1/yrs)-1;
+  let sc=0;
+  sc+=clamp(23+Math.log(Math.max(0.12,alpha))/Math.log(2.4)*27,-8,40); // shareholder return vs the index
+  sc+=clamp(Math.log10(Math.max(1,P.assets/6e7))/2.9*23,0,23);            // institution built
+  sc+=clamp((avgConf()-38)*0.26,-6,12);                                 // board standing
+  sc+=clamp(Math.sqrt(Math.max(0,P.counties.size-2))*2.2,0,11);         // the map
+  sc+=clamp((cagrRoa()-0.0085)*800,-8,7);                               // did it earn its way
+  if(S.ending==='fired')sc*=0.42;
+  if(S.ending==='seized')sc*=0.12;
+  if(S.ending==='sold')sc*=1.0;
+  const letter = sc>=90?"A+":sc>=82?"A":sc>=75?"A−":sc>=68?"B+":sc>=60?"B":sc>=52?"B−":sc>=44?"C+":sc>=35?"C":sc>=26?"C−":sc>=16?"D":"F";
+  return {sc,letter,alpha,cagr,pcagr,tsr,peer};
+}
+function endGame(kind,rep){
+  S.ended=kind;S.ending=kind;
+  S.finalGrade=grade();
+  S.finalRank=usRank(S.hc.p0.assets);
+}
+
+/* ═══════════════════ CHARTER — UI ═══════════════════ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+/* ── START SCREEN ──────────────────────────────────── */
+let pickedTown=null;
+function renderStart(){
+  const el=$('#startinner');
+  el.innerHTML=`
+  <div class="plate" style="margin-bottom:16px">
+    <div style="position:relative;overflow:hidden;border-bottom:1px solid var(--ink)">
+      <svg style="position:absolute;inset:0" width="100%" height="100%" preserveAspectRatio="none"><rect width="100%" height="100%" fill="url(#guil)" opacity=".3"/></svg>
+      <div style="position:relative;text-align:center;padding:22px 16px 18px">
+        <svg width="66" height="66" style="display:block;margin:0 auto 6px"><use href="#seal" transform="scale(.82)"/></svg>
+        <h1 style="font-size:52px;letter-spacing:.34em;text-indent:.34em;font-weight:700;line-height:1">CHARTER</h1>
+        <div class="tiny" style="margin-top:8px;letter-spacing:.3em">A Community Bank Rollup · Illinois · 1975 – 2030</div>
+      </div>
+    </div>
+    <div style="padding:16px 22px 18px">
+      <p class="lede" style="margin:0 0 10px">In 1975 Illinois is a <b>unit banking</b> state. One bank, one office, no branches — and 1,240 chartered banks, more than any state but Texas. You have just been made president of one of them.</p>
+      <p class="lede" style="margin:0 0 10px">Over the next fifty-five years every wall comes down: multi-bank holding companies in 1982, statewide acquisitions in 1988, branch banking in 1993, interstate in 1997. Roughly nine out of every ten banks on this map will disappear into somebody's holding company. The only question is whose.</p>
+      <div class="rule"></div>
+      <div class="twocol">
+        <div>
+          <div class="sec">The Job <span class="n">what you are graded on</span></div>
+          <p style="font-size:13.5px;line-height:1.5;margin:0 0 8px">Stay in business. Make money for the shareholders. Keep the board keeping you employed.</p>
+          <p style="font-size:13.5px;line-height:1.5;margin:0">That's it — there is no score but the one your owners keep. Your stock's total return is measured against the bank index every year, your capital is measured against the examiners, and eight directors with eight different agendas vote on whether you still have a chair. Lose them and you are gone whatever the stock did.</p>
+        </div>
+        <div>
+          <div class="sec">The Ways Out <span class="n">four of them</span></div>
+          <div style="font-size:13px;line-height:1.45">
+            <div style="margin-bottom:7px"><b>Build it.</b> Reach 2030 independent. A top-25 U.S. holding company is the trophy almost nobody gets.</div>
+            <div style="margin-bottom:7px"><b>Sell it.</b> Take an offer at the right multiple in the right year. Your stock, your options and a change-of-control check all clear at once.</div>
+            <div style="margin-bottom:7px"><b>Get fired.</b> The board loses confidence and you find out at a special meeting.</div>
+            <div><b>Get closed.</b> Capital goes under 2% and the FDIC arrives on a Friday.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="plate" style="margin-bottom:16px">
+    <div class="hd">I · Your Bank</div>
+    <div style="padding:14px 20px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div>
+          <div class="tiny" style="margin-bottom:5px">Name of the institution</div>
+          <input class="txt" id="in-bank" maxlength="42" value="First National Bank of Galesburg">
+        </div>
+        <div>
+          <div class="tiny" style="margin-bottom:5px">Name of the president</div>
+          <input class="txt" id="in-you" maxlength="34" value="A. Whitmore">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="plate">
+    <div class="hd">II · Where You Start <span class="sub">the home county decides everything</span></div>
+    <div style="padding:14px 20px 20px">
+      <div class="townpick" id="townpick"></div>
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-top:20px">
+    <button class="bigbtn" id="begin" disabled>Take the Chair</button>
+    <div class="tiny" style="margin-top:8px">Desktop recommended · progress saves in this browser</div>
+  </div>`;
+
+  const tp=$('#townpick');
+  tp.innerHTML=STARTS.map((s,i)=>{
+    const m=CTY[s.cty],dc=s.diff==='Easy'?'#1a6b3f':s.diff==='Hard'?'var(--ox)':'var(--gold)';
+    return `<div class="town" data-i="${i}">
+      <div class="tdiff" style="color:${dc};border-color:${dc}">${s.diff}</div>
+      <div class="tn">${m[0]}</div>
+      <div class="tc">${s.cty} County · ${s.tag}</div>
+      <div class="td">${esc(s.d)}</div>
+      <div class="tiny" style="margin-top:7px">1975 population ${num(Math.round(popOf0(s.cty)))} · county deposits ${$m(dep0(s.cty))}</div>
+    </div>`;
+  }).join('');
+  tp.onclick=e=>{
+    const t=e.target.closest('.town');if(!t)return;
+    $$('.town').forEach(x=>x.classList.remove('on'));t.classList.add('on');
+    pickedTown=STARTS[+t.dataset.i];
+    $('#begin').disabled=false;
+    $('#in-bank').value=defaultName(pickedTown.cty);
+  };
+  $('#begin').onclick=()=>{
+    if(!pickedTown)return;
+    RNGS=(Date.now()^0x5bf03635)>>>0;
+    buildWorld(pickedTown.cty,$('#in-bank').value.trim()||defaultName(pickedTown.cty),$('#in-you').value.trim()||"A. Whitmore");
+    $('#start').style.display='none';$('#app').style.display='';
+    buildMap();renderAll();
+  };
+  tp.querySelector('.town').click();
+}
+function popOf0(c){const m=CTY[c];return m[1]*1000*m[3];}
+function dep0(c){return popOf0(c)*DPC75[CTY[c][2]];}
+function defaultName(c){return "First National Bank of "+CTY[c][0];}
+
+/* ── MAP ───────────────────────────────────────────── */
+let mapG=null,zoom={k:1,x:0,y:0},drag=null;
+function buildMap(){
+  const sv=$('#mapview');
+  sv.innerHTML='';
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+  g.id='mapg';
+  GEO.counties.forEach(c=>{
+    c.p.forEach((flat,i)=>{
+      const pl=document.createElementNS('http://www.w3.org/2000/svg','polygon');
+      let pts='';for(let k=0;k<flat.length;k+=2)pts+=flat[k]+','+flat[k+1]+' ';
+      pl.setAttribute('points',pts);pl.setAttribute('class','cty');
+      pl.dataset.c=c.n;
+      g.appendChild(pl);
+    });
+  });
+  const hq=document.createElementNS('http://www.w3.org/2000/svg','g');hq.id='hqlayer';hq.setAttribute('class','hq');
+  g.appendChild(hq);
+  sv.appendChild(g);mapG=g;
+  sv.addEventListener('mousemove',onMapMove);
+  sv.addEventListener('mouseleave',()=>{$('#tip').style.display='none';});
+  sv.addEventListener('click',e=>{
+    const t=e.target.closest('.cty');if(!t)return;
+    S.selCty=t.dataset.c;switchTab('county');renderAll();
+  });
+  sv.addEventListener('wheel',e=>{e.preventDefault();zoomBy(e.deltaY<0?1.22:1/1.22,e);},{passive:false});
+  sv.addEventListener('mousedown',e=>{drag={x:e.clientX,y:e.clientY,ox:zoom.x,oy:zoom.y};});
+  window.addEventListener('mouseup',()=>drag=null);
+  window.addEventListener('mousemove',e=>{
+    if(!drag)return;
+    const r=$('#mapview').getBoundingClientRect();
+    const sc=1000/zoom.k/r.width;
+    zoom.x=drag.ox-(e.clientX-drag.x)*sc;zoom.y=drag.oy-(e.clientY-drag.y)*sc;
+    applyZoom();
+  });
+  $('#zin').onclick=()=>zoomBy(1.35);$('#zout').onclick=()=>zoomBy(1/1.35);
+  $('#zrst').onclick=()=>{zoom={k:1,x:0,y:0};applyZoom();};
+  $$('#maptools .mbtn[data-mode]').forEach(b=>b.onclick=()=>{
+    S.mapMode=b.dataset.mode;$$('#maptools .mbtn[data-mode]').forEach(x=>x.classList.toggle('on',x===b));paintMap();
+  });
+  applyZoom();
+}
+function zoomBy(f,e){
+  const k0=zoom.k;zoom.k=clamp(zoom.k*f,1,9);
+  const cx=zoom.x+500/k0,cy=zoom.y+GEO.h/2/k0;
+  zoom.x=cx-500/zoom.k;zoom.y=cy-GEO.h/2/zoom.k;
+  clampZoom();applyZoom();
+}
+function clampZoom(){
+  const w=1000/zoom.k,h=GEO.h/zoom.k;
+  zoom.x=clamp(zoom.x,0,1000-w);zoom.y=clamp(zoom.y,0,GEO.h-h);
+}
+function applyZoom(){clampZoom();$('#mapview').setAttribute('viewBox',`${zoom.x} ${zoom.y} ${1000/zoom.k} ${GEO.h/zoom.k}`);}
+
+const OWNCOL={ind:'#e9eee1'};
+function ctyStat(c){
+  const y=S.year,banks=Object.values(S.banks).filter(b=>b.cty===c);
+  const tot=ctyDeposits(c,y);
+  let mine=0,byHc={};
+  banks.forEach(b=>{
+    if(b.own==='p0')mine+=b.sh;
+    byHc[b.own]=(byHc[b.own]||0)+b.sh;
+  });
+  let lead='ind',ls=0;
+  for(const k in byHc)if(byHc[k]>ls&&k!=='ind'){ls=byHc[k];lead=k;}
+  const indSh=byHc.ind||0;
+  if(indSh>ls)lead='ind';
+  return {tot,mine,banks,byHc,lead,leadSh:Math.max(ls,indSh)};
+}
+function paintMap(){
+  if(!mapG)return;
+  const y=S.year;
+  const maxDep=Math.max(...Object.keys(CTY).map(c=>ctyDeposits(c,y)));
+  const cache={};
+  Object.keys(CTY).forEach(c=>cache[c]=ctyStat(c));
+  [...mapG.querySelectorAll('.cty')].forEach(pl=>{
+    const c=pl.dataset.c,st=cache[c];let f='#eef3e8';
+    if(S.mapMode==='owner'){
+      if(st.mine>0.001) f=shade('#9a7420',clamp(st.mine*1.5,.18,.95));
+      else if(st.lead!=='ind') f=shade(S.hc[st.lead].color,clamp(st.leadSh*1.3,.14,.72));
+      else f='#e6ede0';
+    } else if(S.mapMode==='deposits'){
+      const t=Math.pow(ctyDeposits(c,y)/maxDep,0.34);
+      f=shade('#0d3b2e',clamp(t,.05,.92));
+    } else if(S.mapMode==='share'){
+      f= st.mine>0.001? shade('#9a7420',clamp(st.mine*1.7,.12,.98)) : '#eaf0e3';
+    } else if(S.mapMode==='targets'){
+      const legal=canAcquire(y,S.hc.p0.hq,c).ok;
+      const avail=st.banks.some(b=>b.own==='ind');
+      const failed=st.banks.some(b=>b.tag==='failed');
+      f= failed?'#c98b8b' : (legal&&avail)?'#a8c39c' : legal?'#e6ede0' : '#dcd6c6';
+    }
+    pl.setAttribute('fill',f);
+    pl.classList.toggle('sel',c===S.selCty);
+  });
+  // HQ + owned markers
+  const hl=$('#hqlayer');hl.innerHTML='';
+  const put=(c,col,r,star)=>{
+    const g=GEO.counties.find(x=>x.n===c);if(!g)return;
+    const ns='http://www.w3.org/2000/svg';
+    if(star){
+      const p=document.createElementNS(ns,'path');
+      const [cx,cy]=g.c;const R=r*2.1;let d='';
+      for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr2=i%2?R*.44:R;
+        d+=(i?'L':'M')+(cx+Math.cos(a)*rr2).toFixed(1)+','+(cy+Math.sin(a)*rr2).toFixed(1);}
+      p.setAttribute('d',d+'Z');p.setAttribute('fill',col);p.setAttribute('stroke','#0d3b2e');p.setAttribute('stroke-width','1.4');
+      hl.appendChild(p);
+    } else {
+      const ci=document.createElementNS(ns,'circle');
+      ci.setAttribute('cx',g.c[0]);ci.setAttribute('cy',g.c[1]);ci.setAttribute('r',r);
+      ci.setAttribute('fill',col);ci.setAttribute('stroke','#0d3b2e');ci.setAttribute('stroke-width','1.1');
+      hl.appendChild(ci);
+    }
+  };
+  const P=S.hc.p0;
+  [...P.counties].forEach(c=>{if(c!==P.hq)put(c,'#c9a344',7);});
+  Object.values(S.hc).forEach(H=>{if(!H.player&&H.hq&&H.alive&&H.counties&&H.counties.has(H.hq))put(H.hq,H.color,8,true);});
+  put(P.hq,'#9a7420',9,true);
+  // legend
+  $('#legend').innerHTML=legendHTML();
+  $('#map-sub').textContent=P.counties.size+" of 102 counties";
+}
+function shade(hex,t){
+  const c=hex.replace('#',''),r=parseInt(c.substr(0,2),16),g=parseInt(c.substr(2,2),16),b=parseInt(c.substr(4,2),16);
+  const bg=[238,243,232];
+  return `rgb(${Math.round(bg[0]+(r-bg[0])*t)},${Math.round(bg[1]+(g-bg[1])*t)},${Math.round(bg[2]+(b-bg[2])*t)})`;
+}
+function legendHTML(){
+  if(S.mapMode==='targets')
+    return `<div class="lgrow"><i class="sw" style="background:#a8c39c"></i>Legal target available</div>
+      <div class="lgrow"><i class="sw" style="background:#c98b8b"></i>Bank in FDIC receivership</div>
+      <div class="lgrow"><i class="sw" style="background:#dcd6c6"></i>Off limits under Illinois law</div>`;
+  if(S.mapMode==='deposits')
+    return `<div class="lgrow"><i class="sw" style="background:${shade('#0d3b2e',.12)}"></i>Small deposit market
+      <i class="sw" style="background:${shade('#0d3b2e',.5)};margin-left:6px"></i>
+      <i class="sw" style="background:${shade('#0d3b2e',.9)}"></i>Large</div>`;
+  if(S.mapMode==='share')
+    return `<div class="lgrow"><i class="sw" style="background:${shade('#9a7420',.2)}"></i>Your deposit share, light to heavy
+      <i class="sw" style="background:${shade('#9a7420',.6)};margin-left:6px"></i><i class="sw" style="background:${shade('#9a7420',.95)}"></i></div>`;
+  const rows=[`<div class="lgrow"><i class="sw" style="background:${shade('#9a7420',.7)}"></i><b>${esc(S.hc.p0.name)}</b></div>`];
+  marketRank().forEach(H=>{if(H.player||!H.alive||!H.banks.length)return;
+    rows.push(`<div class="lgrow"><i class="sw" style="background:${shade(H.color,.55)}"></i>${esc(H.name)}</div>`);});
+  rows.push(`<div class="lgrow"><i class="sw" style="background:#e6ede0"></i>Independent banks</div>`);
+  return rows.join('');
+}
+function onMapMove(e){
+  const t=e.target.closest('.cty'),tip=$('#tip');
+  if(!t){tip.style.display='none';return;}
+  const c=t.dataset.c,st=ctyStat(c),m=CTY[c];
+  const ind=st.banks.filter(b=>b.own==='ind').length;
+  tip.innerHTML=`<b>${esc(c)} COUNTY</b><br>${esc(m[0])} · pop ${num(Math.round(popOf(c,S.year)))}
+    <br>Deposits ${$m(st.tot)}<br>Your share ${pct(st.mine,1)}
+    <br>${st.banks.length} bank${st.banks.length!==1?'s':''} · ${ind} independent
+    <br><span style="color:#9db3a2">Region ${CTY_REGION[c]} — ${REGION_NAME[CTY_REGION[c]]}</span>`;
+  tip.style.display='block';
+  tip.style.left=Math.min(window.innerWidth-260,e.clientX+16)+'px';
+  tip.style.top=Math.min(window.innerHeight-140,e.clientY+14)+'px';
+}
+
+/* ── TABS ──────────────────────────────────────────── */
+function switchTab(p){
+  S.tab=p;
+  $$('.tab').forEach(t=>t.classList.toggle('on',t.dataset.p===p));
+  $$('.pane').forEach(x=>x.classList.toggle('on',x.id==='p-'+p));
+}
+function wireTabs(){$$('.tab').forEach(t=>t.onclick=()=>{switchTab(t.dataset.p);renderPanes();});}
+
+/* ── RENDER ────────────────────────────────────────── */
+function renderAll(){renderMast();paintMap();renderRail();renderPanes();renderAdv();}
+
+function renderMast(){
+  const P=S.hc.p0,law=lawAt(S.year);
+  $('#m-bank').textContent=P.name;
+  $('#m-hq').textContent=CTY[P.hq][0]+", Illinois · Region "+CTY_REGION[P.hq];
+  $('#m-charter').textContent=(S.flags.consolidated?"1 charter":P.counties.size+" charters")+" · "+P.banks.length+" offices"+(P.public?" · NASDAQ":" · privately held");
+  $('#m-year').textContent=S.year;
+  $('#m-era').textContent=law.t;
+  $('#m-tenure').textContent="Year "+S.you.tenure+" as president · age "+S.you.age;
+}
+
+function renderRail(){
+  const P=S.hc.p0,h=hist(S.year),last=S.hist[S.hist.length-1];
+  $('#soc-yr').textContent=S.hist.length?("FY"+(S.year-1)):"opening";
+  const rank=usRank(P.assets);
+  $('#soc').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:8px">
+      <div><div class="tiny">Total assets</div><div class="big">${$m(P.assets)}</div></div>
+      <div style="text-align:right"><div class="tiny">Share price</div>
+      <div class="num" style="font-size:18px;font-weight:700">${P.public?'$'+P.price.toFixed(2):'—'}</div></div>
+    </div>
+    <div class="srow"><span class="k">Deposits</span><span class="v">${$m(P.deposits)}</span></div>
+    <div class="srow"><span class="k">Loans</span><span class="v">${$m(P.loans)}</span></div>
+    <div class="srow"><span class="k">Equity</span><span class="v">${$m(P.equity)}</span></div>
+    <div class="srow"><span class="k">Goodwill</span><span class="v">${$m(P.goodwill||0)}</span></div>
+    <div class="srow"><span class="k">Tangible leverage</span><span class="v ${levCls((P.equity-(P.goodwill||0))/P.assets)}">${pct((P.equity-(P.goodwill||0))/P.assets,2)}</span></div>
+    ${last?`<div class="srow"><span class="k">Net income (FY${last.y})</span><span class="v ${last.NI<0?'neg':''}">${$m(last.NI)}</span></div>
+    <div class="srow"><span class="k">Return on assets</span><span class="v ${last.roa<0.006?'neg':last.roa>0.012?'pos':''}">${pct(last.roa,2)}</span></div>`:''}
+    <div class="hair"></div>
+    <div class="srow"><span class="k">Counties</span><span class="v">${P.counties.size} / 102</span></div>
+    <div class="srow"><span class="k">National standing</span><span class="v" style="font-size:11px">${rank.tier?rank.r.replace(' U.S. holding company',''):'Community bank'}</span></div>
+    <div class="hair"></div>
+    <div class="srow"><span class="k">Total return vs. index</span><span class="v ${P.idx>=S.peer?'pos':'neg'}">${P.idx>=S.peer?'+':''}${((P.idx/S.peer-1)*100).toFixed(0)}%</span></div>
+    <div class="srow"><span class="k">$1 invested in 1975</span><span class="v">$${(P.idx/100).toFixed(2)} <span class="tiny">vs $${(S.peer/100).toFixed(2)}</span></span></div>
+    <div class="srow"><span class="k">Your net worth</span><span class="v" style="color:var(--gold)">${$m(netWorth())}</span></div>
+    <div class="srow"><span class="k">Fed funds · CPI</span><span class="v" style="font-size:11px">${h.ff.toFixed(2)}% · ${h.cpi.toFixed(1)}%</span></div>
+  `;
+  // confidence
+  const avg=avgConf();
+  const dirs=Object.keys(S.board).map(id=>({d:DIRECTORS.find(x=>x.id===id),b:S.board[id]}));
+  $('#conf').innerHTML=`
+    <div class="meterlbl"><span>${dirs.length} directors</span><span>${avg<20?'CRITICAL':avg<36?'Uneasy':avg<58?'Neutral':avg<76?'Supportive':'Solid'}</span></div>
+    <div class="meter"><i style="width:${avg}%;background:${confCol(avg)}"></i><span class="mk" style="left:20%"></span></div>
+    <div class="tiny" style="margin-top:4px;text-align:right">${avg.toFixed(0)} / 100 · dismissal below 20</div>
+    <div class="hair"></div>
+    ${dirs.sort((a,b)=>a.b.conf-b.b.conf).slice(0,4).map(x=>`
+      <div style="display:flex;align-items:center;gap:6px;margin:3px 0">
+        <span class="num" style="font-size:10px;width:20px;color:var(--ink3)">${x.d.init}</span>
+        <span class="mood" style="flex:1"><i style="width:${x.b.conf}%;background:${confCol(x.b.conf)}"></i></span>
+        <span class="num" style="font-size:10px;width:20px;text-align:right">${x.b.conf.toFixed(0)}</span>
+      </div>`).join('')}
+  `;
+  // standings
+  const rk=marketRank().filter(H=>H.banks.length||H.player);
+  $('#standings').innerHTML=`<table class="led"><thead><tr><th>Company</th><th>Assets</th><th>Cos</th></tr></thead><tbody>${
+    rk.slice(0,7).map((H,i)=>`<tr class="${H.player?'me':''}"><td>${i+1}. ${esc(H.abbr||H.name)}</td><td>${$m(H.assets)}</td><td>${H.counties?H.counties.size:0}</td></tr>`).join('')
+  }</tbody></table>`;
+  // log
+  $('#log').innerHTML=S.log.slice(0,50).map(l=>`<div class="lg ${l.cls}"><span class="y">${l.y}</span><span class="t">${esc(l.t)}</span></div>`).join('');
+}
+const confCol=v=>v<20?'#a33547':v<36?'#8a5a12':v<58?'#5b7a67':'#1a6b3f';
+const levCls=v=>v<0.05?'neg':v<0.07?'warn':'pos';
+
+function renderAdv(){
+  const P=S.hc.p0,avg=avgConf(),law=lawAt(S.year);
+  let note;
+  const nextLaw=LAW.find(l=>l.y>S.year);
+  if(S.offers.length) note=`<b>${S.offers.length} offer${S.offers.length>1?'s':''} on the table.</b> The Deal Book has the terms.`;
+  else if(avg<26) note=`<b class="neg">The board is restless.</b> ${Object.values(S.board).length} directors, average confidence ${avg.toFixed(0)}.`;
+  else if(S.flags.consent>0) note=`<b class="neg">Under written agreement.</b> No dividends, no acquisitions until capital is restored.`;
+  else if(nextLaw) note=`${law.t}. Next change: <b>${nextLaw.t}</b> in ${nextLaw.y}.`;
+  else note=`${law.t}.`;
+  $('#advnote').innerHTML=note;
+  $('#advance').textContent="Close the Books · "+S.year;
+  $('#advance').disabled=!!S.ended;
+}
+
+/* ── PANES ─────────────────────────────────────────── */
+function renderPanes(){
+  paneBoard();paneDeals();paneOps();paneStreet();paneCounty();
+  const n=S.deals.filter(d=>d.legal).length+S.offers.length;
+  const b=$('#dealbadge');
+  if(n>0){b.style.display='';b.textContent=n>99?'99+':n;}else b.style.display='none';
+  $('#tab-county').style.display=S.selCty?'':'none';
+  $('#tab-county').textContent=S.selCty?S.selCty+" Co.":"County";
+}
+
+/* --- BOARD --- */
+function paneBoard(){
+  const P=S.hc.p0,law=lawAt(S.year),avg=avgConf();
+  const dirs=Object.keys(S.board).map(id=>({d:DIRECTORS.find(x=>x.id===id),b:S.board[id]}));
+  const laws=lawsBy(S.year),next=LAW.find(l=>l.y>S.year);
+  $('#p-board').innerHTML=`
+    <div class="sec">Minutes of the Annual Meeting <span class="n">${CTY[P.hq][0]}, Illinois · ${S.year}</span></div>
+    <div style="display:grid;grid-template-columns:1fr 300px;gap:18px;align-items:start">
+      <div>
+        <div style="border-left:3px solid var(--gold);padding:2px 0 2px 12px;margin-bottom:14px">
+          <div class="tiny" style="color:var(--ox)">${esc(law.t)} · ${law.y}</div>
+          <div style="font-size:13.5px;line-height:1.5;margin-top:3px">${esc(law.d)}</div>
+        </div>
+        <div class="boardgrid">${dirs.sort((a,b)=>a.b.conf-b.b.conf).map(x=>`
+          <div class="dir">
+            <div class="av">${x.d.init}</div>
+            <div style="flex:1;min-width:0">
+              <div class="dn">${esc(x.d.name)}</div>
+              <div class="dr">${esc(x.d.role)}</div>
+              <div class="mood"><i style="width:${x.b.conf}%;background:${confCol(x.b.conf)}"></i></div>
+              <div class="say">“${esc(x.b.last!==0?sayFor(x.d,x.b):"We'll see what you do with it.")}”</div>
+            </div>
+          </div>`).join('')}</div>
+      </div>
+      <div>
+        <div class="plate-flat" style="padding:10px 12px;margin-bottom:12px">
+          <div class="tiny" style="margin-bottom:6px">The year ahead</div>
+          <div style="font-size:12.5px;line-height:1.5">${briefing()}</div>
+        </div>
+        <div class="plate-flat" style="padding:10px 12px;margin-bottom:12px">
+          <div class="tiny" style="margin-bottom:6px">Board confidence</div>
+          <div class="big" style="color:${confCol(avg)}">${avg.toFixed(0)}</div>
+          <div class="meter" style="margin-top:6px"><i style="width:${avg}%;background:${confCol(avg)}"></i><span class="mk" style="left:20%"></span></div>
+          <div class="tiny" style="margin-top:6px;line-height:1.4">Below 20 for three straight years and the board removes you. Every director weighs the year differently — the dividend, the loan file, the stock, the hometown.</div>
+        </div>
+        <div class="plate-flat" style="padding:10px 12px">
+          <div class="tiny" style="margin-bottom:6px">Illinois banking law</div>
+          ${laws.slice(-4).map(l=>`<div style="margin:4px 0;font-size:12px"><span class="num" style="color:var(--gold);font-size:10px">${l.y}</span> ${esc(l.t)}</div>`).join('')}
+          ${next?`<div class="hair"></div><div style="font-size:12px;color:var(--ink3)"><span class="num" style="font-size:10px">${next.y}</span> <i>${esc(next.t)}</i> — ${next.y-S.year} year${next.y-S.year!==1?'s':''} away</div>`:''}
+        </div>
+      </div>
+    </div>`;
+}
+function briefing(){
+  const P=S.hc.p0,y=S.year,h=hist(y),lev=(P.equity-(P.goodwill||0))/P.assets;
+  const bits=[];
+  if(S.offers.length) bits.push(`<b>There is an offer for the company on the table.</b> The Deal Book has the price.`);
+  if(S.flags.consent>0) bits.push(`<span class="neg"><b>You are under a written agreement.</b> No dividends, no acquisitions until capital is rebuilt.</span>`);
+  else if(lev<0.062) bits.push(`<span class="neg">Tangible leverage is ${pct(lev,2)}.</span> Below 6.00% you cannot acquire anything. Retain earnings or raise capital.`);
+  else if(y>=1976) bits.push(`Tangible leverage ${pct(lev,2)} — you can carry about ${$m(P.assets*(y<1982?0.30:0.40))} of acquired assets in one deal.`);
+  if(y<1976) bits.push(`No acquisitions are legal for ${1976-y} more year${1976-y!==1?'s':''}. Take share where you stand and bank the capital.`);
+  else if(y<1982) bits.push(`Chain banking era — you may hold up to four banks, all inside the ${REGION_NAME[CTY_REGION[P.hq]]} region, each with its own full overhead. In 1982 the chain becomes a holding company.`);
+  if(y===1993||y===1994) bits.push(`Branch banking is legal now. <b>Consolidate your charters</b> — the overhead saving is permanent.`);
+  if(y>=1999&&!S.flags.feeBiz&&P.assets>3e8) bits.push(`Gramm-Leach-Bliley is law and you still have no fee businesses.`);
+  if(!P.public&&P.assets>9e7*nomi(y)) bits.push(`You are big enough to go public. A listed currency is how rollups get built.`);
+  if(h.ff>9) bits.push(`Fed funds at ${h.ff.toFixed(1)}%. Your funding costs are repricing faster than your loan book.`);
+  if(h.agS>2.4&&P.mix.ag>0.3) bits.push(`<span class="neg">Farm credit is deteriorating and ${pct(P.mix.ag,0)} of your book is agricultural.</span>`);
+  if(h.creS>2.4) bits.push(`<span class="neg">Commercial real estate is deteriorating across the state.</span>`);
+  if(h.heat>1.7) bits.push(`The deal market is as hot as it gets — sellers are plentiful and expensive.`);
+  if(h.heat<0.7&&y>1982) bits.push(`The deal market is frozen. Almost nobody sells in a year like this — and what does sell is cheap.`);
+  const rel=P.idx/S.peer;
+  bits.push(rel>=1? `Your stock has beaten the bank index by ${((rel-1)*100).toFixed(0)}% since 1975.`
+                  : `Your stock trails the bank index by ${((1-rel)*100).toFixed(0)}% since 1975. That is the number the board keeps.`);
+  return bits.slice(0,5).map(b=>'▪ '+b).join('<br>');
+}
+function sayFor(d,b){return b.last>0.30?d.lines.good:b.last>-0.16?d.lines.ok:d.lines.bad;}
+
+/* --- DEALS --- */
+let bidMult={},bidStock={};
+function paneDeals(){
+  const P=S.hc.p0,y=S.year,h=hist(y);
+  const lev=(P.equity-(P.goodwill||0))/P.assets;
+  let html=`<div class="sec">Deal Book <span class="n">market temperature ${h.heat.toFixed(1)} · going rate ${(0.95+h.heat*0.62).toFixed(2)}× tangible book</span></div>
+  <div class="plate-flat" style="padding:8px 11px;margin-bottom:12px;display:flex;gap:18px;flex-wrap:wrap">
+    <div class="dstat" style="font-family:var(--mono);font-size:11.5px"><span style="display:block;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--inkfade)">Deals announced this year</span>${S.dealsThisYear||0} of ${y<1982?1:3}</div>
+    <div class="dstat" style="font-family:var(--mono);font-size:11.5px"><span style="display:block;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--inkfade)">Largest single deal</span>${$m(P.assets*(y<1982?0.30:0.40))} in assets</div>
+    <div class="dstat" style="font-family:var(--mono);font-size:11.5px"><span style="display:block;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--inkfade)">Tangible leverage</span><span class="${levCls(lev)}">${pct(lev,2)}</span> · floor ${y<1982?"7.50%":"6.00%"} to acquire</div>
+    ${y>=1994?`<div class="dstat" style="font-family:var(--mono);font-size:11.5px"><span style="display:block;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--inkfade)">Illinois deposit share</span>${pct(P.deposits/ilDeposits(y),1)} · cap 30%</div>`:''}
+  </div>`;
+
+  if(S.offers.length){
+    html+=`<div style="border:2px solid var(--gold);padding:12px 14px;margin-bottom:16px;background:#fbf7e8">
+      <div class="sec" style="border-color:var(--gold)">Offers for Your Company <span class="n">the other way out</span></div>
+      ${S.offers.map((o,i)=>`
+        <div class="deal hot" style="background:#fff">
+          <div class="dn">${esc(o.name)}</div>
+          <div class="dm">${esc(o.note)}</div>
+          <div class="dstats">
+            <div class="dstat"><span>Price</span>${$m(o.price)}</div>
+            <div class="dstat"><span>× Tangible book</span>${o.mult.toFixed(2)}×</div>
+            <div class="dstat"><span>Per share</span>$${(o.price/P.shares).toFixed(2)}</div>
+            <div class="dstat"><span>Your take</span>${$m(S.you.shares*(o.price/P.shares)+Math.max(0,S.you.options*((o.price/P.shares)-S.you.optStrike))+S.you.salary*2.99)}</div>
+          </div>
+          <div class="drow">
+            <button class="btn sm gold" onclick="confirmSell(${i})">Accept — end the game here</button>
+            <button class="btn sm" onclick="refuseOffer(${i})">Refuse</button>
+          </div>
+        </div>`).join('')}
+      <div class="tiny" style="margin-top:2px">Refusing is a position. Sam Ottinger keeps a list.</div>
+    </div>`;
+  }
+
+  if(y<1976){
+    html+=`<div class="plate-flat" style="padding:16px 18px;text-align:center">
+      <div class="mtitle" style="font-size:15px">No Acquisitions Are Possible</div>
+      <p class="lede" style="margin:10px 0 0;max-width:580px;margin-inline:auto">Unit banking. Illinois will not let one bank own another by any structure — not yet. Take deposit share where you stand, price your money right, and bank the capital.</p>
+      <div class="hair"></div>
+      <div class="tiny">Chain banking opens in 1976. Holding companies in 1982.</div>
+    </div>`;
+    $('#p-deals').innerHTML=html;return;
+  }
+  if(y<1982){
+    html=`<div class="sec">Deal Book <span class="n">chain banking era · no holding company, personal control only</span></div>
+    <div style="border-left:3px solid var(--gold);padding:2px 0 2px 12px;margin-bottom:14px">
+      <div class="tiny" style="color:var(--ox)">Chain Banking · 1976–1981</div>
+      <div style="font-size:13px;line-height:1.5;margin-top:3px">Holding companies are illegal, so you buy the bank personally and put your own people on its board. You may hold <b>up to four banks</b>, all inside the ${REGION_NAME[CTY_REGION[P.hq]]} region. There is no shared back office and no shared charter — every one of them carries full overhead until 1982, when the chain can finally become a holding company.</div>
+    </div>`+html.split('</div>').slice(1).join('</div>');
+  }
+
+  if(S.flags.consent>0){
+    html+=`<div class="deal" style="border-color:var(--ox)"><div class="stampbox"><div class="stamp">Suspended</div></div>
+      <div class="dn">Applications suspended</div>
+      <div class="dm">You are operating under a written agreement. The Reserve Bank will not approve an acquisition until capital is restored.</div></div>`;
+  }
+
+  const sizeCap=P.assets*(y<1982?0.30:0.40);
+  const fits=d=>d.dep*1.09/0.945<=sizeCap;
+  const legal=S.deals.filter(d=>d.legal), illegal=S.deals.filter(d=>!d.legal).slice(0,5);
+  const failed=legal.filter(d=>d.tag==='failed'&&fits(d));
+  const rest=legal.filter(d=>d.tag!=='failed'&&fits(d)).sort((a,b)=>b.dep-a.dep);
+  const big=legal.filter(d=>!fits(d)).sort((a,b)=>a.dep-b.dep).slice(0,6);
+
+  if(failed.length){
+    html+=`<div class="sec" style="margin-top:14px">FDIC Assisted Transactions <span class="n">closed banks · clean deposits · discounted</span></div>`;
+    html+=failed.map(d=>dealCard(d,true)).join('');
+  }
+  html+=`<div class="sec" style="margin-top:14px">Within Your Reach <span class="n">${rest.length} sellers · legal · sized for your balance sheet</span></div>`;
+  html+= rest.length? rest.map(d=>dealCard(d,false)).join('') :
+    `<div class="tiny" style="padding:10px 2px;line-height:1.5">Nobody your size in your legal footprint wants to sell this year. Deals come to the patient — close the books and look again, or grow the balance sheet so the bigger names below come into range.</div>`;
+  if(big.length){
+    html+=`<div class="sec" style="margin-top:14px">Too Large For Now <span class="n">legal, willing — and bigger than one transaction can carry</span></div>`;
+    html+=big.map(d=>`<div class="deal" style="opacity:.72;padding:8px 12px">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap">
+        <div><span class="dn" style="font-size:13px">${esc(d.name)}</span>
+        <span class="dm" style="display:inline;margin-left:6px">${esc(d.seat)} · ${d.cty} Co.</span></div>
+        <div class="tiny">${$m(d.dep)} deposits · ${$m(d.px)} · <b>${(d.dep*1.09/0.945/P.assets).toFixed(1)}× your size</b></div>
+      </div></div>`).join('');
+  }
+
+  if(illegal.length){
+    html+=`<div class="sec" style="margin-top:14px">Outside the Law <span class="n">what you can see but cannot buy</span></div>`;
+    html+=illegal.map(d=>`<div class="deal" style="opacity:.62"><div class="stampbox"><div class="stamp">Barred</div></div>
+      <div class="dn">${esc(d.name)}</div><div class="dm">${esc(d.seat)} · ${d.cty} Co. · ${$m(d.dep)} deposits</div>
+      <div class="tiny" style="margin-top:5px">${esc(d.why)}</div></div>`).join('');
+  }
+  $('#p-deals').innerHTML=html;
+}
+function dealCard(d,failed){
+  const P=S.hc.p0;
+  const st=!!bidStock[d.id];
+  const qlbl=d.q>0.70?'Clean':d.q>0.52?'Sound':d.q>0.38?'Watch':'Troubled';
+  const qc=d.q>0.70?'pos':d.q>0.52?'':d.q>0.38?'warn':'neg';
+  const m=bidMult[d.id]||1.00;
+  return `<div class="deal ${failed?'hot':''}">
+    ${failed?'<div class="stampbox"><div class="stamp b">In Receivership</div></div>':''}
+    <div class="dn">${esc(d.name)}</div>
+    <div class="dm">${esc(d.seat)} · ${d.cty} County · Region ${CTY_REGION[d.cty]} · ${CTY[d.cty][2].toUpperCase()}</div>
+    <div class="dstats">
+      <div class="dstat"><span>Deposits</span>${$m(d.dep)}</div>
+      <div class="dstat"><span>County share</span>${pct(d.sh,1)}</div>
+      <div class="dstat"><span>Loan file</span><span class="${qc}" style="font-family:var(--mono)">${qlbl}</span></div>
+      <div class="dstat"><span>Ownership</span>${d.fam>0.72?'Family, reluctant':d.fam>0.45?'Family, open':'Widely held'}</div>
+      <div class="dstat"><span>Asking</span>${$m(d.px)}</div>
+    </div>
+    <div class="drow">
+      <span class="tiny">Your bid</span>
+      <input type="range" min="0.82" max="1.40" step="0.02" value="${m}" style="width:140px"
+        oninput="bidMult['${d.id}']=+this.value;refreshPF('${d.id}')">
+      <span class="num" style="font-size:11px;min-width:112px" id="bl-${d.id}">${m.toFixed(2)}× · ${$m(d.px*m)}</span>
+      ${P.public?`<span class="tiny">pay in</span>
+      <button class="mbtn ${st?'':'on'}" onclick="bidStock['${d.id}']=false;paneDeals()">Cash</button>
+      <button class="mbtn ${st?'on':''}" onclick="bidStock['${d.id}']=true;paneDeals()">Stock</button>`:''}
+      <button class="btn sm" onclick="tryBid('${d.id}')" ${S.flags.consent>0?'disabled':''}>Make the offer</button>
+    </div>
+    <div class="tiny" id="pf-${d.id}" style="margin-top:6px;border-top:1px dotted var(--rule2);padding-top:5px">${pfLine(d,m,st)}</div>
+  </div>`;
+}
+function pfLine(d,m,st){
+  const b=S.banks[d.id]; if(!b)return '';
+  const pf=proForma(b,d.px*m,S.year,st), P=S.hc.p0;
+  const ok=pf.lev>=(S.year<1982?0.075:MIN_PF_LEV);
+  const tooBig=d.dep*1.09/0.945>P.assets*(S.year<1982?0.30:0.40);
+  return `<span class="${ok?'pos':'neg'}">Pro-forma tangible leverage ${pct(pf.lev,2)}</span>
+    <span style="color:var(--inkfade)">·</span> goodwill created ${$m(pf.gw)}
+    <span style="color:var(--inkfade)">·</span> ${(d.px*m/Math.max(1,pf.tb)).toFixed(2)}× tangible book
+    ${st?`<span style="color:var(--inkfade)">·</span> ${pct(pf.dilution,1)} dilution <span class="${pf.accretive?'pos':'neg'}">${pf.accretive?'accretive to book':'dilutive to book'}</span>`:''}
+    <span style="color:var(--inkfade)">·</span> ${(()=>{const r=d.dep*1.09/0.945/P.assets;
+      const a=Math.min(0.20,0.035+0.20*r+(S.year<1982?0.02:0));
+      return `<span class="${a>0.09?'warn':''}">${pct(a,1)} deposit runoff on integration</span>`;})()}
+    ${!ok?'<br><span class="neg">Below the ${S.year<1982?"7.50%":"6.00%"} an acquirer needs. This will not be approved.</span>':''}
+    ${tooBig?'<br><span class="neg">Bigger than you can carry in one transaction.</span>':''}`;
+}
+function refreshPF(id){
+  const d=S.deals.find(x=>x.id===id); if(!d)return;
+  const m=bidMult[id]||1.00, st=!!bidStock[id];
+  const bl=document.getElementById('bl-'+id); if(bl)bl.textContent=m.toFixed(2)+'× · '+$m(d.px*m);
+  const pf=document.getElementById('pf-'+id); if(pf)pf.innerHTML=pfLine(d,m,st);
+}
+function tryBid(id){
+  const m=bidMult[id]||1.00, st=!!bidStock[id];
+  const r=playerAcquire(id,m,st);
+  if(r.ok){ toast("Deal Signed",r.msg,'g'); renderAll(); }
+  else if(r.contest){
+    modal("Competing Bid",`<p class="lede">${esc(r.msg)}</p>
+      <p class="lede">To win it you would have to go to roughly <b>${r.need.toFixed(2)}×</b> — ${$m((S.deals.find(d=>d.id===id)||{px:0}).px*r.need)}. Goodwill above tangible book comes straight out of your regulatory capital.</p>`,
+      [{t:"Raise the bid",cls:'gold',fn:()=>{const n=r.need*1.03;bidMult[id]=n;const r2=playerAcquire(id,n,!!bidStock[id]);
+        closeModal();if(r2.ok){toast("Deal Signed",r2.msg,'g');renderAll();}else toast("No Deal",r2.msg,'b');}},
+       {t:"Walk away",fn:()=>{closeModal();logit(S.year,"Walked away from "+S.banks[id].name+". "+r.msg.split('—')[0]);renderAll();}}]);
+  }
+  else toast("No Deal",r.msg,'b');
+}
+function refuseOffer(i){
+  const o=S.offers[i];S.flags.refusedOffer++;
+  logit(S.year,"Refused "+o.name+"'s offer at "+o.mult.toFixed(2)+"× tangible book.",'');
+  S.offers.splice(i,1);renderAll();
+  toast("Offer Refused","You told them no. If the stock does not justify it inside three years, somebody on your board will remember this meeting.",'b');
+}
+function confirmSell(i){
+  const o=S.offers[i],P=S.hc.p0;
+  modal("Sell the Company",
+    `<p class="lede">${esc(o.name)} at <b>${o.mult.toFixed(2)}× tangible book</b> — ${$m(o.price)}, or $${(o.price/P.shares).toFixed(2)} a share.</p>
+     <p class="lede">This ends the game. The charter your predecessors kept alive since before the Depression becomes a line item in somebody's integration plan, your shareholders get paid, and so do you.</p>`,
+    [{t:"Sign it",cls:'gold',fn:()=>{closeModal();acceptOffer(i);showEnding();}},
+     {t:"Not yet",fn:closeModal}]);
+}
+
+/* --- OPS --- */
+function paneOps(){
+  const P=S.hc.p0,y=S.year,L=S.levers;
+  const lev=(P.equity-(P.goodwill||0))/P.assets;
+  const cap=P.equity*0.42+(P.public?P.assets*0.06:P.assets*0.02);
+  const appL=["Very conservative","Conservative","Steady","Growth-minded","Aggressive","Reckless"];
+  const priL=["Cheapest in town","Below market","At market","Competitive","Premium rates","Buying deposits"];
+  const expL=["Cut to the bone","Lean","Disciplined","Investing","Spending freely"];
+  const ix=(v,n)=>clamp(Math.round((v+1)/2*(n-1)),0,n-1);
+  $('#p-ops').innerHTML=`
+  <div class="sec">Operations <span class="n">these settings persist until you change them</span></div>
+  <div class="twocol">
+    <div>
+      <div class="lever">
+        <div class="lt">Credit appetite <span>${appL[ix(L.appetite,6)]}</span></div>
+        <div class="ld">Higher yields and faster loan growth now; charge-offs arrive two to four years later, and they arrive worst in the cycle you did not see coming.</div>
+        <input type="range" min="-1" max="1" step="0.25" value="${L.appetite}" oninput="S.levers.appetite=+this.value;paneOps()">
+        <div class="tickrow"><span>Turn it down</span><span>Book everything</span></div>
+      </div>
+      <div class="lever">
+        <div class="lt">Deposit pricing <span>${priL[ix(L.pricing,6)]}</span></div>
+        <div class="ld">Pay up and you take share from the bank across the square. Pay up and your cost of funds is a permanent tax on the margin.</div>
+        <input type="range" min="-1" max="1" step="0.25" value="${L.pricing}" oninput="S.levers.pricing=+this.value;paneOps()">
+        <div class="tickrow"><span>Cheap money</span><span>Buy the deposits</span></div>
+      </div>
+      <div class="lever">
+        <div class="lt">Expense posture <span>${expL[ix(L.expense,5)]}</span></div>
+        <div class="ld">Cutting flatters this year's efficiency ratio and quietly loses you customers. Investing does the reverse.</div>
+        <input type="range" min="-1" max="1" step="0.5" value="${L.expense}" oninput="S.levers.expense=+this.value;paneOps()">
+        <div class="tickrow"><span>Cut</span><span>Invest</span></div>
+      </div>
+      <div class="lever">
+        <div class="lt">Dividend payout <span>${(L.payout*100).toFixed(0)}% of earnings</span></div>
+        <div class="ld">Every director who has held the stock for thirty years is watching this number. Cutting it is the single fastest way to lose a boardroom.</div>
+        <input type="range" min="0" max="0.75" step="0.05" value="${L.payout}" oninput="S.levers.payout=+this.value;paneOps()">
+        <div class="tickrow"><span>Retain it all</span><span>Pay it out</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="plate-flat" style="padding:11px 13px;margin-bottom:12px">
+        <div class="sec" style="margin-bottom:8px">Capital <span class="n">${$m(cap)} of deal capacity</span></div>
+        <div class="srow"><span class="k">Tangible leverage ratio</span><span class="v ${levCls(lev)}">${pct(lev,2)}</span></div>
+        <div class="srow"><span class="k">Well capitalized at</span><span class="v">5.00%</span></div>
+        <div class="srow"><span class="k">Shares outstanding</span><span class="v">${num(P.shares)}</span></div>
+        <div class="srow"><span class="k">Status</span><span class="v" style="font-size:11px">${P.public?'Public — NASDAQ':'Closely held'}</span></div>
+        <div class="hair"></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          ${!P.public?`<button class="btn sm gold" onclick="act(doIPO)">Go public</button>`:`
+          <button class="btn sm" onclick="promptAmt('Issue Common Stock','How much do you want to raise? Issuing below tangible book destroys value permanently.',${Math.round(P.equity*0.35)},raiseEquity)">Raise equity</button>
+          <button class="btn sm" onclick="promptAmt('Repurchase Shares','Buying back below tangible book is the best trade in banking. Above it, it is a slow leak.',${Math.round(P.equity*0.10)},buyback)">Buy back stock</button>`}
+          ${y>=1997?`<button class="btn sm" onclick="promptAmt('Subordinated Notes','Counts toward capital, costs you a coupon every quarter, and the rating agencies notice.',${Math.round(P.equity*0.22)},raiseDebt)">Issue sub debt</button>`:''}
+        </div>
+      </div>
+      <div class="plate-flat" style="padding:11px 13px;margin-bottom:12px">
+        <div class="sec" style="margin-bottom:8px">Structure</div>
+        <div class="srow"><span class="k">Bank charters</span><span class="v">${S.flags.consolidated?1:P.counties.size}</span></div>
+        <div class="srow"><span class="k">De novo branches</span><span class="v">${S.flags.branches}</span></div>
+        <div class="srow"><span class="k">Fee businesses</span><span class="v">${S.flags.feeBiz?'Insurance · trust · brokerage':'None'}</span></div>
+        <div class="hair"></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn sm ${canConsolidate(y)&&!S.flags.consolidated?'gold':''}" onclick="act(consolidateCharters)" ${canConsolidate(y)&&!S.flags.consolidated?'':'disabled'}>
+            ${S.flags.consolidated?'Charters consolidated':'Consolidate charters'+(canConsolidate(y)?'':' (1993)')}</button>
+          <button class="btn sm ${canFee(y)&&!S.flags.feeBiz?'gold':''}" onclick="act(startFeeBiz)" ${canFee(y)&&!S.flags.feeBiz?'':'disabled'}>
+            ${S.flags.feeBiz?'Fee businesses built':'Build fee businesses'+(canFee(y)?'':' (1999)')}</button>
+        </div>
+        ${!canConsolidate(y)?`<div class="tiny" style="margin-top:7px;line-height:1.4">Every bank you buy before 1993 is a separate charter with its own board, its own examination and its own back office. That overhead is the price of the unit banking era — and it disappears the year branching is legalized.</div>`:''}
+      </div>
+      <div class="plate-flat" style="padding:11px 13px">
+        <div class="sec" style="margin-bottom:8px">Your Position <span class="n">${S.you.name}</span></div>
+        <div class="srow"><span class="k">Salary</span><span class="v">${$m(S.you.salary)}</span></div>
+        <div class="srow"><span class="k">Shares held</span><span class="v">${num(S.you.shares)}</span></div>
+        <div class="srow"><span class="k">Options</span><span class="v">${num(S.you.options)}${S.you.optStrike?' @ $'+S.you.optStrike.toFixed(2):''}</span></div>
+        <div class="srow"><span class="k">Savings</span><span class="v">${$m(S.you.savings)}</span></div>
+        <div class="srow"><span class="k">Net worth</span><span class="v" style="color:var(--gold)">${$m(netWorth())}</span></div>
+      </div>
+    </div>
+  </div>`;
+}
+function act(fn){const r=fn();toast(r.ok?"Done":"Not Possible",r.msg,r.ok?'g':'b');renderAll();}
+function promptAmt(title,body,def,fn){
+  modal(title,`<p class="lede">${esc(body)}</p>
+    <div style="margin-top:12px"><div class="tiny">Amount</div>
+    <input class="txt num" id="amtin" value="${def}"></div>`,
+    [{t:"Execute",cls:'gold',fn:()=>{const v=+$('#amtin').value.replace(/[^0-9.]/g,'');closeModal();const r=fn(v);toast(r.ok?"Done":"Not Possible",r.msg,r.ok?'g':'b');renderAll();}},
+     {t:"Cancel",fn:closeModal}]);
+}
+
+/* --- STREET --- */
+function paneStreet(){
+  const P=S.hc.p0,g=grade();
+  const H=S.hist;
+  let html=`<div class="sec">The Street <span class="n">total return since 1975 · your stock against the bank index</span></div>`;
+  if(H.length<1){html+=`<div class="tiny">Nothing has closed yet. Come back after your first year.</div>`;$('#p-street').innerHTML=html;return;}
+  html+=`<div style="display:grid;grid-template-columns:1fr 250px;gap:16px;align-items:start">
+    <div class="chartbox" style="padding:10px">${lineChart(H)}</div>
+    <div>
+      <div class="plate-flat" style="padding:11px 13px;margin-bottom:10px">
+        <div class="tiny">Your total return index</div>
+        <div class="big" style="color:${P.idx>=S.peer?'#1a6b3f':'var(--ox)'}">${P.idx.toFixed(0)}</div>
+        <div class="srow"><span class="k">Bank index</span><span class="v">${S.peer.toFixed(0)}</span></div>
+        <div class="srow"><span class="k">Relative</span><span class="v ${g.alpha>=1?'pos':'neg'}">${g.alpha>=1?'+':''}${((g.alpha-1)*100).toFixed(0)}%</span></div>
+        <div class="srow"><span class="k">Your annualized</span><span class="v">${pct(g.cagr,1)}</span></div>
+        <div class="srow"><span class="k">Index annualized</span><span class="v">${pct(g.pcagr,1)}</span></div>
+      </div>
+      <div class="plate-flat" style="padding:11px 13px">
+        <div class="tiny" style="margin-bottom:5px">Standing if the game ended today</div>
+        <div style="display:flex;align-items:baseline;gap:9px">
+          <div class="big" style="font-size:34px">${g.letter}</div>
+          <div class="tiny" style="line-height:1.35">${esc(usRank(P.assets).r)}<br>${P.counties.size} counties · ${$m(P.assets)}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sec" style="margin-top:16px">Annual Record</div>
+  <div class="scroller"><table class="led"><thead><tr>
+    <th>Year</th><th>Assets</th><th>Deposits</th><th>Net income</th><th>ROA</th><th>EPS</th><th>Price</th><th>Leverage</th><th>Cos</th><th>Index</th><th>Peer</th><th>Board</th>
+  </tr></thead><tbody>${H.slice().reverse().slice(0,40).map(r=>`<tr>
+    <td>${r.y}</td><td>${$m(r.assets)}</td><td>${$m(r.dep)}</td>
+    <td class="${r.NI<0?'neg':''}">${$m(r.NI)}</td><td>${pct(r.roa,2)}</td>
+    <td>$${r.eps.toFixed(2)}</td><td>$${r.px.toFixed(2)}</td>
+    <td class="${levCls(r.lev)}">${pct(r.lev,1)}</td><td>${r.counties}</td>
+    <td class="${r.idx>=r.peer?'pos':'neg'}">${r.idx.toFixed(0)}</td><td>${r.peer.toFixed(0)}</td>
+    <td>${r.conf.toFixed(0)}</td></tr>`).join('')}</tbody></table></div>
+
+  <div class="sec" style="margin-top:16px">The Competition</div>
+  <div class="scroller"><table class="led"><thead><tr><th>Holding company</th><th>Headquarters</th><th>Assets</th><th>Counties</th><th>Banks</th></tr></thead><tbody>
+  ${marketRank().map(H2=>`<tr class="${H2.player?'me':''} ${H2.alive?'':'dead'}">
+    <td>${esc(H2.name)}</td><td style="font-family:var(--body);font-size:12px">${H2.hq?CTY[H2.hq][0]:PREDATOR.hq}</td>
+    <td>${$m(H2.assets)}</td><td>${H2.counties?H2.counties.size:0}</td><td>${H2.banks.length}</td></tr>`).join('')}
+  </tbody></table></div>`;
+  $('#p-street').innerHTML=html;
+}
+function lineChart(H){
+  const W=560,Ht=260,pad={l:44,r:12,t:14,b:24};
+  const xs=H.map(r=>r.y), maxV=Math.max(...H.map(r=>Math.max(r.idx,r.peer)),120), minV=Math.min(...H.map(r=>Math.min(r.idx,r.peer)),80);
+  const lo=Math.max(1,minV*0.8), hi=maxV*1.1;
+  const X=y=>pad.l+(y-xs[0])/Math.max(1,xs[xs.length-1]-xs[0])*(W-pad.l-pad.r);
+  const Y=v=>pad.t+(1-(Math.log(Math.max(1,v))-Math.log(lo))/(Math.log(hi)-Math.log(lo)))*(Ht-pad.t-pad.b);
+  const path=(k)=>H.map((r,i)=>(i?'L':'M')+X(r.y).toFixed(1)+','+Y(r[k]).toFixed(1)).join('');
+  let ticks='';
+  [1,3,10,30,100,300,1000,3000,10000].forEach(v=>{if(v*1>=lo&&v<=hi){
+    ticks+=`<line x1="${pad.l}" y1="${Y(v)}" x2="${W-pad.r}" y2="${Y(v)}" stroke="#b9c9bc" stroke-width=".7"/>
+    <text x="${pad.l-6}" y="${Y(v)+3.5}" text-anchor="end" font-family="Courier Prime,monospace" font-size="9" fill="#7d9a8b">${v}</text>`;}});
+  let yl='';
+  for(let y=1975;y<=2030;y+=10){if(y>=xs[0]&&y<=xs[xs.length-1]+1)
+    yl+=`<text x="${X(y)}" y="${Ht-7}" text-anchor="middle" font-family="Courier Prime,monospace" font-size="9" fill="#7d9a8b">${y}</text>`;}
+  const last=H[H.length-1];
+  return `<svg viewBox="0 0 ${W} ${Ht}" style="width:100%;height:auto;display:block">
+    <rect x="${pad.l}" y="${pad.t}" width="${W-pad.l-pad.r}" height="${Ht-pad.t-pad.b}" fill="#f6f8f0" stroke="#0d3b2e" stroke-width=".8"/>
+    ${ticks}${yl}
+    <path d="${path('peer')}" fill="none" stroke="#7d9a8b" stroke-width="1.6" stroke-dasharray="5 3"/>
+    <path d="${path('idx')}" fill="none" stroke="#0d3b2e" stroke-width="2.2"/>
+    <circle cx="${X(last.y)}" cy="${Y(last.idx)}" r="3.4" fill="#9a7420" stroke="#0d3b2e"/>
+    <text x="${pad.l+8}" y="${pad.t+14}" font-family="Cinzel,serif" font-size="9.5" letter-spacing="1.6" fill="#0d3b2e">YOUR TOTAL RETURN</text>
+    <text x="${pad.l+8}" y="${pad.t+27}" font-family="Cinzel,serif" font-size="9.5" letter-spacing="1.6" fill="#7d9a8b">BANK INDEX (PAR)</text>
+  </svg>`;
+}
+
+/* --- COUNTY --- */
+function paneCounty(){
+  if(!S.selCty){$('#p-county').innerHTML='';return;}
+  const c=S.selCty,y=S.year,m=CTY[c],st=ctyStat(c),P=S.hc.p0;
+  const legal=canAcquire(y,P.hq,c);
+  const banks=st.banks.slice().sort((a,b)=>b.sh-a.sh);
+  $('#p-county').innerHTML=`
+  <div class="sec">${esc(c)} County <span class="n">${esc(m[0])} · Region ${CTY_REGION[c]} (${REGION_NAME[CTY_REGION[c]]}) · ${m[2].toUpperCase()}</span></div>
+  <div style="display:grid;grid-template-columns:1fr 240px;gap:16px;align-items:start">
+    <div class="scroller"><table class="led"><thead><tr><th>Institution</th><th>Deposits</th><th>Share</th><th>Loan file</th><th>Owner</th></tr></thead><tbody>
+    ${banks.map(b=>{
+      const own=b.own==='ind'?'<span style="color:var(--ink3)">Independent</span>':
+        (b.own==='p0'?'<b style="color:var(--gold)">You</b>':'<span style="color:'+S.hc[b.own].color+'">'+S.hc[b.own].abbr+'</span>');
+      return `<tr class="${b.own==='p0'?'me':''}"><td>${esc(b.name)}${b.tag==='failed'?' <span class="pill" style="color:var(--ox);border-color:var(--ox)">closed</span>':''}</td>
+      <td>${$m(b.sh*st.tot)}</td><td>${pct(b.sh,1)}</td>
+      <td>${b.q>0.70?'Clean':b.q>0.52?'Sound':b.q>0.38?'Watch':'Troubled'}</td><td>${own}</td></tr>`;}).join('')}
+    </tbody></table></div>
+    <div>
+      <div class="plate-flat" style="padding:11px 13px;margin-bottom:10px">
+        <div class="tiny">County deposits</div><div class="big">${$m(st.tot)}</div>
+        <div class="srow"><span class="k">Population</span><span class="v">${num(Math.round(popOf(c,y)))}</span></div>
+        <div class="srow"><span class="k">Your share</span><span class="v" style="color:var(--gold)">${pct(st.mine,1)}</span></div>
+        <div class="srow"><span class="k">Institutions</span><span class="v">${banks.length}</span></div>
+        <div class="srow"><span class="k">Independent</span><span class="v">${banks.filter(b=>b.own==='ind').length}</span></div>
+        <div class="hair"></div>
+        <div class="tiny" style="line-height:1.4">${legal.ok?'<span class="pos">Acquisitions permitted here.</span>':'<span class="neg">'+esc(legal.why)+'</span>'}</div>
+      </div>
+      ${canBranch(y)&&legal.ok?`<button class="btn sm" style="width:100%" onclick="act(()=>openBranch('${c}'))">Open a de novo branch</button>
+      <div class="tiny" style="margin-top:5px;line-height:1.35">A branch starts with almost nothing and compounds. Cheaper than a deal and far slower.</div>`:''}
+      <div class="hair"></div>
+      <div class="tiny" style="line-height:1.45">${countyFlavor(c,y)}</div>
+    </div>
+  </div>`;
+}
+function countyFlavor(c,y){
+  const cl=CTY[c][2];
+  const f={
+    ag:"Farm ground and a grain elevator. Deposits per capita run high and loan demand runs seasonal. When land values fall, everything here falls with them.",
+    coal:"Extraction country. Cheap deposits, weak loan demand, and a population that has been leaving since before you took the job.",
+    collar:"The metropolitan edge. Subdivisions are coming, construction lending is coming with them, and so is every bank in Chicago.",
+    chi:"Cook County. The deposit base of the state, split between money-center institutions and hundreds of neighborhood savings banks.",
+    metro:"A real downstate city — payroll accounts, middle-market credit, and a competitor on every corner.",
+    micro:"County-seat trade area. One hospital, one paper, three banks, and everyone knows which one you are.",
+    rec:"River-and-hills country. Tourism deposits, seasonal swings, not much industry."
+  }[cl];
+  return f+(y>=2008&&cl==='collar'?" <span class=\"neg\">The construction book here is the one that kills banks.</span>":"");
+}
+
+/* ── MODALS & TOASTS ───────────────────────────────── */
+let modalBtns=[];
+function modal(title,body,btns,wide){
+  $('#modalbody').innerHTML=`<div class="mtitle">${esc(title)}</div><div style="margin-top:14px">${body}</div>`;
+  modalBtns=btns||[{t:"Close",fn:closeModal}];
+  $('#modalfoot').innerHTML=modalBtns.map((b,i)=>`<button class="btn ${b.cls||''}" data-i="${i}">${esc(b.t)}</button>`).join('');
+  $('#modalfoot').onclick=e=>{const b=e.target.closest('button');if(b)modalBtns[+b.dataset.i].fn();};
+  $('#modalbox').style.maxWidth=wide?'980px':'760px';
+  $('#modal').classList.add('on');
+}
+function closeModal(){$('#modal').classList.remove('on');}
+function toast(t,b,k){modal(t,`<p class="lede" style="text-align:center">${esc(b)}</p>`,[{t:"Very well",cls:k==='g'?'gold':'',fn:closeModal}]);}
+
+/* ── YEAR REPORT ───────────────────────────────────── */
+function advance(){
+  if(!S||S.ended)return;
+  const rep=runYear();
+  if(S.ended){renderAll();showEnding();return;}
+  renderAll();showYearReport(rep);
+}
+function showYearReport(r){
+  const f=r.fin,P=S.hc.p0,g=grade();
+  const dep=f.dep-f.depPrev;
+  const eff=f.EXP/Math.max(1,f.NII+f.FEE); P.effR=eff;
+  const body=`
+  <div class="msub">Report to the Board of Directors · Fiscal Year ${r.y}</div>
+  <div class="rule"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <div>
+      <div class="sec">Statement of Income</div>
+      <div class="srow"><span class="k">Net interest income</span><span class="v">${$m(f.NII)}</span></div>
+      <div class="srow"><span class="k">Noninterest income</span><span class="v">${$m(f.FEE)}</span></div>
+      <div class="srow"><span class="k">Noninterest expense</span><span class="v neg">(${$m(f.EXP).replace('$','$')})</span></div>
+      <div class="srow"><span class="k">Provision for loan losses</span><span class="v neg">(${$m(f.PROV)})</span></div>
+      <div class="srow"><span class="k">Income before tax</span><span class="v">${$m(f.pretax)}</span></div>
+      <div class="srow"><span class="k">Income tax</span><span class="v neg">(${$m(f.tax)})</span></div>
+      <div class="rule"></div>
+      <div class="srow"><span class="k" style="font-size:13px"><b>Net income</b></span><span class="v ${f.NI<0?'neg':'pos'}" style="font-size:17px">${$m(f.NI)}</span></div>
+      ${f.aoci?`<div class="srow"><span class="k">Securities mark (AOCI)</span><span class="v neg">${$m(f.aoci)}</span></div>`:''}
+    </div>
+    <div>
+      <div class="sec">Key Ratios</div>
+      <div class="srow"><span class="k">Return on assets</span><span class="v ${f.roa>0.011?'pos':f.roa<0.006?'neg':''}">${pct(f.roa,2)}</span></div>
+      <div class="srow"><span class="k">Return on equity</span><span class="v ${f.roe>0.12?'pos':f.roe<0.06?'neg':''}">${pct(f.roe,1)}</span></div>
+      <div class="srow"><span class="k">Net interest margin</span><span class="v">${pct(f.nim,2)}</span></div>
+      <div class="srow"><span class="k">Efficiency ratio</span><span class="v ${eff<0.60?'pos':eff>0.72?'neg':''}">${pct(eff,1)}</span></div>
+      <div class="srow"><span class="k">Net charge-offs / loans</span><span class="v ${f.coRate>0.010?'neg':f.coRate<0.004?'pos':''}">${pct(f.coRate,2)}</span></div>
+      <div class="srow"><span class="k">Tangible leverage</span><span class="v ${levCls(f.lev)}">${pct(f.lev,2)}</span></div>
+      <div class="rule"></div>
+      <div class="srow"><span class="k">Deposits</span><span class="v">${$m(f.dep)} <span class="${dep>=0?'pos':'neg'}" style="font-size:10px">${dep>=0?'+':''}${$m(dep)}</span></span></div>
+      <div class="srow"><span class="k">Earnings per share</span><span class="v">$${f.eps.toFixed(2)}</span></div>
+      <div class="srow"><span class="k">Tangible book / share</span><span class="v">$${f.tbv.toFixed(2)}</span></div>
+      ${P.public?`<div class="srow"><span class="k">Share price</span><span class="v">$${f.px.toFixed(2)} <span class="${f.px>=f.px0?'pos':'neg'}" style="font-size:10px">${f.px>=f.px0?'+':''}${((f.px/f.px0-1)*100).toFixed(0)}%</span></span></div>`:''}
+      <div class="srow"><span class="k">Total return vs. index</span><span class="v ${g.alpha>=1?'pos':'neg'}">${g.alpha>=1?'+':''}${((g.alpha-1)*100).toFixed(0)}%</span></div>
+    </div>
+  </div>
+  ${(r.special||r.emergency||r.divCut||r.divRestrained)?`<div class="rule"></div><div class="sec">Capital</div>
+    ${r.special?`<div style="font-size:13px;margin:4px 0">The board declares a special dividend of <b>${$m(r.special)}</b> rather than sit on idle capital.</div>`:''}
+    ${r.emergency?`<div style="font-size:13px;margin:4px 0;color:var(--ox)">Emergency common raise of <b>${$m(r.emergency)}</b> at a punishing price. Your shareholders paid for the capital you did not hold.</div>`:''}
+    ${r.divCut?`<div style="font-size:13px;margin:4px 0;color:var(--ox)">The dividend is <b>suspended</b>. Every director who owns this stock found out from the wire.</div>`:r.divRestrained?`<div style="font-size:13px;margin:4px 0;color:#8a5a12">The dividend is cut back to protect capital.</div>`:''}`:''}
+  ${r.events.length?`<div class="rule"></div><div class="sec">The Year</div>
+    ${r.events.map(e=>`<div style="display:flex;gap:8px;margin:6px 0;font-size:13.5px;line-height:1.45">
+      <span style="color:${e.cls==='bad'?'var(--ox)':e.cls==='big'?'var(--gold)':'var(--rule)'};flex:none">▪</span>
+      <span${e.cls==='big'?' style="font-weight:600"':''}>${esc(e.t)}</span></div>`).join('')}`:''}
+  <div class="rule"></div>
+  <div class="sec">The Board <span class="n">average confidence ${r.board.avg.toFixed(0)}${r.board.warn?' · FORMAL WARNING':''}</span></div>
+  <div class="boardgrid">${r.board.dirs.slice(0,4).map(d=>`
+    <div class="dir"><div class="av">${d.init}</div><div style="flex:1;min-width:0">
+      <div class="dn">${esc(d.name.split(' ').slice(-1)[0])}</div>
+      <div class="mood"><i style="width:${d.conf}%;background:${confCol(d.conf)}"></i></div>
+      <div class="say">“${esc(d.say)}”</div></div></div>`).join('')}</div>
+  ${r.board.warn?`<div style="margin-top:12px;border:2px solid var(--ox);padding:9px 12px;background:#fbeef0">
+    <b style="font-family:var(--disp);letter-spacing:.1em;color:var(--ox)">FORMAL WARNING</b>
+    <div style="font-size:13px;margin-top:3px">The board has recorded its dissatisfaction in the minutes. Another year like this one and there will be a vote.</div></div>`:''}`;
+  modal(`Year End ${r.y}`,body,[{t:"Accept the report",cls:'gold',fn:()=>{closeModal();renderAll();}}],true);
+}
+
+/* ── ENDINGS ───────────────────────────────────────── */
+function showEnding(){
+  const P=S.hc.p0,g=S.finalGrade||grade(),rank=S.finalRank||usRank(P.assets),y=S.year;
+  const nw=netWorth();
+  const titles={sold:"Sold",fired:"Removed",seized:"Closed",survived:"The Long Run"};
+  const subs={
+    sold:"Change of control · "+y,
+    fired:"Special meeting of the board of directors · "+y,
+    seized:"Order of the Illinois Commissioner of Banks · "+y,
+    survived:"Fifty-five years · 1975 – 2030"};
+  let narrative='';
+  if(S.ended==='sold'){
+    const s=S.sale;
+    narrative=`<p class="lede">${esc(s.buyer)} pays <b>${s.mult.toFixed(2)}× tangible book</b> — $${s.perShare.toFixed(2)} a share, ${$m(s.price)} in all. The signs come down over a weekend in the spring. Your name stays on the building in ${CTY[P.hq][0]} for about eighteen months.</p>
+    <p class="lede">Every shareholder who held from the beginning turned $1.00 into <b>$${(P.idx/100).toFixed(2)}</b>. The bank index turned it into $${(S.peer/100).toFixed(2)}.</p>`;
+  } else if(S.ended==='fired'){
+    narrative=`<p class="lede">The board meets in executive session and you are asked to wait in the lobby of your own bank. It takes eleven minutes. The release says you are pursuing other interests.</p>
+    <p class="lede">You leave a ${$m(P.assets)} institution across ${P.counties.size} counties and a shareholder who turned $1.00 into $${(P.idx/100).toFixed(2)} against the index's $${(S.peer/100).toFixed(2)}. Somebody else gets to find out how the story ends.</p>`;
+  } else if(S.ended==='seized'){
+    narrative=`<p class="lede">On a Friday afternoon the examiners come in the back door and the FDIC comes in the front. By Monday the sign says something else and the deposits are somebody else's problem.</p>
+    <p class="lede">There is no severance in a bank failure. There is a deposition.</p>`;
+  } else {
+    narrative=`<p class="lede">Fifty-five years. You walked in when Illinois would not let one bank own another and you walk out of a ${$m(P.assets)} holding company across ${P.counties.size} of this state's 102 counties. Of the 1,240 banks chartered in Illinois the year you started, ${Object.keys(S.banks).length} are left, and ${P.banks.length} of them are yours.</p>
+    <p class="lede">A dollar invested with you in 1975 is worth <b>$${(P.idx/100).toFixed(2)}</b>. The same dollar in the bank index is worth $${(S.peer/100).toFixed(2)}.</p>`;
+  }
+  const tro=[];
+  if(rank.tier>=4)tro.push(["★","Top 25 U.S. holding company","The trophy almost nobody gets."]);
+  else if(rank.tier===3)tro.push(["◆","Top 50 U.S. holding company",""]);
+  else if(rank.tier===2)tro.push(["◆","Top 100 U.S. holding company",""]);
+  if(g.alpha>1.5)tro.push(["▲","Beat the bank index by "+((g.alpha-1)*100).toFixed(0)+"%","Fifty-five years of relative performance."]);
+  if(P.counties.size>=25)tro.push(["◈",P.counties.size+" Illinois counties","A real map."]);
+  if(nw>3e7)tro.push(["§","Personal net worth "+$m(nw),"You were a shareholder too."]);
+  if(avgConf()>72)tro.push(["✓","Kept the board","Confidence "+avgConf().toFixed(0)+" at the end."]);
+  if(S.ended==='survived'&&S.you.tenure>50)tro.push(["◎",S.you.tenure+" years as president","Nobody does this anymore."]);
+
+  const body=`
+  <div class="msub">${esc(subs[S.ended])}</div>
+  <div style="text-align:center;margin:14px 0 6px"><svg width="70" height="70"><use href="#seal"/></svg></div>
+  <div style="text-align:center"><div class="big" style="font-size:60px;line-height:1;color:${g.sc>=64?'#1a6b3f':g.sc>=40?'var(--gold)':'var(--ox)'}">${g.letter}</div>
+  <div class="tiny" style="margin-top:4px">Final grade · ${g.sc.toFixed(0)} of 100</div></div>
+  <div class="rule"></div>
+  ${narrative}
+  <div class="threecol" style="margin:14px 0">
+    <div class="plate-flat" style="padding:10px 12px"><div class="tiny">Institution built</div><div class="big" style="font-size:20px">${$m(P.assets)}</div>
+      <div class="tiny">${P.counties.size} counties · ${P.banks.length} offices</div></div>
+    <div class="plate-flat" style="padding:10px 12px"><div class="tiny">Shareholder return</div><div class="big" style="font-size:20px;color:${g.alpha>=1?'#1a6b3f':'var(--ox)'}">${(P.idx/100).toFixed(1)}×</div>
+      <div class="tiny">index ${(S.peer/100).toFixed(1)}× · ${pct(g.cagr,1)} a year</div></div>
+    <div class="plate-flat" style="padding:10px 12px"><div class="tiny">Your net worth</div><div class="big" style="font-size:20px;color:var(--gold)">${$m(nw)}</div>
+      <div class="tiny">${S.you.payouts?'incl. '+$m(S.you.payouts)+' at closing':'salary, stock and options'}</div></div>
+  </div>
+  ${tro.length?`<div class="sec">The Record</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">${tro.map(t=>`
+      <div style="display:flex;gap:9px;align-items:flex-start;border:1px solid var(--gold);padding:7px 10px;background:#fbf7e8">
+        <span style="font-size:17px;color:var(--gold);line-height:1">${t[0]}</span>
+        <span><b style="font-size:12.5px">${esc(t[1])}</b>${t[2]?`<br><span class="tiny">${esc(t[2])}</span>`:''}</span></div>`).join('')}</div>`:''}
+  <div class="rule"></div>
+  <div class="chartbox" style="padding:8px">${S.hist.length?lineChart(S.hist):''}</div>`;
+  modal(titles[S.ended],body,[{t:"Play again",cls:'gold',fn:()=>{location.reload();}},{t:"Look around",fn:closeModal}],true);
+  if(S.ended==='sold'||S.ended==='survived')confetti();
+}
+function confetti(){
+  const cv=document.createElement('canvas');
+  cv.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:400';
+  cv.width=innerWidth;cv.height=innerHeight;document.body.appendChild(cv);
+  const cx=cv.getContext('2d');
+  const cols=['#9a7420','#c9a344','#0d3b2e','#1e5c47','#78202e','#eef2e6'];
+  const ps=[];for(let i=0;i<170;i++)ps.push({x:Math.random()*cv.width,y:-Math.random()*cv.height,
+    w:5+Math.random()*8,h:3+Math.random()*5,vy:1.6+Math.random()*3.4,vx:-1+Math.random()*2,
+    r:Math.random()*6.28,vr:-.1+Math.random()*.2,c:cols[Math.floor(Math.random()*cols.length)]});
+  let t=0;
+  (function loop(){
+    t++;cx.clearRect(0,0,cv.width,cv.height);
+    ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+      cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore();});
+    if(t<430)requestAnimationFrame(loop);else cv.remove();
+  })();
+}
+
+/* ── SAVE / LOAD ───────────────────────────────────── */
+function saveGame(){
+  try{
+    const snap=JSON.stringify(S,(k,v)=>v instanceof Set?{__set:[...v]}:v);
+    localStorage.setItem('charter_save',snap);
+    toast("Saved","Progress stored in this browser. It will be here when you come back.",'g');
+  }catch(e){toast("Could Not Save","This browser is not allowing local storage right now.",'b');}
+}
+function loadGame(){
+  try{
+    const raw=localStorage.getItem('charter_save');if(!raw)return false;
+    S=JSON.parse(raw,(k,v)=>v&&v.__set?new Set(v.__set):v);
+    return true;
+  }catch(e){return false;}
+}
+
+/* ── BOOT ──────────────────────────────────────────── */
+window.addEventListener('DOMContentLoaded',()=>{
+  wireTabs();
+  $('#advance').onclick=advance;
+  $('#btn-save').onclick=saveGame;
+  let resumed=false;
+  const raw=(()=>{try{return localStorage.getItem('charter_save')}catch(e){return null}})();
+  renderStart();
+  if(raw){
+    const el=document.createElement('div');
+    el.style.cssText='text-align:center;margin-top:14px';
+    el.innerHTML='<button class="btn gold" id="resume">Resume saved game</button>';
+    $('#startinner').appendChild(el);
+    $('#resume').onclick=()=>{
+      if(loadGame()){
+        recompute();
+        $('#start').style.display='none';$('#app').style.display='';
+        buildMap();renderAll();
+      } else toast("No Save Found","Could not read the saved game.",'b');
+    };
+  }
+});
+
+</script>
+
+</body></html>

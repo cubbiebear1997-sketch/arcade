@@ -1,0 +1,1009 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Blue</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* Layout: a league evaluation printout on green-bar tractor-feed paper, laid on a dark umpires'-room desk; the plate is a night-game canvas cut into the sheet. */
+:root{
+  color-scheme: light;
+  --desk:#24211d;
+  --paper:#f4f2e6;
+  --bar:#dfeadb;
+  --ink:#1b2520;
+  --soft:#58655d;
+  --rule:#b4c2b0;
+  --red:#bf3426;
+  --carbon:#27428c;
+  --ok:#2f7d4a;
+  --field:#121410;
+  --chalk:#efe9da;
+  --display:'Big Shoulders Display','Arial Narrow',Impact,sans-serif;
+  --body:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --dot:'VT323','Courier New',monospace;
+}
+*{box-sizing:border-box}
+html,body{background:var(--desk)}
+body{color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.4;
+  padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px));padding-block:18px 40px}
+.sheet{max-width:1120px;margin:0 auto;position:relative;
+  background:repeating-linear-gradient(to bottom,var(--paper) 0 30px,var(--bar) 30px 60px);
+  padding:16px 46px 28px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.sheet::before,.sheet::after{content:"";position:absolute;top:0;bottom:0;width:30px;
+  background:radial-gradient(circle at 15px 15px,var(--desk) 5px,transparent 5.6px) 0 0/30px 30px repeat-y}
+.sheet::before{left:0;border-right:1px dashed var(--rule)}
+.sheet::after{right:0;border-left:1px dashed var(--rule)}
+@media (max-width:560px){.ladder div{font-size:13px;flex-basis:44px}.sheet{padding:12px 36px 22px}.sheet::before,.sheet::after{width:24px;background-size:24px 24px;background-image:radial-gradient(circle at 12px 12px,var(--desk) 4px,transparent 4.6px)}}
+.ph{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:var(--dot);font-size:18px;color:var(--soft);border-bottom:1px dashed var(--soft);padding-bottom:4px;margin-bottom:14px;line-height:1.1}
+.dm{font-family:var(--dot);font-size:20px;line-height:1.05;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:.95;text-wrap:balance}
+h2{font-size:30px;font-weight:900;letter-spacing:.01em;text-transform:uppercase}
+h3{font-size:19px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.lbl{font-size:11.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--soft)}
+p{margin:0}
+.muted{color:var(--soft)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px}
+@media (max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.box{border:2px solid var(--ink);padding:12px 14px;background:color-mix(in srgb,var(--paper) 78%,transparent);min-width:0}
+.box+.box{margin-top:14px}
+.stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+.btn{font-family:var(--display);font-weight:800;font-size:19px;letter-spacing:.05em;text-transform:uppercase;
+  background:var(--ink);color:var(--paper);border:2px solid var(--ink);padding:9px 16px 8px;cursor:pointer;line-height:1}
+.btn:hover{background:var(--carbon);border-color:var(--carbon)}
+.btn.alt{background:transparent;color:var(--ink)}
+.btn.alt:hover{background:var(--ink);color:var(--paper)}
+.btn.red{background:var(--red);border-color:var(--red)}
+.btn.sm{font-size:15px;padding:6px 10px 5px}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--carbon);outline-offset:2px}
+.stamp{display:inline-block;border:3px solid var(--red);color:var(--red);font-family:var(--display);font-weight:900;
+  padding:2px 10px 0;font-size:30px;letter-spacing:.05em;transform:rotate(-5deg);line-height:1.05;mix-blend-mode:multiply}
+.stamp.ok{border-color:var(--ok);color:var(--ok)}
+.stamp.blue{border-color:var(--carbon);color:var(--carbon)}
+.tw{overflow-x:auto;max-width:100%}
+table.reg{width:100%;border-collapse:collapse;font-family:var(--dot);font-size:19px;font-variant-numeric:tabular-nums}
+table.reg th{font-family:var(--body);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);text-align:right;padding:2px 6px;border-bottom:1px solid var(--ink);white-space:nowrap}
+table.reg td{text-align:right;padding:1px 6px;white-space:nowrap;line-height:1.15}
+table.reg th:first-child,table.reg td:first-child,table.reg .l{text-align:left}
+table.reg tr.cur td{color:var(--carbon)}
+table.reg tr.gone td{color:var(--soft);text-decoration:line-through}
+.bar{font-family:var(--dot);font-size:20px;letter-spacing:-.5px;white-space:nowrap}
+input[type=text],select{font-family:var(--dot);font-size:22px;border:0;border-bottom:2px solid var(--ink);background:transparent;padding:2px 2px;width:100%;color:var(--ink)}
+.brand{font-size:clamp(88px,22vw,210px);font-weight:900;letter-spacing:-.01em;line-height:.8;color:var(--ink)}
+.brand span{color:var(--carbon)}
+.choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.choice label{border:2px solid var(--ink);padding:9px 10px;cursor:pointer;display:block;background:var(--paper)}
+.choice input{margin-right:6px}
+.choice label:has(input:checked){background:var(--ink);color:var(--paper)}
+.choice label:has(input:checked) .muted{color:var(--bar)}
+.ladder{display:flex;gap:4px;flex-wrap:wrap}
+.ladder div{flex:1 1 60px;border:2px solid var(--ink);text-align:center;padding:4px 2px 2px;font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.04em;background:var(--paper)}
+.ladder .past{background:var(--bar);color:var(--soft)}
+.ladder .now{background:var(--ink);color:var(--paper)}
+.ladder .goal{border-style:dashed;color:var(--red)}
+.alist{display:flex;flex-direction:column}
+.arow{display:grid;grid-template-columns:26px 68px minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:3px 0;border-bottom:1px dotted var(--rule);font-family:var(--dot);font-size:19px}
+.arow span:nth-child(2){white-space:nowrap}
+.arow .m{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arow.next{color:var(--carbon)}
+.arow.spec .m{color:var(--red)}
+.tag{font-family:var(--body);font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border:1.5px solid currentColor;padding:0 4px;margin-left:6px;vertical-align:2px}
+.meter{position:relative;height:16px;border:2px solid var(--ink);background:var(--paper)}
+.meter i{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
+.meter b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--red)}
+.meter.auto i{background:repeating-linear-gradient(45deg,var(--red) 0 6px,#d9614f 6px 12px)}
+.nextcard{border:3px solid var(--ink);padding:14px;background:var(--paper)}
+.nextcard .mu{font-family:var(--display);font-weight:900;font-size:34px;line-height:.95;text-transform:uppercase;text-wrap:balance}
+.attr{display:grid;grid-template-columns:96px minmax(0,1fr) 34px;gap:8px;align-items:center}
+/* game */
+.gwrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+@media (max-width:860px){.gwrap{grid-template-columns:minmax(0,1fr)}}
+.plate{position:relative;background:var(--field);border:3px solid var(--ink);max-width:620px;margin:0 auto;width:100%}
+.plate canvas{display:block;width:100%;height:auto;aspect-ratio:52/54;touch-action:manipulation}
+.bug{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--ink);color:var(--chalk);font-family:var(--dot);font-size:21px;padding:5px 10px;line-height:1}
+.bug .t{display:flex;gap:10px;align-items:center}
+.bug .sc{font-size:26px;color:#fff}
+.bug .lt{letter-spacing:1px}
+.bug .lt em{font-style:normal;color:#e05a48}
+.ov{position:absolute;left:0;right:0;top:10px;text-align:center;pointer-events:none;font-family:var(--display);font-weight:900;color:var(--chalk);text-shadow:0 2px 0 #000}
+.ov .big{font-size:clamp(34px,7vw,56px);letter-spacing:.04em;line-height:1}
+.ov .sm{font-family:var(--dot);font-size:21px;font-weight:400}
+.ov .lev{display:inline-block;background:var(--red);color:#fff;font-size:16px;letter-spacing:.12em;padding:3px 8px 1px;text-shadow:none}
+.pl{position:absolute;left:10px;bottom:8px;font-family:var(--dot);font-size:20px;color:var(--chalk);pointer-events:none}
+.abs{position:absolute;right:10px;bottom:8px;font-family:var(--dot);font-size:18px;color:var(--chalk);text-align:right;pointer-events:none}
+.clock{height:7px;background:#2c2a26}
+.clock i{display:block;height:100%;width:100%;background:var(--red);transform-origin:left center}
+.callbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:620px;margin:10px auto 0}
+.callbtns .btn{font-size:clamp(26px,6vw,38px);padding:14px 8px 10px;font-weight:900}
+.callbtns kbd{display:block;font-family:var(--dot);font-size:16px;font-weight:400;letter-spacing:0;opacity:.75;margin-top:2px}
+#bS{background:var(--red);border-color:var(--red)}
+.feed{font-family:var(--dot);font-size:18px;line-height:1.15;max-height:260px;overflow:auto}
+.feed div{padding:1px 0;border-bottom:1px dotted var(--rule)}
+.feed .x{color:var(--red)}
+.feed .k{color:var(--ok)}
+.stat4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
+.stat4 .dm{font-size:30px}
+.modal{position:fixed;inset:0;background:rgba(18,16,13,.72);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.mcard{background:var(--paper);border:3px solid var(--ink);max-width:560px;width:100%;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.5);max-height:92vh;overflow:auto}
+.mcard .q{font-family:var(--display);font-size:26px;font-weight:800;line-height:1.05;margin:6px 0 10px}
+.mopts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.mopts .btn{text-align:left;font-size:17px;text-transform:none;letter-spacing:.01em;font-family:var(--body);font-weight:600;padding:10px 12px}
+.toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);font-family:var(--dot);font-size:20px;padding:8px 14px;z-index:60;max-width:90vw}
+.heat{max-width:240px}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--soft)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.pro{font-family:var(--body);font-size:10px;font-weight:700;letter-spacing:.1em;background:var(--carbon);color:#fff;padding:1px 5px;vertical-align:3px;margin-left:6px}
+.goal{font-family:var(--dot);font-size:20px;color:var(--carbon)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div id="app"></div>
+
+<script>
+/* ============================================================
+   BLUE — an umpire career. Config block for monetization.
+   proUnlocked: flip to false to gate Pro modes behind checkout.
+   checkoutUrl: paste a Stripe Payment Link here when ready.
+   ============================================================ */
+const CONFIG = { proUnlocked: true, checkoutUrl: '', priceLabel: '$4.99 one-time', saveKey: 'blue_save_v1' };
+
+/* ---------- utils ---------- */
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const R = Math.random;
+const rand = (a, b) => a + R() * (b - a);
+const randi = (a, b) => Math.floor(rand(a, b + 1));
+const pick = a => a[Math.floor(R() * a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function randn() { let u = 0, v = 0; while (!u) u = R(); while (!v) v = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const pct = (n, d, dp = 1) => d ? (100 * n / d).toFixed(dp) + '%' : '—';
+const money = n => '$' + Math.round(n).toLocaleString();
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ft = h => `${Math.floor(h / 12)}'${h % 12}"`;
+const nick = t => t.split('|')[1];
+const full = t => t.replace('|', ' ');
+const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+function grade(E) { return E >= 90 ? 'A' : E >= 86 ? 'A-' : E >= 82 ? 'B+' : E >= 77 ? 'B' : E >= 72 ? 'B-' : E >= 68 ? 'C+' : E >= 63 ? 'C' : E >= 58 ? 'C-' : E >= 50 ? 'D' : 'F'; }
+function dotbar(v, n = 14) { const f = Math.round(clamp(v, 0, 100) / 100 * n); return '█'.repeat(f) + '░'.repeat(n - f); }
+
+/* ---------- data ---------- */
+const AL = ['New York|Yankees', 'Boston|Red Sox', 'Toronto|Blue Jays', 'Baltimore|Orioles', 'Tampa Bay|Rays', 'Cleveland|Guardians', 'Detroit|Tigers', 'Kansas City|Royals', 'Minnesota|Twins', 'Chicago|White Sox', 'Houston|Astros', 'Seattle|Mariners', 'Texas|Rangers', 'Los Angeles|Angels', 'Athletics|Athletics'];
+const NL = ['Atlanta|Braves', 'Philadelphia|Phillies', 'New York|Mets', 'Miami|Marlins', 'Washington|Nationals', 'Chicago|Cubs', 'Milwaukee|Brewers', 'St. Louis|Cardinals', 'Cincinnati|Reds', 'Pittsburgh|Pirates', 'Los Angeles|Dodgers', 'San Diego|Padres', 'San Francisco|Giants', 'Arizona|Diamondbacks', 'Colorado|Rockies'];
+const LEVELS = [
+  { id: 'CPX', name: 'Complex League', short: 'ROOKIE', assign: 6, exp: .74, ghost: .55, flash: 520, payMo: 2500, months: 3, win: [[6, 2], [8, 22]],
+    leagues: { 'Arizona Complex League': ['ACL|Cubs', 'ACL|Dodgers', 'ACL|Giants', 'ACL|Brewers', 'ACL|Rangers', 'ACL|Padres', 'ACL|Guardians', 'ACL|Mariners'],
+      'Florida Complex League': ['FCL|Yankees', 'FCL|Phillies', 'FCL|Tigers', 'FCL|Mets', 'FCL|Braves', 'FCL|Red Sox', 'FCL|Pirates', 'FCL|Orioles'] } },
+  { id: 'LA', name: 'Low-A', short: 'LOW-A', assign: 8, exp: .76, ghost: .45, flash: 470, payMo: 2700, months: 5, win: [[4, 4], [9, 7]],
+    leagues: { 'Carolina League': ['Myrtle Beach|Pelicans', 'Fayetteville|Woodpeckers', 'Down East|Wood Ducks', 'Kannapolis|Cannon Ballers', 'Salem|Red Sox', 'Lynchburg|Hillcats', 'Fredericksburg|Nationals', 'Charleston|RiverDogs', 'Columbia|Fireflies', 'Augusta|GreenJackets'],
+      'California League': ['Modesto|Nuts', 'Stockton|Ports', 'Visalia|Rawhide', 'Inland Empire|66ers', 'Rancho Cucamonga|Quakes', 'San Jose|Giants', 'Lake Elsinore|Storm', 'Fresno|Grizzlies'],
+      'Florida State League': ['Tampa|Tarpons', 'Clearwater|Threshers', 'Dunedin|Blue Jays', 'Jupiter|Hammerheads', 'Palm Beach|Cardinals', 'St. Lucie|Mets', 'Fort Myers|Mighty Mussels', 'Daytona|Tortugas', 'Lakeland|Flying Tigers', 'Bradenton|Marauders'] } },
+  { id: 'HA', name: 'High-A', short: 'HIGH-A', assign: 8, exp: .78, ghost: .38, flash: 435, payMo: 3000, months: 5, win: [[4, 4], [9, 7]],
+    leagues: { 'Midwest League': ['South Bend|Cubs', 'Peoria|Chiefs', 'Quad Cities|River Bandits', 'Cedar Rapids|Kernels', 'Wisconsin|Timber Rattlers', 'Great Lakes|Loons', 'Lansing|Lugnuts', 'West Michigan|Whitecaps', 'Fort Wayne|TinCaps', 'Dayton|Dragons', 'Lake County|Captains', 'Beloit|Sky Carp'],
+      'South Atlantic League': ['Greensboro|Grasshoppers', 'Asheville|Tourists', 'Brooklyn|Cyclones', 'Hudson Valley|Renegades', 'Aberdeen|IronBirds', 'Wilmington|Blue Rocks', 'Jersey Shore|BlueClaws', 'Rome|Emperors', 'Bowling Green|Hot Rods', 'Hickory|Crawdads', 'Winston-Salem|Dash', 'Greenville|Drive'],
+      'Northwest League': ['Eugene|Emeralds', 'Everett|AquaSox', 'Spokane|Indians', 'Vancouver|Canadians', 'Hillsboro|Hops', 'Tri-City|Dust Devils'] } },
+  { id: 'AA', name: 'Double-A', short: 'AA', assign: 9, exp: .80, ghost: .32, flash: 400, payMo: 3400, months: 5.5, win: [[4, 1], [9, 14]],
+    leagues: { 'Eastern League': ['Akron|RubberDucks', 'Altoona|Curve', 'Binghamton|Rumble Ponies', 'Erie|SeaWolves', 'Harrisburg|Senators', 'Hartford|Yard Goats', 'New Hampshire|Fisher Cats', 'Portland|Sea Dogs', 'Reading|Fightin Phils', 'Richmond|Flying Squirrels', 'Somerset|Patriots'],
+      'Southern League': ['Biloxi|Shuckers', 'Birmingham|Barons', 'Chattanooga|Lookouts', 'Columbus|Clingstones', 'Knoxville|Smokies', 'Montgomery|Biscuits', 'Pensacola|Blue Wahoos', 'Rocket City|Trash Pandas'],
+      'Texas League': ['Amarillo|Sod Poodles', 'Arkansas|Travelers', 'Corpus Christi|Hooks', 'Frisco|RoughRiders', 'Midland|RockHounds', 'Northwest Arkansas|Naturals', 'San Antonio|Missions', 'Tulsa|Drillers'] } },
+  { id: 'AAA', name: 'Triple-A', short: 'AAA', assign: 10, exp: .82, ghost: .27, flash: 370, payMo: 4000, months: 6, win: [[3, 27], [9, 21]],
+    leagues: { 'International League': ['Iowa|Cubs', 'Columbus|Clippers', 'Toledo|Mud Hens', 'Indianapolis|Indians', 'Durham|Bulls', 'Buffalo|Bisons', 'Syracuse|Mets', 'Scranton/WB|RailRiders', 'Lehigh Valley|IronPigs', 'Rochester|Red Wings', 'Charlotte|Knights', 'Norfolk|Tides', 'Memphis|Redbirds', 'Louisville|Bats', 'Nashville|Sounds', 'Omaha|Storm Chasers', 'St. Paul|Saints', 'Worcester|Red Sox', 'Gwinnett|Stripers', 'Jacksonville|Jumbo Shrimp'],
+      'Pacific Coast League': ['Albuquerque|Isotopes', 'El Paso|Chihuahuas', 'Las Vegas|Aviators', 'Oklahoma City|Comets', 'Reno|Aces', 'Round Rock|Express', 'Sacramento|River Cats', 'Salt Lake|Bees', 'Sugar Land|Space Cowboys', 'Tacoma|Rainiers'] } },
+  { id: 'MLB', name: 'Major Leagues', short: 'MLB', assign: 12, exp: .84, ghost: .22, flash: 340, payMo: 0, months: 6, win: [[3, 26], [9, 27]],
+    leagues: { 'American League': AL, 'National League': NL } },
+];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const PITCHES = [['four-seam', 92, 97, 0, -2.5, .34], ['sinker', 90, 95, 4, 1, .14], ['slider', 83, 89, -6, 2, .18], ['sweeper', 80, 86, -10, 1, .08], ['curveball', 76, 83, -3, 8, .1], ['changeup', 83, 89, 3, 4, .11], ['cutter', 87, 92, -3, 0, .05]];
+const MGR_F = ['Buck', 'Gus', 'Walt', 'Nolan', 'Frankie', 'Earl', 'Rico', 'Mitch', 'Denny', 'Clint', 'Hector', 'Marty', 'Wes', 'Joey', 'Rusty', 'Lonnie', 'Sal', 'Arch'];
+const MGR_L = ['Kessler', 'Vanterpool', 'Moroney', 'Ashby', 'Delgado', 'Pruett', 'Lindgren', 'Hackett', 'Szymanski', 'Okoye', 'Barrera', 'Tibbs', 'Quarles', 'Whitcomb', 'Ferro', 'Haugen', 'Calloway', 'Petrakis', 'Dunleavy', 'Marchetti'];
+const MATES = ['Gabe Lindqvist', 'Ray Tolliver', 'Hector Ruiz', 'Sam Kowalczyk', 'Jen Pruitt', 'Darnell Moss', 'Kyle Ferrante'];
+const QUOTES = {
+  1: ['"Where was that? Just tell me where it was."', '"That\'s a ball all day, Blue."', '"You missed one. Happens. Bear down."', '"Gotta have that one, Blue. Gotta have it."'],
+  2: ['"That\'s twice now! You\'re squeezing my guy all night!"', '"Are you watching the same game I am?"', '"Get in the game! That\'s been a strike since the first inning!"', '"You can\'t make that call there! Not in this spot!"'],
+  3: ['He draws a line in the dirt with his spikes. "THAT\'S your zone? Right there?"', 'He kicks dirt across the plate. "You\'re BRUTAL tonight! Brutal!"', 'He fires his cap at your feet. "That\'s a joke! YOU\'RE a joke!"', 'He goes nose to nose, spit flying. "Worst zone in the league and everybody knows it!"'],
+};
+const RULES = [
+  { q: 'Runner on first, one out. Strike three bounces in the dirt and gets away from the catcher. The batter takes off for first.', o: ['Batter is out. First base was occupied with fewer than two outs.', 'Live ball. The batter can try for first.', 'Dead ball. The batter goes back to the box.'], a: 0, why: 'A dropped third strike only frees the batter when first base is open or there are two outs. Otherwise the defense could get a cheap double play.' },
+  { q: 'Runner on first, two outs. Strike three gets away from the catcher. The batter breaks for first.', o: ['Batter is out. First base is occupied.', 'Live ball. The catcher has to tag him or throw to first.', 'Dead ball, runner returns to first.'], a: 1, why: 'With two outs the occupied-base exception goes away. Strike three uncaught means the batter can run.' },
+  { q: 'Runners on first and second, one out. Lazy pop-up over the shortstop, easily catchable.', o: ['Infield fly. Batter is out if fair; runners advance at their own risk.', 'Live ball, force plays are on.', 'Dead ball. Runners return.'], a: 0, why: 'Infield fly protects runners from a deliberate drop and a cheap double play. The ball stays live.' },
+  { q: 'The batter swings and the pitch hits him on the hands.', o: ['Hit by pitch. Take your base.', 'Strike. Dead ball. He swung, so no free base.', 'Ball. Dead ball.'], a: 1, why: 'A batter hit by a pitch he swung at is charged with a strike. The ball is dead.' },
+  { q: 'Runner on first. The pitch wedges in your mask and stays there.', o: ['Live ball until someone retrieves it.', 'Dead ball. The runner advances one base.', 'Dead ball. Runner returns to first, no pitch.'], a: 1, why: 'A pitch that lodges in the umpire\'s or catcher\'s gear is dead, and every runner moves up one base.' },
+  { q: 'The batter\'s bat clips the catcher\'s mitt on his swing. He grounds out to short.', o: ['The groundout stands. Contact was incidental.', 'Catcher\'s interference. Batter to first, unless the manager takes the play.', 'Dead ball, replay the pitch.'], a: 1, why: 'Catcher\'s interference awards the batter first base. The offense\'s manager can choose the result of the play instead if it helps them more.' },
+  { q: 'Bases empty. The pitch clock hits zero before the pitcher starts his motion.', o: ['Automatic ball.', 'Automatic strike.', 'Warning on the first offense.'], a: 0, why: 'A pitcher who doesn\'t start his motion before the clock expires is charged with an automatic ball.' },
+  { q: 'The batter isn\'t in the box and alert to the pitcher with 8 seconds left on the clock.', o: ['Automatic ball.', 'Automatic strike.', 'Nothing. Only the pitcher can violate the clock.'], a: 1, why: 'Batters have to be in the box and alert by the 8-second mark or they\'re charged an automatic strike.' },
+  { q: 'A fly ball hits the foul pole above the fence.', o: ['Foul ball. The pole marks foul territory.', 'Home run. The pole is in fair territory.', 'Ground-rule double.'], a: 1, why: 'Despite the name, the foul pole is fair. Ball off the pole above the fence is a home run.' },
+  { q: 'The batter makes contact with his back foot planted entirely outside the box.', o: ['Batter is out.', 'Foul ball. Replay the pitch.', 'Play stands. The box is a guideline.'], a: 0, why: 'Hitting the ball with a foot completely outside the box, on the ground, is an illegal hit and the batter is out.' },
+  { q: 'A fan reaches over the rail and touches a ball in play down the line.', o: ['Live ball. Fans are part of the park.', 'Automatic double, everyone moves up two.', 'Dead ball. You place runners where you judge they would have reached.'], a: 2, why: 'Spectator interference kills the ball. The umpire awards whatever bases would have been reached without it.' },
+  { q: 'The runner on second is hit by a ground ball in fair territory before it passes an infielder.', o: ['Runner is out, dead ball, batter gets first.', 'Live ball. Bad luck for the defense.', 'Runner is safe and returns to second.'], a: 0, why: 'A runner struck by a fair batted ball before it passes an infielder is out. The batter is awarded first and credited with a hit.' },
+];
+
+/* ---------- state ---------- */
+let S = null;          // career save
+let G = null;          // live game
+let MODE = 'career';   // career | quick | gauntlet
+const QATTR = { zone: 62, comp: 58, rules: 58 };
+const attrs = () => (MODE === 'career' && S) ? S.attrs : QATTR;
+function save() { if (MODE !== 'career' || !S) return; try { localStorage.setItem(CONFIG.saveKey, JSON.stringify(S)); } catch (e) { } }
+function load() { try { const t = localStorage.getItem(CONFIG.saveKey); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
+function wipe() { try { localStorage.removeItem(CONFIG.saveKey); } catch (e) { } }
+
+/* ---------- audio ---------- */
+let AC = null, MUTE = false;
+function audio() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } } }
+function pop(vol = .5) {
+  if (!AC || MUTE) return;
+  const n = AC.createBuffer(1, AC.sampleRate * .07, AC.sampleRate), d = n.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (R() * 2 - 1) * Math.pow(1 - i / d.length, 4);
+  const s = AC.createBufferSource(); s.buffer = n; const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1300;
+  const g = AC.createGain(); g.gain.value = vol; s.connect(f).connect(g).connect(AC.destination); s.start();
+}
+function tone(freq, dur = .12, vol = .08) {
+  if (!AC || MUTE) return;
+  const o = AC.createOscillator(), g = AC.createGain(); o.type = 'square'; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, AC.currentTime); g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + dur);
+  o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + dur);
+}
+document.addEventListener('pointerdown', audio, { once: false });
+
+/* ---------- helpers ---------- */
+function toast(msg, ms = 2400) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), ms); }
+function modal(kicker, q, body, opts) {
+  return new Promise(res => {
+    const m = document.createElement('div'); m.className = 'modal';
+    m.innerHTML = `<div class="mcard" role="dialog" aria-modal="true"><div class="lbl">${kicker}</div><div class="q">${q}</div>${body || ''}<div class="mopts">${opts.map((o, i) => `<button class="btn ${o.cls || ''}" data-i="${i}">${o.label}</button>`).join('')}</div></div>`;
+    document.body.appendChild(m);
+    m.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { m.remove(); res(+b.dataset.i); });
+    m.querySelector('[data-i]').focus();
+  });
+}
+function mgrFor(team) {
+  let h = 0; for (const c of team) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return { name: MGR_F[h % MGR_F.length] + ' ' + MGR_L[(h >> 5) % MGR_L.length], temper: 1 + (h >> 11) % 3 };
+}
+function mkLineup() {
+  return Array.from({ length: 9 }, (_, i) => { const h = clamp(Math.round(73 + randn() * 2.3), 66, 80); return { n: i + 1, h, hand: R() < .32 ? 'L' : 'R', top: +(h * .535).toFixed(1), bot: +(h * .27).toFixed(1) }; });
+}
+function sdist(x, z, bot, top) {
+  const r = 1.45, x0 = -8.5 - r, x1 = 8.5 + r, z0 = bot - r, z1 = top + r;
+  const dx = Math.max(x0 - x, 0, x - x1), dz = Math.max(z0 - z, 0, z - z1);
+  if (dx > 0 || dz > 0) return Math.hypot(dx, dz);
+  return -Math.min(x - x0, x1 - x, z - z0, z1 - z);
+}
+const simP = z => clamp(.6 + z * .003, .5, .93);
+function genPitch(b, g, L) {
+  let r = R(), t = PITCHES[0];
+  for (const p of PITCHES) { if (r < p[5]) { t = p; break; } r -= p[5]; }
+  const lvlAdj = (5 - LEVELS.indexOf(L)) * .7;
+  const v = Math.round(rand(t[1], t[2]) - lvlAdj);
+  const mid = (b.top + b.bot) / 2, hgt = b.top - b.bot;
+  let sx = 7.5, sz = 8;
+  if (g.balls === 3 && g.strikes < 2) { sx *= .7; sz *= .7; }
+  if (g.strikes === 2 && g.balls < 2) { sx *= 1.25; sz *= 1.2; }
+  let x, z;
+  if (R() < .16) { // work the edges
+    const e = randi(0, 3);
+    if (e < 2) { x = (e ? 1 : -1) * (8.5 + 1.45 + randn() * 1.8); z = mid + rand(-.55, .55) * hgt; }
+    else { x = rand(-9, 9); z = (e === 2 ? b.top + 1.45 : b.bot - 1.45) + randn() * 1.8; }
+  } else { x = randn() * sx; z = mid + randn() * sz; }
+  x = clamp(x, -22, 22); z = clamp(z, -1, 48);
+  const arm = R() < .72 ? 1 : -1; // RHP = 1
+  return { x, z, v, type: t[0], bx: t[3] * arm * .6, bz: t[4], arm };
+}
+const isLev = g => g.inning >= 7 && Math.abs(g.score[0] - g.score[1]) <= 2 && (g.balls === 3 || g.strikes === 2 || g.bases[1] || g.bases[2]);
+const cnt = g => `${g.balls}-${g.strikes}`;
+
+/* ---------- game engine ---------- */
+async function runGame(opt) {
+  const L = LEVELS[opt.lvl], mlb = L.id === 'MLB';
+  const g = {
+    inning: 1, top: true, outs: 0, bases: [0, 0, 0], score: [0, 0], balls: 0, strikes: 0, line: [[], []],
+    lineups: [mkLineup(), mkLineup()], bat: [0, 0], chal: [2, 2], over: false, simRest: !opt.play, opt,
+    mgr: [mgrFor(opt.away), mgrFor(opt.home)], tossed: [false, false], batter: null, last: '',
+    st: { called: 0, correct: 0, shN: 0, shC: 0, lev: 0, ovt: 0, conf: 0, ej: 0, mgmt: 0, rules: 0, args: 0, calls: [] }, feed: []
+  };
+  G = g;
+  if (opt.play) mountGame(g);
+  let rulesAt = opt.play && R() < .55 ? randi(8, 50) : -1, pa = 0;
+  while (!g.over) {
+    const bt = g.top ? 0 : 1, ft_ = 1 - bt;
+    const b = g.lineups[bt][g.bat[bt] % 9]; g.bat[bt]++; g.batter = b; g.balls = 0; g.strikes = 0; pa++;
+    if (opt.play && !g.simRest) hud(g);
+    let res = null;
+    while (!res) {
+      const p = genPitch(b, g, L);
+      const d = sdist(p.x, p.z, b.bot, b.top), inZ = d <= 0, shadow = Math.abs(d) < 1.6;
+      let sw = shadow ? .44 : inZ ? .66 : .27;
+      if (g.strikes === 2) sw += .16;
+      if (g.balls === 3 && g.strikes === 0) sw = .06; else if (g.balls === 3) sw -= .12;
+      if (R() < clamp(sw, .03, .95)) {
+        const wh = inZ ? .16 : .36, fo = inZ ? .44 : .4, r = R();
+        if (r < wh) { g.strikes++; if (g.strikes >= 3) res = 'KS'; }
+        else if (r < wh + fo) { if (g.strikes < 2) g.strikes++; }
+        else { const hr = R(); const hp = inZ ? .37 : .24; if (hr < hp) { const t = R(); res = t < .66 ? '1B' : t < .86 ? '2B' : t < .88 ? '3B' : 'HR'; } else res = (R() < .4 && g.outs < 2 && g.bases[2]) ? 'SF' : 'OUT'; }
+        continue;
+      }
+      // taken pitch: the umpire's call
+      const lev = isLev(g);
+      let call;
+      if (shadow && !g.simRest) {
+        const r = await presentPitch(p, b, g, lev);
+        call = r.c === 'SIM' ? autoCall(inZ, true) : r.c;
+        if (r.late) g.feed.unshift({ c: 'x', t: `Late call — froze on it (${cnt(g)})` });
+      } else call = autoCall(inZ, shadow);
+      const correct = (call === 'S') === inZ;
+      g.st.called++; if (correct) g.st.correct++;
+      if (shadow) { g.st.shN++; if (correct) g.st.shC++; if (opt.play && !g.simRest) g.st.calls.push({ x: p.x, z: p.z, bot: b.bot, top: b.top, call, correct, inZ }); }
+      if (!correct && lev) g.st.lev++;
+      const live = opt.play && !g.simRest && shadow;
+      if (live) {
+        const miss = Math.abs(d).toFixed(1);
+        g.feed.unshift({ c: correct ? 'k' : 'x', t: `${correct ? '✓' : '✗'} ${call === 'S' ? 'Strike' : 'Ball'} ${correct ? '' : '— missed by ' + miss + ' in '}(${p.v} ${p.type})` });
+        await reveal(p, b, call, inZ, d, correct);
+      }
+      // ABS challenge (MLB, 2026 rules: 2 per team, keep it if you win it)
+      let overturned = false;
+      if (mlb && shadow) {
+        const team = call === 'S' ? bt : ft_;
+        if (g.chal[team] > 0 && R() < (correct ? .05 : .25 + .35 * Math.min(1, Math.abs(d) / 1.5)) * (g.inning >= 7 ? 1.2 : 1)) {
+          if (!correct) { overturned = true; g.st.ovt++; call = call === 'S' ? 'B' : 'S'; }
+          else { g.chal[team]--; g.st.conf++; }
+          if (live) await absShow(p, b, overturned, team === bt ? 'Batter' : 'Catcher');
+        }
+      }
+      // argument
+      if (!overturned) {
+        let ap = correct ? (shadow ? .02 : 0) : (lev ? .55 : .13);
+        if (mlb) ap *= .7;
+        const hurt = (call === 'S') ? bt : ft_;
+        if (!g.tossed[hurt] && R() < ap) {
+          if (live) await argue(g, hurt, correct, lev);
+          else simArgue(g, hurt, correct);
+        }
+      }
+      if (call === 'S') { g.strikes++; if (g.strikes >= 3) res = 'KL'; }
+      else { g.balls++; if (g.balls >= 4) res = 'BB'; }
+      if (opt.play && !g.simRest) hud(g);
+    }
+    applyResult(g, res);
+    if (pa === rulesAt && !g.over && !g.simRest) await rulesQuiz(g);
+    if (opt.play && !g.simRest) { hud(g); await sleep(res === 'HR' ? 500 : 120); }
+  }
+  if (!opt.play) simExtras(g);
+  return finishGame(g);
+}
+function autoCall(inZ, shadow) { const p = shadow ? simP(attrs().zone) : .996; return (R() < p) === inZ ? 'S' : 'B'; }
+function adv(g, n, batter) {
+  let runs = 0;
+  for (let i = 2; i >= 0; i--) if (g.bases[i]) { const to = i + n; g.bases[i] = 0; if (to >= 3) runs++; else g.bases[to] = 1; }
+  if (batter) { if (n >= 4) runs++; else g.bases[n - 1] = 1; }
+  return runs;
+}
+function applyResult(g, r) {
+  const bt = g.top ? 0 : 1; let runs = 0, txt = '';
+  const who = `${nick(g.top ? g.opt.away : g.opt.home)} #${g.batter.n}`;
+  if (r === 'KL' || r === 'KS' || r === 'OUT') { g.outs++; txt = r === 'KL' ? 'struck out looking' : r === 'KS' ? 'struck out swinging' : pick(['grounded out', 'flied out', 'lined out', 'popped up']); }
+  else if (r === 'SF') { g.outs++; if (g.bases[2]) { g.bases[2] = 0; runs = 1; } txt = 'sac fly'; }
+  else if (r === 'BB') { txt = 'walked'; if (g.bases[0]) { if (g.bases[1]) { if (g.bases[2]) runs++; g.bases[2] = 1; } g.bases[1] = 1; } g.bases[0] = 1; }
+  else if (r === '1B') { txt = 'singled'; if (g.bases[2]) { runs++; g.bases[2] = 0; } if (g.bases[1]) { g.bases[1] = 0; if (R() < .6) runs++; else g.bases[2] = 1; } if (g.bases[0]) { g.bases[0] = 0; g.bases[R() < .3 && !g.bases[2] ? 2 : 1] = 1; } g.bases[0] = 1; }
+  else if (r === '2B') { txt = 'doubled'; if (g.bases[2]) runs++; if (g.bases[1]) runs++; g.bases[2] = 0; g.bases[1] = 0; if (g.bases[0]) { g.bases[0] = 0; if (R() < .4) runs++; else g.bases[2] = 1; } g.bases[1] = 1; }
+  else if (r === '3B') { txt = 'tripled'; runs = adv(g, 3, true); }
+  else if (r === 'HR') { txt = 'HOMERED'; runs = adv(g, 4, true); }
+  g.score[bt] += runs;
+  if (g.opt.play && !g.simRest) g.feed.unshift({ c: r === 'HR' ? 'x' : '', t: `${who} ${txt}${runs ? ` (+${runs})` : ''}` });
+  if (g.feed.length > 40) g.feed.length = 40;
+  if (!g.top && g.inning >= 9 && g.score[1] > g.score[0]) { g.over = true; return; }
+  if (g.outs >= 3) endHalf(g);
+}
+function endHalf(g) {
+  g.outs = 0; g.bases = [0, 0, 0];
+  if (g.top) { if (g.inning >= 9 && g.score[1] > g.score[0]) { g.over = true; return; } g.top = false; }
+  else { if (g.inning >= 9 && g.score[0] !== g.score[1]) { g.over = true; return; } g.inning++; g.top = true; if (g.inning > 15) { if (g.score[0] === g.score[1]) g.score[R() < .5 ? 0 : 1]++; g.over = true; return; } }
+  if (g.inning >= 10) g.bases[1] = 1; // automatic runner on second
+}
+function simArgue(g, team, correct) {
+  const A = attrs(); g.st.args++;
+  const good = R() < .45 + A.comp * .005 + (correct ? .1 : -.1);
+  g.st.mgmt += good ? 1.5 : -2.5;
+  if (R() < (correct ? .3 : .12)) { g.st.ej++; g.tossed[team] = true; }
+}
+function simExtras(g) {
+  const A = attrs();
+  if (R() < .3) { const ok = R() < .45 + A.rules * .005; g.st.rules += ok ? 1 : -3; }
+}
+function gameE(st, lvl) {
+  const L = LEVELS[lvl], sh = st.shN ? st.shC / st.shN : simP(attrs().zone);
+  const E = 64 + (sh - L.exp) * 180 + st.mgmt + st.rules - st.lev * 1.2 - Math.max(0, st.ovt - 1) * 1.5 + st.conf * .4;
+  return clamp(E, 15, 99);
+}
+function finishGame(g) {
+  const st = g.st, E = gameE(st, g.opt.lvl);
+  const rec = { E, grade: grade(E), score: [...g.score], away: g.opt.away, home: g.opt.home, lvl: g.opt.lvl, type: g.opt.type, label: g.opt.label, played: g.opt.play, inn: g.inning, ...st };
+  G = null;
+  return rec;
+}
+
+/* ---------- plate view (canvas) ---------- */
+let SC = null, CV = null;
+function sizeCanvas() {
+  if (!CV) return; const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = CV.clientWidth; CV.width = Math.round(w * dpr); CV.height = Math.round(w * 54 / 52 * dpr); draw();
+}
+window.addEventListener('resize', sizeCanvas);
+function draw() {
+  if (!CV || !SC) return;
+  const c = CV.getContext('2d'), W = CV.width, H = CV.height, ppi = W / 52, dpr = W / CV.clientWidth;
+  const X = x => W / 2 + x * ppi, Y = z => H - (z + 4) * ppi;
+  // night: outfield grass fading to dirt circle around the plate
+  let gr = c.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#0d1510'); gr.addColorStop(.55, '#17261a'); gr.addColorStop(1, '#1c2a1c');
+  c.fillStyle = gr; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#3a2b1f'; c.beginPath(); c.ellipse(W / 2, Y(-4), 40 * ppi, 22 * ppi, 0, Math.PI, 0); c.fill();
+  c.fillStyle = '#33261b'; c.fillRect(0, Y(-.5), W, H);
+  // chalk boxes
+  c.strokeStyle = 'rgba(239,233,218,.55)'; c.lineWidth = 2 * dpr;
+  [[-14.5, -40], [14.5, 40]].forEach(([a, b]) => { c.beginPath(); c.moveTo(X(a), Y(1.5)); c.lineTo(X(a), Y(-4)); c.moveTo(X(a), Y(1.5)); c.lineTo(X(b), Y(1.5)); c.stroke(); });
+  // plate
+  c.fillStyle = '#f2ede2'; c.beginPath(); c.moveTo(X(-8.5), Y(.9)); c.lineTo(X(8.5), Y(.9)); c.lineTo(X(8.5), Y(-.2)); c.lineTo(X(0), Y(-1.6)); c.lineTo(X(-8.5), Y(-.2)); c.closePath(); c.fill();
+  // batter (RHB stands on the left from behind the plate)
+  const s = SC.hand === 'R' ? -1 : 1, bx = s * 27, h = SC.h;
+  c.fillStyle = '#26221e'; c.strokeStyle = 'rgba(239,233,218,.22)'; c.lineWidth = 1.5 * dpr;
+  const leg = (dx, bend) => { c.beginPath(); c.moveTo(X(bx + dx - 3), Y(-2)); c.lineTo(X(bx + dx + 3), Y(-2)); c.lineTo(X(bx + dx + bend + 3.2), Y(h * .27)); c.lineTo(X(bx + dx + 3.5), Y(h * .5)); c.lineTo(X(bx + dx - 4), Y(h * .5)); c.lineTo(X(bx + dx + bend - 3.2), Y(h * .27)); c.closePath(); c.fill(); c.stroke(); };
+  leg(-5 * s, -2 * s); leg(5 * s, 2 * s);
+  c.beginPath(); c.moveTo(X(bx - 10), Y(h * .5)); c.lineTo(X(bx + 10), Y(h * .5)); c.lineTo(X(bx + 12), Y(h * .82)); c.lineTo(X(bx - 12), Y(h * .82)); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = 'rgba(239,233,218,.35)'; c.fillRect(X(bx - 10), Y(h * .5) - 2 * dpr, 20 * ppi, 3 * dpr); // belt
+  c.fillStyle = 'rgba(191,52,38,.5)'; c.font = `${Math.round(3.6 * ppi)}px 'Big Shoulders Display',Impact,sans-serif`; c.textAlign = 'center'; c.fillText(String(G && G.batter ? G.batter.n : ''), X(bx), Y(h * .6));
+  // catcher, crouched low in the slot
+  const cx = -s * 3;
+  c.fillStyle = 'rgba(14,14,12,.62)';
+  c.beginPath(); c.ellipse(X(cx), Y(11), 13 * ppi, 7 * ppi, 0, Math.PI, 0); c.fill();
+  c.beginPath(); c.arc(X(cx), Y(16), 4.6 * ppi, 0, Math.PI * 2); c.fill();
+  // ghost zone: your mental zone, corner brackets only
+  const zl = -8.5, zr = 8.5, zb = SC.bot, zt = SC.top, k = 2.6;
+  c.strokeStyle = `rgba(239,233,218,${SC.ghost})`; c.lineWidth = 2 * dpr;
+  [[zl, zb, 1, 1], [zr, zb, -1, 1], [zl, zt, 1, -1], [zr, zt, -1, -1]].forEach(([x, z, dx, dz]) => { c.beginPath(); c.moveTo(X(x + dx * k), Y(z)); c.lineTo(X(x), Y(z)); c.lineTo(X(x), Y(z + dz * k)); c.stroke(); });
+  // robo-zone reveal
+  if (SC.reveal || SC.abs) {
+    const rv = SC.reveal || SC.abs;
+    c.strokeStyle = SC.abs ? '#ffd23f' : 'rgba(239,233,218,.9)'; c.lineWidth = 2 * dpr; c.setLineDash(SC.abs ? [] : [5 * dpr, 4 * dpr]);
+    c.strokeRect(X(zl), Y(zt), 17 * ppi, (zt - zb) * ppi); c.setLineDash([]);
+    if (SC.abs) { c.strokeStyle = 'rgba(255,210,63,.35)'; for (let i = 1; i < 3; i++) { c.beginPath(); c.moveTo(X(zl + 17 * i / 3), Y(zt)); c.lineTo(X(zl + 17 * i / 3), Y(zb)); c.moveTo(X(zl), Y(zb + (zt - zb) * i / 3)); c.lineTo(X(zr), Y(zb + (zt - zb) * i / 3)); c.stroke(); } }
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(X(rv.x), Y(rv.z), 1.45 * ppi, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = SC.abs ? '#ffd23f' : rv.correct ? '#59c27c' : '#e0412e'; c.lineWidth = 3 * dpr; c.beginPath(); c.arc(X(rv.x), Y(rv.z), 1.45 * ppi + 4 * dpr, 0, Math.PI * 2); c.stroke();
+  }
+  // mitt
+  if (SC.mitt && !SC.reveal && !SC.abs) {
+    c.fillStyle = '#6b3f1f'; c.beginPath(); c.arc(X(SC.mitt.x), Y(SC.mitt.z), 4.4 * ppi, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#4a2a13'; c.beginPath(); c.arc(X(SC.mitt.x), Y(SC.mitt.z), 2.4 * ppi, 0, Math.PI * 2); c.fill();
+  }
+  // ball in flight
+  if (SC.ball) {
+    const r = 1.45 * ppi * SC.ball.s;
+    c.fillStyle = '#fbfaf5'; c.beginPath(); c.arc(X(SC.ball.x), Y(SC.ball.z), r, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#c23a2b'; c.lineWidth = Math.max(1, r * .14);
+    c.beginPath(); c.arc(X(SC.ball.x) - r * .9, Y(SC.ball.z), r * .7, -.9, .9); c.stroke();
+    c.beginPath(); c.arc(X(SC.ball.x) + r * .9, Y(SC.ball.z), r * .7, Math.PI - .9, Math.PI + .9); c.stroke();
+  }
+}
+function setOv(html) { const o = $('#ov'); if (o) o.innerHTML = html; }
+function setPl(t) { const o = $('#pl'); if (o) o.textContent = t; }
+function setBtns(on) { ['#bS', '#bB'].forEach(i => { const b = $(i); if (b) b.disabled = !on; }); }
+let clockRAF = 0;
+function runClock(ms, onEnd) {
+  const el = $('#clk'); const t0 = performance.now();
+  cancelAnimationFrame(clockRAF);
+  const f = now => { const u = 1 - (now - t0) / ms; if (el) el.style.transform = `scaleX(${clamp(u, 0, 1)})`; if (u <= 0) { onEnd(); return; } clockRAF = requestAnimationFrame(f); };
+  clockRAF = requestAnimationFrame(f);
+}
+function stopClock() { cancelAnimationFrame(clockRAF); const el = $('#clk'); if (el) el.style.transform = 'scaleX(0)'; }
+
+function presentPitch(p, b, g, lev) {
+  return new Promise(resolve => {
+    const L = LEVELS[g.opt.lvl], A = attrs();
+    SC = { h: b.h, hand: b.hand, top: b.top, bot: b.bot, ball: null, mitt: null, reveal: null, abs: null, ghost: L.ghost };
+    setPl(''); setOv(lev ? '<span class="lev">HIGH LEVERAGE</span>' : ''); setBtns(false);
+    const dur = 430 * 95 / p.v, flash = Math.max(170, L.flash + (A.zone - 50) * 1.6);
+    const x0 = p.arm * 4, z0 = 37, cx = (x0 + p.x) / 2 + p.bx, cz = (z0 + p.z) / 2 + p.bz;
+    let t0 = null, phase = 'fly', done = false;
+    const finish = (c, late) => { if (done) return; done = true; g.awaitCall = null; stopClock(); setBtns(false); resolve({ c, late }); };
+    g.awaitCall = c => finish(c, false);
+    const frame = ts => {
+      if (done) return;
+      if (t0 === null) t0 = ts;
+      if (phase === 'fly') {
+        const t = Math.min(1, (ts - t0) / dur), u = 1 - t;
+        SC.ball = { x: u * u * x0 + 2 * u * t * cx + t * t * p.x, z: u * u * z0 + 2 * u * t * cz + t * t * p.z, s: .25 + .75 * Math.pow(t, 1.6) };
+        draw();
+        if (t >= 1) { phase = 'flash'; t0 = ts; setPl(`${p.v} mph ${p.type}`); setBtns(true); runClock(flash + 2300 + A.comp * 9, () => finish('B', true)); }
+        requestAnimationFrame(frame);
+      } else if (phase === 'flash') {
+        if (ts - t0 >= flash) {
+          const mid = (b.top + b.bot) / 2, pull = 1.2;
+          const dx = -Math.sign(p.x) * Math.min(pull, Math.abs(p.x)), dz = Math.sign(mid - p.z) * Math.min(pull, Math.abs(mid - p.z));
+          SC.ball = null; SC.mitt = { x: p.x + dx, z: p.z + dz }; pop(); draw(); return;
+        }
+        requestAnimationFrame(frame);
+      }
+    };
+    requestAnimationFrame(frame);
+  });
+}
+async function reveal(p, b, call, inZ, d, correct) {
+  SC.reveal = { x: p.x, z: p.z, correct }; SC.mitt = null; draw();
+  if (correct) tone(880, .08, .05); else tone(150, .2, .07);
+  setOv(`<div class="big" style="color:${correct ? '#8fdca8' : '#ff7b66'}">${call === 'S' ? 'STRIKE' : 'BALL'} ${correct ? '✓' : '✗'}</div><div class="sm">${correct ? (Math.abs(d) < .6 ? 'Paint. ' : '') + 'Robo-zone agrees' : `Robo-zone: ${inZ ? 'strike' : 'ball'} · missed by ${Math.abs(d).toFixed(1)} in`}</div>`);
+  await sleep(correct ? 650 : 1050);
+  SC.reveal = null; setOv('');
+}
+async function absShow(p, b, overturned, who) {
+  SC.abs = { x: p.x, z: p.z }; draw(); tone(520, .1, .05);
+  setOv(`<div class="sm">${who} taps the helmet —</div><div class="big" style="color:#ffd23f">ABS CHALLENGE</div>`);
+  await sleep(900);
+  setOv(`<div class="big" style="color:${overturned ? '#ff7b66' : '#8fdca8'}">${overturned ? 'OVERTURNED' : 'CALL STANDS'}</div><div class="sm">${overturned ? 'On the big board. 40,000 people saw it.' : 'Challenge burned. You were right.'}</div>`);
+  G.feed.unshift({ c: overturned ? 'x' : 'k', t: `ABS: ${overturned ? 'OVERTURNED' : 'confirmed'}` });
+  await sleep(1300); SC.abs = null; setOv(''); draw();
+}
+async function argue(g, team, correct, lev) {
+  const m = g.mgr[team], heat = clamp(m.temper + (lev ? 1 : 0) - randi(0, 1), 1, 3);
+  g.st.args++;
+  const body = `<p class="muted" style="margin-bottom:6px">${esc(m.name)}, ${esc(nick(team ? g.opt.home : g.opt.away))} manager · ${['', 'Asking', 'Barking', 'Showing you up'][heat]}</p><p style="font-size:17px">${pick(QUOTES[heat])}</p>`;
+  const i = await modal(`Inning ${g.inning} · ${cnt(g)} · Heat ${heat}/3`, `${esc(m.name.split(' ')[1])} is coming out.`, body,
+    [{ label: 'Let him vent. Stand there and take it.' }, { label: 'Warn him. "That\'s enough. Go back."' }, { label: 'Run him. He\'s gone.', cls: 'red' }]);
+  const T = correct ? [[2, .5, -4], [-1, 2, 1], [-3, -1, 2]] : [[2, 0, -5], [1, 1.5, -3], [-2, 1, 0]];
+  const pts = T[heat - 1][i]; g.st.mgmt += pts;
+  if (i === 2) { g.st.ej++; g.tossed[team] = true; tone(220, .3, .08); }
+  if (pts > 0 && MODE === 'career') S.attrs.comp = clamp(S.attrs.comp + .6, 0, 99);
+  const fb = pts >= 1.5 ? 'Supervisor note: handled it right.' : pts > 0 ? 'Supervisor note: fine.' : pts === 0 ? 'Supervisor note: neutral.' : i === 2 && heat === 1 ? 'Supervisor note: quick hook. He was asking a question.' : i === 2 && !correct ? 'Supervisor note: you tossed a guy over a call you missed.' : 'Supervisor note: you let him show you up.';
+  g.feed.unshift({ c: pts >= 0 ? 'k' : 'x', t: `${i === 2 ? 'EJECTED ' + m.name : 'Argument'} · ${fb.replace('Supervisor note: ', '')}` });
+  toast(fb);
+}
+async function rulesQuiz(g) {
+  const r = pick(RULES);
+  const i = await modal('Rules situation · your call', r.q, '', r.o.map(o => ({ label: o })));
+  const ok = i === r.a; g.st.rules += ok ? 1 : -3;
+  if (MODE === 'career') S.attrs.rules = clamp(S.attrs.rules + (ok ? .8 : .3), 0, 99);
+  await modal(ok ? 'Correct' : 'Wrong — that one gets reviewed', ok ? 'Right call.' : `The answer: ${r.o[r.a]}`, `<p>${r.why}</p>`, [{ label: 'Play ball' }]);
+  g.feed.unshift({ c: ok ? 'k' : 'x', t: `Rules call ${ok ? 'correct' : 'WRONG'}` });
+}
+
+/* ---------- game screen ---------- */
+function mountGame(g) {
+  const L = LEVELS[g.opt.lvl];
+  app.innerHTML = `<div class="sheet">
+  <div class="ph"><span>${esc(g.opt.label || L.name)}</span><span>${esc(full(g.opt.away))} @ ${esc(full(g.opt.home))}</span><span>PLATE ASSIGNMENT</span></div>
+  <div class="gwrap">
+    <div>
+      <div class="plate"><div class="bug" id="bug"></div><canvas id="cv" aria-label="Plate view"></canvas><div class="ov" id="ov"></div><div class="pl" id="pl"></div><div class="abs" id="absr"></div><div class="clock"><i id="clk" style="transform:scaleX(0)"></i></div></div>
+      <div class="callbtns"><button class="btn" id="bS" disabled>Strike<kbd>S or ←</kbd></button><button class="btn" id="bB" disabled>Ball<kbd>B or →</kbd></button></div>
+      <p class="muted" style="text-align:center;margin-top:8px;font-size:13px">You only see the close ones — pitches within an inch and a half of the edge. Everything obvious is called automatically. Any part of the ball touching the zone is a strike.</p>
+    </div>
+    <div class="stack">
+      <div class="box"><h3>Tonight</h3><div class="stat4" id="tn" style="margin-top:8px"></div></div>
+      <div class="box"><h3>At the plate</h3><div id="btr" class="dm" style="margin-top:6px"></div><p class="muted" style="font-size:12.5px;margin-top:4px">ABS zone: 27% to 53.5% of the batter's height, 17 inches wide.</p></div>
+      <div class="box"><h3>Play-by-play</h3><div class="feed" id="feed" style="margin-top:6px"></div></div>
+      <div class="row"><button class="btn alt sm" id="simr">Sim rest of game</button><button class="btn alt sm" id="mute">${MUTE ? 'Sound off' : 'Sound on'}</button></div>
+    </div>
+  </div></div>`;
+  CV = $('#cv'); SC = { h: 73, hand: 'R', top: 39, bot: 19.7, ghost: L.ghost }; sizeCanvas();
+  $('#bS').onclick = () => g.awaitCall && g.awaitCall('S');
+  $('#bB').onclick = () => g.awaitCall && g.awaitCall('B');
+  $('#simr').onclick = () => { g.simRest = true; $('#simr').disabled = true; $('#simr').textContent = 'Simming…'; if (g.awaitCall) g.awaitCall('SIM'); };
+  $('#mute').onclick = e => { MUTE = !MUTE; e.target.textContent = MUTE ? 'Sound off' : 'Sound on'; };
+  hud(g);
+}
+document.addEventListener('keydown', e => {
+  if (!G || !G.awaitCall || document.querySelector('.modal')) return;
+  const k = e.key.toLowerCase();
+  if (k === 's' || k === 'arrowleft') { e.preventDefault(); G.awaitCall('S'); }
+  else if (k === 'b' || k === 'arrowright') { e.preventDefault(); G.awaitCall('B'); }
+});
+function lights(n, max, on) { let s = ''; for (let i = 0; i < max; i++) s += i < n ? `<em>●</em>` : '○'; return s; }
+function hud(g) {
+  const bug = $('#bug'); if (!bug) return;
+  const dia = `<svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true">${[[22, 11], [15, 4], [8, 11]].map(([x, y], i) => `<rect x="${x - 4}" y="${y - 4}" width="8" height="8" transform="rotate(45 ${x} ${y})" fill="${g.bases[i] ? '#ffd23f' : 'none'}" stroke="#efe9da" stroke-width="1.4"/>`).join('')}</svg>`;
+  bug.innerHTML = `<div class="t"><span>${esc(nick(g.opt.away)).toUpperCase()}</span><span class="sc">${g.score[0]}</span><span>${esc(nick(g.opt.home)).toUpperCase()}</span><span class="sc">${g.score[1]}</span></div>
+  <div class="t"><span>${g.top ? '▲' : '▼'}${g.inning}</span>${dia}<span class="lt">B ${lights(g.balls, 3)}</span><span class="lt">S ${lights(g.strikes, 2)}</span><span class="lt">O ${lights(g.outs, 2)}</span></div>`;
+  const st = g.st;
+  $('#tn').innerHTML = `<div><div class="lbl">Close calls</div><div class="dm">${st.shC}/${st.shN}</div></div><div><div class="lbl">Shadow acc.</div><div class="dm">${pct(st.shC, st.shN)}</div></div><div><div class="lbl">Overall acc.</div><div class="dm">${pct(st.correct, st.called)}</div></div><div><div class="lbl">Big misses</div><div class="dm" style="color:${st.lev ? 'var(--red)' : 'inherit'}">${st.lev}</div></div>`;
+  if (LEVELS[g.opt.lvl].id === 'MLB') $('#absr').textContent = `ABS challenges ${nick(g.opt.away).slice(0, 3).toUpperCase()} ${g.chal[0]} · ${nick(g.opt.home).slice(0, 3).toUpperCase()} ${g.chal[1]}`;
+  const b = g.batter;
+  if (b) $('#btr').innerHTML = `#${b.n} · ${b.hand}HB · ${ft(b.h)}<br>Zone ${b.bot.toFixed(1)}–${b.top.toFixed(1)} in`;
+  $('#feed').innerHTML = g.feed.slice(0, 18).map(f => `<div class="${f.c}">${esc(f.t)}</div>`).join('');
+  if (SC && b) { SC.h = b.h; SC.hand = b.hand; SC.top = b.top; SC.bot = b.bot; if (!SC.ball && !SC.reveal) draw(); }
+}
+
+/* ---------- reports ---------- */
+function heatSVG(calls) {
+  const W = 220, H = 250, zx = 60, zw = 100, zy = 60, zh = 130;
+  const pts = calls.map(c => { const nx = c.x / 8.5, nz = (c.z - c.bot) / (c.top - c.bot); return `<circle cx="${(zx + zw / 2 + nx * zw / 2).toFixed(1)}" cy="${(zy + zh - nz * zh).toFixed(1)}" r="5.5" style="fill:${c.correct ? 'var(--ok)' : 'var(--red)'};fill-opacity:.8;stroke:${c.call === 'S' ? 'var(--ink)' : 'none'};stroke-width:1.4"/>`; }).join('');
+  return `<svg class="heat" viewBox="0 0 ${W} ${H}" role="img" aria-label="Your close calls against the robo-zone"><rect x="0" y="0" width="${W}" height="${H}" style="fill:var(--paper)"/><rect x="${zx}" y="${zy}" width="${zw}" height="${zh}" style="fill:none;stroke:var(--ink);stroke-width:2"/>${[1, 2].map(i => `<line x1="${zx + zw * i / 3}" y1="${zy}" x2="${zx + zw * i / 3}" y2="${zy + zh}" style="stroke:var(--rule)"/><line x1="${zx}" y1="${zy + zh * i / 3}" x2="${zx + zw}" y2="${zy + zh * i / 3}" style="stroke:var(--rule)"/>`).join('')}${pts}<text x="${W / 2}" y="${H - 8}" text-anchor="middle" font-family="IBM Plex Sans Condensed,sans-serif" font-size="11" style="fill:var(--soft)">CATCHER'S VIEW · ZONE SCALED TO EACH BATTER</text></svg>`;
+}
+function supNote(rec) {
+  const w = rec.calls.filter(c => !c.correct);
+  if (!rec.played) return rec.E >= 77 ? 'Clean game on the tape. Consistent zone.' : rec.E >= 66 ? 'Average night. A few you\'d want back.' : 'Rough tape. The close pitches got away from you.';
+  if (!w.length) return 'Perfect on the close ones. That\'s a tape we show at the academy.';
+  const tally = {};
+  w.forEach(c => { const ex = Math.abs(c.x) - 8.5, hi = c.z - c.top, lo = c.bot - c.z; const edge = ex > Math.max(hi, lo) ? (c.x > 0 ? 'right' : 'left') : hi > lo ? 'top' : 'bottom'; const k = (c.inZ ? 'squeeze-' : 'expand-') + edge; tally[k] = (tally[k] || 0) + 1; });
+  const [k, n] = Object.entries(tally).sort((a, b) => b[1] - a[1])[0];
+  const [kind, edge] = k.split('-');
+  const where = { top: 'the high strike', bottom: 'the low strike', left: 'the edge on the left side', right: 'the edge on the right side' }[edge];
+  if (n < 2) return `Scattered misses, no pattern. Keep the same timing every pitch.`;
+  return kind === 'squeeze' ? `You're squeezing ${where} (${n} strikes called balls). Trust the zone, it's there.` : `Your zone is expanding on ${where} (${n} balls called strikes). Hitters will notice.`;
+}
+function renderReport(rec, next) {
+  const L = LEVELS[rec.lvl];
+  app.innerHTML = `<div class="sheet">
+  <div class="ph"><span>UMPIRE EVALUATION · GAME REPORT</span><span>${esc(rec.label || L.name)}</span><span>SUPERVISOR: D. REINHOLT</span></div>
+  <div class="grid2">
+    <div class="stack">
+      <div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="lbl">Final${rec.inn > 9 ? ` · ${rec.inn} innings` : ''}</div><h2 style="font-size:40px">${esc(nick(rec.away))} ${rec.score[0]}, ${esc(nick(rec.home))} ${rec.score[1]}</h2></div><span class="stamp ${rec.E >= 77 ? 'ok' : rec.E >= 63 ? 'blue' : ''}">${rec.grade}</span></div>
+      <div class="box"><div class="stat4">
+        <div><div class="lbl">Called pitches</div><div class="dm">${rec.called}</div></div><div><div class="lbl">Overall accuracy</div><div class="dm">${pct(rec.correct, rec.called)}</div></div>
+        <div><div class="lbl">Shadow zone</div><div class="dm">${rec.shC}/${rec.shN} · ${pct(rec.shC, rec.shN)}</div></div><div><div class="lbl">Level expects</div><div class="dm">${(L.exp * 100).toFixed(0)}%</div></div>
+        <div><div class="lbl">High-leverage misses</div><div class="dm">${rec.lev}</div></div><div><div class="lbl">ABS overturned</div><div class="dm">${L.id === 'MLB' ? rec.ovt : '—'}</div></div>
+        <div><div class="lbl">Ejections</div><div class="dm">${rec.ej}</div></div><div><div class="lbl">Eval score</div><div class="dm">${rec.E.toFixed(1)}</div></div>
+      </div></div>
+      <div class="box"><div class="lbl">Supervisor's note</div><p style="font-size:17px;margin-top:4px">${esc(supNote(rec))}</p></div>
+      <div class="row">${next}</div>
+    </div>
+    <div class="box">${rec.calls.length ? `<h3>Your close calls</h3><div style="margin:6px 0">${heatSVG(rec.calls)}</div><div class="legend"><span><i style="background:var(--ok)"></i>Right</span><span><i style="background:var(--red)"></i>Missed</span><span><i style="border:1.4px solid var(--ink)"></i>Called strike</span></div>` : '<h3>Simmed</h3><p class="muted">No pitch chart for a simmed game.</p>'}</div>
+  </div></div>`;
+}
+
+/* ---------- career ---------- */
+function mkDate(L, i, n) {
+  const [a, b] = L.win, d0 = new Date(2026, a[0] - 1, a[1]), d1 = new Date(2026, b[0] - 1, b[1]);
+  const d = new Date(+d0 + (d1 - d0) * (i + .5) / n + randi(-2, 2) * 864e5);
+  return `${MONTHS[d.getMonth()]} ${d.getDate()}`;
+}
+function pairFrom(lvl) {
+  const L = LEVELS[lvl];
+  const pool = lvl === 5 ? [...AL, ...NL] : L.leagues[S.leagues[lvl]];
+  const a = pick(pool); let h = pick(pool); while (h === a) h = pick(pool);
+  return [a, h];
+}
+function buildList(lvl, n, from = 0) {
+  const L = LEVELS[lvl];
+  return Array.from({ length: n }, (_, i) => { const [a, h] = pairFrom(lvl); return { date: mkDate(L, from + i, from + n), away: a, home: h, lvl, type: 'reg', done: null }; });
+}
+function newSeg(lvl) { return { lvl, league: lvl === 5 ? 'MLB' : S.leagues[lvl], g: 0, called: 0, correct: 0, shN: 0, shC: 0, lev: 0, ovt: 0, ej: 0, Es: [], fill: 0, played: 0 }; }
+const curSeg = () => S.season.segs[S.season.segs.length - 1];
+const segE = s => avg(s.Es);
+function newCareer(name, home, trait) {
+  MODE = 'career';
+  const at = { zone: randi(48, 54), comp: 50, rules: 50 };
+  if (trait === 'catcher') at.zone += 7; if (trait === 'ump') { at.rules += 14; at.comp += 4; at.zone += 2; } if (trait === 'marine') at.comp += 14;
+  S = { v: 1, name, home, trait, year: 2026, age: 23, lvl: 0, yrsAt: 0, attrs: at, auto: 22, leagues: {}, news: [],
+    mates: MATES.map(n => ({ name: n, lvl: 0, zone: randi(47, 60), yrs: 0, status: 'active' })),
+    career: { rows: [], mlbYears: 0, crewChief: false, ccYears: 0, allStars: 0, post: { WC: 0, DS: 0, CS: 0, WS: 0 }, wsPlate: 0, ej: 0, mlbE: [], fills: 0, shN: 0, shC: 0, games: 0, pay: 0 },
+    season: null, end: null };
+  LEVELS.forEach((L, i) => { if (i < 5) S.leagues[i] = pick(Object.keys(L.leagues)); });
+  startSeason();
+  S.news.unshift(`${S.year}: Graduated the umpire academy. Assigned to the ${S.leagues[0]}.`);
+  save(); renderHQ();
+}
+function startSeason() {
+  const L = LEVELS[S.lvl];
+  S.season = { year: S.year, segs: [newSeg(S.lvl)], list: buildList(S.lvl, L.assign), idx: 0, mid: false, asg: false, post: null, postDone: false };
+}
+function prepNext() {
+  const s = S.season, a = s.list[s.idx];
+  if (!a || a.checked) return; a.checked = true;
+  const e = segE(curSeg());
+  if (S.lvl === 4 && a.type === 'reg' && e !== null && e >= 72 && R() < .38) {
+    const [x, y] = pairFrom(5); Object.assign(a, { away: x, home: y, lvl: 5, type: 'fill', label: 'MLB call-up · fill-in crew' });
+  }
+}
+function itemLabel(a) {
+  if (a.type === 'fill') return 'MLB fill-in';
+  if (a.type === 'asg') return 'All-Star Game';
+  if (a.type === 'post') return a.label;
+  return LEVELS[a.lvl].name;
+}
+async function workNext(play) {
+  const s = S.season; prepNext();
+  const a = s.list[s.idx]; if (!a) return;
+  MODE = 'career';
+  const rec = await runGame({ lvl: a.lvl, away: a.away, home: a.home, play, type: a.type, label: a.label || `${S.season.year} · ${itemLabel(a)}${a.lvl < 5 ? ' · ' + S.leagues[a.lvl] : ''}` });
+  a.done = { grade: rec.grade, E: rec.E, sc: rec.score };
+  const seg = curSeg();
+  if (a.type !== 'asg' && a.type !== 'post') {
+    seg.g++; seg.called += rec.called; seg.correct += rec.correct; seg.shN += rec.shN; seg.shC += rec.shC; seg.lev += rec.lev; seg.ovt += rec.ovt; seg.ej += rec.ej; seg.Es.push(rec.E);
+    if (a.type === 'fill') { seg.fill++; S.career.fills++; }
+  }
+  S.career.ej += rec.ej; S.career.shN += rec.shN; S.career.shC += rec.shC; S.career.games++;
+  if (play) seg.played++;
+  const z = S.attrs; z.zone = clamp(z.zone + (play ? .45 + (rec.shN && rec.shC / rec.shN > LEVELS[a.lvl].exp ? .3 : 0) : .18), 0, 99);
+  if (a.type === 'asg') S.career.allStars++;
+  if (a.type === 'post') { S.career.post[a.round]++; if (a.round === 'WS') S.career.wsPlate++; S.season.postDone = true; S.career.pay += { WC: 5000, DS: 10000, CS: 15000, WS: 20000 }[a.round]; }
+  s.idx++;
+  const msg = afterGame();
+  save();
+  if (play) renderReport(rec, `<button class="btn" id="go">${msg ? 'Continue' : 'Back to the board'}</button>`), $('#go').onclick = () => { renderHQ(); if (msg) showMsg(msg); };
+  return msg;
+}
+function afterGame() {
+  const s = S.season, seg = curSeg(), e = segE(seg);
+  // in-season promotion: a dominant umpire doesn't wait for October
+  if (S.lvl < 4 && !s.mid && seg.g >= 4 && e >= 84) {
+    s.mid = true; S.lvl++; S.yrsAt = 0;
+    const left = s.list.length - s.idx; const L = LEVELS[S.lvl];
+    s.list.splice(s.idx, left, ...buildList(S.lvl, Math.max(3, Math.round(left * L.assign / LEVELS[S.lvl - 1].assign)), Math.max(0, L.assign - left)));
+    s.segs.push(newSeg(S.lvl));
+    const m = `Mid-season promotion. Report to the ${S.leagues[S.lvl]} (${L.name}) this week.`; S.news.unshift(`${S.year}: ${m}`); return { t: 'PROMOTED', m };
+  }
+  if (S.lvl === 4 && seg.fill >= 3 && e >= 82 && !s.mid) {
+    s.mid = true; S.lvl = 5; S.yrsAt = 0;
+    const left = s.list.length - s.idx; s.list.splice(s.idx, left, ...buildList(5, Math.max(3, left), 12 - left)); s.segs.push(newSeg(5));
+    const m = 'MLB hired you to the full-time staff in the middle of the season. You\'re a big-league umpire.'; S.news.unshift(`${S.year}: ${m}`); return { t: 'HIRED', m };
+  }
+  if (S.lvl === 5 && s.idx === 6 && !s.asg && e >= 78 && S.career.mlbYears >= 1) {
+    s.asg = true; const [a, h] = [pick(AL), pick(NL)];
+    s.list.splice(s.idx, 0, { date: 'Jul 14', away: a, home: h, lvl: 5, type: 'asg', label: 'All-Star Game · AL vs NL', done: null, checked: true });
+    const m = 'You\'ve been selected to work the All-Star Game. Plate assignment.'; S.news.unshift(`${S.year}: ${m}`); return { t: 'ALL-STAR', m };
+  }
+  if (s.idx >= s.list.length && S.lvl === 5 && !s.post && S.career.mlbYears >= 1) {
+    const E = segE(seg) ?? 0, prev = S.career.post.CS + S.career.post.WS > 0;
+    const round = (E >= 86 && prev) ? 'WS' : E >= 80 ? 'CS' : E >= 74 ? 'DS' : E >= 68 ? 'WC' : null;
+    s.post = round || 'none';
+    if (round) {
+      const names = { WC: 'Wild Card Series', DS: 'Division Series', CS: 'League Championship Series', WS: 'World Series' };
+      const gm = round === 'WS' ? randi(1, 7) : round === 'WC' ? randi(1, 3) : randi(1, 5);
+      const [a, h] = round === 'WS' ? [pick(AL), pick(NL)] : (R() < .5 ? [pick(AL), pick(AL)] : [pick(NL), pick(NL)]);
+      s.list.push({ date: 'Oct', away: a, home: h === a ? (AL.includes(a) ? AL : NL).find(t => t !== a) : h, lvl: 5, type: 'post', round, label: `${names[round]} · Game ${gm}`, done: null, checked: true });
+      const m = `October. You're on the ${names[round]} crew and you have the plate for Game ${gm}.`; S.news.unshift(`${S.year}: ${m}`); return { t: 'POSTSEASON', m };
+    }
+  }
+  return null;
+}
+function showMsg(msg) { modal(msg.t, esc(msg.m), '', [{ label: 'Let\'s go' }]); }
+async function simRestOfSeason() {
+  const s = S.season; let msgs = [];
+  while (s.idx < s.list.length) { const m = await workNext(false); if (m) msgs.push(m); }
+  save(); renderHQ();
+  if (msgs.length) await modal('While you were simming', 'Season news', `<p>${msgs.map(m => esc(m.m)).join('<br><br>')}</p>`, [{ label: 'OK' }]);
+}
+function seasonDone() { const s = S.season; return s.idx >= s.list.length; }
+
+/* ---------- offseason ---------- */
+function mlbSalary() { return Math.min(450000, 150000 + 15000 * S.career.mlbYears) + (S.career.crewChief ? 30000 : 0); }
+function runOffseason() {
+  const s = S.season, rep = { year: S.year, rows: [], decision: '', tone: 'blue', mates: [], auto: [] };
+  s.segs.forEach(seg => {
+    if (!seg.g) return;
+    const L = LEVELS[seg.lvl], E = segE(seg);
+    let pay = seg.lvl === 5 ? mlbSalary() * seg.g / L.assign : L.payMo * L.months * Math.min(1, seg.g / L.assign);
+    pay += seg.fill * 1500;
+    S.career.pay += pay;
+    const row = { year: S.year, lvl: seg.lvl, league: seg.league, g: seg.g, called: seg.called, acc: seg.correct / seg.called, sh: seg.shN ? seg.shC / seg.shN : 0, lev: seg.lev, ovt: seg.ovt, ej: seg.ej, E, grade: grade(E), pay, fill: seg.fill, post: seg.lvl === 5 && s.post && s.post !== 'none' ? s.post : '' };
+    S.career.rows.push(row); rep.rows.push(row);
+  });
+  const last = curSeg(), E = segE(last) ?? 60;
+  rep.E = E;
+  // decision
+  if (S.lvl < 4) {
+    if (E >= 72) { S.lvl++; S.yrsAt = 0; rep.decision = `Promoted to ${LEVELS[S.lvl].name} — ${S.leagues[S.lvl]}.`; rep.tone = 'ok'; rep.stamp = 'PROMOTED'; }
+    else {
+      S.yrsAt++;
+      if ((S.yrsAt >= 3 && E < 66) || (S.age >= 33 && E < 72)) { rep.decision = 'Released. The league is going a different direction.'; rep.stamp = 'RELEASED'; rep.tone = ''; S.end = 'released'; }
+      else { rep.decision = `Retained at ${LEVELS[S.lvl].name}. Promotion line is 72${S.yrsAt >= 2 ? ' — and the clock is running. Three years stuck under 66 and you\'re released.' : '.'}`; rep.stamp = 'RETAINED'; }
+    }
+  } else if (S.lvl === 4) {
+    const fills = S.season.segs.reduce((a, g) => a + g.fill, 0);
+    if ((fills >= 2 && E >= 72) || (E >= 80 && R() < .5)) { S.lvl = 5; S.yrsAt = 0; rep.decision = 'Hired to the full-time Major League staff.'; rep.stamp = 'HIRED'; rep.tone = 'ok'; }
+    else { S.yrsAt++; if (S.yrsAt >= 5 && E < 68) { rep.decision = 'Released after five years at Triple-A.'; rep.stamp = 'RELEASED'; rep.tone = ''; S.end = 'released'; } else { rep.decision = `Back to Triple-A. You need MLB fill-in games (2+) and a 72 to get hired. ${fills ? `You worked ${fills} fill-in game${fills > 1 ? 's' : ''}.` : 'Get your eval to 72 and the call-ups start coming.'}`; rep.stamp = 'RETAINED'; } }
+  } else {
+    if (last.g >= 6) { S.career.mlbYears++; S.career.mlbE.push(E); }
+    if (S.career.crewChief) S.career.ccYears++;
+    if (!S.career.crewChief && S.career.mlbYears >= 7 && avg(S.career.mlbE) >= 72) { S.career.crewChief = true; rep.decision = 'Named a crew chief. Your crew, your calls, your name on every report.'; rep.stamp = 'CREW CHIEF'; rep.tone = 'ok'; }
+    else { const p = S.season.post; rep.decision = p && p !== 'none' ? `Worked the ${{ WC: 'Wild Card round', DS: 'Division Series', CS: 'LCS', WS: 'World Series' }[p]}.` : S.career.mlbYears <= 1 ? 'First-year umpires don\'t work October. Next year, 68+ gets you a Wild Card crew.' : `No postseason. Thresholds: 68 Wild Card · 74 DS · 80 LCS · 86 World Series (after an LCS).`; rep.stamp = p && p !== 'none' ? p === 'WS' ? 'WORLD SERIES' : 'POSTSEASON' : 'STAFF'; if (p && p !== 'none') rep.tone = 'ok'; }
+  }
+  // classmates
+  S.mates.forEach(m => {
+    if (m.status !== 'active') return;
+    const L = LEVELS[m.lvl], e = 64 + (simP(m.zone) - L.exp) * 180 + randn() * 7;
+    m.zone += rand(1.5, 3.4);
+    if (m.lvl < 4 && e >= 72) { m.lvl++; m.yrs = 0; }
+    else if (m.lvl === 4 && e >= 74 && R() < .6) { m.lvl = 5; m.status = 'MLB'; rep.mates.push(`${m.name} got hired to the big-league staff.`); }
+    else { m.yrs++; if ((m.yrs >= 3 && e < 66) || (m.lvl === 4 && m.yrs >= 5)) { m.status = 'released'; rep.mates.push(`${m.name} was released. ${pick(['Selling insurance in Toledo.', 'Back to teaching middle school.', 'Working high school games on Fridays.', 'Took a job at his dad\'s HVAC company.', 'Coaching travel ball now.'])}`); } }
+  });
+  // automation
+  const before = S.auto;
+  S.auto = clamp(S.auto + 3.5 + rand(0, 3) + (S.lvl === 5 ? last.ovt * .08 - (E - 72) * .15 : 0), 0, 100);
+  const head = [[40, 'Fans love the challenge system. Polls say they want more of it.'], [55, 'Owners float a full robo-zone for the regular season. The umpires\' union pushes back.'], [70, 'Triple-A goes full ABS for every game. Your old league is automated.'], [85, 'Commissioner: "Full ABS is a question of when, not if."'], [95, 'The vote is scheduled. This could be the last season of human balls and strikes.']];
+  head.forEach(([t, h]) => { if (before < t && S.auto >= t) rep.auto.push(h); });
+  rep.autoNow = S.auto;
+  if (!S.end && S.auto >= 100 && S.year >= 2032) S.end = 'abs';
+  if (!S.end && S.age >= 63) S.end = 'age';
+  if (S.age >= 48) S.attrs.zone = clamp(S.attrs.zone - .9, 0, 99);
+  S.lastRep = rep;
+  save();
+  return rep;
+}
+function renderOffseason() {
+  const rep = S.lastRep || runOffseason();
+  const L = LEVELS[S.lvl];
+  const afl = S.lvl >= 3 && S.lvl < 5 && rep.E >= 75;
+  app.innerHTML = `<div class="sheet">
+  <div class="ph"><span>UMPIRE DEVELOPMENT · SEASON-END EVALUATION</span><span>${rep.year}</span><span>${esc(S.name.toUpperCase())}</span></div>
+  <div class="grid2">
+   <div class="stack">
+    <div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="lbl">${rep.year} season eval</div><h2 style="font-size:46px">${rep.E.toFixed(1)} · ${grade(rep.E)}</h2></div><span class="stamp ${rep.tone}">${rep.stamp}</span></div>
+    <div class="box"><p style="font-size:18px">${esc(rep.decision)}</p></div>
+    <div class="box tw"><table class="reg"><tr><th>Year</th><th class="l">Level</th><th>G</th><th>Called</th><th>Acc</th><th>Shadow</th><th>Lev✗</th><th>OVT</th><th>EJ</th><th>Eval</th><th>Pay</th></tr>
+    ${rep.rows.map(r => `<tr><td>${r.year}</td><td class="l">${LEVELS[r.lvl].short}${r.fill ? ` +${r.fill}F` : ''}</td><td>${r.g}</td><td>${r.called}</td><td>${(r.acc * 100).toFixed(1)}</td><td>${(r.sh * 100).toFixed(1)}</td><td>${r.lev}</td><td>${r.lvl === 5 ? r.ovt : '—'}</td><td>${r.ej}</td><td>${r.grade}</td><td>${money(r.pay)}</td></tr>`).join('')}</table></div>
+    ${rep.mates.length ? `<div class="box"><h3>Your academy class</h3><div class="feed" style="margin-top:6px">${rep.mates.map(m => `<div>${esc(m)}</div>`).join('')}</div></div>` : ''}
+   </div>
+   <div class="stack">
+    <div class="box"><h3>Automation watch</h3><div class="meter auto" style="margin:8px 0"><i style="width:${rep.autoNow}%"></i></div><p class="dm">${rep.autoNow.toFixed(0)}/100${rep.autoNow >= 100 ? ' — FULL ABS' : ''}</p>${rep.auto.map(h => `<p style="margin-top:6px">▸ ${esc(h)}</p>`).join('')}<p class="muted" style="font-size:12.5px;margin-top:6px">League-wide pressure to replace the plate umpire. Big-league overturns push it up; elite zones push it back.</p></div>
+    ${S.end ? `<div class="box"><button class="btn red" id="endb">See your career</button></div>` : `
+    <div class="box"><h3>Winter</h3><p class="muted" style="margin:4px 0 10px">Pick one. It's the only edge you get before ${S.year + 1}.</p>
+     <div class="mopts" style="margin-top:0">
+      <button class="btn" data-w="zone">Zone lab · pitch-tracking video, 4 days a week <span class="muted" style="color:inherit;opacity:.7">(+Zone)</span></button>
+      <button class="btn" data-w="rules">Rules clinic · case book, mechanics, replay <span style="opacity:.7">(+Rulebook)</span></button>
+      <button class="btn" data-w="winter">Winter ball in the Dominican <span style="opacity:.7">(+Composure, +Zone)</span></button>
+      ${afl ? `<button class="btn" data-w="afl">Arizona Fall League assignment · the prospect showcase <span style="opacity:.7">(+Zone, +eval next year)</span></button>` : ''}
+     </div>
+     ${S.lvl === 5 ? `<button class="btn alt sm" id="ret" style="margin-top:12px">Retire</button>` : ''}
+    </div>`}
+   </div>
+  </div></div>`;
+  app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => {
+    const w = b.dataset.w, A = S.attrs;
+    if (w === 'zone') A.zone += 3.5; if (w === 'rules') { A.rules += 8; A.comp += 1; } if (w === 'winter') { A.comp += 5; A.zone += 1.5; } if (w === 'afl') { A.zone += 2.5; A.comp += 2; }
+    ['zone', 'comp', 'rules'].forEach(k => A[k] = clamp(A[k], 0, 99));
+    S.year++; S.age++; S.lastRep = null; startSeason(); save(); renderHQ();
+    if (w === 'afl') toast('Fall League scouts noticed. Good start to next season.');
+  });
+  const e = $('#endb'); if (e) e.onclick = renderEnd;
+  const r = $('#ret'); if (r) r.onclick = async () => { const i = await modal('Retirement', 'Hang up the mask?', '<p>Your career ends here and your legacy is final.</p>', [{ label: 'Yes, retire' }, { label: 'One more year' }]); if (!i) { S.end = 'retired'; save(); renderEnd(); } };
+}
+
+/* ---------- legacy & end ---------- */
+function legacy() {
+  const c = S.career, sh = c.shN ? c.shC / c.shN : 0;
+  const parts = [['Big-league seasons', c.mlbYears * 6], ['All-Star Games', c.allStars * 8], ['Wild Card rounds', c.post.WC * 4], ['Division Series', c.post.DS * 7], ['LCS', c.post.CS * 12], ['World Series', c.post.WS * 25], ['Crew chief years', c.ccYears * 5], ['Career shadow-zone accuracy', Math.round(Math.max(0, (sh - .84) * 500))]];
+  return { parts, total: parts.reduce((a, p) => a + p[1], 0) };
+}
+function tier(t) { return t >= 250 ? 'Cooperstown' : t >= 180 ? 'Plate legend' : t >= 110 ? 'October regular' : t >= 50 ? 'Big-league umpire' : t > 0 ? 'Cup of coffee' : 'Never made the show'; }
+function renderEnd() {
+  const lg = legacy(), c = S.career;
+  const why = { released: 'Released.', abs: 'The robo-zone took the plate.', age: 'Mandatory retirement.', retired: 'Retired on your own terms.' }[S.end] || 'Career over.';
+  const absTxt = S.end === 'abs' ? `<p style="font-size:17px">${S.year + 1}: MLB adopts a full automated ball-strike system. ${S.lvl === 5 ? `You worked the last human-called pitch of your career at ${S.career.wsPlate ? 'a ballpark that still remembers your World Series plate' : 'a Tuesday night game nobody will remember'}. The crew presents you the plate.` : 'The minor leagues went first. There is no plate job left to climb toward.'}</p>` : '';
+  app.innerHTML = `<div class="sheet">
+  <div class="ph"><span>FINAL CAREER LISTING</span><span>${esc(S.name.toUpperCase())} · ${esc(S.home.toUpperCase())}</span><span>${S.career.rows[0] ? S.career.rows[0].year : S.year}–${S.year}</span></div>
+  <div class="grid2"><div class="stack">
+   <div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="lbl">${esc(why)}</div><h2 style="font-size:52px">${esc(tier(lg.total))}</h2></div><span class="stamp ${lg.total >= 250 ? 'ok' : 'blue'}">${lg.total} PTS</span></div>
+   ${absTxt}
+   <div class="box"><h3>Legacy</h3><div class="tw" style="margin-top:6px"><table class="reg">${lg.parts.map(p => `<tr><td>${p[0]}</td><td>${p[1]}</td></tr>`).join('')}<tr><td><b>Total</b></td><td><b>${lg.total}</b></td></tr></table></div>
+   <div class="meter" style="margin-top:10px"><i style="width:${Math.min(100, lg.total / 3)}%"></i><b style="left:${250 / 3}%"></b></div><p class="muted" style="font-size:12.5px;margin-top:4px">Red line: 250, the Hall of Fame line. Only ten umpires have been inducted into Cooperstown.</p></div>
+   <div class="row"><button class="btn" id="again">New career</button><button class="btn alt" id="ttl">Title</button></div>
+  </div><div class="stack">${registerBox(true)}<div class="box"><h3>Career line</h3><div class="stat4" style="margin-top:6px"><div><div class="lbl">Plate games</div><div class="dm">${c.games}</div></div><div><div class="lbl">Shadow accuracy</div><div class="dm">${pct(c.shC, c.shN)}</div></div><div><div class="lbl">Ejections</div><div class="dm">${c.ej}</div></div><div><div class="lbl">Career pay (approx.)</div><div class="dm">${money(c.pay)}</div></div></div></div></div></div></div>`;
+  $('#again').onclick = () => { wipe(); renderTitle(); };
+  $('#ttl').onclick = renderTitle;
+}
+
+/* ---------- HQ ---------- */
+function registerBox(all) {
+  const rows = S.career.rows;
+  return `<div class="box"><h3>Career register</h3><div class="tw" style="margin-top:6px"><table class="reg"><tr><th>Year</th><th class="l">Lvl</th><th class="l">League</th><th>G</th><th>Acc</th><th>Shdw</th><th>OVT</th><th>EJ</th><th>Eval</th><th>Post</th></tr>
+  ${rows.length ? rows.map(r => `<tr><td>${r.year}</td><td class="l">${LEVELS[r.lvl].short}</td><td class="l">${esc(r.league).replace(' League', '').replace('Major League Baseball', 'MLB')}</td><td>${r.g}</td><td>${(r.acc * 100).toFixed(1)}</td><td>${(r.sh * 100).toFixed(1)}</td><td>${r.lvl === 5 ? r.ovt : '—'}</td><td>${r.ej}</td><td>${r.grade}</td><td>${r.post || ''}</td></tr>`).join('') : `<tr><td colspan="10" class="l muted">First season in progress.</td></tr>`}</table></div></div>`;
+}
+function renderHQ() {
+  MODE = 'career'; G = null;
+  if (S.end && !S.lastRep) return renderEnd();
+  const s = S.season, seg = curSeg(), L = LEVELS[S.lvl], e = segE(seg), A = S.attrs;
+  prepNext();
+  const done = seasonDone(), next = s.list[s.idx];
+  const lg = legacy();
+  const line = S.lvl < 4 ? [72, 84] : S.lvl === 4 ? [72, 82] : [68, 86];
+  const lineTxt = S.lvl < 4 ? '72 = promotion this fall · 84 after 4 games = mid-season call-up' : S.lvl === 4 ? '72 = MLB fill-in call-ups start · 2 fill-ins + 72 = hired' : S.career.mlbYears >= 1 ? '68 WC · 74 DS · 80 LCS · 86 World Series (after an LCS)' : 'Rookie year at MLB: no postseason. Earn your stripes.';
+  app.innerHTML = `<div class="sheet">
+  <div class="ph"><span>UMPIRE DEVELOPMENT · EVALUATION LISTING</span><span>${s.year} SEASON</span><span>PAGE ${String(S.career.rows.length + 1).padStart(4, '0')}</span></div>
+  <div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:12px">
+   <div><div class="lbl">Umpire · ${esc(S.home)} · age ${S.age}</div><h2 style="font-size:clamp(34px,6vw,54px)">${esc(S.name)}</h2><div class="goal">GOAL: WORK A WORLD SERIES PLATE · HALL LINE 250 · YOU: ${lg.total}</div></div>
+   <div class="row"><button class="btn alt sm" id="ttl">Title</button></div>
+  </div>
+  <div class="ladder" style="margin-bottom:16px">${LEVELS.map((l, i) => `<div class="${i < S.lvl ? 'past' : i === S.lvl ? 'now' : ''}">${l.short}</div>`).join('')}<div class="goal ${S.career.post.WS ? 'past' : ''}">WORLD SERIES</div></div>
+  <div class="grid2">
+   <div class="stack">
+    <div class="nextcard">
+     ${done ? `<div class="lbl">${s.year} season complete</div><div class="mu">Season's over. Time for your evaluation.</div><div class="row" style="margin-top:12px"><button class="btn red" id="eval">Open the evaluation</button></div>` : `
+     <div class="lbl">Next plate assignment · ${esc(next.date)} · ${esc(itemLabel(next))}${next.lvl < 5 ? ' · ' + esc(S.leagues[next.lvl]) : ''}</div>
+     <div class="mu" style="margin-top:4px">${esc(full(next.away))} at ${esc(full(next.home))}</div>
+     ${next.type !== 'reg' ? `<div style="margin-top:6px"><span class="stamp ${next.type === 'post' ? '' : 'blue'}" style="font-size:20px">${next.type === 'fill' ? 'CALL-UP' : next.type === 'asg' ? 'ALL-STAR' : next.round}</span></div>` : ''}
+     <div class="row" style="margin-top:12px"><button class="btn red" id="work">Work the plate</button><button class="btn alt" id="sim">Sim it</button><button class="btn alt sm" id="simall">Sim rest of season</button></div>
+     <p class="muted" style="font-size:12.5px;margin-top:8px">Simmed games use your Zone rating (${A.zone.toFixed(0)}), which grades out around ${(simP(A.zone) * 100).toFixed(0)}% on close pitches. Working the plate yourself is how you beat that and how your Zone grows.</p>`}
+    </div>
+    <div class="box"><h3>${s.year} plate assignments</h3><div class="alist" style="margin-top:6px">${s.list.map((a, i) => `<div class="arow ${i === s.idx ? 'next' : ''} ${a.type !== 'reg' ? 'spec' : ''}"><span>${String(i + 1).padStart(2, '0')}</span><span>${esc(a.date)}</span><span class="m">${esc(nick(a.away))} @ ${esc(nick(a.home))}${a.type !== 'reg' ? `<span class="tag">${a.type === 'fill' ? 'MLB' : a.type === 'asg' ? 'ASG' : a.round}</span>` : ''}</span><span>${a.done ? a.done.grade : i === s.idx ? '◀' : '·'}</span></div>`).join('')}</div></div>
+    ${registerBox()}
+   </div>
+   <div class="stack">
+    <div class="box"><h3>${esc(L.name)}${S.lvl < 5 ? ' · ' + esc(S.leagues[S.lvl]) : ''}</h3>
+     <div class="stat4" style="margin-top:8px"><div><div class="lbl">Running eval</div><div class="dm">${e === null ? '—' : e.toFixed(1) + ' ' + grade(e)}</div></div><div><div class="lbl">Shadow acc.</div><div class="dm">${pct(seg.shC, seg.shN)}</div></div><div><div class="lbl">Overall acc.</div><div class="dm">${pct(seg.correct, seg.called)}</div></div><div><div class="lbl">${S.lvl === 4 ? 'MLB fill-ins' : S.lvl === 5 ? 'Overturned' : 'Big misses'}</div><div class="dm">${S.lvl === 4 ? seg.fill : S.lvl === 5 ? seg.ovt : seg.lev}</div></div></div>
+     <div class="meter" style="margin-top:12px"><i style="width:${e === null ? 0 : clamp((e - 40) / 60 * 100, 0, 100)}%"></i>${line.map(v => `<b style="left:${(v - 40) / 60 * 100}%"></b>`).join('')}</div>
+     <p class="muted" style="font-size:12.5px;margin-top:6px">${lineTxt}</p></div>
+    <div class="box"><h3>Your tools</h3><div style="margin-top:8px;display:flex;flex-direction:column;gap:4px">
+     ${[['Zone', A.zone, 'How long you see the pitch'], ['Composure', A.comp, 'Shot clock and arguments'], ['Rulebook', A.rules, 'Situations in simmed games']].map(([n, v, d]) => `<div class="attr"><span class="lbl" title="${d}">${n}</span><span class="bar">${dotbar(v)}</span><span class="dm">${v.toFixed(0)}</span></div>`).join('')}</div></div>
+    <div class="box"><h3>Academy class of 2026</h3><div class="tw" style="margin-top:6px"><table class="reg"><tr><th>Name</th><th>Level</th></tr><tr class="cur"><td>${esc(S.name)} (you)</td><td>${L.short}</td></tr>${S.mates.map(m => `<tr class="${m.status === 'released' ? 'gone' : ''}"><td>${esc(m.name)}</td><td>${m.status === 'released' ? 'RELEASED' : LEVELS[m.lvl].short}</td></tr>`).join('')}</table></div></div>
+    <div class="box"><h3>Automation watch</h3><div class="meter auto" style="margin:8px 0"><i style="width:${S.auto}%"></i></div><p class="muted" style="font-size:12.5px">${S.auto.toFixed(0)}/100. At 100, MLB goes to a full robo-zone and the plate job is gone. The 2026 challenge system (two per team, keep it if you win) is already in the big leagues.</p></div>
+    <div class="box"><h3>Clippings</h3><div class="feed" style="margin-top:6px;max-height:150px">${S.news.slice(0, 10).map(n => `<div>${esc(n)}</div>`).join('')}</div></div>
+   </div>
+  </div></div>`;
+  $('#ttl').onclick = renderTitle;
+  if (done) $('#eval').onclick = () => { runOffseason(); renderOffseason(); };
+  else {
+    $('#work').onclick = () => workNext(true);
+    $('#sim').onclick = async () => { const m = await workNext(false); renderHQ(); const a = s.list[s.idx - 1]; toast(`Simmed: ${nick(a.away)} @ ${nick(a.home)} · ${a.done.grade}`); if (m) showMsg(m); };
+    $('#simall').onclick = simRestOfSeason;
+  }
+}
+
+/* ---------- quick game & gauntlet ---------- */
+async function quickGame(lvl) {
+  MODE = 'quick';
+  const pool = lvl === 5 ? [...AL, ...NL] : Object.values(LEVELS[lvl].leagues).flat();
+  const a = pick(pool); let h = pick(pool); while (h === a) h = pick(pool);
+  const rec = await runGame({ lvl, away: a, home: h, play: true, type: 'quick', label: `Quick game · ${LEVELS[lvl].name}` });
+  renderReport(rec, `<button class="btn" id="again">Another one</button><button class="btn alt" id="ttl">Title</button>`);
+  $('#again').onclick = () => quickGame(lvl); $('#ttl').onclick = renderTitle;
+}
+async function gauntlet() {
+  if (!CONFIG.proUnlocked) { await modal('Blue Pro', 'Postseason Gauntlet is part of Blue Pro', `<p>${CONFIG.priceLabel}.${CONFIG.checkoutUrl ? ` Unlock at <a href="${CONFIG.checkoutUrl}" target="_blank" rel="noopener">checkout</a>.` : ''}</p>`, [{ label: 'OK' }]); return; }
+  MODE = 'gauntlet';
+  const rounds = [['WC', 'Wild Card Series', 66], ['DS', 'Division Series', 70], ['CS', 'League Championship Series', 74], ['WS', 'World Series', 0]];
+  for (let i = 0; i < rounds.length; i++) {
+    const [k, name, need] = rounds[i];
+    const [a, h] = k === 'WS' ? [pick(AL), pick(NL)] : (() => { const p = R() < .5 ? AL : NL; const x = pick(p); let y = pick(p); while (y === x) y = pick(p); return [x, y]; })();
+    const rec = await runGame({ lvl: 5, away: a, home: h, play: true, type: 'post', label: `Gauntlet · ${name}` });
+    const pass = k === 'WS' || rec.E >= need;
+    const nextBtn = k === 'WS' ? `<button class="btn" id="go">Finish</button>` : pass ? `<button class="btn" id="go">Advance to the ${rounds[i + 1][1]}</button>` : `<button class="btn" id="go">Back to title</button>`;
+    renderReport(rec, nextBtn + `<p class="muted" style="width:100%">${k === 'WS' ? (rec.E >= 82 ? 'You called a World Series plate clean. That\'s the job.' : 'You survived the World Series plate.') : pass ? `Needed ${need}. You advance.` : `Needed ${need} to keep your October assignment. Sent home.`}</p>`);
+    await new Promise(r => $('#go').onclick = r);
+    if (!pass) break;
+  }
+  renderTitle();
+}
+
+/* ---------- title ---------- */
+function renderTitle() {
+  MODE = 'career'; G = null;
+  const sv = load();
+  app.innerHTML = `<div class="sheet">
+  <div class="ph"><span>BASEBALL OPERATIONS · UMPIRE DEVELOPMENT</span><span>FORM BLU-26</span><span>PAGE 0001</span></div>
+  <div class="grid2">
+   <div class="stack">
+    <div><h1 class="brand">BLUE<span>.</span></h1><p style="font-size:19px;max-width:34em;margin-top:8px">You're the umpire. Call balls and strikes from rookie ball to the World Series while a robo-zone grades every pitch, managers come out to yell at you, and the machine that grades you is coming for your job.</p></div>
+    ${sv && !sv.end ? `<div class="nextcard"><div class="lbl">Career in progress</div><div class="mu">${esc(sv.name)} · ${LEVELS[sv.lvl].name} · ${sv.year}</div><div class="row" style="margin-top:10px"><button class="btn red" id="cont">Continue career</button><button class="btn alt sm" id="del">Delete save</button></div></div>` : ''}
+    <div class="box"><h3>New career</h3>
+     <div class="row" style="margin-top:8px;align-items:flex-end"><div style="flex:1 1 180px"><label class="lbl" for="nm">Name on the lineup card</label><input type="text" id="nm" maxlength="26" value="Adam Niedbalski"></div><div style="flex:1 1 160px"><label class="lbl" for="hm">Hometown</label><input type="text" id="hm" maxlength="26" value="Evanston, Ill."></div></div>
+     <div class="lbl" style="margin:12px 0 6px">Background</div>
+     <div class="choice">
+      <label><input type="radio" name="tr" value="catcher" checked><b>College catcher</b><br><span class="muted">Spent four years behind the plate. +Zone</span></label>
+      <label><input type="radio" name="tr" value="ump"><b>Umped since 15</b><br><span class="muted">Little League, high school, juco. +Rulebook</span></label>
+      <label><input type="radio" name="tr" value="marine"><b>Ex-Marine</b><br><span class="muted">Nothing a manager says rattles you. +Composure</span></label>
+     </div>
+     <div class="row" style="margin-top:14px"><button class="btn red" id="start">Report to rookie ball</button></div>
+    </div>
+   </div>
+   <div class="stack">
+    <div class="box"><h3>How you're graded</h3><div style="margin-top:6px;display:flex;flex-direction:column;gap:6px">
+     <p>▸ <b>Only the close ones reach you.</b> Pitches within an inch and a half of the zone's edge are yours to call. The obvious ones are automatic, like they are for real umpires.</p>
+     <p>▸ <b>The zone is the batter's.</b> Under the 2026 ABS rule it runs from 27% to 53.5% of his height. A 6'6" hitter's zone sits higher than a 5'9" hitter's.</p>
+     <p>▸ <b>Any part of the ball counts.</b> Clip the edge and it's a strike.</p>
+     <p>▸ <b>The robo-zone grades every call.</b> Your shadow-zone accuracy against your level's standard drives your eval. Big misses late, quick hooks, and ABS overturns cost you.</p>
+     <p>▸ <b>Climb.</b> 72 gets you promoted. 84 early in a season gets you promoted mid-year. Triple-A call-ups lead to a big-league job, and October goes to the best-graded umpires.</p></div></div>
+    <div class="box"><h3>Quick game</h3><p class="muted" style="margin:4px 0 8px">One plate game, no career.</p><div class="row">${LEVELS.map((l, i) => `<button class="btn alt sm" data-q="${i}">${l.short}</button>`).join('')}</div></div>
+    <div class="box"><h3>Postseason Gauntlet<span class="pro">PRO</span></h3><p class="muted" style="margin:4px 0 8px">Four big-league plate games in a row: Wild Card, DS, LCS, World Series. Miss the grade and you're sent home.</p><button class="btn" id="gaunt">Start the gauntlet</button></div>
+   </div>
+  </div></div>`;
+  $('#start').onclick = () => { const n = $('#nm').value.trim() || 'Rookie Umpire', h = $('#hm').value.trim() || 'Somewhere, USA', t = document.querySelector('[name=tr]:checked').value; if (sv && !sv.end) wipe(); newCareer(n, h, t); };
+  const c = $('#cont'); if (c) c.onclick = () => { S = sv; MODE = 'career'; S.lastRep ? renderOffseason() : renderHQ(); };
+  const d = $('#del'); if (d) d.onclick = async () => { const i = await modal('Delete save', 'Delete this career?', '<p>This can\'t be undone.</p>', [{ label: 'Delete it', cls: 'red' }, { label: 'Keep it' }]); if (!i) { wipe(); renderTitle(); } };
+  app.querySelectorAll('[data-q]').forEach(b => b.onclick = () => quickGame(+b.dataset.q));
+  $('#gaunt').onclick = gauntlet;
+}
+renderTitle();
+</script>
+
+</body></html>

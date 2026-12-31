@@ -1,0 +1,1338 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Relocation</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* Layout: a city-council agenda in spirit-duplicator violet (left) beside a stack of municipal-bond offering statements (right); operating ledger across the top, national wire below. */
+:root{
+  --paper:#ECEEE8; --sheet:#F8F9F4; --ink:#1C1B22; --muted:#5D5E66;
+  --ditto:#4535A0; --ditto-soft:#8A80C6; --herring:#AE2519; --rule:#B5B7AE;
+  --good:#2C6A3E; --warn:#955800;
+  --display:"Libre Caslon Display", "Bodoni 72", Didot, Georgia, serif;
+  --text:"Libre Caslon Text", Georgia, "Times New Roman", serif;
+  --type:"Courier Prime", "Courier New", Courier, monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#121118; --sheet:#1A1923; --ink:#E9E7F1; --muted:#9D9BA9;
+  --ditto:#B2A6F7; --ditto-soft:#6F66AC; --herring:#F06B5F; --rule:#383644;
+  --good:#7BC58E; --warn:#E2A44C; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#121118; --sheet:#1A1923; --ink:#E9E7F1; --muted:#9D9BA9;
+  --ditto:#B2A6F7; --ditto-soft:#6F66AC; --herring:#F06B5F; --rule:#383644;
+  --good:#7BC58E; --warn:#E2A44C; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{background:var(--paper)}
+body{margin:0;color:var(--ink);font-family:var(--text);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 64px}
+.wrap{max-width:1200px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance;line-height:1.05}
+p{margin:0}
+.type{font-family:var(--type)}
+.caps{font-family:var(--type);text-transform:uppercase;letter-spacing:.09em;font-size:11.5px}
+.muted{color:var(--muted)}
+.ditto{color:var(--ditto);text-shadow:0 0 .7px var(--ditto)}
+.red{color:var(--herring)}
+.num{font-variant-numeric:tabular-nums}
+.btn{font-family:var(--type);font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;padding:9px 14px;border:1.5px solid var(--ink);background:var(--sheet);color:var(--ink);cursor:pointer;line-height:1.2}
+.btn:hover:not(:disabled){background:var(--ink);color:var(--sheet)}
+.btn.primary{background:var(--ink);color:var(--sheet)}
+.btn.primary:hover:not(:disabled){background:var(--ditto);border-color:var(--ditto)}
+.btn.redb{border-color:var(--herring);color:var(--herring)}
+.btn.redb:hover:not(:disabled){background:var(--herring);color:var(--sheet)}
+.btn.vio{border-color:var(--ditto);color:var(--ditto)}
+.btn.vio:hover:not(:disabled){background:var(--ditto);color:var(--sheet)}
+.btn:disabled{opacity:.38;cursor:not-allowed}
+.btn.sm{padding:6px 10px;font-size:11px}
+:focus-visible{outline:2px solid var(--ditto);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ---------- Cover ---------- */
+.cover{border-top:3px double var(--ink);border-bottom:3px double var(--ink);padding-block:26px 30px;display:grid;gap:14px;text-align:center}
+.mega{font-size:clamp(58px,13vw,150px);letter-spacing:-.01em;line-height:.9}
+.dek{font-size:clamp(16px,2.2vw,20px);max-width:60ch;margin:0 auto;font-style:italic}
+.disclaim{font-family:var(--type);font-size:11px;max-width:80ch;margin:0 auto;color:var(--muted)}
+.tomb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-top:26px}
+.tomb{position:relative;background:var(--sheet);border:1px solid var(--ink);outline:1px solid var(--ink);outline-offset:-6px;padding:24px 22px 20px;text-align:center;display:grid;gap:7px;align-content:start}
+.tomb .amt{font-family:var(--display);font-size:26px;letter-spacing:.01em}
+.tomb h3{font-size:28px}
+.tomb .rule{height:1px;background:var(--ink);margin:6px 18%}
+.tomb .who{font-style:italic;font-size:14px}
+.tomb .lg{font-family:var(--type);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.tomb .btn{justify-self:center;margin-top:8px}
+.tomb.locked{opacity:.92}
+.tomb .herr{position:absolute;left:9px;top:16px;bottom:16px;writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--type);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--herring);text-align:center}
+.tomb .done{font-family:var(--type);font-size:11px;color:var(--ditto)}
+.packs{margin-top:34px;display:grid;gap:8px}
+.packs h2{font-size:30px}
+.resume{margin-top:22px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
+.ad-slot{margin:26px auto 0;max-width:728px;min-height:90px;border:1px dashed var(--rule);display:grid;place-items:center;color:var(--muted);font-family:var(--type);font-size:11px}
+
+/* ---------- Game masthead / ledger ---------- */
+.mast{border-top:3px double var(--ink);border-bottom:1px solid var(--ink);padding-block:12px 14px;display:grid;gap:6px}
+.mast-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px}
+.mast h1{font-size:clamp(34px,6vw,58px)}
+.mast .sub{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}
+.ledger{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-bottom:3px double var(--ink)}
+.ledger .cell{padding:10px 12px 11px;border-right:1px solid var(--rule);border-top:1px solid var(--rule);display:grid;gap:3px;min-width:0}
+.ledger .v{font-family:var(--type);font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ledger .v.neg{color:var(--herring)}
+.meter{height:6px;background:var(--rule);position:relative}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--ditto)}
+.meter.red i{background:var(--herring)}
+
+.main{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:22px;margin-top:22px;align-items:start}
+@media (max-width:880px){.main{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- Agenda (ditto sheet) ---------- */
+.agenda{background:var(--sheet);border:1px solid var(--rule);padding:22px clamp(14px,3vw,28px) 26px;font-family:var(--type);color:var(--ditto);text-shadow:0 0 .7px var(--ditto);font-size:14px;line-height:1.45}
+.agenda .hdr{text-align:center;display:grid;gap:2px;padding-bottom:12px;border-bottom:1px solid var(--ditto-soft)}
+.agenda .hdr b{font-size:15px;letter-spacing:.06em}
+.item{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;padding:14px 0;border-bottom:1px dashed var(--ditto-soft)}
+.item .no{font-weight:700}
+.item h4{margin:0 0 4px;font-size:14px;text-transform:uppercase;letter-spacing:.05em}
+.item .ex{font-size:12.5px;opacity:.85}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-top:8px}
+.opt{display:grid;grid-template-columns:auto 1fr;gap:7px;cursor:pointer;padding:6px 8px;border:1px solid transparent}
+.opt:hover{border-color:var(--ditto-soft)}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt .bx::before{content:"[ ]"}
+.opt input:checked + .bx::before{content:"[X]"}
+.opt input:checked ~ span b{text-decoration:underline}
+.opt input:focus-visible + .bx{outline:2px solid var(--ditto)}
+.opt small{display:block;font-size:11.5px;opacity:.8}
+.agenda .btn{color:var(--ditto);border-color:var(--ditto);background:transparent;text-shadow:none}
+.agenda .btn:hover:not(:disabled){background:var(--ditto);color:var(--sheet)}
+.agenda .btn.go{background:var(--ditto);color:var(--sheet);font-size:14px;padding:12px 18px}
+.agenda .btn.go:hover{background:var(--ink);border-color:var(--ink)}
+.comment{font-style:italic;margin-top:6px;font-size:13px}
+.adjourn{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-top:16px}
+.inline-confirm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+
+/* ---------- Offering statements ---------- */
+.stack{display:grid;gap:16px}
+.stack-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px solid var(--ink);padding-bottom:6px}
+.stack-h h2{font-size:24px}
+.os{position:relative;background:var(--sheet);border:1px solid var(--ink);outline:1px solid var(--ink);outline-offset:-5px;padding:18px 18px 16px 38px;display:grid;gap:8px}
+.os .herr{position:absolute;left:8px;top:14px;bottom:14px;writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--type);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--herring);text-align:center}
+.os.final .herr{color:var(--ink);font-weight:700}
+.os.closed{opacity:.55}
+.os .ni{display:flex;justify-content:space-between;gap:8px;font-family:var(--type);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase}
+.os .amt{font-family:var(--display);font-size:30px;line-height:1}
+.os .iss{font-family:var(--display);font-size:20px;line-height:1.1}
+.os .ser{font-style:italic;font-size:13.5px}
+.os dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;margin:4px 0 0;font-size:13px}
+.os dt{font-family:var(--type);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-top:2px}
+.os dd{margin:0;font-variant-numeric:tabular-nums}
+.os .note{font-size:13px;font-style:italic;color:var(--muted)}
+.os .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
+.chk{display:flex;gap:7px;align-items:center;font-family:var(--type);font-size:12px;cursor:pointer}
+.chk input{accent-color:var(--ditto);width:16px;height:16px}
+.stamp{display:inline-block;border:2px solid var(--herring);color:var(--herring);font-family:var(--type);font-weight:700;font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;transform:rotate(-3deg)}
+.stamp.ink{border-color:var(--ink);color:var(--ink)}
+.stamp.vio{border-color:var(--ditto);color:var(--ditto)}
+
+/* ---------- Operating statement + wire ---------- */
+.section-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px solid var(--ink);padding-bottom:6px;margin-top:30px}
+.section-h h2{font-size:24px}
+.tbl-wrap{overflow-x:auto;margin-top:8px}
+table.ops{border-collapse:collapse;width:100%;font-family:var(--type);font-size:12.5px;font-variant-numeric:tabular-nums;min-width:640px}
+table.ops th{text-align:right;font-weight:400;text-transform:uppercase;letter-spacing:.06em;font-size:10.5px;color:var(--muted);border-bottom:1px solid var(--ink);padding:6px 8px}
+table.ops td{text-align:right;padding:5px 8px;border-bottom:1px solid var(--rule)}
+table.ops th:first-child,table.ops td:first-child,table.ops th:nth-child(2),table.ops td:nth-child(2){text-align:left}
+table.ops td.neg{color:var(--herring)}
+.wire{margin-top:8px;display:grid;gap:0}
+.wire div{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:6px 0;border-bottom:1px solid var(--rule);font-size:13.5px}
+.wire b{font-family:var(--type)}
+
+/* ---------- Scoreboard / timeline / clerk ---------- */
+.vs{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));border-bottom:1px solid var(--ink)}
+@media (max-width:760px){.vs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.vs .cell{padding:12px 14px;border-right:1px solid var(--rule);display:grid;gap:3px;align-content:start;min-width:0}
+.vs .big{font-family:var(--display);font-size:clamp(30px,4vw,44px);line-height:1}
+.vs .up{color:var(--good)} .vs .dn{color:var(--herring)}
+.vs .race{display:grid;gap:5px;margin-top:4px}
+.vs .lane{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:8px;align-items:center;font-family:var(--type);font-size:11.5px}
+.vs .bar{height:10px;background:var(--rule);position:relative}
+.vs .bar i{position:absolute;inset:0 auto 0 0}
+.tline{display:flex;gap:2px;margin-top:12px;overflow-x:auto;padding-bottom:4px}
+.tline .yr{flex:1 0 34px;display:grid;gap:3px;justify-items:center;font-family:var(--type);font-size:10.5px;color:var(--muted)}
+.tline .yr i{display:block;width:100%;height:8px;background:var(--rule)}
+.tline .yr.past i{background:var(--ditto-soft)}
+.tline .yr.now i{background:var(--ditto);height:12px}
+.tline .yr.now{color:var(--ditto);font-weight:700}
+.tline .yr .ev{color:var(--herring);font-size:11px;height:12px;line-height:12px}
+.clerk{border:1.5px solid var(--ditto);padding:10px 12px;margin-top:14px;display:grid;gap:6px}
+.clerk b{letter-spacing:.06em}
+.clerk ol{margin:0;padding-left:20px;display:grid;gap:4px}
+.os .rv{font-family:var(--type);font-size:11.5px;color:var(--herring);display:flex;flex-wrap:wrap;gap:4px 12px}
+
+/* ---------- Modal ---------- */
+#modal{position:fixed;inset:0;background:rgba(18,16,28,.58);display:grid;place-items:center;z-index:50;
+  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.sheet{width:100%;max-width:700px;max-height:88vh;overflow:auto;background:var(--sheet);border:1px solid var(--ink);outline:1px solid var(--ink);outline-offset:-6px;padding:clamp(18px,4vw,32px);display:grid;gap:14px}
+.sheet h2{font-size:clamp(26px,4.5vw,36px)}
+.sheet .kick{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.sheet .body{font-size:15.5px;display:grid;gap:10px;max-width:62ch}
+.choices{display:grid;gap:8px}
+.choice{text-align:left;font-family:var(--text);font-size:15px;padding:12px 14px;border:1.5px solid var(--ink);background:var(--sheet);color:var(--ink);cursor:pointer;display:grid;gap:3px}
+.choice:hover{background:var(--paper);border-color:var(--ditto)}
+.choice b{font-family:var(--type);font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+.choice span{font-size:13.5px;color:var(--muted)}
+.result{font-family:var(--type);color:var(--ditto);text-shadow:0 0 .7px var(--ditto);font-size:14px;border:1px dashed var(--ditto-soft);padding:12px 14px}
+.record{background:var(--paper);border:1px solid var(--rule);padding:14px 16px;display:grid;gap:6px}
+.record .caps{color:var(--herring)}
+.minutes{font-family:var(--type);color:var(--ditto);text-shadow:0 0 .7px var(--ditto);font-size:13.5px;display:grid;gap:5px}
+.minutes li{margin-left:2px}
+.minutes ul{margin:0;padding-left:18px;display:grid;gap:5px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.figs div{border:1px solid var(--rule);padding:8px 10px;display:grid;gap:2px}
+.figs b{font-family:var(--type);font-size:17px;font-variant-numeric:tabular-nums}
+
+/* ---------- End report ---------- */
+.ratings{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:18px}
+.rating{background:var(--sheet);border:1px solid var(--ink);outline:1px solid var(--ink);outline-offset:-5px;padding:18px 20px;display:grid;gap:6px}
+.rating .big{font-family:var(--display);font-size:72px;line-height:.9}
+.chart{background:var(--sheet);border:1px solid var(--rule);padding:12px;margin-top:10px}
+.chart svg{width:100%;height:auto;display:block}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:10px}
+.tl{display:grid;gap:0}
+.tl div{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.tl b{font-family:var(--type)}
+.facts{margin:8px 0 0;padding-left:20px;display:grid;gap:6px;max-width:75ch}
+@media (prefers-reduced-motion:no-preference){.sheet{animation:rise .22s ease-out}@keyframes rise{from{transform:translateY(8px);opacity:.6}to{transform:none;opacity:1}}}
+</style>
+
+<div class="wrap" id="app"></div>
+<div id="modal" hidden></div>
+
+<script>
+/* =====================================================================
+   RELOCATION — engine + data
+   ===================================================================== */
+const CONFIG = {
+  storeLive: false,          // flip when Stripe/checkout is wired
+  adSlot: false,             // flip to show an ad container on the cover
+  packs: { nhl: { name: 'NHL Pack', price: '$2.99', blurb: 'Quebec, Winnipeg and Hartford: the 1990s Canadian-dollar exodus and the Sun Belt hockey push.' } }
+};
+const SAVE_KEY = 'relocation-save-v1';
+const DONE_KEY = 'relocation-done-v1';
+
+const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
+const R = () => Math.random();
+function fmt(m) {
+  const a = Math.abs(m), s = m < 0 ? '−' : '';
+  if (a >= 1000) return s + '$' + (a / 1000).toFixed(a >= 10000 ? 1 : 2) + 'B';
+  if (a >= 100) return s + '$' + a.toFixed(0) + 'M';
+  if (a >= 1) return s + '$' + a.toFixed(1) + 'M';
+  return s + '$' + Math.round(a * 1000) + 'K';
+}
+const fmtN = n => Math.round(n).toLocaleString('en-US');
+const bondAmt = m => '$' + Math.round(m * 1e6).toLocaleString('en-US');
+
+const TV = {
+  MLB: [[1950, .1], [1958, .2], [1962, .3], [1965, .6], [1970, 1]],
+  NFL: [[1970, 1.7], [1974, 2.2], [1978, 5.8], [1982, 14], [1987, 17], [1990, 26], [1994, 39], [1998, 73], [2006, 95], [2011, 120], [2014, 190], [2016, 240], [2021, 330]],
+  NBA: [[2002, 26], [2008, 31], [2016, 89]],
+  NHL: [[1992, 2], [1995, 4], [1999, 6], [2005, 8]]
+};
+function tvFor(lg, y) { let v = TV[lg][0][1]; for (const [k, x] of TV[lg]) if (y >= k) v = x; return v; }
+function homeGames(lg, y) { if (lg === 'MLB') return y <= 1960 ? 77 : 81; if (lg === 'NFL') return y <= 1977 ? 7 : 8; return 41; }
+function totalGames(lg, y) { if (lg === 'MLB') return y <= 1960 ? 154 : 162; if (lg === 'NFL') return y <= 1977 ? 14 : (y >= 2021 ? 17 : 16); return 82; }
+function seasonLabel(c, y) { return (c.league === 'NBA' || c.league === 'NHL') ? `${y}–${String(y + 1).slice(2)}` : String(y); }
+
+/* ---------------------------------------------------------------------
+   CASE FILES — real teams, real stadiums, real suitors.
+   Money in nominal $M of the era. Economic figures are modeled
+   approximations built around public reporting; the events and
+   outcomes in "real" are the historical record.
+   --------------------------------------------------------------------- */
+const CASES = [
+/* ============================== BRAVES ============================== */
+{
+  id: 'braves', pack: 'base', no: 1, league: 'MLB', lgName: 'National League', team: 'Braves', full: 'Boston Braves', owner: 'Lou Perini',
+  start: 1953, end: 1967, q: 50, startCash: 0, voteBase: .6, leak: .25, canSue: false,
+  econ: { v0: 3.5, vg: 1.07, t0: 1.4, tg: 1.035, c0: .3, p0: .75, pg: 1.05, o0: .55, og: 1.04 },
+  brief: [
+    'Boston is a Red Sox town. Your Braves won the pennant in 1948, but last season they drew 281,278 fans to Braves Field and lost about $600,000.',
+    'No major-league club has moved since 1903. Milwaukee has a brand-new county-built stadium with no tenant, and because you own the minor-league Milwaukee Brewers, you hold the territorial rights to it.',
+    'You take Lou Perini\'s seat in the winter before the 1953 season.'
+  ],
+  home: { id: 'boston', city: 'Boston', state: 'MA', body: 'Boston City Council', stadium: 'Braves Field', cap: 37106, demand: .13, market: .8, media: .2, rentPct: 0, q: 30, leaseEnd: 1953, fan: 35, council: 15, councilMax: 30, offerTpl: null },
+  suitors: [
+    { id: 'milwaukee', city: 'Milwaukee', state: 'WI', body: 'Milwaukee County Board', stadium: 'Milwaukee County Stadium', cap: 36011, demand: .38, market: .7, media: .3, rentPct: .05, q: 80, from: 1952, to: 1955, interest: 64, rival: 'Bill Veeck\'s St. Louis Browns', subsidy: 5, issuer: 'County of Milwaukee, Wisconsin', series: 'Stadium Bonds — County Stadium', voteMod: .3, note: 'Finished and empty. Built with about $5M in county money for whichever club shows up first. St. Louis Browns owner Bill Veeck wants it too.', closed: 'Milwaukee is no longer waiting on you.' },
+    { id: 'kansascity', city: 'Kansas City', state: 'MO', body: 'Kansas City Council', stadium: 'Municipal Stadium (double-decked)', cap: 30296, demand: .3, market: .55, media: .25, rentPct: .07, q: 55, ready: 1955, temp: { stadium: 'Municipal Stadium (as is)', cap: 17000, q: 30, dm: 1 }, from: 1953, to: 1954, interest: 28, rival: 'Arnold Johnson, buying the Philadelphia A\'s', subsidy: 2.6, issuer: 'City of Kansas City, Missouri', series: 'Stadium Expansion Bonds', voteMod: -.05, note: 'Voters will double-deck Municipal Stadium for a big-league club. The Yankees\' top farm team plays there, which makes the territory complicated.', closed: 'The Philadelphia Athletics take the Kansas City deal (1955).' },
+    { id: 'atlanta', city: 'Atlanta', state: 'GA', body: 'Atlanta–Fulton County Recreation Authority', stadium: 'Atlanta Stadium', cap: 52007, demand: .2, market: .85, media: 1.3, rentPct: .05, q: 85, ready: 1965, from: 1963, to: 1967, interest: 18, subsidy: 18, issuer: 'Atlanta–Fulton County Recreation Authority', series: 'Stadium Revenue Bonds, Series 1964', voteMod: .25, note: 'Mayor Ivan Allen Jr. is building an $18M stadium on spec, before any team has signed, and offering a radio-TV network across the South.', closed: 'Atlanta lands another club.' }
+  ],
+  events: [
+    { id: 'spring53', year: 1953, cond: s => s.city.id === 'boston', kicker: 'Bradenton, Florida · March 1953',
+      title: 'Two weeks to Opening Day',
+      body: ['County Stadium in Milwaukee is finished and has no tenant. Bill Veeck wants it for his St. Louis Browns, but your territorial rights block him.', 'If you go, it has to be now. The schedule, the uniforms and the ticket plan are all built for Boston.'],
+      choices: [
+        { t: 'Move to Milwaukee now', d: 'Ask the National League owners for an emergency vote.', fx: s => { applyMove(s, 'milwaukee'); return 'The owners approve. You open the 1953 season in Milwaukee.'; } },
+        { t: 'Hold the rights, stay one more year', d: 'Keep Veeck out and see if Boston turns.', fx: s => { sid(s, 'milwaukee').to = 1954; return 'You stay. Milwaukee will wait one season at most.'; } },
+        { t: 'Release the rights to Veeck', d: 'Earn goodwill with the owners. Lose your exit.', fx: s => { sid(s, 'milwaukee').to = 1952; bump(s, 'standing', 8); s.cash += .1; return 'Milwaukee is off the table. The other owners appreciate it.'; } }
+      ],
+      real: 'Perini asked for permission on March 13, 1953, and the National League approved it unanimously on March 18, the first franchise move in baseball in 50 years. Milwaukee drew 1,826,397 that year, a league record. Veeck\'s Browns moved to Baltimore in 1954 and became the Orioles.' },
+    { id: 'sale62', year: 1962, cond: s => true, kicker: 'November 1962',
+      title: 'A Chicago syndicate makes an offer',
+      body: ['A group led by insurance man Bill Bartholomay offers about $5.5M for the club. Attendance has slid since the late-1950s peak.'],
+      choices: [
+        { t: 'Sell the club', d: 'Take the money and end your tenure here.', fx: s => { const p = Math.max(5.5, franchiseValue(s)); return { text: `You sell for ${fmt(p)}.`, end: 'sold', price: p }; } },
+        { t: 'Keep it', d: 'Ride it out.', fx: s => 'You turn the syndicate down.' }
+      ],
+      real: 'Perini sold to Bartholomay\'s group in November 1962 for about $5.5M. The new owners, mostly from Chicago, began talking with Atlanta within two years.' },
+    { id: 'atl64', year: 1964, cond: s => s.city.id === 'milwaukee', kicker: 'October 1964',
+      title: 'Atlanta is building a stadium for a team it doesn\'t have',
+      body: ['Milwaukee attendance has fallen below a million. Atlanta\'s stadium is rising downtown with a Southern radio-TV network attached.', 'If you announce now, Milwaukee County will go to court to hold you to your County Stadium lease.'],
+      choices: [
+        { t: 'Announce the move to Atlanta', d: 'Expect a lame-duck season in Milwaukee.', fx: s => { s.lameYear = 1965; s.nextMove = { to: 'atlanta', year: 1966 }; bump(s, 'fan', -15); return 'The courts keep you in Milwaukee for 1965. You will open in Atlanta in 1966.'; } },
+        { t: 'Stay in Milwaukee', d: 'Rebuild the local market.', fx: s => { sid(s, 'atlanta').interest -= 30; bump(s, 'soul', 6); return 'You stay. Atlanta goes looking elsewhere.'; } }
+      ],
+      real: 'The board voted to move in late 1964. A court injunction forced a lame-duck 1965 season in Milwaukee, which drew 555,584. The Braves opened in Atlanta in 1966. Milwaukee got baseball back in 1970 when the bankrupt Seattle Pilots became the Brewers.' }
+  ],
+  real: { moves: [{ year: 1953, to: 'milwaukee' }, { year: 1966, to: 'atlanta' }],
+    timeline: [[1953, 'Moves to Milwaukee in March. Draws 1.83M, a National League record.'], [1957, 'Wins the World Series over the Yankees.'], [1962, 'Perini sells to a Chicago group for about $5.5M.'], [1965, 'Lame-duck season after a court fight: 555,584 fans.'], [1966, 'Opens in Atlanta Stadium.'], [1970, 'Milwaukee gets the Brewers.']],
+    facts: ['The Braves\' move ended 50 years without a franchise relocation in baseball. Within five years the Browns, A\'s, Dodgers and Giants had all moved.', 'Milwaukee drew over 2 million every year from 1954 to 1957, a pace no National League team had matched.', 'Owner-built ballparks were giving way to publicly financed ones. County Stadium was among the first stadiums built with public money to attract a team.'] }
+},
+/* ============================== DODGERS ============================== */
+{
+  id: 'dodgers', pack: 'base', no: 2, league: 'MLB', lgName: 'National League', team: 'Dodgers', full: 'Brooklyn Dodgers', owner: 'Walter O\'Malley',
+  start: 1956, end: 1967, q: 64, startCash: 0, voteBase: .55, leak: .35, canSue: false,
+  econ: { v0: 6, vg: 1.08, t0: 1.9, tg: 1.03, c0: .45, p0: 1.1, pg: 1.05, o0: 1.0, og: 1.04 },
+  brief: [
+    'The Dodgers are the best-run club in baseball: 1955 World Series champions, profitable and beloved. But Ebbets Field holds under 32,000, has about 700 parking spaces, and your fans are moving to Long Island.',
+    'You want a new privately built stadium at Atlantic and Flatbush. Robert Moses, who controls what gets built in New York, wants you in Queens instead. Los Angeles is offering 300 acres in Chavez Ravine.',
+    'You take Walter O\'Malley\'s seat in 1956.'
+  ],
+  home: { id: 'brooklyn', city: 'Brooklyn', state: 'NY', body: 'New York City Board of Estimate', stadium: 'Ebbets Field', cap: 31902, demand: .36, market: 1.0, media: .9, rentPct: 0, q: 35, leaseEnd: 1957, fan: 80, council: 40, councilMax: 55, offerTpl: null },
+  suitors: [
+    { id: 'losangeles', city: 'Los Angeles', state: 'CA', body: 'Los Angeles City Council', stadium: 'Dodger Stadium (Chavez Ravine)', cap: 56000, demand: .37, market: 1.0, media: 1.2, rentPct: 0, q: 95, ready: 1962, temp: { stadium: 'Los Angeles Memorial Coliseum', cap: 92000, q: 25, dm: .4 }, from: 1956, to: 1960, interest: 35, subsidy: 0, headline: '300 ACRES', issuer: 'City of Los Angeles, California', series: 'Chavez Ravine land contract (subject to referendum)', voteMod: .1, note: 'The city will trade about 300 acres in Chavez Ravine for your minor-league Wrigley Field. You build the stadium yourself. Until it opens you\'d play in the football Coliseum.', closed: 'Los Angeles moves on.' },
+    { id: 'minneapolis', city: 'Minneapolis', state: 'MN', body: 'Metropolitan Sports Area Commission', stadium: 'Metropolitan Stadium (Bloomington)', cap: 30000, demand: .45, market: .5, media: .4, rentPct: .07, q: 55, from: 1956, to: 1960, interest: 22, rival: 'Horace Stoneham\'s Giants, then Calvin Griffith\'s Senators', subsidy: 4.5, issuer: 'Metropolitan Sports Area Commission', series: 'Stadium Bonds, Series 1955', voteMod: -.05, note: 'Built in 1956 for minor-league ball, designed to expand for a big-league club. The Giants have looked at it.', closed: 'Washington\'s Senators take Minneapolis as the Twins (1961).' }
+  ],
+  events: [
+    { id: 'dome', year: 1956, cond: s => s.city.id === 'brooklyn', kicker: 'Brooklyn · 1956',
+      title: 'Atlantic and Flatbush',
+      body: ['You want to build a domed stadium yourself over the Long Island Rail Road terminal. You need the city to assemble the land under federal Title I urban-renewal powers.', 'Robert Moses refuses. He offers a city-built stadium in Flushing Meadows, Queens, where you would be a tenant.'],
+      choices: [
+        { t: 'Hold out for Brooklyn', d: 'Keep pushing for Atlantic Avenue.', fx: s => { sid(s, 'losangeles').interest += 12; bump(s, 'council', 3); return 'Moses doesn\'t move. Los Angeles notices the standoff.'; } },
+        { t: 'Accept Flushing Meadows', d: 'Stay in New York as the city\'s tenant.', fx: s => { s.build = { name: 'Flushing Meadows stadium (city-built)', q: 80, ready: 1962, cap: 55000 }; s.city.rentPct = .1; s.city.leaseEnd = 1990; bump(s, 'soul', 10); bump(s, 'fan', -6); sid(s, 'losangeles').interest -= 30; s.log.push([s.year, 'Agreed to a city-built stadium in Flushing Meadows.']); return 'You agree to leave Brooklyn for Queens. Borough fans are upset, but the club stays in New York.'; } },
+        { t: 'Sell Ebbets Field and lease it back', d: 'Raise cash and signal you have options.', fx: s => { s.cash += 3; bump(s, 'fan', -4); sid(s, 'losangeles').interest += 10; return 'You sell the ballpark to a developer for about $3M and lease it back.'; } }
+      ],
+      real: 'O\'Malley sold Ebbets Field to developer Marvin Kratter in October 1956 for about $3M with a leaseback, and played seven "home" games in Jersey City in 1956–57 to show he had options. Moses never assembled the Atlantic Avenue site. The same rail yards became the site of Barclays Center in 2012. The Mets later got the Flushing stadium, Shea, in 1964.' },
+    { id: 'west', year: 1957, cond: s => s.city.id === 'brooklyn', kicker: 'Summer 1957',
+      title: 'The league wants two teams on the coast',
+      body: ['The National League will approve a move to Los Angeles only if a second club goes west so travel makes sense. Giants owner Horace Stoneham is leaning toward Minneapolis.'],
+      choices: [
+        { t: 'Persuade Stoneham to take San Francisco', d: 'Makes a Los Angeles vote much easier.', fx: s => { sid(s, 'losangeles').voteMod += .35; bump(s, 'standing', 5); return 'Stoneham starts talking to San Francisco.'; } },
+        { t: 'Go it alone', d: 'Your vote odds for the West Coast drop.', fx: s => { sid(s, 'losangeles').voteMod -= .25; return 'You keep your own counsel.'; } }
+      ],
+      real: 'The Giants\' board voted on August 19, 1957, to move to San Francisco. The Dodgers announced their own move on October 8, 1957. Both teams played on the West Coast in 1958.' },
+    { id: 'propb', year: 1958, cond: s => s.city.id === 'losangeles', kicker: 'June 3, 1958',
+      title: 'Proposition B',
+      body: ['Opponents put the Chavez Ravine contract on the ballot as a taxpayer referendum. If it fails, there is no land for your stadium.', 'Families who refused to sell still live in the ravine. Many others were already moved out for a public-housing project that was later canceled.'],
+      choices: [
+        { t: 'Campaign hard', d: 'Pay for a televised telethon with your stars.', fx: s => { s.cash -= .15; return propB(s, .6); } },
+        { t: 'Stay quiet', d: 'Let the city make the case.', fx: s => propB(s, .46) }
+      ],
+      real: 'Proposition B passed 345,435 to 321,142. Lawsuits delayed the land transfer until 1959, and the last Arechiga family was forcibly evicted that May. Dodger Stadium opened in 1962, privately financed for about $23M. Until then the Dodgers played in the Coliseum, whose left-field fence was 251 feet away.' }
+  ],
+  real: { moves: [{ year: 1958, to: 'losangeles' }],
+    timeline: [[1956, 'Sells Ebbets Field with a leaseback; plays some games in Jersey City.'], [1957, 'Announces the move on October 8, weeks after the Giants.'], [1958, 'Draws 1,845,556 at the LA Coliseum.'], [1959, 'Wins the World Series.'], [1962, 'Opens privately financed Dodger Stadium; draws 2.76M.'], [1964, 'The Mets open Shea Stadium in Flushing.']],
+    facts: ['O\'Malley built Dodger Stadium with private money. In exchange the city gave him the land, which became the most valuable part of the deal.', 'Brooklyn\'s attendance (1.03M in 1957) was healthy. The issue was the ballpark, parking and the shift of fans to the suburbs.', 'Ebbets Field was demolished in 1960 for apartments.'] }
+},
+/* ============================== ATHLETICS ============================== */
+{
+  id: 'athletics', pack: 'base', no: 3, league: 'MLB', lgName: 'American League', team: 'Athletics', full: 'Kansas City Athletics', owner: 'Charlie Finley',
+  start: 1961, end: 1972, q: 36, startCash: 0, voteBase: .55, leak: .4, canSue: false,
+  econ: { v0: 4, vg: 1.06, t0: 2.0, tg: 1.03, c0: .45, p0: 1.0, pg: 1.05, o0: .9, og: 1.04 },
+  brief: [
+    'Arnold Johnson moved the Philadelphia A\'s here in 1955 and ran them like a Yankees farm club, trading prospects like Roger Maris to New York. He died in 1960.',
+    'You bought the club for about $4M. Municipal Stadium is old, the team is bad, and the lease has an escape clause if attendance falls under 850,000.',
+    'You take Charlie Finley\'s seat in 1961.'
+  ],
+  home: { id: 'kansascity', city: 'Kansas City', state: 'MO', body: 'Kansas City Council', stadium: 'Municipal Stadium', cap: 35020, demand: .29, market: .55, media: .3, rentPct: .07, q: 45, leaseEnd: 1963, fan: 40, council: 45, councilMax: 60,
+    offerTpl: { name: 'Jackson County stadium bonds ($43M twin-stadium complex)', publicBase: 43, private: 0, build: 5, q: 88, threshold: 55, ref: .65, minYear: 1966, cap: 40000 } },
+  suitors: [
+    { id: 'louisville', city: 'Louisville', state: 'KY', body: 'Kentucky State Fair Board', stadium: 'Fairgrounds Stadium', cap: 30000, demand: .35, market: .3, media: .2, rentPct: .05, q: 50, from: 1963, to: 1964, interest: 45, subsidy: 0, headline: '2-YEAR LEASE', issuer: 'Kentucky State Fair Board', series: 'Stadium lease, Fairgrounds Stadium', voteMod: -.7, note: 'They\'ll sign today. The other American League owners think Louisville is too small.', closed: 'Louisville is dead after the league vote.' },
+    { id: 'seattle', city: 'Seattle', state: 'WA', body: 'Seattle City Council', stadium: 'Sick\'s Stadium', cap: 25420, demand: .3, market: .55, media: .4, rentPct: .06, q: 25, from: 1964, to: 1968, interest: 20, rival: 'American League expansion', subsidy: 0, issuer: 'City of Seattle, Washington', series: 'Sick\'s Stadium improvements', voteMod: -.15, note: 'A minor-league park in a growing city that wants a domed stadium someday.', closed: 'Seattle gets the expansion Pilots (1969).' },
+    { id: 'oakland', city: 'Oakland', state: 'CA', body: 'Oakland–Alameda County Coliseum Board', stadium: 'Oakland–Alameda County Coliseum', cap: 50000, demand: .11, market: .85, media: .5, rentPct: .07, q: 75, ready: 1966, from: 1964, to: 1968, interest: 25, subsidy: 25.5, issuer: 'Oakland–Alameda County Coliseum, Inc.', series: 'Coliseum Revenue Bonds', voteMod: .2, note: 'A new $25.5M stadium opens in 1966 with only the AFL Raiders as tenants. You\'d share the Bay Area with the Giants.', closed: 'Oakland moves on.' }
+  ],
+  events: [
+    { id: 'clause', year: 1961, cond: s => s.city.id === 'kansascity', kicker: 'Kansas City · 1961',
+      title: 'Burn the escape clause?',
+      body: ['The lease lets the club leave if attendance drops below 850,000. Fans assume you\'ll use it. You could set it on fire in front of the press.'],
+      choices: [
+        { t: 'Burn it in public', d: 'Big goodwill now. People will remember.', fx: s => { bump(s, 'fan', 12); bump(s, 'council', 6); s.burned = true; return 'Flashbulbs pop. Kansas City believes you\'re staying.'; } },
+        { t: 'Keep quiet', d: 'Keep your options open.', fx: s => 'You keep the clause in the drawer.' }
+      ],
+      real: 'Finley staged a burning of the clause in 1961, then spent years trying to leave anyway. Kansas City fans and politicians never forgot it.' },
+    { id: 'louisville', year: 1964, cond: s => s.city.id === 'kansascity', kicker: 'January 1964',
+      title: 'Louisville signs; the league votes',
+      body: ['You\'ve signed a two-year deal to play at Louisville\'s Fairgrounds Stadium. The American League owners meet to approve or reject it, and some are talking about expelling you.'],
+      choices: [
+        { t: 'Force the vote', d: 'Make them say no on the record.', fx: s => { const ok = R() < .1; if (ok) { s.nextMove = { to: 'louisville', year: 1964 }; return 'Stunningly, the owners approve.'; } bump(s, 'standing', -15); sid(s, 'louisville').to = 1963; s.city.leaseEnd = 1967; bump(s, 'fan', -10); return 'The owners reject Louisville 9–1. Under threat of expulsion you sign a new four-year lease in Kansas City.'; } },
+        { t: 'Withdraw quietly', d: 'Spare yourself the vote.', fx: s => { sid(s, 'louisville').to = 1963; s.city.leaseEnd = 1967; bump(s, 'standing', 3); bump(s, 'fan', -4); return 'You back off and sign a four-year Kansas City lease.'; } }
+      ],
+      real: 'In January 1964 the owners rejected the Louisville move 9–1 and threatened to expel Finley. He signed a four-year Kansas City lease that February.' },
+    { id: 'oak67', year: 1967, cond: s => s.city.id === 'kansascity', kicker: 'October 1967',
+      title: 'Oakland, and a senator\'s threat',
+      body: ['Oakland\'s new Coliseum is waiting. Missouri Sen. Stuart Symington says he will go after baseball\'s antitrust exemption if Kansas City is left without a team.'],
+      choices: [
+        { t: 'File for Oakland', d: 'Owners will likely approve and give Kansas City an expansion club.', fx: s => { if (R() < .85) { s.nextMove = { to: 'oakland', year: 1968 }; s.consolation = true; return 'Approved. Kansas City is promised an expansion team for 1969.'; } bump(s, 'standing', -5); return 'The owners balk this year.'; } },
+        { t: 'Stay in Kansas City', d: 'Take the county\'s new-stadium bonds instead.', fx: s => { sid(s, 'oakland').to = 1967; bump(s, 'soul', 6); bump(s, 'council', 15); return 'You stay. Jackson County gets ready to put stadium bonds on the ballot.'; } }
+      ],
+      real: 'The owners approved the move on October 18, 1967, and at the same meeting gave Kansas City an expansion team, the Royals, for 1969. In Oakland the A\'s won three straight World Series (1972–74) while drawing under a million fans most years.' }
+  ],
+  real: { moves: [{ year: 1968, to: 'oakland' }],
+    timeline: [[1961, 'Finley stages the burning of the lease escape clause.'], [1964, 'AL owners reject Louisville 9–1; Finley signs a four-year KC lease.'], [1967, 'Owners approve Oakland; KC promised an expansion team.'], [1968, 'Opens at the Oakland Coliseum: 837,466 fans.'], [1969, 'Kansas City Royals begin play.'], [1972, 'First of three straight World Series titles.']],
+    facts: ['Political pressure, not attendance, got Kansas City its replacement team. The antitrust exemption was baseball\'s weak spot.', 'Jackson County voters approved bonds in 1967 for the Truman Sports Complex, which later housed the Royals and Chiefs.', 'The A\'s left Oakland too: for Sacramento in 2025, on the way to Las Vegas.'] }
+},
+/* ============================== RAIDERS ============================== */
+{
+  id: 'raiders', pack: 'base', no: 4, league: 'NFL', lgName: 'National Football League', team: 'Raiders', full: 'Oakland Raiders', owner: 'Al Davis',
+  start: 1979, end: 1996, q: 62, startCash: 0, voteBase: .55, leak: .4, canSue: true, legal: 3,
+  econ: { v0: 30, vg: 1.10, t0: 12, tg: 1.06, c0: 3, p0: 4.5, pg: 1.10, o0: 4, og: 1.05 },
+  brief: [
+    'Your Raiders sell out the Oakland Coliseum every week and win. But the stadium has no luxury suites, and the Coliseum board won\'t give you the lease you want.',
+    'Across the bay, the Rams are leaving the 92,000-seat Los Angeles Memorial Coliseum for Anaheim after 1979. The Coliseum Commission wants a tenant and is promising suites. League rules require three-quarters of the owners to approve any move.',
+    'You take Al Davis\'s seat in 1979.'
+  ],
+  home: { id: 'oakland', city: 'Oakland', state: 'CA', body: 'Oakland City Council & Alameda County Board of Supervisors', stadium: 'Oakland–Alameda County Coliseum', cap: 54615, demand: .95, market: .85, media: 1, rentPct: .08, q: 40, leaseEnd: 1979, fan: 85, council: 40, councilMax: 60,
+    offerTpl: { name: 'Coliseum luxury-suite package', publicBase: 18, private: 0, build: 2, q: 55, threshold: 55, ref: 0, minYear: 1979 },
+    asSuitor: { stadium: 'Oakland Coliseum (rebuilt with "Mount Davis")', cap: 63026, q: 65, ready: 1995, from: 1990, to: 3000, subsidy: 200, interest: 10, demand: .8, voteMod: .3, fan: 72, issuer: 'Oakland–Alameda County Coliseum Authority', series: 'Lease Revenue Bonds, Series 1995 (backed by seat licenses)', note: 'Oakland wants you back. Public bonds would rebuild the Coliseum, to be repaid from personal seat license sales.' } },
+  suitors: [
+    { id: 'losangeles', city: 'Los Angeles', state: 'CA', body: 'Los Angeles Memorial Coliseum Commission', stadium: 'Los Angeles Memorial Coliseum', cap: 92516, demand: .42, market: 1.0, media: 2, rentPct: .05, q: 30, from: 1979, to: 1994, interest: 52, subsidy: 0, headline: 'SUITES PROMISED', issuer: 'Los Angeles Memorial Coliseum Commission', series: 'Lease agreement with suite construction', voteMod: -.6, note: 'The Rams are leaving for Anaheim. The Commission promises luxury suites and a favorable lease, and will sue the NFL with you if the owners say no.', closed: 'Los Angeles moves on.' }
+  ],
+  events: [
+    { id: 'vote80', year: 1980, cond: s => s.city.id === 'oakland', kicker: 'March 1980',
+      title: 'The owners won\'t let you go',
+      body: ['You\'ve agreed in principle with the LA Coliseum Commission. Commissioner Pete Rozelle and the owners say you need their approval. You don\'t have the votes.'],
+      choices: [
+        { t: 'Call the vote anyway', d: 'Lose on the record, then decide.', fx: s => { sid(s, 'losangeles').interest = Math.max(sid(s, 'losangeles').interest, 65); s.sueFor = 'losangeles'; bump(s, 'standing', -6); return 'The owners vote 22–0 against, with five abstentions. You can still sue.'; } },
+        { t: 'Join the Coliseum\'s antitrust suit', d: 'Years in court. Legal costs each season.', fx: s => { s.suit = { to: 'losangeles', resolve: 1981, p: .75 }; bump(s, 'standing', -25); bump(s, 'fan', -10); return 'You file. A jury will decide whether the NFL can block you.'; } },
+        { t: 'Sign a new Oakland lease', d: 'Take the suite package and stay.', fx: s => { sid(s, 'losangeles').interest -= 40; bump(s, 'fan', 10); bump(s, 'soul', 8); bump(s, 'council', 15); return 'You stay. Oakland breathes again.'; } }
+      ],
+      real: 'In March 1980 the owners voted 22–0 against the move, with five abstentions. Davis and the Coliseum Commission sued, and in May 1982 a jury found the NFL had violated antitrust law. The Raiders won Super Bowl XV after the 1980 season while the case was pending, played 1982 in Los Angeles, and won Super Bowl XVIII there in January 1984.' },
+    { id: 'irwindale', year: 1987, cond: s => s.city.id === 'losangeles', kicker: 'August 1987',
+      title: 'A gravel-pit town offers $10 million',
+      body: ['Irwindale, an industrial city of about 1,000 residents in the San Gabriel Valley, offers a $10M non-refundable deposit to build you a stadium in a quarry.', 'The Coliseum suites never came. Anything with a deposit attached is tempting.'],
+      choices: [
+        { t: 'Take the deposit', d: 'Cash now. The stadium may never happen.', fx: s => { s.cash += 10; bump(s, 'soul', -3); bump(s, 'standing', -3); return 'Irwindale wires $10M. You keep your options open.'; } },
+        { t: 'Decline', d: 'Keep your reputation with local governments.', fx: s => { bump(s, 'soul', 2); return 'You pass.'; } }
+      ],
+      real: 'Davis accepted the $10M in 1987. The deal collapsed and he kept the money. Irwindale was left with the quarry.' },
+    { id: 'home95', year: 1995, cond: s => s.city.id === 'losangeles', kicker: 'June 1995',
+      title: 'Oakland wants you back',
+      body: ['Oakland and Alameda County offer to rebuild the Coliseum with roughly $200M in public bonds, to be repaid by seat licenses. A Hollywood Park stadium plan in Inglewood is stalling.'],
+      choices: [
+        { t: 'Go home to Oakland', d: 'Open the 1995 season in the Bay Area.', fx: s => { applyMove(s, 'oakland'); return 'You\'re going home.'; } },
+        { t: 'Stay in Los Angeles', d: 'Bet on a new LA stadium.', fx: s => { sid(s, 'oakland').interest -= 20; return 'You stay in the Coliseum.'; } }
+      ],
+      real: 'The Raiders returned to Oakland for 1995. Seat license sales fell far short, leaving Oakland and Alameda County paying off the bonds for years. The team left again for Las Vegas in 2020, with $750M in public money for a new stadium.' }
+  ],
+  real: { moves: [{ year: 1982, to: 'losangeles' }, { year: 1995, to: 'oakland' }],
+    timeline: [[1980, 'Owners vote 22–0 against the move; Raiders sue. Win Super Bowl XV.'], [1982, 'Jury rules against the NFL in May. Raiders play in LA.'], [1984, 'Win Super Bowl XVIII as the Los Angeles Raiders.'], [1987, 'Take Irwindale\'s $10M deposit; no stadium is built.'], [1995, 'Return to a rebuilt Oakland Coliseum.'], [2020, 'Move to Las Vegas.']],
+    facts: ['The Raiders verdict is why the NFL couldn\'t stop the Colts in 1984 or the Browns in 1996. Leagues shifted from blocking moves to charging relocation fees.', 'The Coliseum Commission\'s promised suites were never built, which was a central reason for leaving LA.', 'The Raiders left Oakland twice, in 1982 and 2020.'] }
+},
+/* ============================== COLTS ============================== */
+{
+  id: 'colts', pack: 'base', no: 5, league: 'NFL', lgName: 'National Football League', team: 'Colts', full: 'Baltimore Colts', owner: 'Robert Irsay',
+  start: 1982, end: 1993, q: 34, startCash: 0, voteBase: .55, leak: .4, canSue: true, legal: 3,
+  econ: { v0: 40, vg: 1.09, t0: 14, tg: 1.06, c0: 3, p0: 9, pg: 1.10, o0: 5, og: 1.05 },
+  brief: [
+    'The Colts of Johnny Unitas and the 1958 title game are a shell. Attendance at Memorial Stadium, which you share with the Orioles, keeps falling, and the building has no suites.',
+    'Maryland offers a modest renovation. Indianapolis is building a 60,000-seat dome before it has a tenant. Phoenix is calling too. After the Raiders verdict, the league probably can\'t stop you.',
+    'You take Robert Irsay\'s seat in 1982.'
+  ],
+  home: { id: 'baltimore', city: 'Baltimore', state: 'MD', body: 'Baltimore City Council & Maryland General Assembly', stadium: 'Memorial Stadium', cap: 60714, demand: .55, market: .6, media: .8, rentPct: .08, q: 30, leaseEnd: 1982, fan: 52, council: 40, councilMax: 62,
+    offerTpl: { name: 'Memorial Stadium renovation (state-backed)', publicBase: 15, private: 0, build: 2, q: 50, threshold: 55, ref: 0, minYear: 1982 } },
+  suitors: [
+    { id: 'indianapolis', city: 'Indianapolis', state: 'IN', body: 'Capital Improvement Board of Marion County', stadium: 'Hoosier Dome', cap: 60500, demand: .85, market: .5, media: .6, rentPct: .04, q: 92, ready: 1984, from: 1982, to: 1986, interest: 40, subsidy: 77.5, upfront: 12.5, issuer: 'Capital Improvement Board of Marion County, Indiana', series: 'Hoosier Dome Bonds, Series 1982', voteMod: .25, note: 'A $77.5M dome is going up with no tenant. They\'ll add a $12.5M loan, a $4M training complex and ticket guarantees.', closed: 'Indianapolis gives up on landing your club.' },
+    { id: 'phoenix', city: 'Phoenix', state: 'AZ', body: 'Arizona State University & City of Tempe', stadium: 'Sun Devil Stadium', cap: 70000, demand: .6, market: .65, media: .7, rentPct: .08, q: 60, from: 1982, to: 1987, interest: 32, rival: 'Bill Bidwill\'s St. Louis Cardinals', subsidy: 0, issuer: 'Arizona Board of Regents', series: 'Sun Devil Stadium lease', voteMod: 0, note: 'A fast-growing Sun Belt market with a big college stadium in Tempe.', closed: 'The St. Louis Cardinals take Phoenix (1988).' },
+    { id: 'jacksonville', city: 'Jacksonville', state: 'FL', body: 'Jacksonville City Council', stadium: 'Gator Bowl', cap: 80000, demand: .55, market: .4, media: .4, rentPct: .07, q: 35, from: 1982, to: 1990, interest: 24, rival: 'NFL expansion', subsidy: 0, issuer: 'City of Jacksonville, Florida', series: 'Gator Bowl improvements', voteMod: -.15, note: 'Fifty thousand people once turned out at the Gator Bowl just to see you land in a helicopter.', closed: 'Jacksonville waits for expansion (1995).' }
+  ],
+  events: [
+    { id: 'elway', year: 1983, cond: s => s.city.id === 'baltimore', kicker: 'NFL Draft · April 1983',
+      title: 'The first pick won\'t play for you',
+      body: ['You hold the first overall pick. Stanford quarterback John Elway says he will play baseball for the Yankees instead of signing with Baltimore.'],
+      choices: [
+        { t: 'Draft him and trade him', d: 'Get a package of players and picks.', fx: s => { s.quality = clamp(s.quality + 3, 12, 92); return 'You trade Elway to Denver for a lineman, a quarterback and a 1984 first-round pick.'; } },
+        { t: 'Draft him and call his bluff', d: 'High risk, high reward.', fx: s => { if (R() < .45) { s.quality = clamp(s.quality + 12, 12, 92); bump(s, 'fan', 10); return 'Elway relents and signs. Baltimore has a franchise quarterback.'; } bump(s, 'fan', -8); return 'Elway reports to the Yankees\' farm system. You get nothing.'; } }
+      ],
+      real: 'Irsay drafted Elway and traded him to Denver a week later for Chris Hinton, Mark Herrmann and a 1984 first-round pick. Elway won two Super Bowls with the Broncos.' },
+    { id: 'midnight', year: 1984, cond: s => s.city.id === 'baltimore', kicker: 'Annapolis · March 28, 1984',
+      title: 'The legislature moves to seize your team',
+      body: ['The Maryland Senate passed a bill letting Baltimore take the Colts by eminent domain. The House just passed it. Once the governor signs, the city can file to condemn your franchise.', 'Indianapolis has a dome and a lease ready to sign.'],
+      choices: [
+        { t: 'Call Mayflower. Load the trucks tonight.', d: 'Be gone before the law takes effect.', fx: s => { applyMove(s, 'indianapolis'); bump(s, 'soul', -8); bump(s, 'standing', -4); return 'Fifteen moving vans leave the training complex in the snow before dawn. You are in Indianapolis by morning.'; } },
+        { t: 'Wait and fight it in court', d: 'You might win. You\'ll be stuck for years either way.', fx: s => { s.cash -= 4; if (R() < .6) { s.frozenUntil = 1987; sid(s, 'indianapolis').to = 1984; return 'The governor signs. Baltimore files to condemn the team. You are tied up in court through 1986, and Indianapolis finds other uses for the dome.'; } return 'The bill stalls. You\'ve bought time but spent goodwill on both sides.'; } },
+        { t: 'Take Maryland\'s renovation and stay', d: 'Accept a modest upgrade to Memorial Stadium.', fx: s => { enactBuild(s, { name: 'Memorial Stadium renovation', q: 50, build: 2, priv: 0 }); bump(s, 'soul', 6); sid(s, 'indianapolis').interest -= 40; return 'You stay. The renovation will be done in 1986.'; } }
+      ],
+      real: 'Irsay called Mayflower. Fifteen trucks left the Owings Mills complex around 2 a.m. on March 29, 1984, hours before the condemnation law took effect. Baltimore\'s eminent-domain suit was later dismissed. Baltimore got the Cleveland Browns, renamed the Ravens, in 1996.' }
+  ],
+  real: { moves: [{ year: 1984, to: 'indianapolis' }],
+    timeline: [[1983, 'Draft Elway, then trade him to Denver.'], [1984, 'Midnight move on March 29. Hoosier Dome sells out.'], [1985, 'Baltimore\'s condemnation suit dismissed.'], [1987, 'First Indianapolis playoff berth.'], [1996, 'Baltimore gets the Ravens.'], [2007, 'Colts win Super Bowl XLI.']],
+    facts: ['Indianapolis built its dome before it had a team, the most aggressive "build it and they will come" bet in sports.', 'The NFL had just lost the Raiders case and didn\'t try to block the move.', 'Baltimore was without the NFL for 12 years.'] }
+},
+/* ============================== BROWNS ============================== */
+{
+  id: 'browns', pack: 'base', no: 6, league: 'NFL', lgName: 'National Football League', team: 'Browns', full: 'Cleveland Browns', owner: 'Art Modell',
+  start: 1994, end: 2004, q: 58, startCash: -45, voteBase: .55, leak: .45, canSue: true, legal: 5,
+  econ: { v0: 165, vg: 1.11, t0: 30, tg: 1.05, c0: 7, p0: 34.6, pg: 1.08, o0: 18, og: 1.04 },
+  brief: [
+    'Cleveland loves the Browns more than almost any city loves anything. But Municipal Stadium was built in 1931, the city just put public money into Jacobs Field and Gund Arena for the Indians and Cavaliers, and you are carrying heavy debt.',
+    'Baltimore, which lost the Colts, has a stadium authority, state lottery money and a site at Camden Yards. It will build you a stadium for free.',
+    'You take Art Modell\'s seat in 1994.'
+  ],
+  home: { id: 'cleveland', city: 'Cleveland', state: 'OH', body: 'Cleveland City Council', stadium: 'Cleveland Municipal Stadium', cap: 78512, demand: .9, market: .55, media: 3, rentPct: .05, q: 22, leaseEnd: 1998, buyoutPerYr: 4, fan: 95, council: 45, councilMax: 78,
+    offerTpl: { name: 'Issue 14: $175M stadium renovation (sin-tax extension)', publicBase: 175, private: 0, build: 3, q: 70, threshold: 52, ref: .72, minYear: 1995 } },
+  suitors: [
+    { id: 'baltimore', city: 'Baltimore', state: 'MD', body: 'Maryland Stadium Authority', stadium: 'Camden Yards football stadium', cap: 69084, demand: .92, market: .6, media: 3, rentPct: 0, q: 95, ready: 1998, temp: { stadium: 'Memorial Stadium', cap: 65248, q: 30, dm: 1 }, from: 1994, to: 1997, interest: 42, subsidy: 200, upfront: 50, fee: 29, issuer: 'Maryland Stadium Authority', series: 'Lease Revenue Bonds, Series 1996', voteMod: .3, note: 'A new stadium, rent-free, with you keeping the revenue, plus seat-license money to cover moving costs. Baltimore has waited 11 years.', closed: 'Baltimore gets a different team.' },
+    { id: 'losangeles', city: 'Los Angeles', state: 'CA', body: 'Los Angeles City Council', stadium: 'LA Memorial Coliseum (Hollywood Park plan)', cap: 92000, demand: .45, market: 1.0, media: 4, rentPct: .06, q: 25, from: 1995, to: 2010, interest: 18, subsidy: 0, fee: 29, issuer: 'Los Angeles Memorial Coliseum Commission', series: 'Lease agreement (no new public bonds)', voteMod: -.1, note: 'Both the Rams and Raiders just left. Huge market, no stadium deal, no public money.', closed: 'LA moves on.' }
+  ],
+  events: [
+    { id: 'balt95', year: 1995, cond: s => s.city.id === 'cleveland', kicker: 'Fall 1995',
+      title: 'Baltimore puts a free stadium on the table',
+      body: ['Maryland will build you a new stadium at Camden Yards rent-free and cover moving costs with seat-license money. Your debt is getting worse.', 'Cleveland has a stadium renovation tax on the November ballot. It isn\'t clear the money would go to you.'],
+      choices: [
+        { t: 'Sign in secret and announce', d: 'File to move for 1996. This season becomes a lame duck.', fx: s => { const sx = sid(s, 'baltimore'); sx.interest = Math.max(sx.interest, 75); s.filing = { to: 'baltimore', p: voteProb(s, sx) }; s.lame = true; bump(s, 'fan', -35); bump(s, 'soul', -8); return 'You announce on November 6. The city is in shock.'; } },
+        { t: 'Use Baltimore as leverage', d: 'Make the threat public. Push the council for more.', fx: s => { bump(s, 'council', 25); bump(s, 'fan', -10); makeOffer(s, true); return 'The council scrambles. A renovation package is on the table.'; } },
+        { t: 'Stay quiet and wait for the vote', d: 'Let Cleveland decide on the tax first.', fx: s => { makeOffer(s, true); return 'You stay quiet. The renovation measure goes on the ballot.'; } }
+      ],
+      real: 'Modell announced the move on November 6, 1995. The next day Cleveland voters approved a $175M stadium tax that had been meant to keep him. The Browns lost seven of their last eight games, and fans tore out seats at the final home game.' },
+    { id: 'settle96', year: 1996, cond: s => s.city.id === 'baltimore', kicker: 'February 1996',
+      title: 'The league brokers a settlement with Cleveland',
+      body: ['Cleveland is suing you to enforce the lease. The NFL proposes a deal: Cleveland gets a new team by 1999 and a stadium loan. The question is the name.'],
+      choices: [
+        { t: 'Leave the name, colors and history in Cleveland', d: 'Start fresh in Baltimore.', fx: s => { bump(s, 'soul', 12); bump(s, 'standing', 10); s.namedLeft = true; return 'Cleveland keeps the Browns. You start over in Baltimore with a new name.'; } },
+        { t: 'Keep the Browns name', d: 'Fight on. Expect a long, expensive lawsuit.', fx: s => { bump(s, 'soul', -15); bump(s, 'standing', -10); s.cash -= 20; return 'You keep the name and the lawsuit drags on.'; } }
+      ],
+      real: 'The settlement on February 8, 1996, left the name, colors and records in Cleveland and guaranteed a new Browns team by 1999. Baltimore\'s team became the Ravens and won Super Bowl XXXV in January 2001. Modell\'s debts forced him to sell the Ravens to Steve Bisciotti, in stages from 2000 to 2004.' }
+  ],
+  real: { moves: [{ year: 1996, to: 'baltimore' }],
+    timeline: [[1995, 'Announces move on Nov 6. Voters pass stadium tax Nov 7.'], [1996, 'Settlement: name stays in Cleveland. Ravens play at Memorial Stadium.'], [1998, 'Ravens open their new stadium at Camden Yards.'], [1999, 'New Cleveland Browns begin play.'], [2001, 'Ravens win Super Bowl XXXV.'], [2004, 'Modell completes sale of the Ravens.']],
+    facts: ['The deal Baltimore offered (free stadium, keep the revenue, seat licenses for moving costs) became the template for 1990s stadium bidding.', 'Cleveland\'s settlement kept the team name and history in the city. It was the first time the NFL formally separated a franchise\'s identity from its owner.', 'Modell, despite the Ravens\' success, never escaped his debts and sold the team.'] }
+},
+/* ============================== SONICS ============================== */
+{
+  id: 'sonics', pack: 'base', no: 7, league: 'NBA', lgName: 'National Basketball Association', team: 'SuperSonics', full: 'Seattle SuperSonics', owner: 'Clay Bennett',
+  start: 2007, end: 2017, q: 36, startCash: 0, voteBase: .7, leak: .5, canSue: false,
+  econ: { v0: 300, vg: 1.13, t0: 45, tg: 1.03, c0: 15, p0: 56, pg: 1.04, o0: 22, og: 1.03 },
+  brief: [
+    'Your group bought the Sonics from Howard Schultz in 2006 for $350M. KeyArena is the NBA\'s smallest building, and Seattle voters just passed Initiative 91, which blocks city subsidies that don\'t return a profit to taxpayers.',
+    'Your ownership group is from Oklahoma City, which hosted the Hornets after Hurricane Katrina and filled the Ford Center. The KeyArena lease runs through 2010.',
+    'You take Clay Bennett\'s seat for the 2007–08 season.'
+  ],
+  home: { id: 'seattle', city: 'Seattle', state: 'WA', body: 'Seattle City Council', stadium: 'KeyArena', cap: 17072, demand: .8, market: .75, media: 15, rentPct: .05, q: 32, leaseEnd: 2010, buyoutPerYr: 22.5, fan: 55, council: 10, councilMax: 35,
+    offerTpl: { name: 'Renton arena: $500M state tax package', publicBase: 300, private: 200, build: 3, q: 90, threshold: 30, ref: .15, minYear: 2007 } },
+  suitors: [
+    { id: 'okc', city: 'Oklahoma City', state: 'OK', body: 'Oklahoma City Council', stadium: 'Ford Center', cap: 18203, demand: .97, market: .35, media: 6, rentPct: .03, q: 62, from: 2006, to: 2012, interest: 48, subsidy: 121, issuer: 'City of Oklahoma City, Oklahoma', series: 'MAPS Sales Tax Bonds: arena upgrades, 2008', voteMod: .2, note: 'Your hometown. Voters are ready to pass a one-cent sales tax for $121M in arena upgrades plus a practice facility. The Hornets sold out here.', closed: 'Oklahoma City stops waiting.' },
+    { id: 'kansascity', city: 'Kansas City', state: 'MO', body: 'Kansas City Council', stadium: 'Sprint Center', cap: 18555, demand: .7, market: .45, media: 6, rentPct: .04, q: 88, from: 2007, to: 2016, interest: 22, rival: 'The Pittsburgh Penguins, using it as leverage', subsidy: 0, headline: 'NO TENANT', issuer: 'City of Kansas City, Missouri', series: 'Sprint Center (opened 2007, public)', voteMod: 0, note: 'A new arena built with public money, opened in 2007 with no NBA or NHL tenant.', closed: 'Kansas City is off the table.' }
+  ],
+  events: [
+    { id: 'kd', year: 2007, cond: s => s.city.id === 'seattle', kicker: 'NBA Draft · June 2007',
+      title: 'The No. 2 pick',
+      body: ['Kevin Durant is on the board. Your star guard Ray Allen is 31 and expensive.'],
+      choices: [
+        { t: 'Draft Durant, trade Ray Allen', d: 'Get younger and cheaper.', fx: s => { s.quality = clamp(s.quality + 2, 12, 92); s.cash += 8; bump(s, 'fan', -3); return 'Durant is a Sonic. Allen goes to Boston.'; } },
+        { t: 'Draft Durant, keep Allen', d: 'Try to win now.', fx: s => { s.quality = clamp(s.quality + 9, 12, 92); s.cash -= 8; bump(s, 'fan', 5); return 'Durant and Allen together. Seattle is excited.'; } }
+      ],
+      real: 'Seattle drafted Durant and traded Allen to Boston on draft night. The Sonics went 20–62. Allen won a title with the Celtics that season.' },
+    { id: 'renton', year: 2007, cond: s => s.city.id === 'seattle', kicker: 'Olympia · Spring 2007',
+      title: 'A $500M arena in Renton',
+      body: ['Your plan needs the state legislature to extend local taxes to fund an arena in suburban Renton. Lawmakers are lukewarm. Oklahoma City is ready now.'],
+      choices: [
+        { t: 'Push the Renton plan', d: 'Make a real effort in Olympia.', fx: s => { makeOffer(s, true); return 'The Renton package is in front of the legislature.'; } },
+        { t: 'Open talks with Oklahoma City', d: 'Seattle will hear about it.', fx: s => { sid(s, 'okc').interest += 25; bump(s, 'fan', -10); bump(s, 'soul', -4); return 'Talks begin. So do the leaks.'; } }
+      ],
+      real: 'The legislature adjourned without acting on the Renton plan. Bennett\'s group filed to move in November 2007. Emails released later showed partners discussing a move to Oklahoma City well before the Renton effort ended.' },
+    { id: 'lease08', year: 2008, cond: s => s.city.id === 'seattle', kicker: 'U.S. District Court, Seattle · June 2008',
+      title: 'The city sues to hold you to the lease',
+      body: ['The trial is underway. Seattle wants you to play out the KeyArena lease through 2010. The league has approved a move if you can get out of the lease.'],
+      choices: [
+        { t: 'Settle for $45M and leave the name', d: 'Plus $30M more if Seattle doesn\'t get a team in 5 years.', fx: s => { s.cash -= 45; bump(s, 'soul', 3); s.namedLeft = true; applyMove(s, 'okc'); return 'You settle. The name SuperSonics stays in Seattle. You open 2008–09 in Oklahoma City as the Thunder.'; } },
+        { t: 'Let the judge rule', d: 'Win and you leave free. Lose and you\'re stuck through 2010.', fx: s => { s.cash -= 3; if (R() < .45) { applyMove(s, 'okc'); return 'The judge rules for you. You\'re off to Oklahoma City.'; } s.city.leaseEnd = 2010; s.frozenUntil = 2010; bump(s, 'fan', -10); return 'You lose. Two more seasons in KeyArena.'; } },
+        { t: 'Stay and rebuild in Seattle', d: 'Reset with the city.', fx: s => { sid(s, 'okc').interest -= 30; bump(s, 'soul', 8); bump(s, 'council', 10); return 'You stay.'; } }
+      ],
+      real: 'On July 2, 2008, the city settled for $45M, plus a possible $30M more. The SuperSonics name, colors and history stayed in Seattle. The Thunder reached the 2012 Finals. Seattle got an NHL team, the Kraken, in 2021, and is still waiting on the NBA.' }
+  ],
+  real: { moves: [{ year: 2008, to: 'okc' }],
+    timeline: [[2006, 'Bennett group buys the team for $350M. Initiative 91 passes.'], [2007, 'Durant drafted; Renton plan fails; move filed in November.'], [2008, '$45M lease settlement. Name stays in Seattle. Thunder born.'], [2010, 'Durant leads the league in scoring.'], [2012, 'Thunder reach the NBA Finals.'], [2021, 'Seattle gets the Kraken.']],
+    facts: ['Initiative 91 passed with about 74% of the vote. Seattle voters had decided arena subsidies were a bad deal.', 'Oklahoma City\'s stint hosting the Hornets after Katrina proved the market, and made the move look inevitable.', 'Seattle kept the SuperSonics name for a future team, following the Cleveland Browns model.'] }
+},
+/* ============================== RAMS ============================== */
+{
+  id: 'rams', pack: 'base', no: 8, league: 'NFL', lgName: 'National Football League', team: 'Rams', full: 'St. Louis Rams', owner: 'Stan Kroenke',
+  start: 2012, end: 2022, q: 40, startCash: 0, voteBase: .55, leak: .5, canSue: false,
+  econ: { v0: 780, vg: 1.12, t0: 70, tg: 1.03, c0: 35, p0: 121, pg: 1.05, o0: 35, og: 1.03 },
+  brief: [
+    'Georgia Frontiere moved the Rams from Los Angeles to St. Louis in 1995. Her Edward Jones Dome lease had a catch: the dome had to rank in the top quarter of NFL stadiums by 2015, or the lease would go year-to-year.',
+    'Los Angeles has had no NFL team since 1994. The league wants a stadium there, and you are one of the richest owners in sports.',
+    'You take Stan Kroenke\'s seat in 2012.'
+  ],
+  home: { id: 'stlouis', city: 'St. Louis', state: 'MO', body: 'St. Louis Board of Aldermen', stadium: 'Edward Jones Dome', cap: 66000, demand: .78, market: .5, media: 12, rentPct: .04, q: 45, leaseEnd: 2014, fan: 45, council: 45, councilMax: 70,
+    offerTpl: { name: 'Riverfront stadium: $1.1B (state task force)', publicBase: 400, private: 250, build: 4, q: 90, threshold: 40, ref: .85, minYear: 2015 } },
+  suitors: [
+    { id: 'losangeles', city: 'Los Angeles', state: 'CA', body: 'Inglewood City Council', stadium: 'SoFi Stadium (Hollywood Park)', cap: 70240, demand: .85, market: 1.0, media: 30, rentPct: 0, q: 100, ready: 2020, temp: { stadium: 'LA Memorial Coliseum', cap: 78467, q: 35, dm: 1 }, from: 2014, to: 2016, interest: 38, rival: 'The Chargers and Raiders\' Carson project', subsidy: 0, fee: 550, headline: '$5,000,000,000', issuer: 'Hollywood Park Land Company (private)', series: 'Privately financed; no public bonds', voteMod: .3, note: 'You bought 60 acres at the old Hollywood Park racetrack. Inglewood approved it by citizen initiative, with no public vote and no public money. Relocation fee: $550M.', closed: 'The Chargers and Raiders compete for the LA slot.' }
+  ],
+  events: [
+    { id: 'arb', year: 2013, cond: s => s.city.id === 'stlouis', kicker: 'February 2013',
+      title: 'Arbitrators side with you',
+      body: ['The St. Louis convention authority proposed $124M in dome upgrades. You proposed about $700M. The arbitrators chose your plan. The city has to pay or let the lease go year-to-year.'],
+      choices: [
+        { t: 'Let them decline', d: 'The lease goes year-to-year after 2014.', fx: s => { sid(s, 'losangeles').interest += 15; return 'The authority says no. Your lease will soon be year-to-year.'; } },
+        { t: 'Offer to split the cost', d: 'Signal you want to stay.', fx: s => { bump(s, 'council', 12); bump(s, 'soul', 5); s.city.leaseEnd = 2016; return 'You offer to pay part of it. St. Louis takes notice.'; } }
+      ],
+      real: 'The authority declined the arbitrators\' plan, so the lease went year-to-year after the 2014 season. In January 2014, Kroenke bought 60 acres at Hollywood Park.' },
+    { id: 'task', year: 2015, cond: s => s.city.id === 'stlouis', kicker: 'January 2015',
+      title: 'The riverfront stadium task force',
+      body: ['Missouri\'s governor appoints a task force to propose a $1.1B open-air stadium on the Mississippi riverfront, with about $400M in public money and seat licenses.'],
+      choices: [
+        { t: 'Engage seriously', d: 'Work with the task force.', fx: s => { makeOffer(s, true); sid(s, 'losangeles').interest -= 10; return 'The riverfront plan is now a real offer.'; } },
+        { t: 'Stay silent, push Inglewood', d: 'Signal you\'re going.', fx: s => { sid(s, 'losangeles').interest += 20; bump(s, 'fan', -8); bump(s, 'soul', -4); return 'You don\'t meet with the task force.'; } }
+      ],
+      real: 'Kroenke never engaged with the task force. The NFL said the riverfront plan didn\'t meet its standards, partly because of how much the team would need to contribute.' },
+    { id: 'vote16', year: 2016, cond: s => s.city.id === 'stlouis', kicker: 'Houston · January 12, 2016',
+      title: 'The Los Angeles vote',
+      body: ['Owners must pick: your Inglewood stadium, or the Chargers and Raiders\' joint project in Carson.'],
+      choices: [
+        { t: 'Go to the floor for Inglewood', d: 'Fee: $550M. The Chargers get an option to join you.', fx: s => { if (R() < .88) { applyMove(s, 'losangeles'); return 'Approved 30–2. You play the 2016 season at the LA Coliseum.'; } sid(s, 'losangeles').to = 2015; bump(s, 'standing', -10); return 'The owners pick Carson. LA is closed to you.'; } },
+        { t: 'Withdraw and stay', d: 'Let Carson have it.', fx: s => { sid(s, 'losangeles').to = 2015; bump(s, 'soul', 10); bump(s, 'fan', 8); return 'You stay in St. Louis.'; } }
+      ],
+      real: 'The owners voted 30–2 for Inglewood. The Rams paid a $550M relocation fee and played at the Coliseum until SoFi Stadium opened in 2020. St. Louis sued, and the NFL and Kroenke settled for $790M in 2021. The Rams won Super Bowl LVI at SoFi in February 2022.' }
+  ],
+  real: { moves: [{ year: 2016, to: 'losangeles' }],
+    timeline: [[2013, 'Arbitrators back the Rams\' plan; the city declines.'], [2014, 'Kroenke buys land at Hollywood Park.'], [2016, 'Owners approve Inglewood 30–2. Rams play at the Coliseum.'], [2017, 'Chargers join them in LA.'], [2020, 'SoFi Stadium opens.'], [2021, 'St. Louis settlement: $790M.'], [2022, 'Rams win Super Bowl LVI at SoFi.']],
+    facts: ['SoFi Stadium is privately financed and cost more than $5B, the most expensive stadium ever built at the time.', 'The relocation fee ($550M) was nearly the team\'s entire value when Kroenke took control in 2010.', 'St. Louis lost the NFL twice: the Cardinals left for Phoenix in 1988 too.'] }
+},
+/* ============================== NHL PACK ============================== */
+{
+  id: 'nordiques', pack: 'nhl', no: 9, league: 'NHL', lgName: 'National Hockey League', team: 'Nordiques', full: 'Quebec Nordiques', owner: 'Marcel Aubut',
+  start: 1994, end: 2003, q: 64, startCash: 0, voteBase: .7, leak: .4, canSue: false,
+  econ: { v0: 40, vg: 1.12, t0: 30, tg: 1.04, c0: 8, p0: 22, pg: 1.10, o0: 10, og: 1.04 },
+  brief: ['You have the best young team in the East: Joe Sakic, Peter Forsberg, and more coming. But your revenue is in Canadian dollars worth about 73 US cents, and your salaries are paid in US dollars.', 'The Colisée is the NHL\'s second-smallest building, and the Quebec government won\'t fund a new one. A Denver company wants a hockey tenant.', 'You take Marcel Aubut\'s seat for 1994–95.'],
+  home: { id: 'quebec', city: 'Quebec City', state: 'QC', body: 'Quebec City Council & Government of Québec', stadium: 'Colisée de Québec', cap: 15750, demand: .92, market: .15, media: 3, fx: .73, rentPct: .05, q: 28, leaseEnd: 1994, fan: 90, council: 25, councilMax: 42,
+    offerTpl: { name: 'New arena (provincial funding)', publicBase: 60, private: 20, build: 4, q: 85, threshold: 40, ref: .25, minYear: 1994 } },
+  suitors: [
+    { id: 'denver', city: 'Denver', state: 'CO', body: 'Denver City Council', stadium: 'McNichols Sports Arena', cap: 16061, demand: .9, market: .7, media: 8, rentPct: .05, q: 45, from: 1994, to: 1996, interest: 45, subsidy: 0, headline: 'US$75,000,000', issuer: 'COMSAT Entertainment Group', series: 'Purchase offer: franchise acquisition', voteMod: .3, note: 'COMSAT owns the Nuggets and plans a new arena. It\'s offering to buy you. Revenue in US dollars.', closed: 'Denver finds another route.' }
+  ],
+  events: [
+    { id: 'comsat', year: 1995, cond: s => s.city.id === 'quebec', kicker: 'May 1995',
+      title: 'COMSAT\'s offer',
+      body: ['The province has said no to a new arena. COMSAT will pay about US$75M and move the team to Denver.'],
+      choices: [
+        { t: 'Sell to COMSAT; the team moves', d: 'Revenue in US dollars from here on.', fx: s => { applyMove(s, 'denver'); return 'Done. The team opens 1995–96 in Denver.'; } },
+        { t: 'Hold for one more appeal to Québec', d: 'Push the province.', fx: s => { bump(s, 'council', 15); makeOffer(s, true); return 'You make one more appeal.'; } }
+      ],
+      real: 'Aubut sold to COMSAT for about US$75M in May 1995. As the Colorado Avalanche, the team won the Stanley Cup in its first season, 1996, with players Quebec had drafted. Quebec built a new arena in 2015 and still has no NHL team.' }
+  ],
+  real: { moves: [{ year: 1995, to: 'denver' }], timeline: [[1995, 'Sold to COMSAT; moved to Denver.'], [1996, 'Avalanche win the Stanley Cup.'], [1999, 'Pepsi Center opens.'], [2001, 'Second Stanley Cup.']], facts: ['A weak Canadian dollar and rising US-dollar salaries pushed three small Canadian markets to the brink in the 1990s.', 'Quebec\'s Videotron Centre opened in 2015 without a team.'] }
+},
+{
+  id: 'jets', pack: 'nhl', no: 10, league: 'NHL', lgName: 'National Hockey League', team: 'Jets', full: 'Winnipeg Jets', owner: 'Barry Shenkarow',
+  start: 1994, end: 2004, q: 40, startCash: 0, voteBase: .7, leak: .4, canSue: false,
+  econ: { v0: 35, vg: 1.11, t0: 28, tg: 1.04, c0: 7, p0: 20, pg: 1.10, o0: 9, og: 1.04 },
+  brief: ['The Winnipeg Arena is old and small, and a portrait of the Queen hangs in the rafters. Revenue is in Canadian dollars; salaries are in US dollars.', 'A "Save the Jets" campaign is collecting money from fans and kids\' piggy banks. A Phoenix group is interested.', 'You take Barry Shenkarow\'s seat for 1994–95.'],
+  home: { id: 'winnipeg', city: 'Winnipeg', state: 'MB', body: 'Winnipeg City Council & Province of Manitoba', stadium: 'Winnipeg Arena', cap: 15393, demand: .75, market: .15, media: 2.5, fx: .73, rentPct: .05, q: 25, leaseEnd: 1994, fan: 82, council: 35, councilMax: 52,
+    offerTpl: { name: 'Spirit of Manitoba arena plan', publicBase: 50, private: 30, build: 3, q: 80, threshold: 45, ref: .35, minYear: 1995 } },
+  suitors: [
+    { id: 'phoenix', city: 'Phoenix', state: 'AZ', body: 'Phoenix City Council', stadium: 'America West Arena', cap: 16210, demand: .85, market: .8, media: 8, rentPct: .05, q: 62, from: 1994, to: 1997, interest: 36, subsidy: 0, issuer: 'Burke–Gluckstern ownership group', series: 'Purchase offer: franchise acquisition', voteMod: .3, note: 'A Sun Belt market and a basketball arena with obstructed-view hockey seats.', closed: 'Phoenix finds another team.' },
+    { id: 'minneapolis', city: 'Minneapolis', state: 'MN', body: 'Minneapolis City Council', stadium: 'Target Center', cap: 18064, demand: .75, market: .7, media: 8, rentPct: .05, q: 80, from: 1994, to: 1997, interest: 28, rival: 'NHL expansion', subsidy: 0, issuer: 'Target Center operators', series: 'Arena lease', voteMod: .2, note: 'Lost the North Stars to Dallas in 1993 and wants hockey back.', closed: 'Minnesota gets the expansion Wild (2000).' }
+  ],
+  events: [
+    { id: 'save', year: 1995, cond: s => s.city.id === 'winnipeg', kicker: 'Spring 1995',
+      title: 'The Save the Jets drive',
+      body: ['Fans have raised millions. A local group needs government money for a new arena. A Phoenix group is ready to buy.'],
+      choices: [
+        { t: 'Back the local group\'s arena plan', d: 'Stay, if the government delivers.', fx: s => { bump(s, 'council', 20); makeOffer(s, true); bump(s, 'soul', 6); return 'The arena plan goes to the province.'; } },
+        { t: 'Sell to the Phoenix group', d: 'The team moves for 1996–97.', fx: s => { s.nextMove = { to: 'phoenix', year: 1996 }; bump(s, 'soul', -6); return 'You sign with the Phoenix group.'; } }
+      ],
+      real: 'The local bid collapsed. The Jets played their last game in Winnipeg in April 1996 and became the Phoenix Coyotes. Winnipeg got an NHL team back in 2011, when the Atlanta Thrashers moved and took the Jets name.' }
+  ],
+  real: { moves: [{ year: 1996, to: 'phoenix' }], timeline: [[1995, 'Save the Jets drive falls short.'], [1996, 'Move to Phoenix as the Coyotes.'], [2009, 'Coyotes go bankrupt; league takes over.'], [2011, 'Thrashers move to Winnipeg as the new Jets.']], facts: ['The Coyotes never stabilized in Arizona and moved to Utah in 2024.', 'Winnipeg\'s second NHL team plays in a 15,000-seat arena, the league\'s smallest.'] }
+},
+{
+  id: 'whalers', pack: 'nhl', no: 11, league: 'NHL', lgName: 'National Hockey League', team: 'Whalers', full: 'Hartford Whalers', owner: 'Peter Karmanos',
+  start: 1994, end: 2004, q: 42, startCash: 0, voteBase: .7, leak: .4, canSue: false,
+  econ: { v0: 47.5, vg: 1.12, t0: 32, tg: 1.04, c0: 8, p0: 22, pg: 1.09, o0: 8, og: 1.04 },
+  brief: ['You bought the Whalers in 1994 for about $47.5M. Hartford is a small market between Boston and New York, and the Civic Center has few suites.', 'Connecticut\'s governor wants to keep you with a new arena, but the terms keep shifting. Raleigh is building an arena.', 'You take Peter Karmanos\'s seat for 1994–95.'],
+  home: { id: 'hartford', city: 'Hartford', state: 'CT', body: 'Hartford City Council & State of Connecticut', stadium: 'Hartford Civic Center', cap: 15635, demand: .62, market: .35, media: 4, rentPct: .06, q: 35, leaseEnd: 1994, fan: 60, council: 45, councilMax: 62,
+    offerTpl: { name: 'New arena: State of Connecticut ($147.5M)', publicBase: 147.5, private: 0, build: 4, q: 85, threshold: 55, ref: .5, minYear: 1996 } },
+  suitors: [
+    { id: 'raleigh', city: 'Raleigh', state: 'NC', body: 'Centennial Authority (Wake County)', stadium: 'Raleigh Entertainment & Sports Arena', cap: 18176, demand: .7, market: .55, media: 6, rentPct: .03, q: 88, ready: 1999, temp: { stadium: 'Greensboro Coliseum', cap: 21000, q: 50, dm: .55 }, from: 1995, to: 1998, interest: 34, subsidy: 158, issuer: 'Centennial Authority', series: 'Arena Revenue Bonds', voteMod: .3, note: 'A publicly financed arena opening in 1999. Until then you\'d play 80 miles away in Greensboro.', closed: 'Raleigh moves on.' },
+    { id: 'nashville', city: 'Nashville', state: 'TN', body: 'Metro Nashville Council', stadium: 'Nashville Arena', cap: 17113, demand: .75, market: .45, media: 5, rentPct: .04, q: 85, from: 1995, to: 1997, interest: 24, rival: 'NHL expansion', subsidy: 0, issuer: 'Metropolitan Government of Nashville', series: 'Arena (opened 1996)', voteMod: .15, note: 'A brand-new arena looking for a tenant.', closed: 'Nashville gets the expansion Predators (1998).' }
+  ],
+  events: [
+    { id: 'rowland', year: 1996, cond: s => s.city.id === 'hartford', kicker: 'March 1997',
+      title: 'Talks with the governor break down',
+      body: ['Gov. John Rowland\'s offer includes a new arena but asks you to cover losses in the meantime. Raleigh is ready.'],
+      choices: [
+        { t: 'Walk away; go to Raleigh', d: 'Play in Greensboro until the new arena opens.', fx: s => { s.nextMove = { to: 'raleigh', year: 1997 }; bump(s, 'soul', -5); return 'You announce Hartford\'s last season.'; } },
+        { t: 'Keep negotiating', d: 'Push for the arena.', fx: s => { bump(s, 'council', 15); makeOffer(s, true); return 'Talks continue.'; } }
+      ],
+      real: 'Karmanos announced on March 26, 1997, that the team would leave. The Carolina Hurricanes played two seasons in Greensboro to sparse crowds before Raleigh\'s arena opened in 1999. They won the Stanley Cup in 2006.' }
+  ],
+  real: { moves: [{ year: 1997, to: 'raleigh' }], timeline: [[1997, 'Moves to North Carolina; plays in Greensboro.'], [1999, 'Raleigh arena opens.'], [2002, 'Reaches the Stanley Cup Final.'], [2006, 'Wins the Stanley Cup.']], facts: ['Whalers merchandise still sells strongly decades after the team left.', 'Hartford never got another major-league team.'] }
+}
+];
+const BY = {}; CASES.forEach(c => BY[c.id] = c);
+
+const WIRE = [
+  [1953, 'MLB · Boston Braves → Milwaukee. First franchise move in 50 years.', ['braves']],
+  [1954, 'MLB · St. Louis Browns → Baltimore, as the Orioles.'],
+  [1955, 'MLB · Philadelphia Athletics → Kansas City.'],
+  [1958, 'MLB · Brooklyn Dodgers → Los Angeles; New York Giants → San Francisco.', ['dodgers']],
+  [1960, 'NFL · Chicago Cardinals → St. Louis. NBA · Minneapolis Lakers → Los Angeles.'],
+  [1961, 'MLB · Washington Senators → Minnesota, as the Twins. AFL · Chargers → San Diego.'],
+  [1962, 'NBA · Philadelphia Warriors → San Francisco.'],
+  [1963, 'AFL · Dallas Texans → Kansas City, as the Chiefs. NBA · Syracuse Nationals → Philadelphia.'],
+  [1966, 'MLB · Milwaukee Braves → Atlanta.', ['braves']],
+  [1968, 'MLB · Kansas City A\'s → Oakland. NBA · St. Louis Hawks → Atlanta.', ['athletics']],
+  [1970, 'MLB · Seattle Pilots → Milwaukee, as the Brewers, a week before Opening Day.'],
+  [1972, 'MLB · Washington Senators → Texas. NBA · Cincinnati Royals → Kansas City.'],
+  [1978, 'NBA · Buffalo Braves → San Diego, as the Clippers.'],
+  [1979, 'NBA · New Orleans Jazz → Utah.'],
+  [1980, 'NHL · Atlanta Flames → Calgary. NFL · Rams leave the LA Coliseum for Anaheim.'],
+  [1982, 'NFL · Oakland Raiders → Los Angeles after an antitrust win. NHL · Colorado Rockies → New Jersey.', ['raiders']],
+  [1984, 'NFL · Baltimore Colts → Indianapolis, overnight. NBA · Clippers → Los Angeles.', ['colts']],
+  [1985, 'NBA · Kansas City Kings → Sacramento.'],
+  [1988, 'NFL · St. Louis Cardinals → Phoenix.'],
+  [1993, 'NHL · Minnesota North Stars → Dallas.'],
+  [1995, 'NFL · LA Rams → St. Louis; LA Raiders → Oakland. NHL · Quebec Nordiques → Colorado.', ['raiders', 'nordiques']],
+  [1996, 'NFL · Cleveland Browns → Baltimore, as the Ravens. NHL · Winnipeg Jets → Phoenix.', ['browns', 'jets']],
+  [1997, 'NFL · Houston Oilers → Tennessee. NHL · Hartford Whalers → Carolina.', ['whalers']],
+  [1999, 'NFL · Cleveland Browns return as an expansion team.', ['browns']],
+  [2001, 'NBA · Vancouver Grizzlies → Memphis.'],
+  [2002, 'NBA · Charlotte Hornets → New Orleans.'],
+  [2005, 'MLB · Montreal Expos → Washington, as the Nationals.'],
+  [2008, 'NBA · Seattle SuperSonics → Oklahoma City, as the Thunder.', ['sonics']],
+  [2011, 'NHL · Atlanta Thrashers → Winnipeg, as the Jets.'],
+  [2012, 'NBA · New Jersey Nets → Brooklyn.'],
+  [2016, 'NFL · St. Louis Rams → Los Angeles.', ['rams']],
+  [2017, 'NFL · San Diego Chargers → Los Angeles.'],
+  [2020, 'NFL · Oakland Raiders → Las Vegas.'],
+  [2024, 'NHL · Arizona Coyotes → Utah.'],
+  [2025, 'MLB · Oakland A\'s → Sacramento (temporary), headed for Las Vegas.']
+];
+
+/* ---------------- engine ---------------- */
+function mkCity(o, start) {
+  return Object.assign({ rentPct: .05, media: .5, fx: 1, q: 50, lease: 25, voteMod: 0, subsidy: 0, upfront: 0, from: start - 1, to: 3000, interest: 20, fee: null, temp: null, ready: 0, demand: .5, market: .5, cap: 20000, councilMax: 65 }, JSON.parse(JSON.stringify(o)));
+}
+function sid(s, id) { return s.suitors.find(x => x.id === id) || { interest: 0, to: 0, voteMod: 0 }; }
+function bump(s, k, v) { s[k] = clamp(s[k] + v); }
+
+function initState(c, hist) {
+  const h = mkCity(c.home, c.start);
+  const s = {
+    caseId: c.id, isHist: !!hist, year: c.start, endYear: c.end, cash: c.startCash || 0,
+    fan: h.fan, council: h.council, standing: 55, soul: 55, quality: c.q, honey: 0,
+    price: 'market', payroll: 'average', posture: hist ? 'lobby' : 'partner', meetings: [],
+    city: h, suitors: c.suitors.map(x => mkCity(x, c.start)),
+    offer: null, pendingOrd: null, build: null, filing: null, suit: null, sueFor: null, nextMove: null,
+    lame: false, lameYear: 0, frozenUntil: 0, log: [], series: [], seasons: [], fired: [], titles: [], moves: [],
+    ended: false, endReason: '', F0: 1
+  };
+  s.F0 = factor(s);
+  return s;
+}
+function venue(s) {
+  const ci = s.city;
+  if (s.build && s.year >= s.build.ready) return { stadium: s.build.name, cap: s.build.cap || ci.cap, q: s.build.q, dm: 1 };
+  if (ci.ready && s.year < ci.ready && ci.temp) return Object.assign({ dm: 1 }, ci.temp);
+  return { stadium: ci.stadium, cap: ci.cap, q: ci.q, dm: 1 };
+}
+function valueQ(s) {
+  const v = venue(s);
+  if (s.city.ready && s.year < s.city.ready && s.city.temp) return (v.q + s.city.q) / 2;
+  if (s.build && s.year < s.build.ready) return (v.q + s.build.q) / 2;
+  return v.q;
+}
+function factor(s) { return (0.45 + 0.55 * s.city.market) * (0.75 + 0.5 * valueQ(s) / 100) * (0.8 + 0.4 * s.fan / 100); }
+function franchiseValue(s) { const c = BY[s.caseId]; return c.econ.v0 * Math.pow(c.econ.vg, s.year - c.start) * factor(s) / s.F0; }
+function inWindow(x, y) { return y >= x.from && y <= x.to; }
+function isFinal(x, y) { return inWindow(x, y) && x.interest >= 60; }
+function voteProb(s, x) { const c = BY[s.caseId]; return clamp(c.voteBase + (x.voteMod || 0) + (s.standing - 55) / 150, .03, .97) ; }
+function leaseCost(s) {
+  const c = BY[s.caseId], yrs = Math.max(0, s.city.leaseEnd - s.year);
+  if (!yrs) return 0;
+  const per = (s.city.id === c.home.id && c.home.buyoutPerYr) || franchiseValue(s) * .03;
+  return per * yrs;
+}
+
+function yearStart(s) {
+  if (s.nextMove && s.nextMove.year <= s.year) { const to = s.nextMove.to; s.nextMove = null; applyMove(s, to); }
+  if (s.lameYear === s.year) { s.lame = true; s.fan = Math.min(s.fan, 30); }
+  if (s.city.ready === s.year) { s.honey = Math.max(s.honey, .2); s.log.push([s.year, `Opened ${s.city.stadium}.`]); }
+  if (s.build && s.build.ready === s.year) { s.honey = Math.max(s.honey, .18); s.log.push([s.year, `Opened ${s.build.name}.`]); }
+}
+
+function applyMove(s, id) {
+  const c = BY[s.caseId];
+  const x = s.suitors.find(z => z.id === id); if (!x) return;
+  const old = s.city;
+  if (!s.isHist) { s.soul = clamp(s.soul - (8 + s.fan * .3)); }
+  // the city you leave becomes a potential suitor later
+  const builtQ = s.build && s.year >= s.build.ready ? { stadium: s.build.name, q: s.build.q } : {};
+  const former = Object.assign({}, old, builtQ, { former: true, interest: 5, from: s.year + 4, to: 3000, subsidy: 0, voteMod: 0, upfront: 0, temp: null, ready: 0, fee: null, headline: null, issuer: `City of ${old.city}`, series: 'No offer on file', note: `Your former home. Fans remember.` },
+    (old.id === c.home.id && c.home.asSuitor) || {});
+  s.suitors = s.suitors.filter(z => z.id !== id && z.id !== old.id);
+  s.suitors.push(former);
+  const fee = x.fee != null ? x.fee : 0;
+  s.cash += -fee + (x.upfront || 0);
+  s.city = Object.assign({}, x); s.city.leaseEnd = s.year + (x.lease || 25);
+  s.fan = x.fan || 82; s.council = 55; s.honey = .35;
+  s.offer = null; s.pendingOrd = null; s.build = null; s.filing = null; s.sueFor = null; s.suit = null; s.lame = false; s.frozenUntil = 0;
+  s.city.offerTpl = x.offerTpl || null;
+  s.moves.push({ year: s.year, from: old.city, to: x.city, fee });
+  s.log.push([s.year, `Moved from ${old.city} to ${x.city}${fee ? ` (relocation fee ${fmt(fee)})` : ''}.`]);
+}
+function makeOffer(s, force) {
+  const t = s.city.offerTpl; if (!t || s.build || s.pendingOrd) return false;
+  if (!force && (s.year < t.minYear || s.council < t.threshold || valueQ(s) >= 75)) return false;
+  const scale = clamp(.75 + (s.council - t.threshold) / 100, .6, 1.3, ) ;
+  s.offer = { name: t.name, pub: t.publicBase * scale, priv: t.private, build: t.build, q: t.q, ref: t.ref, cap: t.cap, expires: s.year + 2 };
+  return true;
+}
+function enactBuild(s, o) {
+  s.build = { name: o.name.split(':')[0].replace(/\s*\(.*?\)\s*$/, '').trim() || 'New stadium', q: o.q, ready: s.year + o.build, cap: o.cap };
+  s.city.leaseEnd = Math.max(s.city.leaseEnd, s.build.ready + 20);
+  s.cash -= o.priv || 0;
+  if (!s.isHist) { bump(s, 'soul', 8); s.council = clamp(s.council - 20); s.suitors.forEach(x => x.interest -= 10); }
+  s.offer = null;
+  s.log.push([s.year, `Approved ${o.name}. Opens ${s.build.ready}.`]);
+}
+function propB(s, p) {
+  if (R() < p) return 'Proposition B passes, narrowly. The land is yours after the lawsuits.';
+  s.city.ready = 1966; s.log.push([s.year, 'Proposition B failed; stadium delayed.']);
+  bump(s, 'fan', -6);
+  return 'Proposition B fails. You are stuck in the Coliseum while the city tries again. Stadium now expected in 1966.';
+}
+
+/* one season of the economic model */
+function simSeason(s) {
+  const c = BY[s.caseId], y = s.year, t = y - c.start, E = c.econ, ci = s.city, v = venue(s), h = s.isHist;
+  const noise = () => h ? 0 : (R() - .5);
+  const winPct = clamp(.5 + (s.quality - 50) / 110 + noise() * .12, .18, .82);
+  const G = homeGames(c.league, y), TG = totalGames(c.league, y);
+  const pm = { cheap: 1.14, market: 1, premium: .84 }[s.price], pf = { cheap: .78, market: 1, premium: 1.3 }[s.price];
+  const fill = clamp(ci.demand * v.dm * (1 + s.honey) * (0.6 + 0.8 * s.fan / 100) * (0.7 + 0.6 * winPct) * pm * (0.85 + 0.3 * v.q / 100) * (s.lame ? .5 : 1), .03, 1);
+  const att = Math.round(fill * v.cap * G);
+  const g = r => Math.pow(r, t);
+  const ticket = E.t0 * g(E.tg) * pf;
+  const gate = att * ticket / 1e6, rent = gate * ci.rentPct;
+  const conc = att * E.c0 * g(E.tg) / 1e6 * (0.7 + 0.6 * v.q / 100);
+  const media = ci.media * g(E.tg) * (0.8 + 0.4 * winPct);
+  const fx = ci.fx || 1;
+  const nat = tvFor(c.league, y);
+  const local = (gate - rent + conc + media) * fx;
+  const rev = local + nat;
+  const pay = E.p0 * g(E.pg) * { bargain: .8, average: 1, contend: 1.25 }[s.payroll];
+  const ops = E.o0 * g(E.og);
+  const interest = s.cash < 0 ? -s.cash * .08 : 0;
+  const legal = s.suit ? (c.legal || 2) : 0;
+  const profit = rev - pay - ops - interest - legal;
+  s.cash += profit;
+  const W = Math.round(winPct * TG), L = TG - W;
+  let title = false;
+  if (!h && winPct > .62 && R() < (winPct - .58) * 1.4) { title = true; s.titles.push(y); }
+  s.quality = clamp(s.quality + { bargain: -7, average: 0, contend: 7 }[s.payroll] + (50 - s.quality) * .12 + noise() * 14, 12, 92);
+  const df = (winPct - .5) * 26 + { cheap: 2, market: 0, premium: -3 }[s.price] + { partner: 2, lobby: 0, leverage: -5, ultimatum: -11 }[s.posture] + (62 - s.fan) * .06 + (title ? 10 : 0);
+  if (!h) s.fan = clamp(s.fan + df);
+  const row = { year: y, city: ci.city, venue: v.stadium, W, L, winPct, att, fill, rev, gate: gate * fx, nat, pay, ops, profit, title };
+  return row;
+}
+
+/* full season with politics (player only) */
+function runSeason(s) {
+  const c = BY[s.caseId], y = s.year, notes = [];
+  const fan0 = s.fan, council0 = s.council;
+  const row = simSeason(s);
+  // posture → council
+  const credible = s.suitors.some(x => isFinal(x, y));
+  let dc = { partner: -2, lobby: 5, leverage: credible ? 11 : 3, ultimatum: credible ? 16 : 4 }[s.posture];
+  if (s.posture === 'ultimatum' && R() < .3) { dc = -15; bump(s, 'fan', -5); notes.push(`The ${s.city.body} called your bluff on the ultimatum.`); }
+  if ((s.posture === 'leverage' || s.posture === 'ultimatum') && !credible) notes.push('Your threats carried little weight: no other city has a final offer on the table.');
+  s.council = clamp(s.council + dc, 0, s.city.councilMax || 65);
+  bump(s, 'soul', { partner: 1, lobby: 0, leverage: -1, ultimatum: -3 }[s.posture]);
+  // meetings and leaks
+  for (const id of s.meetings) {
+    const x = sid(s, id); if (!inWindow(x, y)) continue;
+    x.interest += 14 + 6 * (x.market || .5) + R() * 6;
+    if (R() < c.leak) { bump(s, 'fan', -7); bump(s, 'soul', -2); s.council = clamp(s.council + 4, 0, s.city.councilMax || 65); notes.push(`Leak: local papers report your meeting with ${x.city} officials.`); }
+    else notes.push(`Met quietly with the ${x.city} delegation.`);
+  }
+  for (const x of s.suitors) {
+    if (!s.meetings.includes(x.id)) x.interest -= 3;
+    if (y > x.to && !x.closedNoted && x.to < 3000) { x.closedNoted = true; if (x.to >= c.start) notes.push(`${x.city}: ${x.closed || 'window closed.'}`); }
+    if (y + 1 === x.from && !x.openNoted) { x.openNoted = true; notes.push(`${x.city} is entering the picture.`); }
+    x.interest = clamp(x.interest, 0, 100);
+  }
+  const hot = s.suitors.filter(x => inWindow(x, y) && x.interest >= 50);
+  if (hot.length >= 2) hot.forEach(x => x.interest = clamp(x.interest + 4));
+  // home ordinance referendum
+  if (s.pendingOrd) {
+    const o = s.pendingOrd; s.pendingOrd = null;
+    const p = clamp(o.ref + (s.fan - 50) / 200, .05, .95);
+    if (R() < p) { enactBuild(s, o); notes.push(`PASSED: ${o.name}.`); }
+    else { bump(s, 'soul', 2); s.council = clamp(s.council - 10); notes.push(`FAILED: ${o.name}.`); s.log.push([y, `${o.name} failed.`]); }
+  }
+  // offer expiry / creation
+  if (s.offer && y >= s.offer.expires) { notes.push(`The ${s.city.body} withdrew its stadium offer.`); s.offer = null; }
+  if (!s.offer && makeOffer(s, false)) notes.push(`NEW: the ${s.city.body} put forward "${s.offer.name}."`);
+  // league vote
+  if (s.filing) {
+    const f = s.filing, x = sid(s, f.to); s.filing = null;
+    if (R() < f.p) {
+      const lc = leaseCost(s); if (lc) { s.cash -= lc; notes.push(`Paid ${fmt(lc)} to break the ${s.city.city} lease.`); }
+      s.nextMove = { to: f.to, year: y + 1 }; notes.push(`APPROVED: the owners approved your move to ${x.city}, effective next season.`);
+      bump(s, 'fan', -25);
+    } else {
+      bump(s, 'standing', -5); bump(s, 'fan', -6); x.interest = clamp(x.interest - 15);
+      notes.push(`REJECTED: the owners voted down your move to ${x.city}.`);
+      s.log.push([y, `League rejected move to ${x.city}.`]);
+      if (c.canSue) { s.sueFor = f.to; notes.push('You can take the league to court.'); }
+    }
+  }
+  if (s.suit && y >= s.suit.resolve) {
+    const st = s.suit; s.suit = null;
+    if (R() < st.p) { s.nextMove = { to: st.to, year: y + 1 }; bump(s, 'standing', -20); notes.push(`VERDICT: a jury ruled the league violated antitrust law. You may move to ${sid(s, st.to).city}.`); s.log.push([y, 'Won antitrust suit against the league.']); }
+    else { s.cash -= 10; bump(s, 'standing', -10); sid(s, st.to).to = y; notes.push('VERDICT: you lost the antitrust case and owe the league\'s costs.'); s.log.push([y, 'Lost antitrust suit.']); }
+  }
+  if (row.title) { notes.unshift(`CHAMPIONS. You won the ${c.league === 'MLB' ? 'World Series' : c.league === 'NFL' ? 'Super Bowl' : c.league === 'NBA' ? 'NBA title' : 'Stanley Cup'}.`); s.log.push([y, `Won the championship in ${s.city.city}.`]); bump(s, 'soul', 4); }
+  s.honey *= .72;
+  const val = franchiseValue(s);
+  row.value = val; row.cash = s.cash; row.fanD = s.fan - fan0; row.councilD = s.council - council0;
+  s.seasons.push(row); s.series.push({ year: y, net: val + s.cash });
+  s.lame = false; s.meetings = [];
+  for (const [yy, txt, cs] of WIRE) if (yy === y && !(cs || []).includes(c.id)) notes.push(`Wire: ${txt}`);
+  s.year++;
+  return { row, notes };
+}
+
+/* the historical benchmark: same model, real decisions, no luck */
+function histRun(c, endYear) {
+  const T = initState(c, true); const out = [];
+  while (T.year <= endYear) {
+    for (const m of c.real.moves) if (m.year === T.year) applyMove(T, m.to);
+    yearStart(T);
+    simSeason(T); T.honey *= .72;
+    out.push({ year: T.year, net: franchiseValue(T) + T.cash, city: T.city.city });
+    T.year++;
+  }
+  return out;
+}
+function rateMoney(r) { return r >= 1.4 ? 'Aaa' : r >= 1.2 ? 'Aa' : r >= 1.05 ? 'A' : r >= .92 ? 'Baa' : r >= .8 ? 'Ba' : r >= .65 ? 'B' : 'Caa'; }
+function rateSoul(x) { return x >= 85 ? 'Aaa' : x >= 72 ? 'Aa' : x >= 60 ? 'A' : x >= 48 ? 'Baa' : x >= 36 ? 'Ba' : x >= 24 ? 'B' : 'Caa'; }
+const HC = {};
+function histCached(c) { return HC[c.id] || (HC[c.id] = histRun(c, c.end + 40)); }
+function histAt(c, y) { return histCached(c).find(p => p.year === y); }
+/*ENGINE-END*/
+
+/* =====================================================================
+   UI
+   ===================================================================== */
+let S = null, screen = 'title', saleNote = null, confirmSell = false;
+const app = document.getElementById('app'), modal = document.getElementById('modal');
+const esc = t => String(t).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { } }
+function loadSave() { try { const t = localStorage.getItem(SAVE_KEY); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
+function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { } }
+function packOwned(p) { if (p === 'base') return true; try { return localStorage.getItem('relocation-pack-' + p) === '1'; } catch (e) { return false; } }
+function doneMap() { try { return JSON.parse(localStorage.getItem(DONE_KEY) || '{}'); } catch (e) { return {}; } }
+function markDone(id, m, so) { try { const d = doneMap(); d[id] = { m, so }; localStorage.setItem(DONE_KEY, JSON.stringify(d)); } catch (e) { } }
+function closeModal() { modal.hidden = true; modal.innerHTML = ''; }
+function openModal(html) { modal.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`; modal.hidden = false; modal.scrollTop = 0; const sh = modal.querySelector('.sheet'); if (sh) sh.scrollTop = 0; }
+
+/* ---------- cover ---------- */
+function renderTitle() {
+  screen = 'title'; window.scrollTo(0, 0);
+  const sv = loadSave(); const done = doneMap();
+  const card = c => {
+    const owned = packOwned(c.pack); const d = done[c.id];
+    return `<article class="tomb ${owned ? '' : 'locked'}">
+      ${owned ? '' : `<span class="herr">Preliminary · ${CONFIG.packs[c.pack].name}</span>`}
+      <span class="lg">Case File No. ${c.no} · ${c.league}</span>
+      <span class="amt num">${bondAmt(c.econ.v0)}</span>
+      <h3>${esc(c.full)}</h3>
+      <span class="who">${esc(c.owner)}, owner</span>
+      <div class="rule"></div>
+      <span class="lg">${c.start} – ${c.end}</span>
+      ${d ? `<span class="done">Last rating: Money ${d.m} · Soul ${d.so}</span>` : ''}
+      ${owned ? `<button class="btn" data-open="${c.id}">Open case file</button>` : `<button class="btn redb" data-unlock="${c.pack}">Unlock ${CONFIG.packs[c.pack].name} · ${CONFIG.packs[c.pack].price}</button>`}
+    </article>`;
+  };
+  app.innerHTML = `
+  <section class="cover">
+    <p class="caps">New issue · Eleven case files · 1953 – 2022</p>
+    <h1 class="mega">Relocation</h1>
+    <p class="dek">You own a franchise in trouble. Cities are bidding with stadiums. Your fans are watching. Play the real moves that redrew American sports and see if you can beat the owners who made them.</p>
+    <p class="disclaim">This announcement is neither an offer to sell nor a solicitation of an offer to buy any of these franchises. Historical events are as recorded; financial figures are modeled estimates.</p>
+  </section>
+  ${sv && !sv.ended ? `<div class="resume"><span class="caps">Session in progress: ${esc(BY[sv.caseId].full)}, ${seasonLabel(BY[sv.caseId], sv.year)}</span><button class="btn primary" id="resume">Resume</button></div>` : ''}
+  <div class="tomb-grid">${CASES.filter(c => c.pack === 'base').map(card).join('')}</div>
+  <div class="packs">
+    <div class="section-h"><h2>League packs</h2><span class="caps">${esc(CONFIG.packs.nhl.blurb)}</span></div>
+    <div class="tomb-grid" style="margin-top:6px">${CASES.filter(c => c.pack !== 'base').map(card).join('')}</div>
+  </div>
+  ${CONFIG.adSlot ? '<div class="ad-slot">Advertisement</div>' : ''}`;
+  app.querySelectorAll('[data-open]').forEach(b => b.onclick = () => openCase(b.dataset.open));
+  app.querySelectorAll('[data-unlock]').forEach(b => b.onclick = () => unlockPack(b.dataset.unlock));
+  const r = document.getElementById('resume'); if (r) r.onclick = () => { S = sv; screen = 'game'; beginYear(); };
+}
+function unlockPack(p) {
+  const pk = CONFIG.packs[p];
+  openModal(`<div class="kick"><span class="caps red">Preliminary offering statement</span><span class="stamp">${pk.price}</span></div>
+  <h2>${esc(pk.name)}</h2><div class="body"><p>${esc(pk.blurb)}</p>
+  <p class="muted">${CONFIG.storeLive ? 'Checkout opens in a new window.' : 'The store isn\'t open yet. You can unlock this pack in this browser for free while it\'s in testing.'}</p></div>
+  <div class="row"><button class="btn primary" id="buy">${CONFIG.storeLive ? 'Buy ' + pk.price : 'Unlock for testing'}</button><button class="btn" id="cx">Close</button></div>`);
+  document.getElementById('cx').onclick = closeModal;
+  document.getElementById('buy').onclick = () => { try { localStorage.setItem('relocation-pack-' + p, '1'); } catch (e) { } closeModal(); renderTitle(); };
+}
+function openCase(id) {
+  const c = BY[id];
+  openModal(`<div class="kick"><span class="caps">Case File No. ${c.no} · ${c.lgName}</span><span class="stamp ink">${c.start}</span></div>
+  <h2>${esc(c.full)}</h2>
+  <div class="body">${c.brief.map(p => `<p>${esc(p)}</p>`).join('')}</div>
+  <div class="record"><span class="caps">How it's scored</span>
+  <p><b>Money</b> rates your final franchise value plus cash against what this model produces if you follow the real owner's decisions. <b>Soul</b> rates what you did to the cities and fans along the way. Both use bond-style ratings, Aaa to Caa. An Aaa is rare.</p></div>
+  <div class="row"><button class="btn primary" id="go">Begin ${c.start}</button><button class="btn" id="cx">Back</button></div>`);
+  document.getElementById('cx').onclick = closeModal;
+  document.getElementById('go').onclick = () => { closeModal(); S = initState(c, false); screen = 'game'; S.log.push([c.start, `Took control of the ${c.full}.`]); beginYear(); };
+}
+
+/* ---------- year flow ---------- */
+function beginYear() {
+  const c = BY[S.caseId];
+  if (!S._ys || S._ys !== S.year) { yearStart(S); S._ys = S.year; }
+  const ev = c.events.find(e => e.year === S.year && !S.fired.includes(e.id) && (!e.cond || e.cond(S)));
+  save();
+  if (ev) { renderGame(); showEvent(ev); }
+  else renderGame();
+}
+function showEvent(ev) {
+  const c = BY[S.caseId];
+  openModal(`<div class="kick"><span class="caps ditto">Special order of business</span><span class="stamp">Received · ${esc(ev.kicker)}</span></div>
+  <h2>${esc(ev.title)}</h2>
+  <div class="body">${ev.body.map(p => `<p>${esc(p)}</p>`).join('')}</div>
+  <div class="choices">${ev.choices.map((ch, i) => `<button class="choice" data-i="${i}"><b>${esc(ch.t)}</b><span>${esc(ch.d)}</span></button>`).join('')}</div>`);
+  modal.querySelectorAll('.choice').forEach(b => b.onclick = () => {
+    S.fired.push(ev.id);
+    const ch = ev.choices[+b.dataset.i];
+    let out = ch.fx(S); let end = null, price = 0;
+    if (out && typeof out === 'object') { end = out.end; price = out.price; out = out.text; }
+    S.log.push([S.year, `${ev.title}: ${ch.t}.`]);
+    save();
+    openModal(`<div class="kick"><span class="caps ditto">Special order of business · ${esc(ev.kicker)}</span></div>
+    <h2>${esc(ev.title)}</h2>
+    <div class="result">YOU CHOSE: ${esc(ch.t)}<br>${esc(out || '')}</div>
+    <div class="record"><span class="caps">The record: what actually happened</span><p>${esc(ev.real)}</p></div>
+    <div class="row"><button class="btn primary" id="cont">Continue</button></div>`);
+    document.getElementById('cont').onclick = () => {
+      closeModal();
+      if (end === 'sold') { S.cash += price; S.soldFor = price; finish('sold'); return; }
+      beginYear();
+    };
+  });
+}
+function adjourn() {
+  const c = BY[S.caseId];
+  const { row, notes } = runSeason(S);
+  save();
+  const fig = (k, v, cls = '') => `<div><span class="caps">${k}</span><b class="${cls}">${v}</b></div>`;
+  openModal(`<div class="kick"><span class="caps ditto">Minutes of the ${seasonLabel(c, row.year)} season</span><span class="stamp vio">${esc(row.city)}</span></div>
+  <h2>${row.W}–${row.L}${row.title ? ' · Champions' : ''}</h2>
+  <div class="figs">
+    ${fig('Attendance', fmtN(row.att))}
+    ${fig('Seats filled', Math.round(row.fill * 100) + '%')}
+    ${fig('Revenue', fmt(row.rev))}
+    ${fig('Profit', fmt(row.profit), row.profit < 0 ? 'red' : '')}
+    ${fig('Franchise value', fmt(row.value))}
+    ${fig('Fan love', `${Math.round(S.fan)} (${row.fanD >= 0 ? '+' : ''}${Math.round(row.fanD)})`)}
+  </div>
+  <div class="minutes"><ul>${notes.length ? notes.map(n => `<li>${esc(n)}</li>`).join('') : '<li>No other business.</li>'}</ul></div>
+  <div class="row"><button class="btn primary" id="cont">${S.year > S.endYear ? 'Read the final statement' : 'Call ' + seasonLabel(c, S.year) + ' to order'}</button></div>`);
+  document.getElementById('cont').onclick = () => { closeModal(); if (S.year > S.endYear) finish('term'); else beginYear(); };
+}
+
+/* ---------- game screen ---------- */
+const LETTERS = {
+  high: ['My father took me to every opener. Whatever you\'re negotiating, keep the team here.', 'We sell out because we love this club. Don\'t make us regret it.', 'This city has never asked for much. Just keep them home.'],
+  mid: ['Win some games and we\'ll show up. Raise prices and we won\'t.', 'Fix the building, sure. But don\'t hold a gun to the city\'s head.', 'I\'ll renew my seats if I see a plan.'],
+  low: ['Nobody I know goes anymore.', 'If you want to leave, leave. Stop threatening.', 'I used to have season tickets. Not anymore.'],
+  fresh: ['We waited years for big-league sports. Thank you for coming.', 'Bought my first season tickets ever. The whole block did.', 'Best thing to happen to this town in a generation.']
+};
+const NAMES = ['R. Kowalczyk', 'D. Moreau', 'J. Alvarez', 'M. Feeney', 'T. Okafor', 'L. Brennan', 'S. Wójcik', 'P. Delgado', 'H. Lindqvist', 'A. Rossi', 'B. Haddad', 'C. Mulcahy', 'E. Nakamura', 'G. Washington-Pratt'];
+function letter() {
+  const k = (S.honey > .2) ? 'fresh' : S.fan >= 70 ? 'high' : S.fan >= 45 ? 'mid' : 'low';
+  const arr = LETTERS[k], i = (S.year * 7 + S.caseId.length) % arr.length, n = NAMES[(S.year * 3 + Math.round(S.fan)) % NAMES.length];
+  return `"${arr[i]}" — ${n}, ${S.city.city} resident`;
+}
+function opt(name, val, label, sub) {
+  return `<label class="opt"><input type="radio" name="${name}" id="${name}-${val}" value="${val}" ${S[name] === val ? 'checked' : ''}><span class="bx" aria-hidden="true"></span><span><b>${label}</b><small>${sub}</small></span></label>`;
+}
+function clerkNotes() {
+  const c = BY[S.caseId], y = S.year, out = [], last = S.seasons[S.seasons.length - 1];
+  const live = S.suitors.filter(x => inWindow(x, y));
+  if (S.nextMove) out.push(`You're moving to ${sid(S, S.nextMove.to).city} for ${seasonLabel(c, S.nextMove.year)}. Play out this season.`);
+  if (S.filing) out.push(`Your move to ${sid(S, S.filing.to).city} goes to a league vote when you adjourn.`);
+  for (const x of live) {
+    if (isFinal(x, y) && !S.filing && !S.nextMove) out.push(`${x.city} has a FINAL offer. Execute it (item 6), or use it as leverage: threats now work on the council.`);
+    else if (x.interest >= 42 && x.interest < 60) out.push(`${x.city} is at ${Math.round(x.interest)} interest. One more meeting probably makes its offer final.`);
+    if (x.to < 3000 && x.to - y <= 1 && !isFinal(x, y)) out.push(`${x.city} closes after ${x.to}.${x.rival ? ` Also competing for it: ${x.rival}.` : ''}`);
+  }
+  if (S.offer) out.push(`The council's stadium offer is on the table (item 5). Adopting it means staying.`);
+  else if (S.city.offerTpl && !S.build && !S.pendingOrd && y >= S.city.offerTpl.minYear && S.council >= S.city.offerTpl.threshold - 12 && S.council < S.city.offerTpl.threshold) out.push(`Council will is ${Math.round(S.council)}. At ${S.city.offerTpl.threshold} it will offer a stadium. Lobby or apply leverage.`);
+  if (last && last.profit < 0) out.push(`You lost ${fmt(-last.profit)} last season.${S.cash < 0 ? ' Debt costs you 8% a year.' : ''}`);
+  if (!live.length && !S.nextMove) out.push('No city is bidding right now. Build value at home: win, fill seats, push for a stadium.');
+  const nxt = c.events.filter(e => e.year > y && !S.fired.includes(e.id)).map(e => e.year)[0];
+  if (nxt) out.push(`Next special order of business: ${nxt}.`);
+  return out.slice(0, 4);
+}
+function renderGame() {
+  screen = 'game';
+  const c = BY[S.caseId], y = S.year, v = venue(S), val = franchiseValue(S), last = S.seasons[S.seasons.length - 1];
+  const net = val + S.cash;
+  const leaseTxt = S.city.leaseEnd > y ? `Through ${S.city.leaseEnd}` : 'Year-to-year';
+  const frozen = S.frozenUntil && y < S.frozenUntil;
+  const meter = (x, red) => `<div class="meter ${red ? 'red' : ''}"><i style="width:${Math.round(clamp(x))}%"></i></div>`;
+  const lastY = last ? last.year : null;
+  const yNet = last ? S.series[S.series.length - 1].net : net;
+  const hAt = lastY ? histAt(c, lastY) : null;
+  const hNet = hAt ? hAt.net : net;
+  const ratio = yNet / Math.max(hNet, .01), pct = Math.round((ratio - 1) * 100);
+  const realNow = histAt(c, y);
+  const top = Math.max(yNet, hNet, .01);
+  const tl = []; for (let yy = c.start; yy <= S.endYear; yy++) { const ev = c.events.some(e => e.year === yy); tl.push(`<div class="yr ${yy < y ? 'past' : yy === y ? 'now' : ''}"><span class="ev">${ev ? '◆' : ''}</span><i></i><span>${String(yy).slice(2)}</span></div>`); }
+  const scoreboard = `
+  <div class="vs">
+    <div class="cell"><span class="caps">Your race against the real ${esc(c.owner)}</span>
+      <div class="race">
+        <div class="lane"><span>YOU</span><div class="bar"><i style="width:${Math.max(2, yNet / top * 100)}%;background:var(--ditto)"></i></div><span class="num">${fmt(yNet)}</span></div>
+        <div class="lane"><span>${esc(c.owner.split(' ').pop().toUpperCase())}</span><div class="bar"><i style="width:${Math.max(2, hNet / top * 100)}%;background:var(--ink)"></i></div><span class="num">${fmt(hNet)}</span></div>
+      </div>
+      <span class="caps muted">Net position (value + cash)${lastY ? ` after ${seasonLabel(c, lastY)}` : ' at the start'} · in ${y} the real owner ${realNow ? `is in ${esc(realNow.city)}` : 'is off the map'}</span>
+    </div>
+    <div class="cell"><span class="caps">Vs. history</span><span class="big ${pct > 0 ? 'up' : pct < 0 ? 'dn' : ''}">${lastY ? (pct > 0 ? '+' : '') + pct + '%' : 'Even'}</span><span class="caps muted">Aa needs +20%</span></div>
+    <div class="cell"><span class="caps">Money, if it ended now</span><span class="big">${lastY ? rateMoney(ratio) : '—'}</span><span class="caps muted">Bond-style, Aaa to Caa</span></div>
+    <div class="cell"><span class="caps">Soul, if it ended now</span><span class="big">${rateSoul(S.soul)}</span><span class="caps muted">Score ${Math.round(S.soul)}</span></div>
+  </div>
+  <div class="tline" aria-label="Case timeline">${tl.join('')}</div>`;
+  const ledger = `
+  <div class="ledger">
+    <div class="cell"><span class="caps">Cash ${S.cash < 0 ? '(debt)' : 'on hand'}</span><span class="v ${S.cash < 0 ? 'neg' : ''}">${fmt(S.cash)}</span></div>
+    <div class="cell"><span class="caps">Franchise value</span><span class="v">${fmt(val)}</span></div>
+    <div class="cell"><span class="caps">Net position</span><span class="v ${net < 0 ? 'neg' : ''}">${fmt(net)}</span></div>
+    <div class="cell"><span class="caps">Last season</span><span class="v">${last ? `${last.W}–${last.L}` : '—'}</span><span class="caps muted">${last ? fmtN(last.att) + ' fans' : 'No games yet'}</span></div>
+    <div class="cell"><span class="caps">Fan love</span><span class="v">${Math.round(S.fan)}</span>${meter(S.fan)}</div>
+    <div class="cell"><span class="caps">Council will</span><span class="v">${Math.round(S.council)}</span>${meter(S.council)}</div>
+    <div class="cell"><span class="caps">League standing</span><span class="v">${Math.round(S.standing)}</span>${meter(S.standing)}</div>
+    <div class="cell"><span class="caps">Soul</span><span class="v">${Math.round(S.soul)}</span>${meter(S.soul, S.soul < 40)}</div>
+  </div>`;
+
+  /* agenda */
+  const tbl = S.suitors.filter(x => x.interest > 0 || inWindow(x, y));
+  const meetItems = S.suitors.filter(x => inWindow(x, y));
+  let item5 = '';
+  if (S.build) item5 = S.year < S.build.ready ? `Under construction: <b>${esc(S.build.name)}</b>, opens ${S.build.ready}. Lease runs through ${S.city.leaseEnd}.` : `Your home venue is <b>${esc(S.build.name)}</b>.`;
+  else if (S.pendingOrd) item5 = `On the ballot this season: <b>${esc(S.pendingOrd.name)}</b>. Passage odds rise with fan love.`;
+  else if (S.offer) item5 = `<b>${esc(S.offer.name)}</b><br>Public share ${fmt(S.offer.pub)} · your share ${fmt(S.offer.priv)} · opens ${S.year + S.offer.build} · ${S.offer.ref ? `needs a public vote (base odds ${Math.round(S.offer.ref * 100)}%)` : 'no public vote needed'} · offer expires after ${seasonLabel(c, S.offer.expires - 1)}.
+    <div class="row" style="margin-top:8px"><button class="btn sm" id="adopt">Adopt and stay</button><button class="btn sm" id="table">Table it</button></div>`;
+  else item5 = S.city.offerTpl ? `No stadium proposal on file. Raise council will to ${S.city.offerTpl.threshold}+${y < S.city.offerTpl.minYear ? ` (from ${S.city.offerTpl.minYear})` : ''} to get one.` : 'No stadium proposal is likely from this government.';
+  let item6 = '';
+  if (S.nextMove) item6 = `<span class="stamp vio">Approved</span> Moving to <b>${esc(sid(S, S.nextMove.to).city)}</b> for ${seasonLabel(c, S.nextMove.year)}.`;
+  else if (S.filing) item6 = `Filing to move to <b>${esc(sid(S, S.filing.to).city)}</b>. Owners vote at season's end (est. ${Math.round(S.filing.p * 100)}% approval). <button class="btn sm" id="withdraw">Withdraw</button>`;
+  else if (S.suit) item6 = `Antitrust suit to move to <b>${esc(sid(S, S.suit.to).city)}</b> is in court. Verdict expected after ${seasonLabel(c, S.suit.resolve)}. Legal costs: ${fmt(c.legal || 2)}/yr.`;
+  else if (S.sueFor) item6 = `The owners blocked your move to ${esc(sid(S, S.sueFor).city)}. <button class="btn sm" id="sue">File antitrust suit</button>`;
+  else if (frozen) item6 = `Tied up in court. You can't file to relocate until ${S.frozenUntil}.`;
+  else item6 = `No filing. To move, get a city to a <b>final</b> offering statement, then execute it.${S.city.leaseEnd > y ? ` Breaking the lease now would cost about ${fmt(leaseCost(S))}.` : ''}`;
+  const agenda = `
+  <section class="agenda" aria-label="Council agenda">
+    <div class="hdr"><span>CALENDAR OF THE</span><b>${esc(S.city.body.toUpperCase())}</b><span>REGULAR SESSION · ${seasonLabel(c, y)} · ${esc(S.city.city.toUpperCase())}, ${esc(S.city.state)}</span></div>
+    <div class="clerk"><b>WHERE THINGS STAND · ${y}</b><ol>${clerkNotes().map(n => `<li>${esc(n)}</li>`).join('')}</ol></div>
+    <div class="item"><span class="no">1.</span><div><h4>Ticket pricing</h4><div class="ex">Average ticket around $${(c.econ.t0 * Math.pow(c.econ.tg, y - c.start)).toFixed(2)} at market.</div>
+      <div class="opts">${opt('price', 'cheap', 'Cheap', '−22% price, more fans, +fan love')}${opt('price', 'market', 'Market', 'Standard')}${opt('price', 'premium', 'Premium', '+30% price, fewer fans, −fan love')}</div></div></div>
+    <div class="item"><span class="no">2.</span><div><h4>Player payroll</h4><div class="ex">Payroll moves team quality season to season.</div>
+      <div class="opts">${opt('payroll', 'bargain', 'Bargain', '−20% payroll; team gets worse')}${opt('payroll', 'average', 'Average', 'Hold steady')}${opt('payroll', 'contend', 'Contend', '+25% payroll; team improves')}</div></div></div>
+    <div class="item"><span class="no">3.</span><div><h4>Your stance toward the ${esc(S.city.body)}</h4><div class="ex">Threats raise council will only if another city has a final offer. They always cost fan love.</div>
+      <div class="opts">${opt('posture', 'partner', 'Partner', 'Quiet; +fans, council drifts')}${opt('posture', 'lobby', 'Lobby', 'Ask for a new building')}${opt('posture', 'leverage', 'Leverage', 'Hint you could leave')}${opt('posture', 'ultimatum', 'Ultimatum', 'Deadline. May backfire')}</div></div></div>
+    <div class="item"><span class="no">4.</span><div><h4>Out-of-town delegations</h4><div class="ex">Receive up to two cities this season from the offering statements. Each meeting raises their interest and may leak (${Math.round(c.leak * 100)}% chance).</div>
+      <div class="comment">${S.meetings.length ? 'Scheduled: ' + S.meetings.map(id => esc(sid(S, id).city)).join(', ') : meetItems.length ? 'None scheduled.' : 'No cities are in play this season.'}</div></div></div>
+    <div class="item"><span class="no">5.</span><div><h4>Stadium ordinance</h4><div>${item5}</div></div></div>
+    <div class="item"><span class="no">6.</span><div><h4>Relocation</h4><div>${item6}</div></div></div>
+    <div class="item"><span class="no">7.</span><div><h4>Public comment</h4><div class="comment">${esc(letter())}</div></div></div>
+    <div class="adjourn">
+      <div><button class="btn sm" id="sell">Motion to sell the club</button>
+      ${confirmSell ? `<div class="inline-confirm"><span>Sell for ${fmt(val)} and end the session?</span><button class="btn sm" id="sellyes">Sell</button><button class="btn sm" id="sellno">Cancel</button></div>` : ''}</div>
+      <button class="btn go" id="adjourn">Adjourn &amp; play ${seasonLabel(c, y)}</button>
+    </div>
+  </section>`;
+
+  /* offering statements */
+  const cards = S.suitors.map(x => {
+    const open = inWindow(x, y), fin = isFinal(x, y), closed = y > x.to, soon = y < x.from;
+    const legend = closed ? 'Withdrawn' : soon ? `Not yet in play · opens ${x.from}` : fin ? 'Final official statement' : 'Preliminary official statement · subject to completion';
+    const amt = x.headline || (x.subsidy ? bondAmt(x.subsidy) : 'NO PUBLIC FUNDS');
+    const vp = voteProb(S, x);
+    const met = S.meetings.includes(x.id);
+    const canMeet = open && !S.nextMove && (met || S.meetings.length < 2);
+    const canExec = fin && !S.filing && !S.nextMove && !S.suit && !frozen;
+    const rd = x.ready && x.ready > y ? `${x.ready}${x.temp ? ` (meanwhile: ${esc(x.temp.stadium)})` : ''}` : 'Now';
+    return `<article class="os ${fin ? 'final' : ''} ${closed ? 'closed' : ''}">
+      <span class="herr">${legend}</span>
+      <div class="ni"><span>${x.former ? 'Former home' : 'New issue'}</span><span>${esc(x.city)}, ${esc(x.state || '')}</span></div>
+      <div class="amt num">${amt}</div>
+      <div class="iss">${esc(x.issuer || ('City of ' + x.city))}</div>
+      <div class="ser">${esc(x.series || '')}</div>
+      <dl>
+        <dt>Venue</dt><dd>${esc(x.stadium)}</dd>
+        <dt>Seats</dt><dd>${fmtN(x.cap)}</dd>
+        <dt>Ready</dt><dd>${rd}</dd>
+        <dt>Market</dt><dd>${x.market >= .9 ? 'Major' : x.market >= .6 ? 'Large' : x.market >= .4 ? 'Mid-size' : 'Small'}${x.fx && x.fx < 1 ? ' · revenue in C$' : ''}</dd>
+        <dt>Your rent</dt><dd>${Math.round((x.rentPct || 0) * 100)}% of gate${x.upfront ? ` · ${fmt(x.upfront)} up front` : ''}${x.fee ? ` · league fee ${fmt(x.fee)}` : ''}</dd>
+        <dt>Interest</dt><dd><div class="meter"><i style="width:${Math.round(x.interest)}%"></i></div></dd>
+        <dt>League odds</dt><dd>${Math.round(vp * 100)}% approval</dd>
+      </dl>
+      ${!closed && (x.rival || x.to < 3000) ? `<div class="rv">${x.rival ? `<span>Competing: ${esc(x.rival)}</span>` : ''}${x.to < 3000 ? `<span>${soon ? `Opens ${x.from}` : `Window: ${Math.max(0, x.to - y + 1)} season${x.to - y === 0 ? '' : 's'} left`}</span>` : ''}</div>` : ''}
+      <p class="note">${esc(closed ? (x.closed || 'No longer available.') : x.note || '')}</p>
+      ${open ? `<div class="acts">
+        <label class="chk"><input type="checkbox" id="meet-${x.id}" data-meet="${x.id}" ${met ? 'checked' : ''} ${canMeet ? '' : 'disabled'}> Receive delegation</label>
+        ${fin ? `<button class="btn sm primary" data-exec="${x.id}" ${canExec ? '' : 'disabled'}>Execute &amp; file to move</button>` : `<span class="caps muted">Final at 60 interest</span>`}
+      </div>` : ''}
+    </article>`;
+  }).join('');
+
+  const rows = S.seasons.slice().reverse().map(r => `<tr><td>${seasonLabel(c, r.year)}${r.title ? ' ★' : ''}</td><td>${esc(r.city)}</td><td>${r.W}–${r.L}</td><td>${fmtN(r.att)}</td><td>${fmt(r.rev)}</td><td class="${r.profit < 0 ? 'neg' : ''}">${fmt(r.profit)}</td><td>${fmt(r.value)}</td></tr>`).join('');
+  const wire = WIRE.filter(([yy, , cs]) => yy <= y && !(cs || []).includes(c.id)).slice(-6).reverse().map(([yy, t]) => `<div><b>${yy}</b><span>${esc(t)}</span></div>`).join('');
+
+  app.innerHTML = `
+  <header class="mast">
+    <div class="mast-top"><span class="caps">Relocation · Case File No. ${c.no}</span><span class="caps">${esc(v.stadium)} · ${fmtN(v.cap)} seats · Lease: ${leaseTxt}</span></div>
+    <h1>${esc(S.city.city)} ${esc(c.team)}</h1>
+    <div class="sub"><span class="caps">${esc(c.lgName)}</span><span class="caps">Owner: you, in ${esc(c.owner)}'s seat</span><span class="caps">Season ${S.year - c.start + 1} of ${S.endYear - c.start + 1}</span><span class="caps red">Goal: finish ahead of the real owner without wrecking your Soul</span><button class="btn sm" id="home">Case files</button></div>
+  </header>
+  ${scoreboard}
+  ${ledger}
+  <div class="main">
+    ${agenda}
+    <section class="stack" aria-label="Offering statements">
+      <div class="stack-h"><h2>Offering statements</h2><span class="caps">${S.suitors.filter(x => inWindow(x, y)).length} in play</span></div>
+      ${cards || '<p class="muted">No city is bidding.</p>'}
+    </section>
+  </div>
+  <div class="section-h"><h2>Statement of operations</h2><span class="caps">Nominal dollars</span></div>
+  ${rows ? `<div class="tbl-wrap"><table class="ops"><thead><tr><th>Season</th><th>City</th><th>Record</th><th>Attendance</th><th>Revenue</th><th>Profit</th><th>Value</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="muted" style="margin-top:8px">No seasons played yet.</p>'}
+  <div class="section-h"><h2>National wire</h2><span class="caps">Moves around the leagues</span></div>
+  <div class="wire">${wire || '<div><b>—</b><span>Quiet so far.</span></div>'}</div>`;
+
+  app.querySelectorAll('input[type=radio]').forEach(r => r.onchange = () => { S[r.name] = r.value; save(); });
+  app.querySelectorAll('[data-meet]').forEach(b => b.onchange = () => {
+    const id = b.dataset.meet;
+    if (b.checked) { if (S.meetings.length < 2 && !S.meetings.includes(id)) S.meetings.push(id); }
+    else S.meetings = S.meetings.filter(z => z !== id);
+    save(); renderGame();
+  });
+  app.querySelectorAll('[data-exec]').forEach(b => b.onclick = () => {
+    const x = sid(S, b.dataset.exec);
+    S.filing = { to: x.id, p: voteProb(S, x) };
+    if (S.posture === 'partner') S.posture = 'lobby';
+    S.log.push([y, `Filed to move to ${x.city}.`]); save(); renderGame();
+  });
+  const on = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
+  on('adjourn', () => { confirmSell = false; adjourn(); });
+  on('home', () => { save(); renderTitle(); });
+  on('adopt', () => { const o = S.offer; if (o.ref) { S.pendingOrd = o; S.offer = null; } else enactBuild(S, o); save(); renderGame(); });
+  on('table', () => { S.offer = null; S.council = clamp(S.council - 8); save(); renderGame(); });
+  on('withdraw', () => { S.filing = null; save(); renderGame(); });
+  on('sue', () => { S.suit = { to: S.sueFor, resolve: y + 1, p: .65 }; S.sueFor = null; bump(S, 'standing', -25); S.log.push([y, 'Sued the league.']); save(); renderGame(); });
+  on('sell', () => { confirmSell = true; renderGame(); });
+  on('sellno', () => { confirmSell = false; renderGame(); });
+  on('sellyes', () => { confirmSell = false; const p = franchiseValue(S); S.cash += p; S.soldFor = p; finish('sold'); });
+}
+
+/* ---------- end ---------- */
+function finish(reason) {
+  S.ended = true; S.endReason = reason;
+  const c = BY[S.caseId];
+  const lastYear = S.series.length ? S.series[S.series.length - 1].year : S.year;
+  const yours = S.series.slice();
+  const finalYours = S.soldFor != null ? S.cash : (franchiseValueAt(S) + S.cash);
+  const hist = histRun(c, Math.max(lastYear, c.start));
+  const histFinal = hist[hist.length - 1].net;
+  const ratio = finalYours / Math.max(histFinal, .01);
+  const m = rateMoney(ratio), so = rateSoul(S.soul);
+  markDone(c.id, m, so);
+  save();
+  renderEnd({ yours, hist, finalYours, histFinal, ratio, m, so, lastYear });
+}
+function franchiseValueAt(s) { const y0 = s.year; s.year = Math.max(BY[s.caseId].start, y0 - 1); const v = franchiseValue(s); s.year = y0; return v; }
+function chartSVG(yours, hist) {
+  const W = 680, H = 260, L = 64, Rr = 16, T = 16, B = 34;
+  const all = yours.concat(hist); if (!all.length) return '';
+  const x0 = Math.min(...all.map(d => d.year)), x1 = Math.max(...all.map(d => d.year));
+  let lo = Math.min(0, ...all.map(d => d.net)), hi = Math.max(...all.map(d => d.net)) * 1.08 || 1;
+  const X = yr => L + (x1 === x0 ? 0 : (yr - x0) / (x1 - x0)) * (W - L - Rr);
+  const Y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  const step = niceStep((hi - lo) / 4); const ticks = []; for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) ticks.push(v);
+  const path = d => d.map((p, i) => `${i ? 'L' : 'M'}${X(p.year).toFixed(1)},${Y(p.net).toFixed(1)}`).join('');
+  const xt = []; const xs = Math.max(1, Math.ceil((x1 - x0) / 7)); for (let yr = x0; yr <= x1; yr += xs) xt.push(yr);
+  const ly = yours[yours.length - 1], lh = hist[hist.length - 1];
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Net position: your run versus the historical path">
+    ${ticks.map(v => `<line x1="${L}" x2="${W - Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)" stroke-width="1"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-family="Courier Prime, monospace" font-size="11" fill="var(--muted)">${fmt(v)}</text>`).join('')}
+    ${xt.map(yr => `<text x="${X(yr)}" y="${H - 12}" text-anchor="middle" font-family="Courier Prime, monospace" font-size="11" fill="var(--muted)">${yr}</text>`).join('')}
+    <path d="${path(hist)}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/>
+    <path d="${path(yours)}" fill="none" stroke="var(--ditto)" stroke-width="2.5"/>
+    ${ly ? `<circle cx="${X(ly.year)}" cy="${Y(ly.net)}" r="4" fill="var(--ditto)"/>` : ''}
+    ${lh ? `<circle cx="${X(lh.year)}" cy="${Y(lh.net)}" r="4" fill="var(--ink)"/>` : ''}
+  </svg>`;
+}
+function niceStep(r) { const p = Math.pow(10, Math.floor(Math.log10(Math.max(r, 1e-6)))); const n = r / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; }
+function renderEnd(d) {
+  screen = 'end'; window.scrollTo(0, 0);
+  const c = BY[S.caseId];
+  const words = { Aaa: 'Prime', Aa: 'High grade', A: 'Upper medium', Baa: 'Medium grade', Ba: 'Speculative', B: 'Highly speculative', Caa: 'Poor standing' };
+  const myTl = S.log.filter(([, t]) => !/^Took control/.test(t)).slice(-14);
+  app.innerHTML = `
+  <header class="mast">
+    <div class="mast-top"><span class="caps">Relocation · Case File No. ${c.no}</span><span class="caps">${S.endReason === 'sold' ? 'Club sold' : 'Term complete'} · ${d.lastYear}</span></div>
+    <h1>Official statement of results</h1>
+    <div class="sub"><span class="caps">${esc(c.full)} · ${c.start}–${d.lastYear}</span><span class="caps">Final home: ${esc(S.city.city)}</span></div>
+  </header>
+  <div class="ratings">
+    <div class="rating"><span class="caps">Money rating</span><span class="big">${d.m}</span><span class="caps">${words[d.m]}</span><p>Your net position: <b>${fmt(d.finalYours)}</b>. The historical path, run through the same model: <b>${fmt(d.histFinal)}</b> (${Math.round(d.ratio * 100)}%).</p></div>
+    <div class="rating"><span class="caps">Soul rating</span><span class="big">${d.so}</span><span class="caps">${words[d.so]}</span><p>Soul score ${Math.round(S.soul)} of 100. Moves out of loving cities, leaks and ultimatums cost the most. Stadium deals at home and leaving names behind earn some back.</p></div>
+    <div class="rating"><span class="caps">The ledger</span><p>${S.moves.length ? S.moves.map(m => `${m.year}: ${esc(m.from)} → ${esc(m.to)}`).join('<br>') : 'You never moved.'}</p><p>Championships: ${S.titles.length ? S.titles.join(', ') : 'none'}</p></div>
+  </div>
+  <div class="section-h"><h2>Net position over time</h2><span class="caps"><span class="ditto">━ your run</span> · ╌ historical path</span></div>
+  <div class="chart">${chartSVG(d.yours, d.hist)}</div>
+  <div class="two">
+    <div><div class="section-h" style="margin-top:14px"><h2>Your path</h2></div><div class="tl">${myTl.map(([y, t]) => `<div><b>${y}</b><span>${esc(t)}</span></div>`).join('') || '<div><b>—</b><span>No major decisions.</span></div>'}</div></div>
+    <div><div class="section-h" style="margin-top:14px"><h2>What really happened</h2></div><div class="tl">${c.real.timeline.map(([y, t]) => `<div><b>${y}</b><span>${esc(t)}</span></div>`).join('')}</div></div>
+  </div>
+  <div class="section-h"><h2>For the record</h2></div>
+  <ul class="facts">${c.real.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+  <div class="row" style="margin-top:24px">
+    ${S.endReason === 'sold' ? '' : '<button class="btn primary" id="more">Keep playing: 10 more seasons</button>'}
+    <button class="btn" id="again">Replay this case</button>
+    <button class="btn" id="files">All case files</button>
+  </div>`;
+  const on = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
+  on('more', () => { S.ended = false; S.endYear += 10; screen = 'game'; beginYear(); });
+  on('again', () => { clearSave(); openCase(c.id); });
+  on('files', () => { clearSave(); renderTitle(); });
+}
+
+/* ---------- boot ---------- */
+function boot(data) {
+  if (data && data.S) { S = data.S; if (S.ended) { renderTitle(); return; } screen = 'game'; renderGame(); return; }
+  renderTitle();
+}
+if (window.claude?.hot?.snapshot) { try { window.claude.hot.snapshot(() => ({ S: screen === 'game' ? S : null })); } catch (e) { } }
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+</script>
+
+</body></html>

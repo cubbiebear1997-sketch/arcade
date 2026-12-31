@@ -1,0 +1,1539 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Friendly Confines</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Libre+Franklin:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap">
+<style>
+/* Layout: a hand-operated scoreboard on top, three enamel signs (club / company / family) and the record book,
+   all hung on home-flannel pinstripes. One red button moves time. */
+:root{
+  --flannel:#eef0ee; --stripe:rgba(30,64,160,.10);
+  --paper:#ffffff; --paper2:#f3f5fb; --ink:#101b3a; --ink2:#46527a; --ink3:#727ca0; --line:#cfd5e8;
+  --blue:#1b3f9c; --board:#132c73; --board2:#0c1f57; --board-ink:#f4f6ff; --board-dim:#a9b7e6; --plate:#081640;
+  --red:#c4202b; --red-ink:#ffffff; --red-text:#b01923;
+  --wire:#f7ecc2; --wire-ink:#33290c; --wire-line:#d9c98a;
+  --ivy:#2e7d4a; --grass:#cfe6cf; --dirt:#e4cca6; --gold:#b98310;
+  --good:#1c7340; --bad:#b01923; --warn:#8f5d00; --you:#2a55c4; --real:#b3700f;
+  --display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --body:"Libre Franklin","Helvetica Neue",Arial,sans-serif;
+  --mono:"Courier Prime","Courier New",monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --flannel:#0a1230; --stripe:rgba(255,255,255,.055);
+  --paper:#131e47; --paper2:#1a2757; --ink:#eef1fc; --ink2:#b7c1e2; --ink3:#8795c2; --line:#2c3a72;
+  --blue:#a3b8ff; --board:#060c24; --board2:#0b1433; --board-ink:#f4f6ff; --board-dim:#93a2d6; --plate:#000512;
+  --red:#d2303a; --red-ink:#ffffff; --red-text:#ff9499;
+  --wire:#efe2b0; --wire-ink:#2b2209; --wire-line:#c9b877;
+  --ivy:#55b476; --grass:#1c4a37; --dirt:#6d5836; --gold:#e3b23c;
+  --good:#63d18d; --bad:#ff9499; --warn:#f0bd5a; --you:#6689e8; --real:#c2852b; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --flannel:#0a1230; --stripe:rgba(255,255,255,.055);
+  --paper:#131e47; --paper2:#1a2757; --ink:#eef1fc; --ink2:#b7c1e2; --ink3:#8795c2; --line:#2c3a72;
+  --blue:#a3b8ff; --board:#060c24; --board2:#0b1433; --board-ink:#f4f6ff; --board-dim:#93a2d6; --plate:#000512;
+  --red:#d2303a; --red-ink:#ffffff; --red-text:#ff9499;
+  --wire:#efe2b0; --wire-ink:#2b2209; --wire-line:#c9b877;
+  --ivy:#55b476; --grass:#1c4a37; --dirt:#6d5836; --gold:#e3b23c;
+  --good:#63d18d; --bad:#ff9499; --warn:#f0bd5a; --you:#6689e8; --real:#c2852b; color-scheme:dark }
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--flannel) repeating-linear-gradient(90deg,transparent 0 27px,var(--stripe) 27px 28px);color:var(--ink);
+  font:14px/1.45 var(--body);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#app{max-width:1380px;margin:0 auto;padding-inline:16px;padding-block:14px 96px;display:flex;flex-direction:column;gap:14px}
+.num{font-variant-numeric:tabular-nums}
+.lab{font:700 11px/1 var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--ink3)}
+.good{color:var(--good)} .bad{color:var(--bad)} .warn{color:var(--warn)}
+.est{color:var(--ink3);font-size:12px}
+
+/* ---------- scoreboard ---------- */
+.board{background:var(--board);color:var(--board-ink);border-radius:6px;padding:12px 16px;display:grid;gap:12px 22px;
+  grid-template-columns:auto 1fr auto;align-items:center;box-shadow:inset 0 0 0 2px var(--board2),0 2px 0 var(--plate)}
+.b-id{display:flex;align-items:center;gap:12px;min-width:0}
+.b-name{font:900 26px/.95 var(--display);letter-spacing:.03em;text-transform:uppercase}
+.b-sub{font:600 11px/1.3 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--board-dim)}
+.b-year{display:flex;gap:4px}
+.plate{background:var(--plate);color:#fff;font:800 40px/1 var(--display);padding:5px 8px 3px;border-radius:3px;min-width:34px;text-align:center;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.08)}
+.b-cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cell{background:var(--board2);border-radius:4px;padding:7px 10px 6px;min-width:0}
+.cell .k{font:700 10px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--board-dim)}
+.cell .v{font:800 24px/1.05 var(--display);letter-spacing:.01em;white-space:nowrap;margin-top:4px}
+.cell .s{font:500 11px/1.2 var(--body);color:var(--board-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.line{border-collapse:collapse;font:700 13px/1 var(--display);letter-spacing:.06em}
+.line th{font:700 10px/1 var(--body);letter-spacing:.1em;color:var(--board-dim);padding:0 7px 5px;text-align:center}
+.line td{padding:3px 4px;text-align:center}
+.line td:first-child{text-align:left;font-size:15px;padding-right:10px;text-transform:uppercase;white-space:nowrap}
+.line td span{display:inline-block;background:var(--plate);border-radius:2px;min-width:38px;padding:4px 6px 3px;font:800 17px/1 var(--display);color:#fff}
+.goal{grid-column:1/-1;border-top:1px solid var(--board2);padding-top:9px;font:500 12.5px/1.4 var(--body);color:var(--board-dim);display:flex;gap:8px 18px;flex-wrap:wrap;justify-content:space-between}
+.goal b{color:var(--board-ink);font-weight:600}
+
+/* ---------- panels ---------- */
+.cols{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr) minmax(0,1.02fr);gap:14px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel{background:var(--paper);border:2px solid var(--blue);border-radius:6px;min-width:0;overflow:hidden}
+.panel>h2{margin:0;background:var(--blue);color:var(--paper);font:800 19px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;
+  padding:8px 12px 6px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.panel>h2 small{font:600 11px/1 var(--body);letter-spacing:.06em;opacity:.85;text-transform:none;white-space:nowrap}
+.pb{padding:12px;display:flex;flex-direction:column;gap:12px}
+.rows{display:grid;grid-template-columns:1fr auto;gap:5px 12px;align-items:baseline}
+.rows dt{color:var(--ink2)} .rows dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.rows .tot{border-top:1px solid var(--line);padding-top:5px;font-weight:700;color:var(--ink)}
+.sec{border-top:1px solid var(--line);padding-top:11px;display:flex;flex-direction:column;gap:8px}
+.sec>.lab{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.sec>.lab em{font:500 11.5px/1.2 var(--body);letter-spacing:0;text-transform:none;color:var(--ink2);font-style:normal;text-align:right}
+.note{font-size:12.5px;color:var(--ink2);margin:0}
+.big{font:800 30px/1 var(--display)}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kv>div{background:var(--paper2);border-radius:4px;padding:8px 9px 6px;min-width:0}
+.kv .v{font:800 22px/1.1 var(--display);white-space:nowrap}
+.kv .s{font-size:11.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1.5px solid var(--blue);border-radius:4px;overflow:hidden}
+.seg button{background:var(--paper);border:0;border-right:1.5px solid var(--blue);padding:7px 4px 6px;font:700 12.5px/1.1 var(--display);letter-spacing:.05em;text-transform:uppercase;color:var(--blue);min-width:0}
+.seg button{white-space:nowrap;overflow:hidden}
+.seg.wrap button{white-space:normal}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--blue);color:var(--paper)}
+.seg button:disabled{opacity:.45;cursor:not-allowed}
+.btn{background:var(--paper);border:1.5px solid var(--blue);color:var(--blue);border-radius:4px;padding:7px 11px 6px;font:700 13.5px/1.1 var(--display);letter-spacing:.06em;text-transform:uppercase}
+.btn:hover:not(:disabled){background:var(--paper2)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.armed{background:var(--red);border-color:var(--red);color:var(--red-ink)}
+.btn.red{background:var(--red);border-color:var(--red);color:var(--red-ink);box-shadow:0 3px 0 rgba(0,0,0,.28)}
+.btn.red:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.28)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=range]{width:100%;accent-color:var(--red);margin:0}
+.meter{height:10px;background:var(--paper2);border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:var(--blue)}
+.build{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:7px 0;border-top:1px dashed var(--line)}
+.build:first-of-type{border-top:0;padding-top:0}
+.build b{font-weight:600} .build p{margin:0;grid-column:1;font-size:12px;color:var(--ink2)}
+.build .st{grid-row:1/3;grid-column:2;text-align:right;font-size:12px;color:var(--ink2)}
+.tag{display:inline-block;font:700 10.5px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;padding:4px 6px 3px;border-radius:3px;background:var(--paper2);color:var(--ink2);white-space:nowrap}
+.tag.hist{background:var(--wire-ink);color:var(--wire);vertical-align:middle;margin-left:6px;font-size:10px}
+.tag.ok{background:var(--ivy);color:var(--paper)} .tag.hot{background:var(--red);color:var(--red-ink)}
+
+/* park */
+.park{background:var(--paper2);border-radius:4px;position:relative}
+.park svg{display:block;width:100%;height:auto}
+.flags{display:flex;gap:3px;flex-wrap:wrap;min-height:22px;align-items:flex-start}
+.flag{width:46px;height:20px;clip-path:polygon(0 0,100% 50%,0 100%);background:var(--blue);color:var(--paper);font:800 11px/20px var(--display);padding-left:5px;letter-spacing:.04em}
+.flag.ws{background:var(--red);color:var(--red-ink)}
+.flags .none{font-size:12px;color:var(--ink3)}
+.season{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:baseline}
+.season .big{color:var(--ink)}
+
+/* estate box */
+.exposure{border:2px solid var(--line);border-radius:5px;padding:10px 11px;display:flex;flex-direction:column;gap:8px}
+.exposure.hot{border-color:var(--red)}
+.exposure h3{margin:0;font:800 17px/1 var(--display);letter-spacing:.05em;text-transform:uppercase;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.gapbar{height:14px;border-radius:3px;background:var(--paper2);overflow:hidden;display:flex;border:1px solid var(--line)}
+.gapbar i{display:block;height:100%}
+.gapbar .liq{background:var(--ivy)} .gapbar .gap{background:var(--red)}
+
+/* record */
+.chartwrap{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font:500 12.5px var(--body);fill:var(--ink3)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink2);flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--paper);border-radius:4px;padding:6px 8px;font-size:12px;line-height:1.35;white-space:nowrap;transform:translate(-50%,-110%);z-index:2}
+.tip b{font:800 14px var(--display);letter-spacing:.04em;display:block}
+.feed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:190px;overflow:auto}
+.feed li{font-size:12.5px;display:grid;grid-template-columns:36px 1fr;gap:8px;color:var(--ink2)}
+.feed li b{font:800 13px/1.5 var(--display);color:var(--ink3);letter-spacing:.03em}
+.feed li.wire{font-family:var(--mono);color:var(--ink)} .feed li.bad span{color:var(--bad)} .feed li.pen span{color:var(--ink);font-weight:600}
+.scroll{overflow:auto;max-height:260px}
+table.log{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+table.log th{font:700 10px/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);text-align:right;padding:4px 6px;position:sticky;top:0;background:var(--paper)}
+table.log td{text-align:right;padding:3px 6px;border-top:1px solid var(--line);white-space:nowrap}
+table.log th:first-child,table.log td:first-child{text-align:left}
+table.log tr.pen td{font-weight:700} table.log td.r{color:var(--ink3)}
+
+/* action bar */
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--board);color:var(--board-ink);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));z-index:5;box-shadow:0 -2px 0 var(--plate)}
+.bar>div{max-width:1348px;margin:0 auto;display:flex;gap:10px 14px;align-items:center;justify-content:space-between}
+.bar .last{font:400 13px/1.35 var(--mono);color:var(--board-ink);min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.bar .btns{flex-wrap:nowrap;flex:none}
+.bar .btn{border-color:var(--board-dim);color:var(--board-ink);background:transparent;font-size:15px;padding:10px 14px 8px;white-space:nowrap}
+.bar .btn.red{background:var(--red);border-color:var(--red);font-size:19px;padding:10px 18px 8px}
+
+/* tabs (phone) */
+.tabs{display:none}
+
+/* ---------- wire / modal ---------- */
+.veil{position:fixed;inset:0;background:rgba(6,12,36,.62);z-index:10;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.wirecard{background:var(--wire);color:var(--wire-ink);width:min(560px,100%);border-radius:4px;box-shadow:0 14px 40px rgba(0,0,0,.4);margin:auto;
+  border-top:10px solid var(--red);animation:drop .22s ease-out}
+@keyframes drop{from{transform:translateY(-14px)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.wirecard{animation:none}}
+.wirecard .in{padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px}
+.wirecard .k{font:700 12px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--wire-line);padding-bottom:8px}
+.wirecard h3{margin:0;font:900 34px/.98 var(--display);letter-spacing:.01em;text-transform:uppercase;text-wrap:balance}
+.wirecard p{margin:0;font:400 15px/1.5 var(--body);max-width:62ch}
+.wirecard .est{color:inherit;opacity:.75}
+.choices{display:flex;flex-direction:column;gap:8px}
+.choice{text-align:left;background:#fffdf4;color:#101b3a;border:2px solid #1b3f9c;border-radius:4px;padding:9px 12px 8px;display:flex;flex-direction:column;gap:2px}
+.choice:hover:not(:disabled){background:#1b3f9c;color:#ffffff}
+.choice:hover:not(:disabled) small{color:inherit}
+.choice b{font:800 18px/1.1 var(--display);letter-spacing:.04em;text-transform:uppercase}
+.choice small{font-size:12.5px;color:#46527a}
+.choice:disabled{opacity:.5;cursor:not-allowed}
+
+.wirecard.real{border-top-color:#132c73}
+.stamp{display:inline-block;border:2px solid #b01923;color:#b01923;padding:3px 7px 2px;border-radius:3px;font:700 12px/1 var(--mono);letter-spacing:.1em;transform:rotate(-1.5deg)}
+.wirecard .you{font-size:13.5px;opacity:.85;display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center}
+.tag.same{background:#1c7340;color:#fff} .tag.broke{background:#132c73;color:#fff}
+.choice.go{background:#c4202b;border-color:#c4202b;color:#fff;align-items:center}
+.choice.go:hover:not(:disabled){background:#a81a24;color:#fff}
+.book{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;max-height:300px;overflow:auto}
+.book li{display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:var(--ink2);border-left:3px solid var(--line);padding-left:9px}
+.book li b{font:800 14px/1.2 var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--ink)}
+.book li em{font-style:normal;font-weight:600;color:var(--good)} .book li em.off{color:var(--blue)}
+.setup .note{font-size:12.5px}
+.verdict .btns{margin-top:4px}
+/* ---------- title + end ---------- */
+.hero{background:var(--board);color:var(--board-ink);border-radius:6px;padding:26px 24px 22px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px 34px;box-shadow:inset 0 0 0 2px var(--board2)}
+.hero h1{margin:0;font:900 clamp(52px,9vw,104px)/.86 var(--display);letter-spacing:.005em;text-transform:uppercase;text-wrap:balance}
+.hero h1 span{color:var(--red);-webkit-text-stroke:1px var(--board-ink);paint-order:stroke fill}
+.hero .lede{font:500 17px/1.45 var(--body);color:var(--board-ink);max-width:48ch;margin:14px 0 0}
+.hero .lede b{background:var(--red);color:#fff;padding:0 5px;font-weight:600}
+.acts{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:6px;font-size:13.5px;color:var(--board-dim)}
+.acts li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:baseline}
+.acts b{font:800 15px var(--display);letter-spacing:.06em;color:var(--board-ink)}
+.setup{background:var(--paper);color:var(--ink);border-radius:5px;padding:16px;display:flex;flex-direction:column;gap:13px;align-self:start}
+.setup label{display:flex;flex-direction:column;gap:5px}
+.setup input[type=text]{font:800 26px/1 var(--display);letter-spacing:.03em;padding:8px 10px 5px;border:2px solid var(--blue);border-radius:4px;background:var(--paper2);color:var(--ink);width:100%;text-transform:uppercase}
+.prod{display:flex;flex-direction:column;gap:6px}
+.prod button{text-align:left;background:var(--paper);border:1.5px solid var(--line);border-radius:4px;padding:8px 10px;display:flex;flex-direction:column;gap:1px}
+.prod button[aria-pressed="true"]{border-color:var(--blue);box-shadow:inset 0 0 0 1.5px var(--blue);background:var(--paper2)}
+.prod b{font:800 16px var(--display);letter-spacing:.05em;text-transform:uppercase}
+.prod small{font-size:12.5px;color:var(--ink2)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.fact{background:var(--paper);border:2px solid var(--blue);border-radius:6px;padding:12px}
+.fact .big{color:var(--blue);display:block}
+.fact p{margin:5px 0 0;font-size:13px;color:var(--ink2)}
+
+.end{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
+.verdict{background:var(--board);color:var(--board-ink);border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.verdict .k{font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--board-dim)}
+.verdict h1{margin:0;font:900 clamp(44px,7vw,84px)/.88 var(--display);text-transform:uppercase;text-wrap:balance}
+.verdict .s{font:700 20px/1.2 var(--display);letter-spacing:.05em;text-transform:uppercase;color:var(--board-dim)}
+.verdict p{margin:0;font-size:15.5px;line-height:1.5;max-width:54ch}
+.grade{position:absolute;right:18px;top:14px;width:92px;height:92px;border-radius:50%;background:var(--red);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(8deg);box-shadow:0 0 0 3px var(--board),0 0 0 5px var(--red)}
+.grade b{font:900 44px/.9 var(--display)} .grade small{font:700 10px var(--body);letter-spacing:.1em}
+table.score{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.score td{padding:6px 0;border-top:1px solid var(--line)} table.score td:last-child{text-align:right;font:800 18px var(--display)}
+table.score tr.tot td{border-top:2px solid var(--blue);font:800 22px var(--display);letter-spacing:.04em;text-transform:uppercase}
+table.vs{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.vs th{font:700 10px var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);text-align:right;padding:4px 0}
+table.vs th:first-child,table.vs td:first-child{text-align:left;color:var(--ink2)}
+table.vs td{padding:6px 0;border-top:1px solid var(--line);text-align:right;font-weight:600}
+textarea.share{width:100%;min-height:104px;font:13px/1.4 var(--mono);background:var(--paper2);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:8px;resize:vertical}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:8px;height:14px;animation:fall 3.4s linear forwards}
+@keyframes fall{to{transform:translateY(520px) rotate(540deg);opacity:.9}}
+@media (prefers-reduced-motion:reduce){.confetti{display:none}}
+
+/* ---------- responsive ---------- */
+.cell .k{white-space:nowrap}
+@media (max-width:1480px){
+  .board{grid-template-columns:1fr auto}
+  .b-cells{grid-column:1/-1;order:3}
+  .line{grid-column:2;grid-row:1}
+}
+@media (max-width:1100px){
+  .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .cols>.stack:last-child{grid-column:1/-1}
+  .board{grid-template-columns:1fr auto}
+  .b-cells{grid-column:1/-1;order:3}
+  .line{grid-column:2;grid-row:1}
+}
+@media (max-width:720px){
+  #app{padding-block:10px 150px;gap:10px}
+  .board{grid-template-columns:1fr;padding:10px 12px;gap:10px}
+  .board{overflow:hidden}
+  .line{grid-column:1;grid-row:auto;width:100%}
+  .line td span{min-width:0;font-size:14px;padding:4px 5px 3px} .line td:first-child{font-size:13px;padding-right:4px} .line th{padding:0 3px 5px}
+  .b-name{font-size:21px} .plate{font-size:30px;min-width:26px;padding:4px 6px 2px}
+  .b-cells{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cell .v{font-size:21px}
+  .goal{display:none}
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);border:2px solid var(--blue);border-radius:6px;overflow:hidden;background:var(--paper)}
+  .tabs button{border:0;border-right:1.5px solid var(--blue);background:var(--paper);color:var(--blue);padding:10px 2px 8px;font:800 14px/1 var(--display);letter-spacing:.06em;text-transform:uppercase}
+  .tabs button:last-child{border-right:0}
+  .tabs button[aria-selected="true"]{background:var(--blue);color:var(--paper)}
+  .cols{grid-template-columns:minmax(0,1fr)}
+  .cols .panel{display:none} .cols .panel.on{display:block}
+  .cols>.stack:last-child{grid-column:auto}
+  .bar>div{flex-direction:column;align-items:stretch}
+  .bar .btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+  .bar .btn{font-size:14px;padding-inline:6px} .bar .btn.red{font-size:18px;padding-inline:6px}
+  .seg button{font-size:11.5px;letter-spacing:.02em;padding-inline:2px}
+  .bar .last{-webkit-line-clamp:2;font-size:12px}
+  .hero,.end{grid-template-columns:minmax(0,1fr)} .hero{padding:18px 16px}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wirecard h3{font-size:28px}
+  .grade{width:74px;height:74px;right:12px;top:12px} .grade b{font-size:34px}
+  .verdict{padding:18px 16px} .verdict h1,.verdict .k{padding-right:84px}
+  table.log{font-size:11.5px} table.log td,table.log th{padding:3px 3px}
+}
+</style>
+<div id="app"></div><div id="veil"></div>
+<script>
+'use strict';
+/* =====================================================================
+   THE FRIENDLY CONFINES — engine (no DOM in this block)
+   Swap CFG + the data tables to ship another dynasty (Yawkey, O'Malley…).
+   ===================================================================== */
+const CFG = {
+  realNames: true,          // false → generic names, for a paid build that avoids club marks
+  start: 1910, mid: 1981, end: 2016,
+  pro: false                // flip to gate scenario packs behind a purchase
+};
+const N = CFG.realNames
+  ? { club: 'Cubs', realFam: 'the Wrigleys', realFamName: 'Wrigley', buyer: 'Tribune Company', park0: 'Weeghman Park', la: 'Los Angeles Angels' }
+  : { club: 'Chicago Nationals', realFam: 'the real owners', realFamName: 'History', buyer: 'a newspaper company', park0: 'the North Side park', la: 'the Los Angeles club' };
+
+/* ---------- real record: Chicago Cubs, [W, L, finish, home attendance] (Baseball-Reference) ---------- */
+const REAL = {
+1916:[67,86,5,453685],1917:[74,80,5,360218],1918:[84,45,1,337256],1919:[75,65,3,424430],1920:[75,79,5,480783],
+1921:[64,89,7,410107],1922:[80,74,5,542283],1923:[83,71,4,703705],1924:[81,72,5,716922],1925:[68,86,8,622610],
+1926:[82,72,4,885063],1927:[85,68,4,1159168],1928:[91,63,3,1143740],1929:[98,54,1,1485166],1930:[90,64,2,1463624],
+1931:[84,70,3,1086422],1932:[90,64,1,974688],1933:[86,68,3,594112],1934:[86,65,3,707525],1935:[100,54,1,692604],
+1936:[87,67,2,699370],1937:[93,61,2,895020],1938:[89,63,1,951640],1939:[84,70,4,726663],1940:[75,79,5,534878],
+1941:[70,84,6,545159],1942:[68,86,6,590972],1943:[74,79,5,508247],1944:[75,79,4,640110],1945:[98,56,1,1036386],
+1946:[82,71,3,1342970],1947:[69,85,6,1364039],1948:[64,90,8,1237792],1949:[61,93,8,1143139],1950:[64,89,7,1165944],
+1951:[62,92,8,894415],1952:[77,77,5,1024826],1953:[65,89,7,763658],1954:[64,90,7,748183],1955:[72,81,6,875800],
+1956:[60,94,8,720118],1957:[62,92,7,670629],1958:[72,82,5,979904],1959:[74,80,5,858255],1960:[60,94,7,809770],
+1961:[64,90,7,673057],1962:[59,103,9,609802],1963:[82,80,7,979551],1964:[76,86,8,751647],1965:[72,90,8,641361],
+1966:[59,103,10,635891],1967:[87,74,3,977226],1968:[84,78,3,1043409],1969:[92,70,2,1674993],1970:[84,78,2,1642705],
+1971:[83,79,3,1653007],1972:[85,70,2,1299163],1973:[77,84,5,1351705],1974:[66,96,6,1015378],1975:[75,87,5,1034819],
+1976:[75,87,4,1026217],1977:[81,81,4,1439834],1978:[79,83,3,1525311],1979:[80,82,5,1648587],1980:[64,98,6,1206776],
+1981:[38,65,6,565637],
+1982:[73,89,5,1249278],1983:[71,91,5,1479717],1984:[96,65,1,2107655],1985:[77,84,4,2161534],1986:[70,90,5,1859102],
+1987:[76,85,6,2035130],1988:[77,85,4,2089034],1989:[93,69,1,2491942],1990:[77,85,4,2243791],1991:[77,83,4,2314250],
+1992:[78,84,4,2126720],1993:[84,78,4,2653763],1994:[49,64,5,1845208],1995:[73,71,3,1918265],1996:[76,86,4,2219110],
+1997:[68,94,5,2190308],1998:[90,73,2,2623194],1999:[67,95,6,2813854],2000:[65,97,6,2789511],2001:[88,74,3,2779465],
+2002:[67,95,5,2693096],2003:[88,74,1,2962630],2004:[89,73,3,3170154],2005:[79,83,4,3099992],2006:[66,96,6,3123215],
+2007:[85,77,1,3252462],2008:[97,64,1,3300200],2009:[83,78,2,3168859],2010:[75,87,5,3062973],2011:[71,91,5,3017966],
+2012:[61,101,5,2882756],2013:[66,96,5,2642682],2014:[73,89,5,2652113],2015:[97,65,3,2919122],2016:[103,58,1,3232420]};
+const REAL_PENNANTS = [1918,1929,1932,1935,1938,1945,2016];
+const REAL_TITLES = [2016];
+const realAttThrough = y => { let a=0; for(const k in REAL) if(+k<=y) a+=REAL[k][3]; return a; };
+
+/* ---------- era tables (anchors; linear between) ---------- */
+// league-average home attendance per club, thousands (approximate)
+const LATT = [[1910,450],[1914,300],[1916,406],[1917,325],[1918,190],[1919,410],[1920,570],[1924,600],[1929,600],[1930,632],
+ [1931,530],[1932,435],[1933,380],[1934,435],[1935,460],[1937,560],[1940,614],[1942,535],[1943,467],[1944,548],[1945,677],
+ [1946,1157],[1947,1242],[1948,1308],[1949,1260],[1950,1094],[1951,1008],[1952,915],[1953,899],[1955,1040],[1957,1063],
+ [1958,1090],[1960,1244],[1961,1050],[1962,1070],[1963,1020],[1965,1122],[1966,1259],[1967,1215],[1968,1155],[1969,1134],
+ [1970,1198],[1971,1216],[1972,1123],[1973,1255],[1974,1251],[1975,1241],[1976,1305],[1977,1489],[1978,1562],[1979,1675],
+ [1980,1654],[1981,1021],[1982,1716],[1983,1750],[1984,1720],[1985,1800],[1986,1830],[1987,2000],[1988,2040],[1989,2120],
+ [1990,2110],[1991,2180],[1992,2150],[1993,2510],[1994,1790],[1995,1800],[1996,2150],[1997,2260],[1998,2350],[1999,2340],
+ [2000,2420],[2001,2420],[2002,2260],[2003,2250],[2004,2430],[2005,2500],[2006,2530],[2007,2650],[2008,2620],[2009,2450],
+ [2010,2430],[2012,2500],[2014,2460],[2016,2440]];
+const TICKET = [[1910,.55],[1920,.85],[1929,.95],[1933,.90],[1941,1.00],[1946,1.40],[1950,1.55],[1955,1.75],[1960,2.05],
+ [1965,2.30],[1970,2.85],[1975,3.40],[1978,3.98],[1981,4.85],[1985,6.2],[1991,8.84],[1995,10.65],[2000,16.2],[2005,21.2],[2010,26.7],[2016,31.0]];
+// everything sold per ticket besides the ticket: concessions, then suites, signage and sponsors
+const OTHER = [[1910,1.15],[1981,1.15],[1990,1.30],[2000,1.60],[2010,1.95],[2016,2.15]];
+const PAYSHARE = [[1910,.30],[1920,.26],[1929,.28],[1933,.36],[1941,.30],[1946,.24],[1950,.20],[1960,.19],[1970,.19],
+ [1975,.20],[1977,.26],[1979,.33],[1981,.41],[1984,.40],[1987,.33],[1990,.37],[1994,.56],[1998,.52],[2003,.55],[2010,.48],[2016,.48]];
+// national TV money per club per year — the real network contracts divided by the number of clubs
+// 1965 ABC $5.7M · 1966-68 NBC $30.6M/3yr · 1969-71 NBC ~$50M/3yr · 1972-75 NBC $72M/4yr · 1976-79 ABC+NBC $92.8M/4yr · 1980-83 $185M/4yr
+// 1984-89 NBC+ABC ~$1.1B/6yr · 1990-93 CBS $1.06B + ESPN $400M · 1996-2000 ~$1.7B/5yr · 2001-06 ~$3.3B/6yr · 2007-13 ~$800M/yr · 2014- ~$1.55B/yr
+const NATTV = [[1900,0],[1950,30e3],[1955,80e3],[1960,150e3],[1965,300e3],[1966,510e3],[1969,694e3],[1972,750e3],[1976,892e3],[1980,1779e3],
+ [1984,7e6],[1990,14e6],[1994,7e6],[1996,11.7e6],[2001,18.6e6],[2007,26e6],[2014,52e6]];
+// what a Chicago club's local radio/TV rights could fetch if sold to the top bidder (estimate)
+const LOCALBC = [[1924,0],[1925,15e3],[1930,40e3],[1935,60e3],[1940,90e3],[1947,110e3],[1948,160e3],[1952,300e3],[1956,450e3],
+ [1960,600e3],[1965,800e3],[1970,1.1e6],[1975,1.45e6],[1978,1.8e6],[1981,2.6e6],[1985,5e6],[1990,10e6],[1995,16e6],[2000,25e6],[2005,40e6],[2010,50e6],[2016,65e6]];
+// what a franchise like this one changed hands for — drawn through the real sales below
+const FRANCHISE = [[1910,250e3],[1916,500e3],[1920,900e3],[1929,2.0e6],[1933,1.2e6],[1940,1.5e6],[1945,2.6e6],[1950,3.5e6],
+ [1956,5.2e6],[1962,6.5e6],[1966,9.5e6],[1970,10.5e6],[1973,10e6],[1976,11.5e6],[1979,16e6],[1980,19e6],[1981,20.5e6],
+ [1984,40e6],[1988,80e6],[1992,110e6],[1995,140e6],[1998,204e6],[2001,247e6],[2004,358e6],[2007,592e6],[2009,845e6],[2012,879e6],[2014,1.2e9],[2016,2.2e9]];
+const REAL_SALES = [[1905,'Cubs',125e3],[1915,'Yankees',460e3],[1916,'Cubs',500e3],[1919,'Giants',1.0e6],[1933,'Red Sox',1.25e6],
+ [1945,'Yankees',2.8e6],[1946,'Indians',1.6e6],[1956,'Tigers',5.5e6],[1962,'Braves',6.2e6],[1964,'Yankees (80%)',11.2e6],
+ [1973,'Yankees',10e6],[1976,'Braves',12e6],[1979,'Orioles',12e6],[1979,'Astros',19e6],[1980,'Mets',21.1e6],
+ [1981,'White Sox',20e6],[1981,'Cubs',20.5e6],[1986,'Mets',80.75e6],[1989,'Rangers',89e6],[1992,'Mariners',100e6],[1993,'Orioles',173e6],
+ [1998,'Dodgers',311e6],[2000,'Indians',323e6],[2002,'Red Sox + cable',700e6],[2004,'Dodgers',430e6],[2006,'Nationals',450e6],
+ [2009,'Cubs',845e6],[2010,'Rangers',593e6],[2012,'Padres',800e6],[2012,'Dodgers',2.15e9]];
+// federal estate tax, top marginal rate (step) and the slice the lower brackets and exemption spare
+const EST_TOP = [[1900,0],[1916,.10],[1917,.25],[1924,.40],[1926,.20],[1932,.45],[1934,.60],[1935,.70],[1940,.77],[1977,.70],
+ [1982,.65],[1983,.60],[1984,.55],[2002,.50],[2003,.49],[2004,.48],[2005,.47],[2006,.46],[2007,.45],[2010,0],[2011,.35],[2013,.40]];
+const EST_K = [[1900,2e6],[1926,3.5e6],[1933,3e6],[1941,2.1e6],[1977,1.5e6],[2004,2e6],[2006,2.5e6],[2009,3.8e6],[2011,5e6],[2016,5.45e6]];
+// top federal rate on dividend income (step). From 2003 dividends get their own lower rate.
+const INC_TOP = [[1900,0],[1913,.07],[1916,.15],[1917,.67],[1918,.77],[1919,.73],[1922,.58],[1924,.46],[1925,.25],[1932,.63],
+ [1936,.79],[1940,.81],[1942,.88],[1944,.94],[1946,.86],[1948,.82],[1951,.91],[1964,.77],[1965,.70],[1982,.50],[1987,.385],[1988,.28],
+ [1991,.31],[1993,.396],[2003,.15],[2013,.238]];
+const CG_TOP = [[1900,.03],[1922,.20],[1969,.30],[1979,.25],[1982,.20],[1987,.28],[1997,.20],[2003,.15],[2013,.238]];
+const PRIME = [[1910,.055],[1929,.06],[1932,.04],[1935,.015],[1947,.018],[1950,.021],[1955,.032],[1959,.045],[1965,.045],
+ [1969,.08],[1972,.053],[1974,.108],[1976,.068],[1978,.091],[1979,.127],[1980,.153],[1981,.189],[1982,.149],[1983,.108],[1984,.12],
+ [1986,.083],[1989,.109],[1992,.063],[1994,.071],[1995,.088],[2000,.092],[2001,.069],[2003,.041],[2006,.08],[2007,.081],[2008,.051],[2009,.0325],[2016,.035]];
+const IRS = [[1977,.07],[1981,.07],[1982,.16],[1983,.13],[1985,.11],[1987,.09],[1993,.07],[2000,.08],[2003,.05],[2009,.04],[2016,.04]];
+const PE = [[1910,8],[1919,10],[1921,7],[1925,12],[1929,18],[1932,7],[1937,13],[1942,8],[1950,9],[1961,18],[1968,17],[1974,8],[1981,8],
+ [1985,13],[1987,17],[1990,16],[1995,20],[1999,32],[2002,26],[2007,27],[2009,18],[2013,22],[2016,24]];
+// sales a top national brand can reach with average advertising ($). After 1981 it tracks the real Wrigley Company.
+const MARKET = [[1910,4e6],[1915,9e6],[1919,26e6],[1921,22e6],[1925,36e6],[1929,52e6],[1932,40e6],[1936,48e6],[1941,62e6],
+ [1943,52e6],[1946,76e6],[1950,95e6],[1955,115e6],[1960,145e6],[1965,180e6],[1970,240e6],[1975,340e6],[1978,430e6],[1981,540e6],
+ [1985,620e6],[1990,1.11e9],[1995,1.75e9],[2000,2.15e9],[2005,4.16e9],[2007,5.39e9],[2010,5.6e9],[2016,5.3e9]];
+const GMARGIN = [[1910,.36],[1917,.30],[1925,.34],[1932,.32],[1940,.27],[1943,.21],[1950,.22],[1960,.20],[1970,.18],[1981,.16],[1990,.20],[2000,.25],[2007,.22],[2016,.21]];
+const CCI = [[1920,1],[1929,1.1],[1933,.85],[1941,1.2],[1950,2.4],[1960,3.6],[1970,5.5],[1981,14],[1990,20.5],[2000,28],[2016,46]];
+const LAND = [[1919,1],[1929,1.6],[1933,.9],[1945,1.5],[1955,3],[1965,6],[1975,14],[1981,24],[2000,60],[2016,110]];
+
+const PAY = [
+ {n:'Skinflint',m:.6,t:30,d:'Sell the stars. Pocket the gate.'},
+ {n:'Thrifty',m:.8,t:40,d:'A cheap club that sometimes surprises.'},
+ {n:'League scale',m:1,t:50,d:'Pay what the other clubs pay.'},
+ {n:'Contender',m:1.6,t:56,d:'Buy a couple of real ballplayers.'},
+ {n:'Open checkbook',m:2.6,t:62,d:'Whatever it takes.'}];
+const PRICE = [
+ {n:'Bargain',m:.8,a:1.10,d:.004},
+ {n:'Standard',m:1,a:1,d:0},
+ {n:'Premium',m:1.25,a:.90,d:-.004}];
+// base = cost in 1920 dollars (scaled by a construction index); cost = dollars in the year first offered
+const PARK = [
+ {id:'lower',n:'Lower-deck expansion',d:'Move the grandstand back, add seats. 14,000 → 20,000.',base:300e3,from:1920,cap:20000,real:'Wrigley did it in 1922–23',ai:1922},
+ {id:'upper',n:'Upper deck',d:'Double-deck the grandstand. 20,000 → 38,396.',base:900e3,from:1926,cap:38396,need:'lower',real:'Wrigley did it in 1927–28',ai:1927},
+ {id:'ivy',n:'Bleachers, scoreboard and ivy',d:'Brick wall, vines, a hand-turned board in center. People come for the park.',base:210e3,from:1936,need:'upper',real:'P.K. Wrigley and Bill Veeck, 1937',ai:1937},
+ {id:'lights',n:'Light towers',d:'Night games. More dates people can make. The neighbors will hate it.',base:150e3,from:1935,real:'The real park had none until 1988',ai:1988},
+ {id:'sky',n:'Skyboxes',d:'Sixty-seven private boxes hung under the upper deck, and a new press box. 39,600.',cost:14e6,from:1989,cap:39600,need:'upper',real:'Tribune built them in 1989',ai:1989},
+ {id:'bleach',n:'Bleacher expansion',d:'About 1,800 more seats cantilevered over the sidewalks. 41,118.',cost:13.5e6,from:2006,cap:41118,need:'ivy',real:'Done over the winter of 2005–06',ai:2006},
+ {id:'reno',n:'The full restoration',d:'New steel and concrete, clubhouse, video boards, a plaza, a hotel across the street.',cost:575e6,from:2014,cap:41268,need:'upper',real:'The Ricketts family’s 1060 Project, 2014–19, about $575 million',ai:2014}];
+const PRODUCTS = {
+ gum:{n:'Chewing gum',mk:()=>1,gm:0,ad:1,blurb:'A nickel a pack and it lives on advertising. This is what William Wrigley Jr. picked.'},
+ soap:{n:'Scouring soap',mk:()=>1.3,gm:-.07,ad:.8,blurb:'A bigger market with thinner margins. Wrigley started here in 1891 and got out.'},
+ powder:{n:'Baking powder',mk:y=>ip([[1910,1.1],[1940,1.0],[1960,.6],[1981,.4]],y),gm:.03,ad:.9,blurb:'Fat margins now. Home baking fades after the war.'}};
+// one true thing a year
+const WIRE = {
+1910:'Chicago has 2.2 million people, two ball clubs and a nickel streetcar ride to either.',
+1911:'The Supreme Court breaks up Standard Oil.',
+1912:'Fenway Park opens in Boston.',
+1913:'The 16th Amendment is ratified. The first federal income tax tops out at 7%.',
+1914:'Charles Weeghman builds a 14,000-seat park at Clark and Addison for his Federal League club. Cost: $250,000.',
+1915:'Jacob Ruppert and Til Huston buy the Yankees for $460,000. The Federal League folds.',
+1916:'Congress passes a federal estate tax. Top rate: 10%.',
+1917:'America enters the war. The top income tax rate jumps to 67%.',
+1918:'The season ends on Labor Day by order of the War Department. Influenza closes the theaters.',
+1919:'Charles Stoneham buys the Giants for about $1 million. Eight White Sox throw the World Series.',
+1920:'The park at Clark and Addison is now called Cubs Park. Prohibition begins.',
+1921:'Judge Landis bans the eight White Sox for life.',
+1922:'The Supreme Court rules that baseball is not interstate commerce. The antitrust exemption is born.',
+1923:'Yankee Stadium opens. It cost $2.4 million.',
+1924:'Congress enacts a gift tax and raises the top estate rate to 40%.',
+1925:'WMAQ puts every Cubs home game on the radio.',
+1926:'The Revenue Act of 1926 repeals the gift tax and cuts the top estate rate to 20%.',
+1927:'The Cubs become the first National League club to draw a million.',
+1928:'The Cubs send the Braves $200,000 and five players for Rogers Hornsby.',
+1929:'The market breaks in October.',
+1930:'Hack Wilson drives in 191 runs. A Ladies Day crowd of 51,556 jams the park.',
+1931:'Banks fail by the hundreds.',
+1932:'June: the Revenue Act of 1932 raises the top estate rate to 45% and brings back the gift tax.',
+1933:'Tom Yawkey, 30, buys the Red Sox for $1.25 million. Big-league attendance hits bottom.',
+1934:'The top estate rate goes to 60%.',
+1935:'Cincinnati plays the first big-league night game. The top estate rate goes to 70%.',
+1936:'The first Hall of Fame class is elected: Cobb, Ruth, Wagner, Mathewson, Johnson.',
+1937:'Bill Veeck plants ivy on the outfield wall in September.',
+1938:'September 28: Gabby Hartnett homers in the dusk to put the Cubs in first. The Homer in the Gloamin’.',
+1939:'The three New York clubs lift their radio ban.',
+1940:'Congress passes the first peacetime draft.',
+1941:'The top estate tax rate reaches 77%. It will stay there for 35 years.',
+1942:'Roosevelt’s green-light letter says baseball should keep playing. The top income tax rate is 88%.',
+1943:'Rationing. Half the big leagues are in uniform.',
+1944:'The top income tax rate hits 94%, the highest in American history.',
+1945:'The Yankees are sold for $2.8 million, stadium and farm clubs included.',
+1946:'The boys come home. Big-league attendance nearly doubles. Bill Veeck buys the Indians for $1.6 million.',
+1947:'Jackie Robinson plays first base for Brooklyn on April 15.',
+1948:'WGN-TV signs on in April and televises baseball from the first week.',
+1949:'The Cubs finish last for the second year running and draw 1.1 million anyway.',
+1950:'World Series television rights sell for $6 million over six years. The money goes to the players’ pension.',
+1951:'The top income tax rate is 91%.',
+1952:'Hank Sauer of the fifth-place Cubs is the league’s Most Valuable Player.',
+1953:'The Braves move to Milwaukee and draw 1.8 million.',
+1954:'Ernie Banks plays his first full season at shortstop.',
+1955:'Sam Jones walks the bases loaded in the ninth at Wrigley Field, then strikes out the side to finish a no-hitter.',
+1956:'The Tigers are sold for a record $5.5 million.',
+1957:'The Braves win the World Series in Milwaukee. The Dodgers and Giants announce they are leaving New York.',
+1958:'The Dodgers and Giants open in California.',
+1959:'Ernie Banks is Most Valuable Player for the second straight year on a fifth-place club.',
+1960:'Bill Veeck’s White Sox draw 1.6 million on the South Side with an exploding scoreboard.',
+1961:'Roger Maris hits 61. The American League expands to ten clubs.',
+1962:'The Mets pay a $1.8 million expansion fee. The Braves sell for $6.2 million.',
+1963:'The top income tax rate is still 91%. Congress is about to cut it.',
+1964:'CBS buys 80% of the Yankees for $11.2 million.',
+1965:'The first amateur draft. ABC pays $5.7 million for a Saturday Game of the Week.',
+1966:'NBC pays $30.6 million for three years of baseball.',
+1967:'The Cubs finish third, their best showing in 21 years.',
+1968:'The Year of the Pitcher. The Cubs draw a million for the first time since 1952.',
+1969:'Divisions and playoffs arrive. NBC renews for about $50 million over three years.',
+1970:'Curt Flood sues baseball over the reserve clause.',
+1971:'Ferguson Jenkins wins the Cy Young Award. The first World Series night game is played in Pittsburgh.',
+1972:'The first players’ strike wipes out the opening week.',
+1973:'George Steinbrenner’s group buys the Yankees from CBS for $10 million.',
+1974:'Prime rate: 12%. The Dow is at 600.',
+1975:'Catfish Hunter, the first modern free agent, signs with the Yankees for $3.75 million.',
+1976:'Ted Turner buys the Braves for $12 million. ABC and NBC pay $92.8 million for four years.',
+1977:'The American League adds Seattle and Toronto. Expansion fee: about $7 million.',
+1978:'Pete Rose hits in 44 straight games.',
+1979:'The Astros sell for $19 million, the Orioles for $12 million. The average salary passes $100,000.',
+1980:'The Mets sell for $21.1 million. The networks sign for $185 million over four years.',
+1981:'Jerry Reinsdorf and Eddie Einhorn buy the White Sox for $20 million. The prime rate is near 20%.',
+1982:'Illinois passes a law against night games at Clark and Addison. The top estate rate starts down: 65%.',
+1983:'The city council bans night baseball at the park. Manager Lee Elia tells reporters what he thinks of the fans.',
+1984:'The real Cubs win the East, their first title of any kind in 39 years, and lose the playoff in San Diego.',
+1985:'Pete Rose passes Ty Cobb. The average salary is $371,000.',
+1986:'The Tax Reform Act cuts the top income rate from 50% to 28% over two years. The Mets sell for $80.75 million.',
+1987:'Black Monday: the Dow falls 22.6% in a day.',
+1988:'CBS pays $1.06 billion for four years of baseball.',
+1989:'The real Cubs win the East again. George W. Bush’s group buys the Rangers for $89 million.',
+1990:'The owners pay $280 million to settle three collusion cases.',
+1991:'The expansion fee for Denver and Miami is set at $95 million apiece.',
+1992:'A group led by Nintendo’s chairman buys the Mariners for $100 million.',
+1993:'Colorado draws 4.48 million in its first season. The Orioles sell for $173 million.',
+1994:'August 12: the players strike. There is no World Series for the first time since 1904.',
+1995:'The strike ends in April. Crowds are down by a fifth. Cal Ripken plays his 2,131st straight game.',
+1996:'The clubs agree to share revenue and tax the biggest payrolls.',
+1997:'Interleague play begins. Harry Caray calls his last season.',
+1998:'Rupert Murdoch’s Fox buys the Dodgers for $311 million. Arizona and Tampa Bay pay $130 million each to join.',
+1999:'The Dow closes above 10,000. Sammy Sosa hits 63 home runs for a last-place team.',
+2000:'The clubs pool their internet rights into MLB Advanced Media. Each owner puts in about $1 million a year.',
+2001:'Congress votes to phase the estate tax down a point a year, with full repeal in 2010 and 2010 only.',
+2002:'John Henry’s group buys the Red Sox and most of a cable network for about $700 million.',
+2003:'October 14: five outs from the World Series, a foul ball drifts toward the left-field wall. Dividends are now taxed at 15%.',
+2004:'Frank McCourt buys the Dodgers for $430 million, nearly all of it borrowed.',
+2005:'Congress holds steroid hearings. The real Wrigley Company buys Altoids and Life Savers for $1.48 billion.',
+2006:'The Nationals sell for $450 million.',
+2007:'Sam Zell takes Tribune private in an $8.2 billion deal loaded with debt.',
+2008:'Lehman Brothers fails. Tribune files for bankruptcy in December. The real Cubs draw a record 3,300,200.',
+2009:'The Ricketts family buys the real Cubs and the park for $845 million.',
+2010:'For one year there is no federal estate tax. George Steinbrenner dies in July and the Yankees pass to his heirs untaxed.',
+2011:'The estate tax returns at 35% with a $5 million exemption.',
+2012:'Guggenheim Baseball buys the Dodgers for $2.15 billion. The real Cubs lose 101.',
+2013:'A cable company agrees to pay the Dodgers about $8.35 billion over 25 years for local television.',
+2014:'The park turns 100. A new national TV deal pays each club about $50 million a year.',
+2015:'The real Cubs win 97 and reach the league championship series. A video board rises over left field.',
+2016:'The 100th season at Clark and Addison. In the real one, the Cubs win Game 7 in Cleveland in ten innings: champions for the first time in 108 years.'};
+
+/* ---------- helpers ---------- */
+function ip(t,y){ if(y<=t[0][0])return t[0][1]; for(let i=1;i<t.length;i++){ if(y<=t[i][0]){const a=t[i-1],b=t[i];return a[1]+(b[1]-a[1])*(y-a[0])/(b[0]-a[0]);} } return t[t.length-1][1]; }
+function step(t,y){ let v=t[0][1]; for(const r of t){ if(y>=r[0])v=r[1]; else break; } return v; }
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function rand(S){ let t=(S.rng=(S.rng+0x6D2B79F5)|0); t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }
+function rn(S){ return (rand(S)+rand(S)+rand(S)+rand(S)-2)*1.732; } // ~N(0,1)
+function money(x){ const s=x<0?'−':''; x=Math.abs(x);
+  if(x>=1e10)return s+'$'+(x/1e9).toFixed(1)+'B'; if(x>=1e9)return s+'$'+(x/1e9).toFixed(2)+'B'; if(x>=1e8)return s+'$'+(x/1e6).toFixed(0)+'M';
+  if(x>=1e6)return s+'$'+(x/1e6).toFixed(x>=1e7?1:2)+'M'; if(x>=1e4)return s+'$'+Math.round(x/1e3)+'K';
+  if(x>=1e3)return s+'$'+(x/1e3).toFixed(1)+'K'; return s+'$'+Math.round(x); }
+const pct=x=>(Math.round(x*1000)/10).toString().replace(/\.0$/,'')+'%';
+const num=x=>Math.round(x).toLocaleString('en-US');
+const ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:Math.min(n%10,4)%4]||'th');
+
+/* ---------- state ---------- */
+const MKT=1.06;                       // Chicago draws a little better than the average town
+const GEN_BORN=[0,1861,1894,1933,1963];
+function newGame(o){
+  const S={ v:2, rng:(o.seed||Math.floor(Math.random()*2**31))|0, year:CFG.start, fam:o.fam||'Addison', product:o.product||'gum',
+    cash:400e3,
+    co:{sales:3.0e6,ad:.08,brand:1,profit:0,value:0,control:true,div:0,sold:null},
+    own:{co:{p:.6,h:0,t:0},club:{p:0,h:0,t:0}}, trustCash:0, ctl:.20,
+    club:{T:50,heat:0,base:1,pay:2,price:1,built:{},capacity:14000,novelty:0,value:ip(FRANCHISE,1910),profit:0,loss:0,
+          radio:null,tv:null,ladies:false,soldYear:null,boughtYear:null,last:null,r3:[1,1,1]},
+    gen:1, born:1861, heirBorn:1894, basisYear:1895, ins:{face:0,prem:0}, gift:0,
+    flags:{}, bill:0, billPaid:0, billDue:0, plan:null, catalina:null, angels:false,
+    hist:[], log:[], book:[], pennants:[], titles:[], totAtt:0, yearsOwned:0,
+    queue:[], over:false, ending:null, report81:null };
+  valueCo(S,S.year); S.queue=eventsFor(S);
+  return S;
+}
+const famCo=S=>S.own.co.p+S.own.co.h+S.own.co.t;
+const famClub=S=>S.own.club.p+S.own.club.h+S.own.club.t;
+const ownsClub=S=>famClub(S)>=.51&&!S.club.soldYear;
+const age=S=>S.year-S.born;
+const blockOf=S=>S.flags.flp&&S.gen===3?.60:.75;   // executors' discount on big blocks of stock
+const parkName=S=>S.flags.sponsor?'First Prairie Bank Field':S.flags.named?S.fam+' Field':(S.year>=1920?'Cubs Park':N.park0);
+const catVal=(S,y)=>S.catalina?3e6*ip(LAND,y)/ip(LAND,1919):0;
+const gmNow=(S,y)=>ip(GMARGIN,y)+PRODUCTS[S.product].gm+((S.flags.war==='cheap'&&y>=1944&&y<=1946)?.05:0)+((S.flags.war==='troops'&&y>=1944&&y<=1945)?-.06:0);
+function valueCo(S,y){ const c=S.co; if(c.sold){ c.profit=0; c.value=0; return; } const a=c.control?c.ad:.06; c.profit=c.sales*(gmNow(S,y)-a); c.value=ip(PE,y)*Math.max(c.profit,.03*c.sales); }
+// capital gains: heirs start over at the value on the day of the funeral, so a sale soon after a death is nearly tax-free
+const cgHair=(y,S)=>.02+step(CG_TOP,y)*clamp((y-(S?S.basisYear:1895))/15,.1,1);
+const giftRate=y=>y===2010?.315:(y<1924?0:y<1926?.30:y<1932?0:(y<1977?.75:1)*step(EST_TOP,y)*.9);
+const living=y=>ip([[1910,60e3],[1929,250e3],[1933,150e3],[1950,300e3],[1965,500e3],[1981,1.2e6],[2000,4e6],[2016,8e6]],y);
+const insRate=a=>a<40?.02:a<50?.028:a<60?.04:a<70?.06:null;
+function deferredTax(S){ if(!S.flags.qtip)return 0; const r=Math.max(.40,step(EST_TOP,S.year)); return r*(.75*(S.own.co.t*S.co.value+S.own.club.t*S.club.value)+S.trustCash); }
+function netWorth(S){ return S.cash+famCo(S)*S.co.value+famClub(S)*S.club.value+catVal(S,S.year)+S.trustCash-S.bill-deferredTax(S); }
+function creditLine(S){ const q=S.flags.qtip?.15*(S.own.co.t*S.co.value+S.own.club.t*S.club.value)+.3*S.trustCash:0;   // her trustee will lend a little against the trust
+  return .30*(S.own.co.p+S.own.co.h)*S.co.value+.25*(S.own.club.p+S.own.club.h)*S.club.value+q; }
+function estate(S,y){ y=y||S.year; const B=blockOf(S);
+  const gross=Math.max(0,S.cash)+B*(S.own.co.p*S.co.value+S.own.club.p*S.club.value+catVal(S,y));
+  const est=Math.max(0,gross-Math.max(0,-S.cash));
+  const rate=(y===1932&&S.gen===1)?.20:step(EST_TOP,y);
+  const tax=rate*Math.max(0,est-step(EST_K,y));
+  const liquid=Math.max(0,S.cash)+S.ins.face;
+  return {est,rate,tax,liquid,gap:Math.max(0,tax-liquid)}; }
+function leagueRev(y){ return ip(LATT,y)*1000*ip(TICKET,y)*ip(OTHER,y)+step(NATTV,y)*(y===1981?.66:y===1994?.7:1)+.5*ip(LOCALBC,y); }
+function say(S,t,k){ S.log.push({y:S.year,t,k:k||''}); if(S.log.length>500)S.log.shift(); }
+
+/* ---------- player actions ---------- */
+function checkControl(S){ if(!S.co.sold&&famCo(S)<S.ctl&&S.co.control){ S.co.control=false; say(S,`The family holds under ${pct(S.ctl)} of the company. The board stops taking your calls.`,'bad'); } }
+function sellCo(S,frac){ const o=S.own.co; frac=Math.min(frac,o.p+o.h); if(frac<=0||S.co.sold)return 0;
+  const net=frac*S.co.value*(1-cgHair(S.year,S)); let f=frac; const fp=Math.min(o.p,f); o.p-=fp; f-=fp; o.h-=f; if(o.h<1e-9)o.h=0; if(o.p<1e-9)o.p=0;
+  S.cash+=net; say(S,`Sold ${pct(frac)} of the company for ${money(net)} after tax.`,'co'); checkControl(S); return net; }
+const clubCap=(y,S)=>S&&S.club.soldYear?0:y<1916?0:y<1918?.33:y<1921?.5:y<1925?.81:1;
+function buyClub(S,frac,disc){ const f=famClub(S); frac=Math.min(frac,clubCap(S.year,S)-f); if(frac<=1e-6)return false;
+  const cost=frac*S.club.value*(disc||1.1); if(S.cash-cost<-creditLine(S))return false;
+  S.cash-=cost; S.own.club.p+=frac; if(!S.club.boughtYear)S.club.boughtYear=S.year;
+  say(S,`Bought ${pct(frac)} of the ball club for ${money(cost)}. The family holds ${pct(famClub(S))}.`,'club'); return true; }
+function sellClub(S,price,why){ const o=S.own.club; const f=famClub(S); if(f<=0)return 0; const v=price||S.club.value;
+  const net=(o.p+o.h)*v*(1-cgHair(S.year,S)); S.cash+=net; S.trustCash+=o.t*v*(1-cgHair(S.year,S));
+  o.p=o.h=o.t=0; S.club.soldYear=S.year; S.flags.soldWhy=why||'choice'; S.flags.soldFor=v*f;
+  say(S,`Sold the ball club for ${money(v*f)}. ${money(net)} reaches the family after tax.`,'bad'); return net; }
+function parkCost(p,y){ const c=p.cost?p.cost*ip(CCI,y)/ip(CCI,p.from):p.base*ip(CCI,y); return Math.round(c/1e3)*1e3; }
+function canBuild(S,p){ const c=S.club; return ownsClub(S)&&!c.built[p.id]&&S.year>=p.from&&(!p.need||c.built[p.need]); }
+function applyBuild(S,p){ const c=S.club; c.built[p.id]=S.year; if(p.cap&&p.cap>c.capacity)c.capacity=p.cap; c.novelty=2;
+  if(p.id==='ivy')c.base+=.08; if(p.id==='lights')c.base-=.03; if(p.id==='reno')c.base+=.05; }
+function build(S,id){ const p=PARK.find(x=>x.id===id); if(!canBuild(S,p))return false; const cost=parkCost(p,S.year);
+  if(S.cash-cost<-creditLine(S))return false; S.cash-=cost; applyBuild(S,p);
+  say(S,`Built: ${p.n.toLowerCase()} (${money(cost)}).`,'club'); return true; }
+function buyIns(S,face){ const r=insRate(age(S)); if(r==null||S.gen>3||face<=0)return false; S.ins.face+=face; S.ins.prem+=face*r; return true; }
+function dropIns(S,face){ if(S.ins.face<=0)return; const f=Math.min(face,S.ins.face); S.ins.prem*=(S.ins.face-f)/S.ins.face; S.ins.face-=f; if(S.ins.face<1)S.ins={face:0,prem:0}; }
+function payBill(S,amt){ amt=Math.min(amt,S.bill,Math.max(0,S.cash)); if(amt<=0)return; S.cash-=amt; S.bill-=amt; S.billPaid+=amt; if(S.bill<1){ S.bill=0; S.plan=null; } }
+
+/* ---------- one year ---------- */
+function talentMods(S,y){ const f=S.flags; let m=0;
+  if(S.catalina&&y<=1951)m+=.5; if(S.angels)m+=.5;
+  if(f.veeck&&y>=1919&&y<=1933)m+=2;
+  if(f.farm)m+=y<1965?4:2; else if(y>=1934&&y<1965)m-=3;
+  if(f.griffith&&y>=1938&&y<=1940)m+=1;
+  if(f.integrate==='early'&&y>=1947&&y<=1962)m+=3;
+  if(f.integrate==='late'&&y>=1947&&y<=1955)m-=3;
+  if(f.college&&y>=1961&&y<=1965)m-=6;
+  if(f.oneil&&y>=1962&&y<=1966)m+=1;
+  if(f.brock==='trade'&&y>=1964&&y<=1970)m-=3;
+  if(f.brock==='keep'&&y>=1964&&y<=1974)m+=1.5;
+  if(f.durocher&&y>=1966&&y<=1972)m+=5;
+  if(f.collude===false&&y>=1986&&y<=1989)m+=2;
+  if(f.dawson&&y>=1987&&y<=1992)m+=3;
+  if(f.juice&&y>=1998&&y<=2003)m+=3;
+  if(f.theo){ if(y>=2012&&y<=2014)m-=7; if(y>=2015)m+=9; }
+  return m; }
+function playYear(S){
+  const y=S.year, c=S.co, cl=S.club, P=PRODUCTS[S.product]; const r={y};
+  const top=step(INC_TOP,y);
+  /* company */
+  if(!c.sold){
+    const a=c.control?c.ad:.06;
+    const M=ip(MARKET,y)*P.mk(y)*c.brand;
+    const adF=.30+1.1*Math.sqrt(a/.2)*P.ad;
+    if(y>=1930&&y<=1935&&a>=.08)c.brand*=1.012;
+    c.sales+=.22*(M*adF-c.sales);
+  }
+  valueCo(S,y);
+  const o=S.own, perShare=Math.max(0,c.profit)*.65*(1-top*.95);
+  const divNet=perShare*(o.co.p+o.co.h)+perShare*o.co.t*(S.flags.qtip?.4:1)-(S.flags.qtip?0:.004*o.co.t*c.value);
+  c.div=divNet; S.cash+=divNet; r.coProfit=c.profit; r.sales=c.sales; r.div=divNet;
+  /* ball club */
+  if(y>=1916){
+    const fam=famClub(S), ctl=ownsClub(S), real=REAL[y], G=real[0]+real[1];
+    if(!ctl)for(const p of PARK)if(!cl.built[p.id]&&y>=p.ai&&(!p.need||cl.built[p.need]))applyBuild(S,p); // the other owners build on history's schedule
+    const D=ip(LATT,y)*1000, Pt=ip(TICKET,y), oth=ip(OTHER,y)+(cl.built.reno?.25:0), nat=step(NATTV,y)*(y===1981?.66:y===1994?.7:1), LV=ip(LOCALBC,y);
+    const lrev=leagueRev(y);
+    const pay=ctl?cl.pay:2, price=ctl?cl.price:1;
+    let tgt=PAY[pay].t+talentMods(S,y); if(y>=1976&&pay<2)tgt-=3;
+    cl.T=clamp(cl.T+.3*(tgt-cl.T)+rn(S)*3.5,8,95);
+    const wp=clamp(.5+(cl.T-50)*.0037+rn(S)*.032,.25,.76);
+    const W=Math.round(G*wp), L=G-W;
+    const hex=S.flags.curse?.8:1;
+    let pen=false, ws=false, playoff=false;
+    if(y<1969)pen=wp>=.610+rn(S)*.02;
+    else if(y===1994)pen=false;
+    else if(y<1994){ playoff=wp>=.585+rn(S)*.02; pen=playoff&&rand(S)<clamp(.5+(cl.T-70)/150,.3,.7)*hex; }
+    else { playoff=wp>=(y<2012?.565:.555)+rn(S)*.018; pen=playoff&&rand(S)<clamp(.20+(cl.T-65)/150,.12,.33)*hex; }
+    if(pen)ws=rand(S)<clamp(.38+(cl.T-72)/120,.25,.6)*(S.flags.curse?.6:1)+(y>=1994?.08:0);
+    if(pen||ws)playoff=true;
+    const teams=y<1962?8:y<1969?10:y<1994?6:5;
+    const fin=(pen||(playoff&&y>=1969&&wp>.57))?1:clamp(Math.round((teams+1)/2-(wp-.5)/(y<1969?.045:.05)),2,teams);
+    const q=Math.exp((cl.T-50)/70)*(1+1.2*cl.heat);
+    const lit=!!cl.built.lights;
+    const lf=lit?ip([[1935,1.05],[1950,1.06],[1965,1.10]],y):ip([[1940,1],[1955,.97],[1970,.94],[1990,.86]],y);
+    const raw=D*MKT*q*cl.base*PRICE[price].a*lf*(cl.novelty>0?1.08:1)*(cl.ladies&&y<=1960?1.04:1);
+    const util=lit?ip([[1965,.66],[1990,.78],[2004,.97]],y):ip([[1965,.58],[1984,.70]],y);
+    const cap=cl.capacity*(G/2)*util;
+    let att=raw<.8*cap?raw:.8*cap+.2*cap*(1-Math.exp(-(raw-.8*cap)/(.2*cap)));
+    att=Math.round(att);
+    cl.heat=clamp(.75*cl.heat+.5*(wp-.5)+(pen?.05:0)+(ws?.05:0)+(S.flags.juice&&y>=1998&&y<=2001?.02:0),-.35,.45);
+    let drift=PRICE[price].d; const pol=y<1948?cl.radio:cl.tv;
+    if(pol)drift+=pol==='open'?.0025:pol==='excl'?.0005:-.004;
+    if(cl.ladies&&y<=1945)drift+=.002; if(wp<.40)drift-=.004;
+    if(S.flags.juice&&y===2005){ drift-=.04; say(S,'Congress holds steroid hearings. Your slugger answers through an interpreter.','bad'); }
+    cl.base=clamp(cl.base+drift-.01*(cl.base-1),.8,1.25); if(cl.novelty>0)cl.novelty--;
+    const gate=att*Pt*PRICE[price].m*.80*(cl.ladies&&y<=1960?.97:1), conc=att*Pt*(oth-.85);
+    const pm=!pol?(y<1948?.35:.55):y<1948?{open:.35,excl:1,ban:.05}[pol]:y<1985?{open:.55,excl:1,ban:.25}[pol]:{open:.75,excl:1,ban:.4}[pol];
+    const local=LV*pm+(S.flags.rooftops?.012*lrev:0)+(S.flags.sponsor?.03*lrev:0);
+    const post=(playoff&&!S.flags.dark)?((pen?.10:.04)+(ws?.05:0))*(gate+conc):0;
+    const rev=gate+conc+local+nat+post;
+    const payroll=ip(PAYSHARE,y)*lrev*PAY[pay].m*((S.flags.collude&&y>=1986&&y<=1989)?.85:1);
+    const share=y>=1996?.10*(rev-lrev):0;   // revenue sharing: rich clubs pay in, poor clubs draw out
+    const over=.50*lrev*(.8+.2*cl.capacity/38396)+(S.flags.farm?.05*lrev:0)+(lit?.01*lrev:0)+share;
+    let prof=rev-payroll-over; if(prof>0)prof*=(y<1917?.95:.70);
+    if(y===1990&&S.flags.collude&&ctl){ prof-=10.8e6; say(S,'Three arbitrators call it collusion. Your share of the $280 million settlement is $10.8 million.','bad'); }
+    if(y===1993||y===1998){ const fee=y===1993?7.3e6:9.3e6; prof+=fee; }
+    cl.profit=prof; cl.loss=prof<0?cl.loss+1:0; cl.rev=rev; cl.payroll=payroll; cl.over=over; cl.bcast=local+nat;
+    S.cash+=prof*fam;
+    cl.r3.push(att/(D*MKT)); cl.r3.shift();
+    const r3=(cl.r3[0]+cl.r3[1]+cl.r3[2])/3;
+    const vf=.52+.35*Math.min(2.2,r3)+.15*Math.min(1,cl.capacity/38396)+.5*(cl.base-1)+(lit?.05:0)+(cl.built.ivy?.04:0);
+    cl.value=ip(FRANCHISE,Math.min(y+1,CFG.end))*clamp(vf,.5,1.8);
+    cl.last={y,W,L,fin,pen,ws,playoff,att,real:real.slice(),G,wp};
+    Object.assign(r,{W,L,fin,pen,ws,att,realAtt:real[3],clubProfit:prof,T:cl.T});
+    S.totAtt+=att;
+    if(fam>0){ S.yearsOwned++; if(pen)S.pennants.push(y); if(ws)S.titles.push(y); }
+    say(S,`${W}–${L}, ${ord(fin)}${pen?(ws?' · WORLD CHAMPIONS':' · PENNANT'):(playoff&&y>=1969?' · playoffs':'')} · drew ${num(att)} (real ${N.club}: ${real[0]}–${real[1]}, ${num(real[3])})`,pen?'pen':'season');
+    if(S.flags.whammy===y){ S.cash-=pen?30e3:5e3; say(S,pen?'The Evil Eye collects his $25,000 bonus and takes full credit.':'No pennant. The Evil Eye goes home with his $5,000.','club'); }
+    if(S.own.club.t>0&&!S.flags.qtip&&cl.loss>=3){ const t=S.own.club.t; S.trustCash+=t*cl.value*.85; S.own.club.t=0; cl.loss=0;
+      say(S,`Three losing years on the books. The trust’s bankers, bound by the prudent-man rule, sell its ${pct(t)} of the club.`,'bad'); S.flags.trustSold=y; }
+  }
+  else cl.value=ip(FRANCHISE,y+1)*.9;
+  /* family office */
+  if(S.ins.prem>0)S.cash-=S.ins.prem;
+  if(S.catalina)S.cash+=.008*catVal(S,y);
+  if(S.angels)S.cash+=ip([[1921,8e3],[1946,60e3],[1957,40e3]],y);
+  if(S.gift>0&&S.gen<4){ const mc=o.co.p*S.gift, mb=o.club.p*S.gift; const tax=giftRate(y)*(mc*c.value+mb*cl.value);
+    if(mc+mb>0){ if(S.cash-tax>=-creditLine(S)*.5){ o.co.p-=mc;o.co.h+=mc;o.club.p-=mb;o.club.h+=mb;S.cash-=tax; r.gift=tax; }
+      else say(S,'No cash for the gift tax this year. The gifting program pauses.','warn'); } }
+  if(S.flags.grat==='roll'&&S.gen===3){ const mc=o.co.p*.015, mb=o.club.p*.015; o.co.p-=mc;o.co.h+=mc;o.club.p-=mb;o.club.h+=mb; }
+  if(S.trustCash>0){ if(S.flags.qtip)S.cash+=.4*.6*ip(PRIME,y)*S.trustCash; else S.trustCash*=1+.45*ip(PRIME,y); }
+  if(S.bill>0){ S.bill*=1+ip(IRS,y);
+    if(S.plan){ const pay=S.bill/S.plan.left; S.cash-=pay; S.bill-=pay; S.billPaid+=pay; S.plan.left--; r.installment=pay;
+      if(S.plan.left<=0||S.bill<1){ S.bill=0; S.plan=null; say(S,'The last installment on the estate tax is paid.','co'); } } }
+  r.living=living(y)+.05*Math.max(0,S.cash); S.cash-=r.living;
+  S.cash*=S.cash>=0?1+.45*ip(PRIME,y):1+ip(PRIME,y);
+  /* solvency */
+  let guard=0;
+  while(S.cash<-creditLine(S)-1&&guard++<40){
+    if(!c.sold&&o.co.p+o.co.h>1e-6){ say(S,'The banks call the loan.','bad'); sellCo(S,Math.min(.05,o.co.p+o.co.h)); }
+    else if(o.club.p+o.club.h>1e-6){ say(S,'The banks call the loan. The ball club goes on the block.','bad'); sellClub(S,cl.value*.85,'banks'); }
+    else if(S.trustCash>0&&S.gen===4){ S.cash+=S.trustCash; S.trustCash=0; }
+    else { S.over=true; S.flags.bust=y; break; }
+  }
+  r.cash=S.cash; r.nw=netWorth(S); r.cv=cl.value; r.coV=c.value; S.hist.push(r);
+  if(S.over){ finish(S); return r; }
+  if(y>=CFG.end){ finish(S); return r; }
+  S.year++; valueCo(S,S.year);
+  if(WIRE[S.year])say(S,WIRE[S.year],'wire');
+  S.queue=eventsFor(S);
+  if(S.bill>0&&!S.plan&&y>=S.billDue)S.queue.unshift(EV.settle);
+  return r;
+}
+
+/* ---------- funerals ---------- */
+function death(S,widow){ const y=S.year, e=estate(S,y), insPay=S.ins.face, o=S.own; widow=widow||0;
+  let tax=e.tax*(1-widow);
+  if(S.gen===3&&S.flags.flp&&tax>0&&rand(S)<.3){ tax*=1.3; S.flags.audit=true; say(S,'The IRS audits the family partnership and throws out the discount.','bad'); }
+  S.cash+=insPay; S.ins={face:0,prem:0}; S.gift=0; S.basisYear=y;
+  if(S.gen===1){ S.cash-=tax; o.co.p=(o.co.p+o.co.h)*.5;o.co.h=0;o.co.t*=.5; o.club.p+=o.club.h;o.club.h=0; S.flags.tax1=tax; }
+  else if(S.gen===2){ S.bill=tax; S.billDue=1981; S.flags.tax2=tax;
+    o.co.p+=o.co.h+o.co.t;o.co.h=0;o.co.t=0;o.club.p+=o.club.h+o.club.t;o.club.h=0;o.club.t=0; S.cash+=S.trustCash; S.trustCash=0; }
+  else { S.bill=tax; S.billDue=y; S.flags.tax3=tax;
+    const wc=o.co.p*widow, wb=o.club.p*widow;                    // her share waits in a marital trust
+    o.co.p=o.co.p-wc+o.co.h; o.co.h=0; o.co.t+=wc; o.club.p=o.club.p-wb+o.club.h; o.club.h=0; o.club.t+=wb; if(widow>0)S.flags.qtip=true; }
+  if(S.gen>1){ const pay=Math.min(Math.max(0,insPay),S.bill); S.cash-=pay; S.bill-=pay; S.billPaid=pay; }
+  S.gen++; S.born=GEN_BORN[S.gen]; S.heirBorn=GEN_BORN[S.gen+1]||0; S.plan=null;
+  return {est:e.est,rate:e.rate,tax,ins:insPay}; }
+
+/* ---------- decisions ----------
+   b = what you know at the time · r = what really happened (shown after you choose) */
+const ch=(t,s,go,off)=>({t,s,go,off});
+const EV = {
+phone:{y:1915, make:S=>({k:'Sales office · 1915',h:'Every name in the phone book',
+  b:`Your sales manager wants to mail four free sticks to every telephone subscriber in the United States: 1.5 million homes that can afford a telephone and so can afford a nickel.`,
+  r:`William Wrigley Jr. did it in 1915, and did it again in 1919 when the phone books held seven million names. His rule for advertising: “Tell ’em quick and tell ’em often.”`,
+  c:[ch('Mail all 1.5 million','$50,000 · brand +5%',S=>{S.cash-=50e3;S.co.brand*=1.05;say(S,'A million and a half sample packs go out by mail.','co');}),
+     ch('Mail them, and a display case to every grocer','$400,000 · brand +9%',S=>{S.cash-=400e3;S.co.brand*=1.09;say(S,'Samples to every phone, a case on every counter.','co');}),
+     ch('Keep the money','',S=>{})]})},
+syndicate:{y:1916, make:S=>({k:'January 20, 1916',h:`A piece of the ${N.club}`,
+  b:`The Federal League is dead. Charles Weeghman, the lunch-counter king who owned its Chicago club, is leading a syndicate to buy the ${N.club} from Charles P. Taft for <b>$500,000</b> and move them into his two-year-old park at Clark and Addison. He wants you in.`,
+  r:`Wrigley put up $50,000 that January for about a tenth of the club and held about a third by December. His partners included the ad man Albert Lasker and the meatpacker J. Ogden Armour.`,
+  c:[ch('Take a third','$165,000 for 33%',S=>{S.own.club.p=.33;S.cash-=165e3;S.club.boughtYear=1916;say(S,'You own a third of a ball club.','club');}),
+     ch('Take a tenth','$50,000 for 10%',S=>{S.own.club.p=.10;S.cash-=50e3;S.club.boughtYear=1916;say(S,'You own a tenth of a ball club.','club');}),
+     ch('Pass','You can buy in later, at a premium',S=>{})]})},
+weeghman:{y:1918, when:S=>!S.club.soldYear&&famClub(S)<.5, make:S=>{ const f=Math.min(.17,.5-famClub(S)), cost=f*S.club.value*.8; return {k:'December 1918',h:'Lucky Charlie is out of luck',
+  b:`War and influenza have emptied Weeghman’s lunch counters. He has been borrowing against his ${N.club} stock and now he has to sell it. His block is yours at a discount if you want it.`,
+  r:`Wrigley had been lending Weeghman money against the stock all year. By the end of 1918 Wrigley was the largest shareholder and Weeghman was out of baseball for good.`,
+  c:[ch(`Buy his ${pct(f)}`,`${money(cost)}, 20% under market`,S=>{buyClub(S,f,.8);}),ch('Let someone else have it','',S=>{})]};}},
+veeck:{y:1918, when:S=>famClub(S)>=.25, make:S=>({k:'The Chicago American · 1918',h:'A sportswriter says he could do better',
+  b:`William Veeck writes a baseball column under the name Bill Bailey, and all summer he has been taking your ball club apart in print. Over dinner you ask whether he thinks he could do any better. He says he could hardly do worse.`,
+  r:`Wrigley hired him on the spot. Veeck was club president by 1919 and built the teams that won pennants in 1929 and 1932. His son Bill grew up in the park and later planted the ivy.`,
+  c:[ch('Hire him to run the club','A better front office through 1933',S=>{S.flags.veeck=true;say(S,'The sportswriter William Veeck joins the front office.','club');}),ch('Cancel your subscription','',S=>{})]})},
+ladies:{y:1919, when:S=>famClub(S)>=.25, make:S=>({k:'Front office · 1919',h:'Ladies Day',
+  b:`Your club president wants to let women in free every Friday. The other owners think giving away seats is madness.`,
+  r:`The ${N.club} made Ladies Day a Friday fixture. On June 27, 1930 it drew 51,556 people into a park that seated 40,000, more than 30,000 of them women who paid nothing. Their children bought tickets for fifty years.`,
+  c:[ch('Open the gates on Fridays','Slightly less gate now, more fans for decades',S=>{S.club.ladies=true;say(S,'Ladies Day, every Friday.','club');}),ch('A seat is a seat. Charge for it.','',S=>{})]})},
+catalina:{y:1919, make:S=>({k:'Los Angeles · 1919',h:'An island, sight unseen',
+  b:`A syndicate offers you control of the Santa Catalina Island Company: about 75 square miles, 22 miles off the California coast, for about <b>$3 million</b>. It will grow in value for sixty years. It will never be easy to sell.`,
+  r:`Wrigley bought control in 1919 and poured millions more into a casino, a hotel and a ballfield. The ${N.club} held spring training on Catalina from 1921 to 1951.`,
+  c:[ch('Buy the island','$3,000,000',S=>{S.cash-=3e6;S.catalina={y:1919};S.co.brand*=1.02;say(S,'You own Santa Catalina Island. Spring training moves offshore.','co');},S.cash-3e6<-creditLine(S)),
+     ch('Not for me','',S=>{})]})},
+majority:{y:1921, when:S=>!S.club.soldYear&&famClub(S)<.75, make:S=>{ const f=famClub(S), to75=.75-f, to51=Math.max(0,.51-f); return {k:'Chicago · 1921',h:'Lasker and Armour will sell',
+  b:`Albert Lasker and J. Ogden Armour are ready to part with their ${N.club} stock. Whoever buys it runs the club: payroll, prices, the park.`,
+  r:`Wrigley bought 888 shares from Lasker and 500 from Armour in 1921 and held about three-quarters of the club. His grandson still held 81% sixty years later.`,
+  c:[ch(`Buy to 75%`,money(to75*S.club.value*1.1),S=>{buyClub(S,to75);},S.cash-to75*S.club.value*1.1<-creditLine(S)),
+     ...(to51>0?[ch('Buy just enough for control (51%)',money(to51*S.club.value*1.1),S=>{buyClub(S,to51);})]:[]),
+     ch('Stay a minority partner','The syndicate keeps running it',S=>{})]};}},
+angels:{y:1921, when:S=>famClub(S)>0, make:S=>({k:'Pacific Coast League · 1921',h:`The ${N.la}`,
+  b:`The ${N.la} are for sale for $150,000: a minor-league club in a city of 600,000 that somebody will want very badly some day.`,
+  r:`Wrigley bought the Angels in 1921 and built them a park in 1925. He named it Wrigley Field, a year before the one in Chicago got the name.`,
+  c:[ch('Buy the club','$150,000',S=>{S.cash-=150e3;S.angels=true;say(S,`Bought the ${N.la}.`,'club');}),ch('Pass','',S=>{})]})},
+lower:{y:1922, when:S=>canBuild(S,PARK[0]), make:S=>parkEvent(S,0,'Winter 1922',`The park seats 14,000 and you are turning people away on Sundays. Your architect, Zachary Taylor Davis, proposes to cut the grandstand apart, roll it back toward the street on rollers and fill the gap with seats.`,
+  `They really did put the grandstand on rollers. The work over the winter of 1922–23 cost about $300,000 and took the park to 20,000 seats.`)},
+nyse:{y:1923, when:S=>S.own.co.p>.2, make:S=>({k:'La Salle Street · 1923',h:'A price in the paper every morning',
+  b:`The bankers want to list the company on the New York Stock Exchange and sell the public a slice. You would have cash you can spend without asking anyone. You would also have a share price printed in the newspaper every day. You hold ${pct(famCo(S))}.`,
+  r:`The Wm. Wrigley Jr. Company listed on the New York Stock Exchange in 1923 and stayed for 85 years. A quoted share price is also the number the estate tax collector uses.`,
+  c:[ch('List it. Sell nothing.','',S=>{}),ch('Sell the public 10%',`+${money(.10*S.co.value*(1-cgHair(1923,S)))}`,S=>{sellCo(S,.10);}),ch('Sell the public 20%',`+${money(.20*S.co.value*(1-cgHair(1923,S)))}`,S=>{sellCo(S,.20);})]})},
+radio:{y:1925, when:S=>ownsClub(S), make:S=>({k:'April 1925',h:'Baseball on the wireless',
+  b:`A radio station wants to put your home games on the air. Most owners are certain nobody will pay to see what they can hear for free.`,
+  r:`Wrigley told every station in Chicago to come and carry the games for nothing, and at times several broadcast the same game at once. Attendance more than doubled in four years. The three New York clubs banned radio until 1939.`,
+  c:[ch('Let every station carry it, free','No rights money. Farm families across the Midwest become fans.',S=>{S.club.radio='open';say(S,'Any station that wants the games can have them.','club');}),
+     ch('Sell exclusive rights','Top dollar from one station',S=>{S.club.radio='excl';}),
+     ch('Keep the microphones out','Protect the gate',S=>{S.club.radio='ban';})]})},
+gift26:{y:1926, when:S=>S.own.co.p+S.own.club.p>0, make:S=>({k:'Your attorney · February 1926',h:'A window opens',
+  b:`Congress has repealed the gift tax and cut the top estate rate to 20%. Your attorney puts it plainly: anything you hand your son today passes free. Anything you still own on the day you die will be taxed at whatever rate Congress has chosen by then. You are ${age(S)}.`,
+  r:`The window was real. There was no federal gift tax from 1926 until June 1932, and rich families moved whole fortunes through it. When Congress brought the tax back it set it at three-quarters of the estate rate, so giving early stayed cheaper than dying.`,
+  c:[ch('It is still my company','',S=>{}),ch('Give him half of everything','Free today',S=>{giftNow(S,.5);}),ch('Give him all of it','Free today',S=>{giftNow(S,1);})]})},
+naming:{y:1926, when:S=>ownsClub(S), make:S=>({k:'December 1926',h:'A name over the gate',
+  b:`The directors vote to rename Cubs Park after the man who owns it.`,
+  r:`Cubs Park became Wrigley Field after the 1926 season. It has outlasted the family’s ownership by more than forty years.`,
+  c:[ch(`${S.fam} Field`,'',S=>{S.flags.named=true;say(S,`The park is now ${S.fam} Field.`,'club');}),ch('Leave it Cubs Park','',S=>{})]})},
+upper:{y:1927, when:S=>canBuild(S,PARK[1]), make:S=>parkEvent(S,1,'Winter 1927',`Twenty thousand seats are not enough for a contender in a city of three million. An upper deck would nearly double the house.`,
+  `The upper deck went up over 1927 and 1928. In 1927 the ${N.club} drew 1,159,168, the first National League club over a million. In 1929 they drew 1,485,166, a club record that stood for forty years.`)},
+trust:{y:1928, when:S=>S.own.co.p>0, make:S=>({k:'Your attorney · 1928',h:'The dynasty trust',
+  b:`There is a way to keep the tax collector out for two generations. Put stock in an irrevocable trust: your son draws the income for life, and when he dies it passes to his children <b>without ever sitting in his estate</b>. The price: the trust’s bankers charge a fee, and nothing in it can be sold or pledged while he lives. If you put the ball club in, they are bound by the prudent-man rule and will sell it after three losing years.`,
+  r:`Generation-skipping trusts were how the du Ponts, Rockefellers and Mellons kept fortunes whole through the 77% years. Congress did not close the door until 1976, and trusts already in place were left alone.`,
+  c:[ch('No trusts. He can manage his own affairs.','',S=>{}),ch('Half the company stock','',S=>{toTrust(S,.5,0);}),ch('All the company stock','',S=>{toTrust(S,1,0);}),
+     ch('Company and ball club','',S=>{toTrust(S,1,1);},S.own.club.p<=0)]})},
+crash:{y:1930, make:S=>({k:'Sales office · 1930',h:'Everyone else is cutting',
+  b:`Sales are sliding and your competitors have pulled their advertising. Billboard and newspaper rates are down a third. Your treasurer wants the ad budget halved.`,
+  r:`Wrigley kept advertising straight through the Depression. Asked why, he said a man doesn’t stop the engine because the train is already moving. A nickel product held up better than almost anything else for sale in 1931.`,
+  c:[ch('Hold the budget','Keep advertising at '+pct(S.co.ad),S=>{}),ch('Buy more while it is cheap','Advertising to '+pct(Math.min(.25,S.co.ad+.04)),S=>{S.co.ad=Math.min(.25,S.co.ad+.04);}),
+     ch('Cut it in half','Advertising to '+pct(S.co.ad/2),S=>{S.co.ad=Math.round(S.co.ad*50)/100;})]})},
+death1:{y:1932, make:S=>{ const e=estate(S,1932); return {k:'Phoenix, Arizona · January 26, 1932',h:'The founder is dead at 70',
+  b:`He leaves the ball club and the chair to his son, who is 37 and would rather be tinkering with engines. His daughter’s family takes half the company stock as her share. The executors value what he still owned at <b>${money(e.est)}</b>. At the 20% top rate the federal estate tax is <b>${money(e.tax)}</b>${S.ins.face?`, and the life policy pays ${money(S.ins.face)}`:''}.`,
+  r:`William Wrigley Jr. died on this day and left about $20 million to his son Philip and daughter Dorothy. His timing was lucky. Five months later Congress more than doubled the top rate to 45%, and by 1941 it was 77%.`,
+  c:[ch('Settle the estate','',S=>{ const r=death(S); say(S,`The founder dies. Estate tax paid: ${money(r.tax)}.`,'bad'); })]};}},
+farm:{y:1934, when:S=>ownsClub(S), make:S=>({k:'Front office · 1934',h:'Mr. Rickey’s farm',
+  b:`In St. Louis, Branch Rickey controls some thirty minor-league clubs and grows his own ballplayers by the hundred. Your baseball men want a system like it. It costs real money every year and pays nothing for five.`,
+  r:`P.K. Wrigley held out. The ${N.club} did not build a real farm system until the 1940s, kept buying other clubs’ leftovers, and from 1947 through 1966 never finished higher than fifth.`,
+  c:[ch('Keep buying finished players','',S=>{}),ch('Build a farm system','About 5% of revenue, every year. Better talent for a generation.',S=>{S.flags.farm=true;say(S,'The club buys its first farm teams.','club');})]})},
+lights35:{y:1935, when:S=>canBuild(S,PARK[3]), make:S=>parkEvent(S,3,'May 1935',`Cincinnati has just played a big-league game at night and 20,000 working men came out on a Friday. Every club that adds lights sees weeknight crowds double. Your neighbors on Waveland Avenue go to bed at ten.`,
+  `By 1948 every park in the majors had lights except one. P.K. Wrigley said baseball was a daytime game and his park was in a neighborhood. It stayed dark until 1988.`)},
+whammy:{y:1936, when:S=>ownsClub(S), make:S=>({k:'The front office · 1930s',h:'The Evil Eye',
+  b:`A small man with a hard stare says he can put a hex on opposing pitchers from a seat behind home plate. He wants $5,000 for the season and $25,000 more if you win the pennant.`,
+  r:`Bill Veeck swore in his memoir that this happened: P.K. Wrigley put the man on the payroll at exactly those terms. The ${N.club} did not win, and the Evil Eye went home.`,
+  c:[ch('Give him a seat behind the plate','$5,000, and $25,000 if it works',S=>{S.flags.whammy=1936;}),ch('Show him the gate','',S=>{})]})},
+ivy:{y:1937, when:S=>canBuild(S,PARK[2]), make:S=>parkEvent(S,2,'Summer 1937',`Your young man in the front office has a plan: tear out the old outfield stands, build brick-walled bleachers, put a hand-operated scoreboard in center and cover the wall in ivy. Sell the park when the team can’t sell itself.`,
+  `P.K. Wrigley approved it and Bill Veeck, 23, planted the vines in September 1937. The scoreboard is still turned by hand. In more than eighty years no batted ball has ever hit it.`)},
+griffith:{y:1938, when:S=>ownsClub(S), make:S=>({k:'Spring training · 1938',h:'A professor in the clubhouse',
+  b:`A University of Illinois psychologist offers to film your ballplayers, test their reflexes and tell the manager how to teach hitting. Nobody in baseball has ever tried such a thing. Your manager calls him the headshrinker.`,
+  r:`P.K. Wrigley hired Coleman Griffith, the first psychologist ever employed by a big-league club. The managers ignored his 600 pages of reports and he was gone by 1940. The ${N.club} won the 1938 pennant anyway.`,
+  c:[ch('Hire the professor','$1,500 and a movie camera',S=>{S.flags.griffith=true;S.cash-=1500;}),ch('Ballplayers play ball','',S=>{})]})},
+twins:{y:1939, when:S=>S.co.control, make:S=>({k:'The advertising department · 1939',h:'Double the pleasure',
+  b:`The ad men propose a campaign built on twins: two smiling sisters in matching dresses, on every billboard and in every magazine. It needs a big national buy to work at all.`,
+  r:`The Doublemint Twins first appeared in 1939 and ran, with new twins every few years, for more than half a century.`,
+  c:[ch('Run it everywhere',`${money(.03*S.co.sales*famCo(S))} from the family’s dividends · brand +4%`,S=>{S.cash-=.03*S.co.sales*famCo(S);S.co.brand*=1.04;say(S,'Twins on every billboard in America.','co');}),ch('Too cute','',S=>{})]})},
+steel:{y:1941, when:S=>ownsClub(S)&&!S.club.built.lights, make:S=>({k:'December 8, 1941',h:'165 tons of steel',
+  b:`You finally ordered light towers for next season. The steel is stacked under the bleachers. Yesterday the Japanese bombed Pearl Harbor.`,
+  r:`P.K. Wrigley called the War Department the next morning and gave the steel away. The park stayed dark for 47 more years.`,
+  c:[ch('Give the steel to the war effort','The city remembers it',S=>{S.club.base+=.03;S.flags.steel=true;say(S,'The light towers go to the War Department.','club');}),
+     ch('Put the towers up','$'+num(parkCost(PARK[3],1941)),S=>{build(S,'lights');})]})},
+aagpbl:{y:1943, when:S=>ownsClub(S), make:S=>({k:'Winter 1943',h:'A league of their own',
+  b:`The Office of War Information warns the 1943 season may be cancelled for want of men. You could bankroll a professional women’s league to keep the parks open.`,
+  r:`P.K. Wrigley founded the All-American Girls Professional Baseball League in 1943. It lasted twelve seasons and drew 910,000 fans at its peak in 1948.`,
+  c:[ch('Found the league','$250,000',S=>{S.cash-=250e3;S.flags.aagpbl=true;S.club.base+=.01;say(S,'The All-American Girls league plays its first season.','club');}),ch('Sit tight','',S=>{})]})},
+war:{y:1944, when:S=>S.co.control, make:S=>({k:'The factory · 1944',h:'Not enough of the good stuff',
+  b:`Rationing has cut your best ingredients below what the full line needs. You can stretch the recipe with substitutes and keep the shelves full, or send every good stick to the armed forces and sell civilians nothing.`,
+  r:`Wrigley pulled Spearmint, Doublemint and Juicy Fruit off civilian shelves, shipped everything to the troops and kept advertising a product nobody could buy: “Remember this wrapper.” The brands came back after the war stronger than they left.`,
+  c:[ch('Everything to the troops. Keep the ads running.','Two thin years. Twelve million customers come home loyal.',S=>{S.flags.war='troops';S.co.brand*=1.08;}),
+     ch('Stretch it with substitutes and keep selling','Fat profits now. People taste the difference.',S=>{S.flags.war='cheap';S.co.brand*=.90;})]})},
+goat:{y:1945, when:S=>ownsClub(S), make:S=>({k:'The box-seat gate · October 6, 1945',h:'A man and his goat',
+  b:`William Sianis owns a tavern near the stadium. He has two box-seat tickets for this afternoon: one for himself and one for his goat, Murphy, who is wearing a blanket with a sign pinned to it. The ushers want to know what to do. The goat smells like a goat.`,
+  r:`P.K. Wrigley sent word: the man can stay, the goat goes, “because the goat stinks.” Sianis is said to have announced that the ${N.club} would never win again. They lost that World Series and did not play in another for 71 years.`,
+  c:[ch('The goat goes','',S=>{S.flags.curse=1945;say(S,'A tavern keeper and his goat are put out of the park. He says something on the way out.','club');}),
+     ch('Let the goat stay','He has a ticket',S=>{S.flags.goat=true;S.club.base+=.01;say(S,'A goat watches the game from a box seat.','club');})]})},
+integrate:{y:1947, when:S=>ownsClub(S), make:S=>({k:'April 1947',h:'Brooklyn has Robinson',
+  b:`Jackie Robinson is playing first base for the Dodgers and the Negro Leagues are full of men who can play in yours. Most owners intend to wait and see.`,
+  r:`The ${N.club} waited six years. Their first Black players, Ernie Banks and Gene Baker, arrived in September 1953. The clubs that moved first, Brooklyn and Cleveland, won pennants with the players everyone else passed on.`,
+  c:[ch('Wait and see','',S=>{S.flags.integrate='late';}),
+     ch('Send your scouts now','The best talent available, years ahead of the other clubs',S=>{S.flags.integrate='early';S.club.base+=.02;say(S,'The club signs its first Black ballplayers.','club');})]})},
+tv:{y:1948, when:S=>ownsClub(S), make:S=>({k:'April 1948',h:'The picture box',
+  b:`Two Chicago stations want to televise every home game. Owners everywhere are terrified: why buy a ticket to what’s on in the tavern for free?`,
+  r:`P.K. Wrigley let the stations in for next to nothing. Every kid in Chicago came home from school to a ${N.club} game, and WGN carried the club for 72 seasons.`,
+  c:[ch('Let them all in, cheap','Little rights money. The whole city grows up watching.',S=>{S.club.tv='open';say(S,'Every home game goes on television.','club');}),
+     ch('Sell exclusive rights to the top bidder','Full rights money',S=>{S.club.tv='excl';}),
+     ch('Radio only. Keep the cameras out.','',S=>{S.club.tv='ban';})]})},
+counsel46:{y:1946, when:S=>estate(S).gap>0, make:S=>counsel(S)},
+counsel55:{y:1955, when:S=>estate(S).gap>0, make:S=>counsel(S)},
+la:{y:1957, when:S=>S.angels, make:S=>({k:'February 1957',h:'Mr. O’Malley wants Los Angeles',
+  b:`Walter O’Malley of the Brooklyn Dodgers offers <b>$3 million</b> and the Fort Worth franchise for your ${N.la} and their ballpark. Everyone knows why he wants them.`,
+  r:`Wrigley took the deal. The Dodgers moved west a year later, and the territory he sold for $3 million now holds a franchise that changed hands in 2012 for $2.15 billion.`,
+  c:[ch('Sell','$3,000,000 before tax',S=>{S.cash+=3e6*(1-cgHair(1957,S));S.angels=false;say(S,'Los Angeles is sold to O’Malley for $3 million.','club');}),
+     ch('Hold out for more','He needs the territory. He might pay $4.5 million, or go around you.',S=>{ const v=rand(S)<.5?4.5e6:1.8e6; S.cash+=v*(1-cgHair(1957,S)); S.angels=false; say(S,`O’Malley settles at ${money(v)}.`,'club'); })]})},
+college:{y:1961, when:S=>ownsClub(S), make:S=>({k:'December 1960',h:'Who needs a manager?',
+  b:`Manager after manager, and nothing to show for it. A consultant proposes eight coaches who rotate through the whole organization, each taking a turn as “head coach” of the big club.`,
+  r:`P.K. Wrigley announced the College of Coaches in December 1960. The ${N.club} lost 90 games in 1961 and 103 in 1962. The idea was quietly dropped by 1965.`,
+  c:[ch('Try the College of Coaches','It is cheaper than a manager',S=>{S.flags.college=true;S.cash+=40e3;}),ch('Hire a real manager','',S=>{})]})},
+oneil:{y:1962, when:S=>ownsClub(S), make:S=>({k:'May 1962',h:'The best scout you have',
+  b:`Buck O’Neil managed the Kansas City Monarchs and has been sending you ballplayers for years. Your baseball people want him in uniform as a coach. No big-league club has ever had a Black coach.`,
+  r:`The ${N.club} made Buck O’Neil the first Black coach in the major leagues in 1962. In the College of Coaches rotation he was never given a turn running the club.`,
+  c:[ch('Put him on the staff','',S=>{S.flags.oneil=true;say(S,'Buck O’Neil becomes the first Black coach in the majors.','club');}),ch('Leave him scouting','',S=>{})]})},
+brock:{y:1964, when:S=>ownsClub(S), make:S=>({k:'June 15, 1964 · the trading deadline',h:'Six players, one phone call',
+  b:`St. Louis offers Ernie Broglio, an 18-game winner last year, for your young outfielder. The kid is fast and raw, he is hitting .251, and he strikes out too much. Your pitching is thin. The deadline is tonight.`,
+  r:`The ${N.club} made the trade. Lou Brock hit .348 for the Cardinals the rest of that summer, won the World Series in October and retired with 3,023 hits and 938 stolen bases. Broglio won seven games as a Cub.`,
+  c:[ch('Make the trade','You need pitching today',S=>{S.flags.brock='trade';say(S,'Brock goes to St. Louis for Broglio.','club');}),ch('Keep the kid','',S=>{S.flags.brock='keep';})]})},
+durocher:{y:1966, when:S=>ownsClub(S), make:S=>({k:'October 1965',h:'Leo the Lip is available',
+  b:`Leo Durocher wants to manage again and wants to be paid like it. He is loud, he is trouble, and he wins.`,
+  r:`Durocher took the job and announced, “This is not an eighth-place team.” He was right: they finished tenth. By 1969 they led the league into September and drew 1,674,993, and then the Mets went by them.`,
+  c:[ch('Hire Durocher','$150,000 to sign. A better club through 1972.',S=>{S.flags.durocher=true;S.cash-=150e3;say(S,'Leo Durocher takes over the club.','club');}),ch('Stay the course','',S=>{})]})},
+counsel70:{y:1970, when:S=>estate(S).gap>0, make:S=>counsel(S)},
+conservancy:{y:1975, when:S=>!!S.catalina, make:S=>{ const v=catVal(S,1975); return {k:'Avalon · 1975',h:'What to do with an island',
+  b:`Catalina is appraised at about <b>${money(v)}</b> and it is all sitting in a ${age(S)}-year-old man’s estate. Developers will pay for it. Or the family can deed it to a conservancy and keep it wild.`,
+  r:`In 1975 the Wrigleys deeded 42,135 acres, about 88% of the island, to the Catalina Island Conservancy. It is still wild, and it was out of the estate two years before the funeral.`,
+  c:[ch('Deed it to the conservancy','Leaves the estate. Nothing comes back but the name.',S=>{S.catalina=null;S.flags.conserved=true;say(S,'The island goes to the conservancy.','co');}),
+     ch('Sell to the developers',money(v*.7)+' after tax',S=>{S.cash+=v*.7;S.catalina=null;S.flags.catSold=true;}),
+     ch('Keep it in the family','',S=>{})]};}},
+freeagent:{y:1976, make:S=>({k:'December 23, 1975',h:'The reserve clause is dead',
+  b:`An arbitrator has freed Andy Messersmith, and with him every ballplayer in America. The average salary is $51,500 this year. In 1981 it will be $185,651. In the same season Congress rewrites the estate tax: new generation-skipping trusts are closed off, old ones are left alone, and the top rate drops from 77% to 70%.`,
+  c:[ch('Understood','Payroll will roughly double as a share of revenue',S=>{})]})},
+death2:{y:1977, make:S=>{ const e=estate(S,1977); return {k:'Elkhorn, Wisconsin · April 12, 1977',h:'Father and mother, months apart',
+  b:`He dies at 82 after forty-five years running the club. His widow follows within months. Everything he held in his own name is taxed: an estate of <b>${money(e.est)}</b>, and a bill of <b>${money(e.tax)}</b> at the 70% top rate${S.ins.face?`, less ${money(S.ins.face)} of life insurance`:''}. ${S.own.co.t+S.own.club.t>0?'The 1928 trust passes to the grandchildren untaxed. ':''}The government will wait, with interest, until the end of 1981.`,
+  r:`Philip K. Wrigley died on April 12, 1977 and his wife Helen soon after. Their son faced a combined tax bill reported at about $40 million, with nearly everything he owned tied up in company stock and a ball club.`,
+  c:[ch('Pay what we can today','From cash on hand',S=>{ death(S); payBill(S,S.cash); billNote(S); }),
+     ch('Keep the cash and ask for time','7% a year on the balance',S=>{ death(S); billNote(S); })]};}},
+tribune:{y:1981, when:S=>ownsClub(S), make:S=>{ const v=S.club.value; return {k:'June 16, 1981',h:`The ${N.buyer} makes an offer`,
+  b:`The players walked out four days ago and the turnstiles are locked. The prime rate is 20%. The ${N.buyer} will pay <b>${money(v)}</b> for the ball club and the park${S.bill>0?`, and you still owe the government ${money(S.bill)}`:''}.`,
+  r:`William Wrigley III signed on June 16, 1981: $20.5 million for the club and the park, after 65 years. Two months later Congress cut the top estate rate and made everything left to a spouse tax-free. Tribune sold the same club in 2009 for $845 million.`,
+  c:[ch('Sell the club',money(famClub(S)*v*(1-cgHair(1981,S)))+' to the family after tax',S=>{ sellClub(S,v,S.bill>0?'estate':'choice'); payBill(S,S.cash); }),
+     ch('The club is not for sale','',S=>{})]};}},
+settle:{y:9999, make:S=>{ const due=S.billDue, hc=cgHair(due,S), V=S.co.value, avail=S.co.sold?0:S.own.co.p+S.own.co.h, need=Math.min(avail,S.bill/Math.max(1,V*(1-hc))), after=famCo(S)-need;
+  const income=Math.max(0,S.co.div)+Math.max(0,S.club.profit*famClub(S));
+  const room=Math.max(0,Math.min(creditLine(S),3*income)+Math.min(0,S.cash)); const cv=S.club.value*.95; const cash=Math.max(0,S.cash);
+  const canPlan=ownsClub(S)||(S.co.control&&!S.co.sold), rate=ip(IRS,due+1);
+  const c=[];
+  if(cash>0)c.push(ch('Write the check from cash',money(Math.min(cash,S.bill)),S=>{payBill(S,S.cash);}));
+  if(S.own.club.p+S.own.club.h>0)c.push(ch(due===1981?`Sell the ball club to the ${N.buyer}`:'Sell the ball club',money((S.own.club.p+S.own.club.h)*cv*(1-hc))+' after tax',S=>{sellClub(S,cv,'estate');payBill(S,S.cash);}));
+  if(avail>1e-6)c.push(ch(`Sell ${pct(need)} of the company`,`Family stake falls to ${pct(after)}${after<S.ctl&&S.co.control?' — control is lost':''}`,S=>{sellCo(S,need+1e-9);payBill(S,S.cash);}));
+  if(canPlan)c.push(ch('Spread it over ten years',`${money(S.bill/10)} a year plus interest, now ${pct(rate)}`,S=>{S.plan={left:10};S.flags.planned=true;say(S,'The estate elects to pay in ten annual installments.','co');}));
+  if(room>1e3)c.push(ch('Borrow against what is left',`${money(Math.min(room,S.bill))} at ${pct(ip(PRIME,due))}`,S=>{ const amt=Math.min(room,S.bill); S.cash-=amt; S.bill-=amt; S.billPaid+=amt; S.flags.mortgaged=true; if(S.bill<1)S.bill=0; }));
+  if(!c.length)c.push(ch('There is nothing left to sell','',S=>{S.flags.bust=due;S.bill=0;}));
+  return {k:`December 31, ${due}`,h:'The government wants the rest',
+   b:`The extensions have run out. The balance on the estate tax is <b>${money(S.bill)}</b>. ${canPlan?'Because the family still runs a business, the law lets it pay in installments, at an interest rate that follows the market.':'With no family business left to protect, there are no installments.'}`,
+   r:due===1981?`The installment rule is real: section 6166 lets an estate built around a family business pay over years. In 1982 the government’s interest rate on unpaid tax went to 20%.`:null,c};}},
+report81:{y:1982, special:'report', make:S=>({k:'December 31, 1981',h:'Where history stopped',b:'',c:[ch('Keep going','',S=>{ S.report81=report81(S); })]})},
+
+/* ---------- after history: 1982–2016 ---------- */
+caray:{y:1982, when:S=>ownsClub(S), make:S=>({k:'November 1981',h:'The mayor of Rush Street',
+  b:`Harry Caray has walked out on the White Sox after eleven seasons. He is in his sixties, loud, beloved, and he leads the crowd in song in the seventh inning. He wants your broadcast booth.`,
+  r:`Caray joined the ${N.club} for 1982. With the games beamed by satellite to cable systems across the country, he turned a losing team into a national habit and sang “Take Me Out to the Ball Game” until 1997.`,
+  c:[ch('Hire Harry','$300,000 a year. The whole country tunes in.',S=>{S.flags.caray=true;S.club.base+=.04;S.cash-=300e3;say(S,'Harry Caray moves to the North Side.','club');}),ch('Too old, too loud','',S=>{})]})},
+extra:{y:1984, when:S=>S.co.control&&!S.co.sold, make:S=>({k:'The laboratory · 1984',h:'No sugar',
+  b:`Dentists have been after your product for seventy years. The lab has a sugar-free stick that holds its flavor. Launching it means a new plant line and a heavy advertising year, and it may eat your own brands.`,
+  r:`Wrigley launched Extra in 1984. Within five years it was the best-selling sugar-free gum in America.`,
+  c:[ch('Launch it',`${money(.04*S.co.sales*famCo(S))} from the family’s dividends · brand +8%`,S=>{S.cash-=.04*S.co.sales*famCo(S);S.co.brand*=1.08;say(S,'The sugar-free line goes national.','co');}),ch('Protect the classics','',S=>{S.co.brand*=.97;})]})},
+collusion:{y:1985, when:S=>ownsClub(S), make:S=>({k:'Itasca, Illinois · October 1985',h:'A word from the Commissioner',
+  b:`The Commissioner has gathered the owners and told them they are fools for bidding against each other for free agents. Nobody says the word agreement. Everybody understands. If every club sits on its hands this winter, payrolls stop climbing.`,
+  r:`The owners froze the free-agent market for three winters. Arbitrators ruled it collusion three separate times, and in 1990 the clubs paid the players $280 million, about $10.8 million apiece.`,
+  c:[ch('Sit on your hands','Payroll runs 15% lighter through 1989',S=>{S.flags.collude=true;}),ch('Sign whoever you like','Good players, and nobody bidding against you',S=>{S.flags.collude=false;})]})},
+classb:{y:1986, when:S=>!S.co.sold&&famCo(S)>0, make:S=>({k:'The boardroom · 1986',h:'Two kinds of stock',
+  b:`Raiders with borrowed money are buying up family companies and breaking them apart. Your lawyers propose a second class of stock: one new Class B share for each share outstanding, ten votes apiece, which loses its extra votes the day it is sold outside the family. Outsiders will sell theirs. You will not.`,
+  r:`The Wrigley Company issued Class B stock with ten votes a share in 1986. Twenty-two years later the family still controlled the vote while owning a minority of the shares.`,
+  c:[ch('Issue the Class B',`Keeping the board takes ${pct(.08)} of the stock instead of ${pct(S.ctl)}`,S=>{S.ctl=.08;S.flags.classb=true;if(!S.co.control&&famCo(S)>=.08){S.co.control=true;}say(S,'The company issues supervoting Class B stock.','co');}),ch('One share, one vote','',S=>{})]})},
+dawson:{y:1987, when:S=>ownsClub(S), make:S=>({k:'Mesa, Arizona · March 1987',h:'A blank contract',
+  b:`Andre Dawson is one of the best outfielders alive and, this winter, cannot get an offer from anyone. He walks into your spring camp with a contract he has already signed. The salary line is empty. Fill in whatever you think is fair.`,
+  r:`The ${N.club} wrote in $500,000, about half what he had been making. Dawson hit 49 home runs and was voted Most Valuable Player on a last-place team.`,
+  c:[ch('Write in $500,000','',S=>{S.flags.dawson=true;S.cash-=500e3;say(S,'Andre Dawson signs a contract with the number filled in for him.','club');}),
+     ch('Write in $1.5 million','What he is worth. The clubhouse notices.',S=>{S.flags.dawson=true;S.cash-=1.5e6;S.club.base+=.01;S.flags.fair=true;}),
+     ch('Send him away','',S=>{})]})},
+lights88:{y:1988, when:S=>ownsClub(S)&&!S.club.built.lights, make:S=>{ const cost=parkCost(PARK[3],1988); return {k:'February 1988',h:'Play at night or play somewhere else',
+  b:`The league has put it in writing: any postseason games you host will be moved to another city unless the park has lights. The city council will allow eighteen night games a year. The neighbors have a two-word slogan: No Lights.`,
+  r:`The lights went on August 8, 1988. Rain stopped that game in the fourth inning, so the first official night game was played a day later against the Mets. Every other park had been lit for forty years.`,
+  c:[ch('Put up the lights',money(cost),S=>{build(S,'lights');},S.cash-cost<-creditLine(S)),
+     ch('Day baseball forever','No October money. The neighborhood loves you.',S=>{S.flags.dark=true;S.club.base+=.03;})]};}},
+sky:{y:1989, when:S=>canBuild(S,PARK[4]), make:S=>parkEvent(S,4,'Winter 1989',`Corporations will pay more for one glassed-in box than a whole section of grandstand brings in. The architects can hang sixty-seven of them under the upper deck where the press box is now.`,
+  `Tribune added the skyboxes in 1989. Premium seating, which barely existed in 1980, became the reason ball clubs were worth a hundred times more by 2010.`)},
+grat:{y:1991, when:S=>S.gen===3&&S.own.co.p+S.own.club.p>0, make:S=>({k:'Your attorney · 1991',h:'A new kind of trust',
+  b:`Congress has just written the rules for a trust that hands future growth to the next generation almost untaxed. He puts stock in for a set term and takes an annuity back; whatever the stock gains beyond a modest rate passes to his son free. The catch is the calendar. If he dies before the term ends, the whole thing snaps back into his estate. He is ${age(S)} and in good health.`,
+  r:`The grantor-retained annuity trust came out of the 1990 tax act and became the standard tool of the very rich. Careful families use short terms, over and over, because a long one is a bet on a man’s lifespan.`,
+  c:[ch('One ten-year trust, a third of everything','The biggest shift, if he sees 2001',S=>{S.flags.grat='long';}),
+     ch('Two-year trusts, rolled over forever','A slow, steady shift: about 1.5% of his holdings a year',S=>{S.flags.grat='roll';}),
+     ch('Too clever by half','',S=>{})]})},
+china:{y:1993, when:S=>S.co.control&&!S.co.sold, make:S=>({k:'Guangzhou · 1993',h:'A billion customers',
+  b:`Your product has been selling in China since 1989 out of cartons shipped from abroad. The managers want a factory in Guangzhou. It is a long way from Chicago and the rules there change without notice.`,
+  r:`Wrigley opened its Guangzhou plant in 1993. Within a decade China was among its biggest markets, and by the 2000s most of the company’s sales came from outside the United States.`,
+  c:[ch('Build the factory',`${money(.05*S.co.sales*famCo(S))} from the family’s dividends · brand +10%`,S=>{S.cash-=.05*S.co.sales*famCo(S);S.co.brand*=1.10;say(S,'The Guangzhou plant opens.','co');}),ch('Keep exporting','',S=>{S.co.brand*=.96;})]})},
+flp:{y:1996, when:S=>S.gen===3&&S.own.co.p+S.own.club.p>0, make:S=>({k:'Your attorney · 1996',h:'A partnership with yourself',
+  b:`The estate lawyers have a new favorite. Move the stock into a family limited partnership. A slice of a partnership that nobody outside the family would ever buy is, on paper, worth less than the stock inside it. The executors could value his holdings at 60 cents on the dollar instead of 75. The IRS hates it and audits some of them.`,
+  r:`Family limited partnerships spread through the 1990s. The IRS fought the discounts in court for twenty years, winning some and losing more.`,
+  c:[ch('Form the partnership','A bigger discount, and roughly a 3-in-10 chance of an audit that costs more than it saved',S=>{S.flags.flp=true;}),ch('Leave well enough alone','',S=>{})]})},
+steroids:{y:1998, when:S=>ownsClub(S), make:S=>({k:'Summer 1998',h:'Sixty-six',
+  b:`Your right fielder has put on thirty pounds of muscle and is hitting baseballs onto Waveland Avenue every other night. The park is full, the whole country is watching, and nobody in the game is asking how.`,
+  r:`Sammy Sosa hit 66 home runs in 1998 and the ${N.club} drew 2.6 million. Baseball had no steroid testing until 2003. In 2005 Sosa sat in front of Congress and answered through an interpreter.`,
+  c:[ch('Enjoy the summer','A better club and a fuller park for five years',S=>{S.flags.juice=true;}),ch('Ask the question','You will not like the answer',S=>{S.flags.asked=true;})]})},
+death3:{y:1999, make:S=>{ const e=estate(S,1999); return {k:'Chicago · March 8, 1999',h:'The third funeral',
+  b:`He is dead at 66. In his own name: <b>${money(e.est)}</b>. The top rate is 55%, so the tax on leaving it to his son would be <b>${money(e.tax)}</b>${S.ins.face?`, against ${money(S.ins.face)} of life insurance`:''}${S.flags.grat==='long'?'. The ten-year trust had two years left to run and fails':''}. But since 1981 the law has had a door his father never had: anything left to a widow passes untaxed, and the bill waits for her.`,
+  r:`William Wrigley III died on March 8, 1999 and his son, 35, took the chair. The unlimited marital deduction became law in August 1981. Had it existed in 1977 it would have helped Philip Wrigley’s widow for a matter of months.`,
+  c:[ch('Everything to his son. Pay the tax.','The bill is due this year',S=>{ const r=death(S,0); say(S,`The third generation is buried. Estate tax assessed: ${money(r.tax)}.`,'bad'); payBill(S,S.cash); }),
+     ch('Half to his widow in trust, half to his son','Half the tax now. Her half keeps 60% of its dividends, and its tax still comes someday.',S=>{ const r=death(S,.5); say(S,`Half the estate goes into a marital trust. Tax assessed on the rest: ${money(r.tax)}.`,'bad'); payBill(S,S.cash); }),
+     ch('Everything to his widow in trust','No tax today. She draws most of the income, and the whole bill waits.',S=>{ death(S,1); say(S,'The estate passes to his widow in trust. No tax is due until she dies.','co'); })]};}},
+rooftops:{y:2004, when:S=>ownsClub(S), make:S=>({k:'Waveland Avenue · 2004',h:'The people on the roofs',
+  b:`The apartment buildings across the street have bolted grandstands to their roofs and sell 1,700 seats a game to watch your product. You can put up screens, take them to court, or take a cut.`,
+  r:`The ${N.club} sued in 2002 and settled in 2004: the rooftop clubs agreed to pay 17% of their gross for twenty years. A decade later the Ricketts family started buying the buildings.`,
+  c:[ch('Take a cut','17% of what they make',S=>{S.flags.rooftops=true;say(S,'The rooftop owners agree to pay 17% of their gross.','club');}),ch('Put up windscreens','It is your ballgame',S=>{S.club.base-=.03;}),ch('Let them watch','',S=>{S.club.base+=.01;})]})},
+bleach:{y:2006, when:S=>canBuild(S,PARK[5]), make:S=>parkEvent(S,5,'Winter 2005',`Every bleacher seat sells out by March. The engineers can hang 1,800 more over the sidewalks on Waveland and Sheffield without touching the wall or the ivy.`,
+  `The bleacher expansion opened in 2006 and took the park to 41,118. The ${N.club} drew three million eight years running.`)},
+mars:{y:2008, when:S=>!S.co.sold&&famCo(S)>0, make:S=>{ const v=S.co.value*1.28, o=S.own.co, net=(o.p+o.h)*v*(1-cgHair(2008,S)); return {k:'April 28, 2008',h:'A candy company comes calling',
+  b:`Mars, with Warren Buffett’s money behind it, offers a 28% premium for every share of the company: <b>${money(v)}</b> for the whole thing, <b>${money(net)}</b> to the family after tax. Four generations built it. Gum sales in America have stopped growing.`,
+  r:`The Wrigley family took $80 a share, $23 billion in all, in 2008. The company had been public for 85 years and run by a Wrigley for 117. American gum sales fell by about a seventh over the next eight years.`,
+  c:[ch('Sell the company',money(net)+' to the family',S=>{ const o=S.own.co; S.cash+=(o.p+o.h)*v*(1-cgHair(2008,S)); S.trustCash+=o.t*v*(1-cgHair(2008,S)); S.flags.marsFor=famCo(S)*v; S.flags.marsWhole=v; o.p=o.h=o.t=0; S.co.sold=2008; S.co.div=0; valueCo(S,2008); say(S,`The company is sold for ${money(v)}.`,'co'); }),
+     ch('It is not for sale','',S=>{})]};}},
+sponsor:{y:2008, when:S=>ownsClub(S), make:S=>{ const v=.03*leagueRev(2008); return {k:'The marketing office · 2008',h:'The name over the gate, again',
+  b:`A bank will pay about <b>${money(v)}</b> a year for twenty years to put its name on the park. Every other club has done it. The lawyers say the old name is “an undervalued asset.”`,
+  r:`Sam Zell, who had just bought Tribune, said in 2008 he would sell the naming rights to Wrigley Field if the price was right. Chicago howled. The name stayed.`,
+  c:[ch('The name stays','',S=>{}),ch('Sell the name',`${money(v)} a year. People will not forgive it.`,S=>{S.flags.sponsor=true;S.club.base-=.07;say(S,'The park is renamed for a bank.','bad');})]};}},
+ricketts:{y:2009, make:S=>{ const v=S.club.value, own=ownsClub(S);
+  return own?{k:'October 2009',h:'A family wants to buy a ball club',
+   b:`Ball clubs have become trophies. A family that made its fortune in discount stock brokerage offers <b>${money(v)}</b> for the club and the park.`,
+   r:`Tribune, bankrupt under Sam Zell, sold the ${N.club} and Wrigley Field to the Ricketts family in October 2009 for $845 million. Tribune had paid $20.5 million in 1981.`,
+   c:[ch('Not for sale','',S=>{}),ch('Sell',money(famClub(S)*v*(1-cgHair(2009,S)))+' after tax',S=>{sellClub(S,v,'choice');})]}
+  :{k:'October 2009',h:'The club is on the block',
+   b:`The newspaper company that owns the ${N.club} is in bankruptcy court and the club is for sale: <b>${money(v)}</b> for the team and the park at Clark and Addison. ${S.club.soldYear?`Your family sold it in ${S.club.soldYear} for ${money(S.flags.soldFor||0)}.`:'Your family has never owned it.'}`,
+   r:`Tribune sold the ${N.club} to the Ricketts family in October 2009 for $845 million, forty-one times what it paid the Wrigleys in 1981.`,
+   c:[ch('Buy it back',money(v*.95)+' for 95%',S=>{ S.cash-=v*.95; S.own.club.p=.95; S.own.club.h=0; S.own.club.t=0; S.club.soldYear=null; S.club.boughtYear=S.club.boughtYear||2009; S.flags.boughtBack=2009; S.club.pay=2; S.club.price=1; say(S,`The ${S.fam} family buys the ball club for ${money(v*.95)}.`,'club'); },S.cash-v*.95<-creditLine(S)),
+      ch('Let it go','',S=>{})]};}},
+theo:{y:2011, when:S=>ownsClub(S), make:S=>({k:'October 2011',h:'The man who broke the other curse',
+  b:`The general manager who ended Boston’s 86-year drought is available. His plan is not subtle: trade every veteran, lose a hundred games, draft at the top, and wait. He wants five years and $18.5 million.`,
+  r:`Theo Epstein took the job in October 2011. The ${N.club} lost 101 games in 2012, 96 in 2013 and 89 in 2014, then won 97 in 2015 and 103 in 2016.`,
+  c:[ch('Hire him and take the losing','Three terrible years, then a very good club',S=>{S.flags.theo=true;S.cash-=3.7e6;say(S,'A new baseball boss arrives from Boston with a five-year plan.','club');}),ch('Keep trying to win now','',S=>{})]})},
+reno:{y:2014, when:S=>canBuild(S,PARK[6]), make:S=>parkEvent(S,6,'The park’s hundredth birthday',`The park is a hundred years old. There are nets under the upper deck to catch falling concrete, and the visiting clubhouse is the size of a garage. The architects have a five-year plan to rebuild everything except the wall, the ivy and the scoreboard.`,
+  `The Ricketts family began the 1060 Project in 2014 and spent about $575 million of their own money on it. Chicago gave them no public financing.`)}
+};
+function parkEvent(S,i,k,b,r){ const p=PARK[i], cost=parkCost(p,S.year);
+  return {k,h:p.n,b:b+` <span class="est">Cost: ${money(cost)}${p.id==='reno'?'':' (estimate)'}.</span>`,r,
+   c:[ch('Build it',money(cost),S=>{build(S,p.id);},S.cash-cost<-creditLine(S)),ch('Not this year','It stays on the building list. Prices rise.',S=>{})]}; }
+function counsel(S){ const e=estate(S); return {k:`Your attorney · ${S.year}`,h:`If he died tomorrow`,
+  b:`He is ${age(S)}. Everything in his own name comes to <b>${money(e.est)}</b>. At today’s ${pct(e.rate)} top rate the estate tax would be <b>${money(e.tax)}</b>. Cash and insurance on hand: ${money(e.liquid)}. The gap is <b>${money(e.gap)}</b>, and the only things big enough to fill it are the company stock and the ball club. There are two honest ways out: give stock to the next generation a little every year, or buy insurance that pays outside the estate. Both are in the Family panel.`,
+  c:[ch('Start giving 2% a year to the next generation',`Gift tax runs about ${pct(giftRate(S.year))} of each gift`,S=>{S.gift=.02;}),
+     ch(`Buy ${money(Math.min(e.gap,20e6))} of life insurance`,insRate(age(S))?`${money(Math.min(e.gap,20e6)*insRate(age(S)))} a year`:'He is no longer insurable',S=>{buyIns(S,Math.min(e.gap,20e6));},!insRate(age(S))),
+     ch('He is in fine health','',S=>{})]}; }
+function giftNow(S,f){ const o=S.own; const a=o.co.p*f,b=o.club.p*f; o.co.p-=a;o.co.h+=a;o.club.p-=b;o.club.h+=b; say(S,`Gave ${pct(f)} of your holdings to your son, tax free.`,'co'); }
+function toTrust(S,fc,fb){ const o=S.own; const a=o.co.p*fc,b=o.club.p*fb; o.co.p-=a;o.co.t+=a;o.club.p-=b;o.club.t+=b; S.flags.trust=S.year; say(S,`The dynasty trust is signed: ${pct(o.co.t)} of the company${b>0?` and ${pct(o.club.t)} of the ball club`:''}.`,'co'); }
+function billNote(S){ say(S,S.bill>0?`Estate tax owed: ${money(S.bill)}. Due in full by the end of 1981.`:'The estate tax is paid in full.',S.bill>0?'bad':'co'); }
+// which option the real owners took, where the record says
+const HIST={phone:0,syndicate:1,weeghman:0,veeck:0,ladies:0,catalina:0,majority:0,angels:0,lower:0,nyse:0,radio:0,naming:0,upper:0,crash:0,farm:0,lights35:1,whammy:0,ivy:0,griffith:0,twins:0,steel:0,aagpbl:0,war:0,goat:0,integrate:0,tv:0,la:0,college:0,oneil:0,brock:0,durocher:0,conservancy:0,tribune:0,
+ caray:0,extra:0,collusion:0,classb:0,dawson:0,lights88:0,sky:0,china:0,steroids:0,rooftops:0,bleach:0,mars:0,sponsor:0,theo:0,reno:0};
+const EV_ORDER=['phone','syndicate','weeghman','veeck','ladies','catalina','majority','angels','lower','nyse','radio','gift26','naming','upper','trust','crash','death1','farm','lights35','whammy','ivy','griffith','twins','steel','aagpbl','war','goat','counsel46','integrate','tv','counsel55','la','college','oneil','brock','durocher','counsel70','conservancy','freeagent','death2','tribune',
+ 'report81','caray','extra','collusion','classb','dawson','lights88','sky','grat','china','flp','steroids','death3','rooftops','bleach','mars','sponsor','ricketts','theo','reno'];
+Object.keys(EV).forEach(k=>EV[k].id=k);
+function eventsFor(S){ return EV_ORDER.map(k=>EV[k]).filter(e=>e.y===S.year&&(!e.when||e.when(S))); }
+function resolve(S,i){ const e=S.queue[0]; if(!e)return false; const m=e.make(S); const c=m.c[i]; if(!c||c.off)return false;
+  c.go(S);
+  const out={id:e.id,h:m.h,k:m.k,r:m.r||null,matched:(e.id in HIST)?HIST[e.id]===i:null,pick:c.t};
+  if(e.id==='settle'){
+    if(S.flags.bust){ S.queue=[]; finish(S); return out; }
+    if(S.bill>0&&!S.plan){ out.r=null; return out; }   // still owing: the card comes back with what is left
+  }
+  if(out.r&&!S.book.some(b=>b.id===e.id))S.book.push({id:e.id,y:e.id==='settle'?S.billDue:S.year,h:m.h,r:m.r,m:out.matched});
+  S.queue.shift();
+  while(S.queue.length&&S.queue[0].when&&!S.queue[0].when(S))S.queue.shift();
+  return out; }
+
+/* ---------- 1981: the line history drew ---------- */
+function ending81(S){ const own=ownsClub(S), ctl=S.co.control&&famCo(S)>=S.ctl;
+  if(!S.club.boughtYear)return 'never';
+  if(own&&ctl)return S.bill>0?'installment':'dynasty';
+  if(own)return 'ballclub';
+  if(ctl)return (S.club.soldYear>=1977&&S.flags.soldWhy==='estate')?'wrigley':'sold';
+  return 'shirtsleeves'; }
+function score81(S){ const nw=Math.max(0,netWorth(S)); const own=ownsClub(S);
+  const rows=[];
+  rows.push(['Family net worth, '+money(nw),Math.round(clamp(12*Math.log2(Math.max(1,nw/15e6)),0,60))]);
+  rows.push(['Still own the ball club',own?50:0]);
+  rows.push(['Still control the company',(S.co.control&&famCo(S)>=S.ctl)?15:0]);
+  rows.push([S.pennants.length+' pennant'+(S.pennants.length===1?'':'s')+' (×3, up to 30)',Math.min(30,S.pennants.length*3)]);
+  rows.push([S.titles.length+' World Series (×5, up to 25)',Math.min(25,S.titles.length*5)]);
+  const real=realAttThrough(1981), ar=S.totAtt/real; rows.push([`Fans through the gate: ${(S.totAtt/1e6).toFixed(1)}M vs ${(real/1e6).toFixed(1)}M real`,S.club.boughtYear?Math.round(clamp(30*(ar-.9),0,15)):0]);
+  rows.push(['Legacy: the island, the ivy, doing right',legacy(S)]);
+  const total=rows.reduce((s,r)=>s+r[1],0);
+  return {rows,total,grade:GRADES.find(g=>total>=g[1])[0]}; }
+function legacy(S){ let lg=0; const f=S.flags; if(f.conserved)lg+=5; if(f.integrate==='early')lg+=5; if(f.aagpbl)lg+=2; if(f.steel)lg+=2; if(S.club.built.ivy&&S.club.boughtYear&&S.club.boughtYear<=1937)lg+=3;
+  if(f.oneil)lg+=2; if(f.goat)lg+=1; if(f.mortgaged)lg-=8; if(f.collude)lg-=3; if(f.asked)lg+=3; if(f.fair)lg+=1; if(f.sponsor)lg-=6; if(f.juice)lg-=2; return lg; }
+function report81(S){ return {ending:ending81(S),score:score81(S),nw:netWorth(S),stake:famCo(S),coValue:S.co.value,clubValue:S.club.value,own:ownsClub(S),bill:S.bill,pennants:S.pennants.length,titles:S.titles.length,att:S.totAtt}; }
+const GRADES=[['A+',192],['A',165],['B+',142],['B',118],['C+',90],['C',55],['D',38],['F',-1e9]];
+const ENDINGS81={
+ dynasty:{t:'The Dynasty',s:'You beat history.',b:f=>`Opening Day 1982, and the name over the gate is still ${f}. The government has been paid, the company still answers to the family, and the ball club was never for sale. The real family could not do it.`},
+ installment:{t:'Still Standing',s:'You kept both, on a ten-year note.',b:f=>`The ${f}s still own the club and still run the company. They also owe the government a payment every December for the next decade, at interest rates nobody has seen before. It is more than the Wrigleys managed.`},
+ ballclub:{t:'A Baseball Family',s:'You kept the club and lost the company.',b:f=>`The ${f}s still sit in the owner’s box. The company that paid for it all answers to strangers now. The club will have to feed itself.`},
+ wrigley:{t:'The Real Ending',s:'You sold the ball club to pay the estate tax.',b:f=>`Sixty-odd years, three generations, and it ends in a lawyer’s office. The company is safe. The ball club belongs to a newspaper. This is exactly how it went for the Wrigleys in June 1981. It is not the end of the family, though, and the club will be for sale again some day.`},
+ sold:{t:'Sold Out Early',s:'The club left the family before the bill came due.',b:f=>`The company prospers. Somebody else’s name is on the park.`},
+ shirtsleeves:{t:'Shirtsleeves to Shirtsleeves',s:'The club and the company are both gone.',b:f=>`The first generation builds it, the second runs it, the third signs the papers. What is left is money, and less of it than there was.`},
+ never:{t:'The Man Without a Ball Club',s:'You never bought in.',b:f=>`The ${f}s are rich and nobody outside La Salle Street knows the name. The ${N.club} drew 60 million people while you sold your product.`}};
+
+/* ---------- 2016: the last out ---------- */
+function finish(S){ S.over=true; const own=ownsClub(S), co=S.co.sold?'mars':(S.co.control&&famCo(S)>=S.ctl?'ctl':'lost');
+  let id;
+  if(S.flags.bust&&netWorth(S)<1e6)id='bust';
+  else if(!S.club.boughtYear)id='never';
+  else if(own&&co!=='lost')id=S.flags.boughtBack?'prodigal':'century';
+  else if(own)id='ballclub';
+  else if(co!=='lost')id='gum';
+  else id='shirtsleeves';
+  S.ending=id; S.score=score16(S); return S; }
+function score16(S){ const nw=Math.max(0,netWorth(S)); const own=ownsClub(S); const rows=[];
+  rows.push(['Family net worth, '+money(nw),Math.round(clamp(10*Math.log2(Math.max(1,nw/100e6)),0,70))]);
+  rows.push(['Own the ball club in 2016',own?50:0]);
+  rows.push([S.co.sold?'Sold the company on your own terms':'Still control the company',S.co.sold?10:(S.co.control&&famCo(S)>=S.ctl?15:0)]);
+  rows.push([S.pennants.length+' pennant'+(S.pennants.length===1?'':'s')+' (×3, up to 36)',Math.min(36,S.pennants.length*3)]);
+  rows.push([S.titles.length+' World Series (×6, up to 36)',Math.min(36,S.titles.length*6)]);
+  const real=realAttThrough(CFG.end), ar=S.totAtt/real; rows.push([`Fans through the gate: ${(S.totAtt/1e6).toFixed(0)}M vs ${(real/1e6).toFixed(0)}M real`,S.club.boughtYear?Math.round(clamp(30*(ar-.9),0,15)):0]);
+  const e=S.report81?S.report81.ending:null; rows.push(['How you came through 1981',e==='dynasty'?15:e==='installment'?10:e==='ballclub'?6:0]);
+  rows.push(['Legacy: the island, the ivy, doing right',legacy(S)]);
+  const total=rows.reduce((s,r)=>s+r[1],0);
+  return {rows,total,grade:GRADES16.find(g=>total>=g[1])[0]}; }
+const GRADES16=[['A+',228],['A',205],['B+',175],['B',145],['C+',115],['C',80],['D',50],['F',-1e9]];
+const ENDINGS={
+ century:{t:'A Hundred Seasons',s:'The club never left the family.',b:f=>`A century after a syndicate of Chicago businessmen moved a ball club into a lunch-counter king’s park, the fourth generation of ${f}s is still in the owner’s box. In the real world that seat changed hands twice and cost the last buyer $845 million.`},
+ prodigal:{t:'Bought Back',s:'You let it go in a bad year and paid dearly to bring it home.',b:f=>`The ${f}s let the club go and spent a generation watching someone else run it. Then a newspaper company went bankrupt and the family wrote the biggest check in its history. It cost about forty times what the club was worth in 1981.`},
+ ballclub:{t:'A Baseball Family',s:'The club is yours. The company is not.',b:f=>`The fortune that bought the park belongs to other people now. The ${f}s kept the thing that cannot be bought twice, and by 2016 it is worth more than the whole company was in 1981.`},
+ gum:{t:'The Gum Fortune',s:'Rich beyond counting, and no ball club.',b:f=>`The ${f}s are one of the wealthiest families in America. They watch the games from very good seats that they pay for. This is where the real Wrigleys finished: the company brought $23 billion, and the club they sold for $20.5 million won the World Series for somebody else.`},
+ shirtsleeves:{t:'Shirtsleeves to Shirtsleeves',s:'The club and the company are both gone.',b:f=>`Four generations. What is left is money, a name on some old trophies, and a story the ${f}s tell at Thanksgiving.`},
+ never:{t:'The Man Without a Ball Club',s:'You never bought in.',b:f=>`A hundred years of ${N.club} baseball happened without you.`},
+ bust:{t:'Receivership',s:'The banks own everything.',b:f=>`The ${f} name comes down off the building.`}};
+
+if(typeof module!=='undefined')module.exports={CFG,N,REAL,REAL_PENNANTS,REAL_TITLES,realAttThrough,REAL_SALES,PAY,PRICE,PARK,PRODUCTS,EV,HIST,ENDINGS,ENDINGS81,GRADES,GRADES16,newGame,playYear,resolve,estate,netWorth,famCo,famClub,ownsClub,creditLine,sellCo,buyClub,sellClub,build,canBuild,parkCost,buyIns,dropIns,payBill,money,pct,num,ip,step,EST_TOP,INC_TOP,FRANCHISE,PRIME,giftRate,insRate,age,catVal,clubCap,leagueRev,living,blockOf,report81,score81,score16};
+</script>
+<script>
+/* =====================================================================
+   THE FRIENDLY CONFINES — interface
+   ===================================================================== */
+(function(){
+const KEY='tfc-save-v2';
+let S=null, tab='club', armed=null, reveal=null, setup={fam:'Addison',product:'gum'};
+const app=document.getElementById('app'), vroot=document.getElementById('veil');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cleanName=s=>{ s=String(s||'').replace(/[^A-Za-z' -]/g,'').trim().slice(0,14); return s?s[0].toUpperCase()+s.slice(1):'Addison'; };
+
+/* ---------- save ---------- */
+const ser=s=>Object.assign({},s,{queue:s.queue.map(e=>e.id)});
+const de=o=>{ if(!o||o.v!==2)return null; o.queue=(o.queue||[]).map(id=>EV[id]).filter(Boolean); return o; };
+function save(){ try{ if(S&&!S.over)localStorage.setItem(KEY,JSON.stringify(ser(S))); else localStorage.removeItem(KEY); }catch(e){} }
+function load(){ try{ const t=localStorage.getItem(KEY); return t?de(JSON.parse(t)):null; }catch(e){ return null; } }
+
+/* ---------- small pieces ---------- */
+const cell=(k,v,s)=>`<div class="cell"><div class="k">${k}</div><div class="v num">${v}</div><div class="s">${s}</div></div>`;
+const row=(k,v,c)=>`<dt>${k}</dt><dd class="${c||''}">${v}</dd>`;
+const lastY=()=>S.hist.length?S.hist[S.hist.length-1].y:null;
+const actName=y=>y<1916?'Act I · The fortune':y<1926?'Act II · The club':y<1946?'Act III · The park':y<1977?'Act IV · Hold it':y<1982?'Act V · The bill':'Act VI · After history';
+const who=()=>['','The founder','The son','The grandson','The great-grandson'][S.gen];
+const talentWord=t=>t<35?'Cellar club':t<45?'Second division':t<55?'A .500 club':t<62?'First division':t<69?'Contender':'Class of the league';
+function realThrough(ly){ return {pen:ly?REAL_PENNANTS.filter(p=>p<=ly).length:0, ws:ly?REAL_TITLES.filter(p=>p<=ly).length:0, att:ly?realAttThrough(ly):0}; }
+const realOwner=ly=>!ly||ly<1916?'—':ly<1921?'33%':ly<1981?'WRIGLEY':ly<2009?'TRIBUNE':'RICKETTS';
+const flagsHTML=(dark)=>S.pennants.map(p=>{ const w=S.titles.includes(p); return `<span class="flag ${w?'ws':''}" ${dark?`style="background:${w?'var(--red)':'var(--board-ink)'};color:${w?'#fff':'var(--board)'}"`:''} title="${w?'World champions':'National League pennant'} ${p}">${p}</span>`; }).join('');
+
+/* ---------- title ---------- */
+function title(){
+  const sv=load();
+  app.innerHTML=`
+  <section class="hero">
+    <div>
+      <div class="b-sub">Chicago · 1910 to 2016 · four generations</div>
+      <h1>The Friendly <span>Confines</span></h1>
+      <p class="lede">Build a nickel fortune. Buy the ball club. Build the park. Then do what the Wrigleys could not: <b>still own it when the estate tax comes due in 1981.</b> After that, history is over and the next 35 years are yours.</p>
+      <ul class="acts">
+        <li><b>1910–15</b> Make the money. Advertising is the whole business.</li>
+        <li><b>1916–25</b> Buy into the ${N.club} for $50,000 and work your way to control.</li>
+        <li><b>1926–45</b> Upper deck, bleachers, ivy. Bury the founder. Decide about a goat.</li>
+        <li><b>1946–76</b> Television, free agents and a 77% estate tax.</li>
+        <li><b>1977–81</b> The bill comes due. This is where the real family sold.</li>
+        <li><b>1982–2016</b> Keep going: lights, collusion, a $23 billion offer, a hundredth season.</li>
+      </ul>
+    </div>
+    <form class="setup" id="setup">
+      <label for="fam"><span class="lab">Your family name</span><input type="text" id="fam" maxlength="14" value="${esc(setup.fam)}" autocomplete="off" spellcheck="false"></label>
+      <div><div class="lab" style="margin-bottom:6px">What you sell</div><div class="prod">${Object.entries(PRODUCTS).map(([k,p])=>`<button type="button" data-act="prod" data-v="${k}" aria-pressed="${setup.product===k}"><b>${p.n}</b><small>${p.blurb}</small></button>`).join('')}</div></div>
+      <button class="btn red" type="submit" style="font-size:20px;padding:12px 14px 10px">Open for business · 1910</button>
+      ${sv?`<button type="button" class="btn" data-act="continue">Continue the ${esc(sv.fam)} family · ${sv.year}</button>`:''}
+      <p class="note">Every decision card is a real one. Choose first, then see what actually happened.</p>
+    </form>
+  </section>
+  <section class="facts">
+    <div class="fact"><span class="big num">$500,000</span><p>What the whole ${N.club} franchise sold for in January 1916. Wrigley’s first stake cost $50,000.</p></div>
+    <div class="fact"><span class="big num">77%</span><p>Top federal estate tax rate from 1941 through 1976. It was 10% when the tax began in 1916.</p></div>
+    <div class="fact"><span class="big num">$20.5M</span><p>What the ${N.buyer} paid on June 16, 1981, after an estate tax bill of about $40 million.</p></div>
+    <div class="fact"><span class="big num">$845M</span><p>What the same club and park sold for in 2009. The gum company went for $23 billion a year earlier.</p></div>
+  </section>`;
+}
+
+/* ---------- scoreboard ---------- */
+function board(){
+  const y=S.year, fc=famClub(S), ly=lastY(), r=realThrough(ly), own=ownsClub(S);
+  const clubS=own?'You run it':fc>0?'Minority partner':S.club.soldYear?'Sold in '+S.club.soldYear:y<1916?'For sale in 1916':'Not yours yet';
+  const you=own?'OWN':fc>0?pct(fc):S.club.soldYear?'SOLD':'—';
+  const goal=y<1982?`<span><b>Goal:</b> still own the ball club and control the company on December 31, 1981.</span><span>History’s line: 6 pennants, no titles, sold on June 16, 1981 for $20.5 million.</span>`
+    :`<span><b>Goal:</b> be in the owner’s box for the hundredth season, 2016.</span><span>History’s line: sold in 1981, sold again in 2009 for $845 million, champions in 2016.</span>`;
+  return `<header class="board">
+    <div class="b-id">
+      <div class="b-year" aria-label="Year ${y}">${String(y).split('').map(d=>`<span class="plate">${d}</span>`).join('')}</div>
+      <div><div class="b-name">The Friendly Confines</div><div class="b-sub">The ${esc(S.fam)} family · ${actName(y)}</div></div>
+    </div>
+    <div class="b-cells">
+      ${cell('Cash',money(S.cash),S.cash<0?'Owed to the banks':'On hand')}
+      ${cell('Net worth',money(netWorth(S)),S.bill>0?'Net of tax bill':'All holdings')}
+      ${cell('Ball club',fc>0?pct(fc):'—',clubS)}
+      ${cell('Company',S.co.sold?'Sold':pct(famCo(S)),S.co.sold?'To Mars, '+S.co.sold:S.co.control?'Board is yours':'Board lost')}
+    </div>
+    <table class="line" aria-label="You against the real club">
+      <tr><th></th><th>Pen</th><th>WS</th><th>Fans</th><th>Owner</th></tr>
+      <tr><td>${esc(S.fam)}</td><td><span>${S.pennants.length}</span></td><td><span>${S.titles.length}</span></td><td><span>${(S.totAtt/1e6).toFixed(1)}M</span></td><td><span>${you}</span></td></tr>
+      <tr><td>Real ${N.club}</td><td><span>${r.pen}</span></td><td><span>${r.ws}</span></td><td><span>${(r.att/1e6).toFixed(1)}M</span></td><td><span>${realOwner(ly)}</span></td></tr>
+    </table>
+    <div class="goal">${goal}</div>
+  </header>`;
+}
+const tabsHTML=()=>`<nav class="tabs" role="tablist">${[['club','Club'],['co','Company'],['fam','Family'],['rec','Record']].map(([k,n])=>`<button role="tab" data-act="tab" data-v="${k}" aria-selected="${tab===k}">${n}</button>`).join('')}</nav>`;
+
+/* ---------- the park, drawn as a seating diagram ---------- */
+function parkSVG(){
+  const c=S.club, b=c.built, y=S.year, hx=200, hy=252, k=.7071;
+  const pt=(d,off,s)=>[(hx+s*k*(d+off)).toFixed(1),(hy-k*d+k*off).toFixed(1)];
+  const arc=(r,deg)=>{ const a=deg*Math.PI/180; return [(hx+r*Math.sin(a)).toFixed(1),(hy-r*Math.cos(a)).toFixed(1)]; };
+  const stand=(dL,off)=>`M${pt(dL,off,-1)} L${pt(-4,off,-1)} Q${hx},${(hy+off*1.75).toFixed(1)} ${pt(-4,off,1)} L${pt(dL,off,1)}`;
+  const A=(r,a0,a1)=>`M${arc(r,a0)} A${r} ${r} 0 0 1 ${arc(r,a1)}`;
+  let s=`<svg viewBox="30 34 340 276" role="img" aria-label="Plan of the ballpark">`;
+  const st=(t,x,yy,rot)=>`<text x="${x}" y="${yy}" transform="rotate(${rot} ${x} ${yy})" text-anchor="middle" style="font:700 8.5px var(--body);letter-spacing:.14em;fill:var(--ink3)">${t}</text>`;
+  s+=st('WAVELAND AVE',92,84,-45)+st('SHEFFIELD AVE',308,84,45)+st('CLARK ST',70,262,45)+st('ADDISON ST',330,262,-45);
+  if(y<1914){
+    s+=`<path d="M${hx},${hy+30} L${pt(170,0,-1)} L${hx},40 L${pt(170,0,1)} Z" fill="none" stroke="var(--ink3)" stroke-width="1.5" stroke-dasharray="5 5"/>`;
+    s+=`<text x="${hx}" y="150" text-anchor="middle" style="font:800 20px var(--display);letter-spacing:.08em;fill:var(--ink2)">VACANT LOT</text>`;
+    s+=`<text x="${hx}" y="168" text-anchor="middle" style="font:500 11px var(--body);fill:var(--ink3)">A Lutheran seminary stood here until 1910</text>`;
+    return s+'</svg>';
+  }
+  s+=`<path d="M${hx},${hy} L${pt(165,0,-1)} A165 165 0 0 1 ${pt(165,0,1)} Z" fill="var(--grass)"/>`;
+  s+=`<path d="M${hx},${hy+5} L${hx+42},${hy-37} L${hx},${hy-79} L${hx-42},${hy-37} Z" fill="var(--dirt)"/>`;
+  s+=`<path d="M${hx},${hy-10} L${hx+27},${hy-37} L${hx},${hy-64} L${hx-27},${hy-37} Z" fill="var(--grass)"/>`;
+  s+=`<circle cx="${hx}" cy="${hy-37}" r="4" fill="var(--dirt)"/>`;
+  for(const [bx,by] of [[hx,hy],[hx+37,hy-37],[hx,hy-74],[hx-37,hy-37]])s+=`<rect x="${bx-2.5}" y="${by-2.5}" width="5" height="5" fill="var(--paper)" transform="rotate(45 ${bx} ${by})"/>`;
+  s+=`<path d="${A(165,-45,45)}" fill="none" stroke="${b.ivy?'var(--ivy)':'var(--ink3)'}" stroke-width="${b.ivy?6:2}" stroke-linecap="round"/>`;
+  if(b.ivy){
+    const w=b.bleach?41:36;
+    s+=`<path d="${A(180,-w,w)}" fill="none" stroke="var(--blue)" stroke-width="${b.bleach?17:14}"/>`;
+    s+=`<rect x="${hx-19}" y="${hy-180-27}" width="38" height="14" rx="1.5" fill="var(--board)"/><rect x="${hx-15}" y="${hy-180-23}" width="30" height="2" fill="var(--board-dim)"/><rect x="${hx-15}" y="${hy-180-18}" width="30" height="2" fill="var(--board-dim)"/>`;
+    if(b.reno){ const [lx,lyy]=arc(197,-27),[rx,ry]=arc(197,27); s+=`<rect x="${lx-15}" y="${lyy-7}" width="30" height="13" rx="1.5" fill="var(--board)" transform="rotate(-27 ${lx} ${lyy})"/><rect x="${rx-11}" y="${ry-6}" width="22" height="11" rx="1.5" fill="var(--board)" transform="rotate(27 ${rx} ${ry})"/>`; }
+  } else {
+    s+=`<path d="${A(176,-40,-22)}" fill="none" stroke="var(--blue)" stroke-width="7" opacity=".55"/><path d="${A(176,22,40)}" fill="none" stroke="var(--blue)" stroke-width="7" opacity=".55"/>`;
+  }
+  const dL=b.lower?150:86;
+  s+=`<path d="${stand(dL,24)}" fill="none" stroke="var(--blue)" stroke-width="22" stroke-linejoin="round"/>`;
+  if(b.upper)s+=`<path d="${stand(128,30)}" fill="none" stroke="var(--board)" stroke-width="9" stroke-linejoin="round"/>`;
+  if(b.sky)s+=`<path d="${stand(120,23.5)}" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linejoin="round"/>`;
+  if(b.lights){
+    const tw=[pt(30,44,-1),pt(30,44,1),pt(112,44,-1),pt(112,44,1),arc(196,-34),arc(196,34)];
+    for(const [x,yy] of tw)s+=`<g transform="translate(${x} ${yy})"><circle r="9" fill="var(--gold)" opacity=".28"/><circle r="4.5" fill="var(--gold)"/></g>`;
+  }
+  const fc=famClub(S);
+  s+=`<text x="${hx}" y="${hy+35.5}" text-anchor="middle" style="font:800 12px var(--display);letter-spacing:.1em;fill:var(--paper)">${num(c.capacity)}</text>`;
+  const note=(t,col)=>`<text x="${hx}" y="126" text-anchor="middle" style="font:800 15px var(--display);letter-spacing:.08em;fill:${col||'var(--ink2)'}">${t}</text>`;
+  if(y<1916)s+=note('FEDERAL LEAGUE · NOT YOURS');
+  else if(c.soldYear)s+=note('SOLD '+c.soldYear,'var(--red-text)');
+  else if(fc<=0)s+=note('SOMEONE ELSE’S BALL CLUB');
+  return s+'</svg>';
+}
+
+/* ---------- club ---------- */
+const PAYS=['Skimp','Thrifty','Scale','Contend','Open'];
+function clubPanel(){
+  const c=S.club, y=S.year, fc=famClub(S), ctl=ownsClub(S), l=c.last;
+  let h=`<section class="panel ${tab==='club'?'on':''}"><h2>${y<1914?'Clark &amp; Addison':esc(parkName(S))}<small>${y<1914?'North Side, Chicago':num(c.capacity)+' seats'+(c.built.lights?' · lights':'')}</small></h2><div class="pb">`;
+  h+=`<div class="park">${parkSVG()}</div>`;
+  h+=`<div class="flags" aria-label="Pennants won">${S.pennants.length?flagsHTML():`<span class="none">No pennants yet. The real ${N.club} won six between 1918 and 1945, then none for 71 years.</span>`}${S.flags.curse?`<span class="tag hot" title="Pennants and World Series are harder to win">Goat’s curse, 1945</span>`:''}</div>`;
+  if(y<1916){
+    h+=`<p class="note">${y<1914?`The ${N.club} play on the West Side and are not for sale. Make your money first.`:`Charles Weeghman built this park in 1914 for $250,000 to house a Federal League club. In January 1916 he will buy the ${N.club} and move them in. Have cash ready.`}</p>`;
+    return h+'</div></section>';
+  }
+  if(l){
+    h+=`<div class="season"><span class="big num">${l.W}–${l.L}</span><span><b>${ord(l.fin)} place</b>, ${l.y}${l.ws?' · <b class="good">World champions</b>':l.pen?' · <b class="good">Pennant</b>':l.playoff&&l.y>=1969?' · playoffs':''}</span><span class="num">${num(l.att)} paid <span class="est">(real ${N.club}: ${l.real[0]}–${l.real[1]}, ${num(l.real[3])})</span></span></div>`;
+    h+=`<div><div class="lab" style="display:flex;justify-content:space-between;margin-bottom:5px"><span>Talent on the field</span><span style="letter-spacing:0;text-transform:none;color:var(--ink2);font-weight:500">${talentWord(c.T)}</span></div><div class="meter"><i style="width:${Math.round(c.T)}%"></i></div></div>`;
+  } else h+=`<p class="note">The ${N.club} open their first season on the North Side this April.</p>`;
+  if(c.soldYear){ h+=`<p class="note">The family sold the ball club in ${c.soldYear} for ${money(S.flags.soldFor||0)}. ${y<2009?'The games go on without you. Clubs do come back on the market.':'The games go on without you.'}</p>`; return h+'</div></section>'; }
+  const cap=clubCap(y,S), blk=Math.min(.10,cap-fc), cost=blk*c.value*1.1;
+  if(ctl){
+    const lr=leagueRev(y), pay=ip(PAYSHARE,y)*lr;
+    h+=`<div class="sec"><div class="lab"><span>Payroll</span><em>${PAY[c.pay].d} About ${money(pay*PAY[c.pay].m)} this year.</em></div><div class="seg">${PAYS.map((n,i)=>`<button data-act="pay" data-v="${i}" aria-pressed="${c.pay===i}" title="${PAY[i].n}: about ${money(pay*PAY[i].m)}">${n}</button>`).join('')}</div></div>`;
+    h+=`<div class="sec"><div class="lab"><span>Ticket prices</span><em>${['Fills the park and makes friends.','What the other clubs charge.','More per seat, fewer seats sold, and people remember.'][c.price]}</em></div><div class="seg wrap">${PRICE.map((p,i)=>`<button data-act="price" data-v="${i}" aria-pressed="${c.price===i}">${p.n} · $${(ip(TICKET,y)*p.m).toFixed(2)}</button>`).join('')}</div></div>`;
+  } else {
+    h+=`<div class="sec"><p class="note">${fc>0?`You hold <b>${pct(fc)}</b>. The other owners set payroll and prices until you hold 51%.`:`You own none of the club. Shares can still be bought at a premium.`}</p></div>`;
+  }
+  if(blk>.001)h+=`<div class="btns"><button class="btn" data-act="buy" ${S.cash-cost<-creditLine(S)?'disabled':''}>Buy ${pct(blk)} more · ${money(cost)}</button><span class="est">${cap<1?`Up to ${pct(cap)} is on the market in ${y}.`:''}</span></div>`;
+  if(c.rev){
+    const pr=c.profit;
+    h+=`<div class="sec"><div class="lab"><span>The club’s books, ${l.y}</span></div><dl class="rows">
+      ${row('Gate, concessions'+(l.y>=1989?', suites':''),money(c.rev-c.bcast))}${row('Radio and television',money(c.bcast))}
+      ${row('Players',money(-c.payroll))}${row('Park, scouts, front office',money(-c.over))}
+      <dt class="tot">Profit after tax</dt><dd class="tot ${pr<0?'bad':'good'}">${money(pr)}</dd>
+      ${fc<1?row('Your '+pct(fc),money(pr*fc)):''}</dl></div>`;
+  }
+  h+=`<div class="sec"><div class="lab"><span>The building list</span></div><div>`;
+  for(const p of PARK){
+    const done=c.built[p.id], can=canBuild(S,p), pc=parkCost(p,y);
+    if(!done&&p.from>y+8)continue;
+    let stt;
+    if(done)stt=`<span class="tag ok">Built ${done}</span>`;
+    else if(can)stt=`<button class="btn" data-act="build" data-v="${p.id}" ${S.cash-pc<-creditLine(S)?'disabled':''}>Build · ${money(pc)}</button>`;
+    else stt=`<span class="tag">${!ctl?'Needs 51%':y<p.from?'From '+p.from:'Needs '+(PARK.find(x=>x.id===p.need)||{n:''}).n.toLowerCase()}</span>`;
+    h+=done&&y-done>12?`<div class="build"><b>${p.n}</b><div class="st">${stt}</div></div>`:`<div class="build"><b>${p.n}</b><div class="st">${stt}</div><p>${p.d} <span class="est">${p.real}.</span></p></div>`;
+  }
+  h+=`</div></div>`;
+  if(fc>0)h+=`<div class="sec"><div class="btns" style="justify-content:space-between"><span class="note">Appraised at <b>${money(c.value)}</b>. Your stake: <b>${money(c.value*fc)}</b>.</span><button class="btn ${armed==='sellclub'?'armed':''}" data-act="sellclub">${armed==='sellclub'?'Click again to sell':'Sell the club'}</button></div></div>`;
+  return h+'</div></section>';
+}
+
+/* ---------- company ---------- */
+function coPanel(){
+  const c=S.co, y=S.year, o=S.own.co, top=step(INC_TOP,y), keep=1-top*.95;
+  let h=`<section class="panel ${tab==='co'?'on':''}"><h2>${esc(S.fam)}’s ${PRODUCTS[S.product].n}<small>The money</small></h2><div class="pb">`;
+  if(c.sold){
+    h+=`<div class="kv" style="grid-template-columns:1fr"><div><div class="lab">Sold to Mars, ${c.sold}</div><div class="v num">${money(S.flags.marsFor||0)}</div><div class="s">the family’s share, before tax</div></div></div><p class="note">Four generations, ${c.sold-1891} years. The factory still runs. It is somebody else’s name on the checks.</p>`;
+    return h+'</div></section>';
+  }
+  const sell5=Math.min(.05,o.p+o.h), net=sell5*c.value*(1-cgHair(y,S));
+  h+=`<div class="kv"><div><div class="lab">Sales</div><div class="v num">${money(c.sales)}</div><div class="s">a year</div></div><div><div class="lab">Profit</div><div class="v num ${c.profit<0?'bad':''}">${money(c.profit)}</div><div class="s">after advertising</div></div><div><div class="lab">Worth</div><div class="v num">${money(c.value)}</div><div class="s">${Math.round(ip(PE,y))}× earnings</div></div></div>`;
+  h+=`<div class="sec"><div class="lab"><span>Advertising</span><em id="adlab">${adLabel(c.ad)}</em></div>${c.control?`<input type="range" id="ad" min="0" max="25" step="1" value="${Math.round(c.ad*100)}" aria-label="Advertising as a percent of sales"><p class="note">Sales chase the budget for years. Cut it and profit jumps while the brand slowly fades.</p>`:`<p class="note bad">The board sets the budget now. The family holds under ${pct(S.ctl)}.</p>`}</div>`;
+  h+=`<div class="sec"><dl class="rows">
+    ${row('Family stake',pct(famCo(S)))}
+    ${row(`<span class="est">in ${who().toLowerCase()}’s name ${pct(o.p)}${o.h>0?' · next generation '+pct(o.h):''}${o.t>0?(S.flags.qtip?' · his widow’s trust ':' · trust ')+pct(o.t):''}</span>`,'')}
+    ${row('Dividends reaching the family',money(c.div)+' a year')}
+    ${row(y>=2003?'Tax rate on dividends':'Top income tax rate',pct(top),top>=.7?'bad':'')}
+    ${row('You keep, of each dividend dollar',Math.round(keep*100)+'¢')}</dl></div>`;
+  h+=`<div class="sec"><div class="btns" style="justify-content:space-between"><span class="note">Hold ${pct(S.ctl)} to keep the board${S.flags.classb?' (Class B votes)':''}.</span><button class="btn ${armed==='sellco'?'armed':''}" data-act="sellco" ${sell5<=1e-6?'disabled':''}>${armed==='sellco'?'Click again to sell':`Sell ${pct(sell5)} · +${money(net)}`}</button></div>${o.t>0&&sell5<=1e-6?'<p class="note">What is left sits in a trust and cannot be sold.</p>':''}</div>`;
+  return h+'</div></section>';
+}
+const adLabel=a=>`${pct(a)} of sales · ${money(a*S.co.sales)} a year`;
+
+/* ---------- family ---------- */
+function famPanel(){
+  const y=S.year, a=age(S), e=estate(S), o=S.own;
+  const heir=S.gen===1?`His son is ${y-1894}.`:S.gen===2?(y<1933?'No grandchildren yet.':`His son is ${y-1933}.`):S.gen===3?(y<1963?'No children yet.':`His son is ${y-1963}.`):'';
+  let h=`<section class="panel ${tab==='fam'?'on':''}"><h2>The family<small>${who()}, ${a}</small></h2><div class="pb">`;
+  if(S.bill>0||S.plan){
+    h+=`<div class="exposure hot"><h3><span>The estate tax</span><span class="tag hot">${S.plan?S.plan.left+' payments left':'Due Dec 31, '+S.billDue}</span></h3>
+      <dl class="rows">${row('Paid so far',money(S.billPaid))}${S.plan?row('Next installment, about',money(S.bill*(1+ip(IRS,y))/S.plan.left)):''}<dt class="tot">Balance, growing ${pct(ip(IRS,y))} a year</dt><dd class="tot bad">${money(S.bill)}</dd></dl>
+      <div class="btns"><button class="btn" data-act="paybill" data-v="1" ${S.cash>0?'':'disabled'}>Pay all the cash we have</button><button class="btn" data-act="paybill" data-v=".5" ${S.cash>0?'':'disabled'}>Pay half</button></div>
+      <p class="note">${S.plan?'An installment comes out of cash every December. Miss one and the banks sell something.':`Whatever is unpaid at the end of ${S.billDue} must come from selling stock, selling the club, borrowing, or a ten-year installment plan.`}</p></div>`;
+  }
+  if(S.gen<4){
+    const hot=e.gap>0&&e.tax>0, tot=Math.max(e.tax,e.liquid,1);
+    h+=`<div class="exposure ${hot&&!S.bill?'hot':''}"><h3><span>If he died this year</span><span class="tag ${e.rate>=.6?'hot':''}">Top rate ${pct(e.rate)}</span></h3>
+      <dl class="rows">${row('Taxable estate',money(e.est))}${row('Estate tax',money(e.tax))}${row('Cash and insurance',money(e.liquid))}
+      <dt class="tot">${e.gap>0?'Short by':'Covered'}</dt><dd class="tot ${e.gap>0?'bad':'good'}">${e.gap>0?money(e.gap):'✓'}</dd></dl>
+      <div class="gapbar" title="Green: cash and insurance. Red: what would have to be sold."><i class="liq" style="width:${Math.min(100,e.liquid/tot*100)}%"></i><i class="gap" style="width:${e.gap/tot*100}%"></i></div>
+      <p class="note">${heir} Only what is in ${who().toLowerCase()}’s own name is taxed. Executors value stock and the club at ${pct(blockOf(S))} of market.</p></div>`;
+    const gr=giftRate(y), gv=o.co.p*S.co.value+o.club.p*S.club.value, canGift=S.gen===1||(S.gen===2&&y>=1934)||(S.gen===3&&y>=1964);
+    h+=`<div class="sec"><div class="lab"><span>Gifts to the next generation</span><em>${canGift?(gr>0?`Gift tax today: ${pct(gr)} of each gift`:'No gift tax this year'):'No heir yet'}</em></div>
+      <div class="seg wrap">${[0,.01,.02,.04].map(g=>`<button data-act="gift" data-v="${g}" aria-pressed="${S.gift===g}" ${canGift?'':'disabled'}>${g?pct(g)+' a year':'None'}</button>`).join('')}</div>
+      <p class="note">${S.gift>0?`This year: about ${money(S.gift*gv)} of stock moves out of his estate for ${money(S.gift*gv*gr)} in tax.`:'Stock given away now is taxed at today’s value, not at what it is worth when he dies.'}${S.flags.grat==='roll'?' The rolling trusts move another 1.5% a year untaxed.':''}</p></div>`;
+    const ir=insRate(a), stepF=y<1960?1e6:y<1985?5e6:50e6;
+    h+=`<div class="sec"><div class="lab"><span>Life insurance</span><em>${ir?`${(ir*100).toFixed(1)}% of face a year at his age`:'Past 70. No company will write him.'}</em></div>
+      <dl class="rows">${row('Pays the heirs, outside the estate',money(S.ins.face))}${row('Premium',money(S.ins.prem)+' a year')}</dl>
+      <div class="btns"><button class="btn" data-act="ins" data-v="${stepF}" ${ir?'':'disabled'}>+ ${money(stepF)}</button><button class="btn" data-act="ins" data-v="${stepF*5}" ${ir?'':'disabled'}>+ ${money(stepF*5)}</button><button class="btn" data-act="ins" data-v="${-stepF}" ${S.ins.face>0?'':'disabled'}>− ${money(stepF)}</button></div></div>`;
+  } else if(!S.bill){
+    h+=`<p class="note">The fourth generation runs things now, and nobody else in this story dies. Top estate rate this year: <b>${pct(step(EST_TOP,y))}</b>${y===2010?'. For twelve months, dying is free':''}.</p>`;
+  }
+  if(o.co.t+o.club.t>0||S.trustCash>0){
+    h+=S.flags.qtip?`<div class="sec"><div class="lab"><span>His widow’s trust</span><em>The tax waits for her</em></div><dl class="rows">${o.co.t>0?row('Company stock',pct(o.co.t)):''}${o.club.t>0?row('Ball club',pct(o.club.t)):''}${S.trustCash>0?row('Bonds',money(S.trustCash)):''}${row('Estate tax still to come',money(deferredTax(S)),'bad')}</dl><p class="note">She keeps 60% of the income. It votes with the family and cannot be sold.</p></div>`
+     :`<div class="sec"><div class="lab"><span>The 1928 trust</span><em>Skips the son’s estate</em></div><dl class="rows">${row('Company stock',pct(o.co.t))}${o.club.t>0?row('Ball club',pct(o.club.t)):''}${S.trustCash>0?row('Bonds',money(S.trustCash)):''}</dl><p class="note">Cannot be sold or borrowed against while he lives.${o.club.t>0?` Three losing years at the club and the bankers sell (now ${S.club.loss}).`:''}</p></div>`;
+  }
+  const lh=S.hist.length?S.hist[S.hist.length-1]:null;
+  h+=`<div class="sec"><dl class="rows">
+    ${lh?row('The family spent last year',money(lh.living)):''}
+    ${S.catalina?row('Santa Catalina Island',money(catVal(S,y))):''}
+    ${S.angels?row(N.la,'Owned'):''}
+    ${row('The banks will lend',money(creditLine(S)))}
+    ${row('Prime rate',(ip(PRIME,y)*100).toFixed(1)+'%',ip(PRIME,y)>.12?'bad':'')}</dl>
+    <p class="note">Idle cash leaks: houses, yachts and charity take 5% of it a year.</p></div>`;
+  return h+'</div></section>';
+}
+
+/* ---------- record book ---------- */
+const CW=500;
+function chartDims(){ const d=S.hist.filter(r=>r.att!=null); const x1=d.length&&d[d.length-1].y>1981?2016:1981; const top=x1>1981?3.6e6:2.4e6; return {d,x1,top}; }
+function chart(){
+  const {d,x1,top}=chartDims(); if(!d.length)return `<p class="note">The attendance chart starts with the 1916 season: your gate against what the real ${N.club} drew.</p>`;
+  const W=CW,H=250,ml=40,mr=84,mt=12,mb=24, x=y=>ml+(y-1916)/(x1-1916)*(W-ml-mr), yy=v=>mt+(1-v/top)*(H-mt-mb);
+  let g='';
+  for(const t of (top>3e6?[0,1e6,2e6,3e6]:[0,.5e6,1e6,1.5e6,2e6]))g+=`<line x1="${ml}" x2="${W-mr}" y1="${yy(t)}" y2="${yy(t)}" stroke="var(--line)" stroke-width="1"/><text x="${ml-6}" y="${yy(t)+4}" text-anchor="end">${t?t/1e6+'M':'0'}</text>`;
+  for(const t of (x1>1981?[1916,1940,1960,1981,2000,2016]:[1916,1930,1945,1960,1981]))g+=`<text x="${x(t)}" y="${H-5}" text-anchor="middle">${t}</text>`;
+  if(x1>1981)g+=`<line x1="${x(1981)}" x2="${x(1981)}" y1="${mt}" y2="${H-mb}" stroke="var(--ink3)" stroke-width="1" stroke-dasharray="3 3"/>`;
+  const path=f=>d.map((r,i)=>(i?'L':'M')+x(r.y).toFixed(1)+','+yy(Math.min(top,f(r))).toFixed(1)).join(' ');
+  const L=d[d.length-1]; let ya=yy(L.att), yb=yy(L.realAtt); if(Math.abs(ya-yb)<14){ const m=(ya+yb)/2, up=ya<=yb; ya=m+(up?-7:7); yb=m+(up?7:-7); }
+  g+=`<path d="${path(r=>r.realAtt)}" fill="none" stroke="var(--real)" stroke-width="2" stroke-linejoin="round"/>`;
+  g+=`<path d="${path(r=>r.att)}" fill="none" stroke="var(--you)" stroke-width="2" stroke-linejoin="round"/>`;
+  g+=`<circle cx="${x(L.y)}" cy="${yy(L.realAtt)}" r="4" fill="var(--real)" stroke="var(--paper)" stroke-width="2"/><circle cx="${x(L.y)}" cy="${yy(L.att)}" r="4" fill="var(--you)" stroke="var(--paper)" stroke-width="2"/>`;
+  g+=`<text x="${x(L.y)+9}" y="${ya+4}" style="fill:var(--ink);font-weight:600">${esc(S.fam)}</text><text x="${x(L.y)+9}" y="${yb+4}" style="fill:var(--ink2)">Real ${N.club}</text>`;
+  for(const p of S.pennants)g+=`<path d="M${x(p)},${mt} v7" stroke="var(--you)" stroke-width="2"/>`;
+  g+=`<line id="xh" x1="0" x2="0" y1="${mt}" y2="${H-mb}" stroke="var(--ink3)" stroke-width="1" visibility="hidden"/>`;
+  return `<div class="legend"><span><i style="background:var(--you)"></i>Gate at your park</span><span><i style="background:var(--real)"></i>Real ${N.club}, same season</span><span class="est">Ticks along the top: your pennants</span></div>
+    <div class="chartwrap chart" id="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Home attendance by season, yours against the real ${N.club}">${g}</svg><div class="tip" id="tip" hidden></div></div>`;
+}
+function bookHTML(){ const pages=Object.keys(HIST).length+6;
+  return `<div class="sec"><div class="lab"><span>The history book</span><em>${S.book.length} pages collected</em></div>${S.book.length?`<ul class="book">${S.book.slice().reverse().map(b=>`<li><b>${b.y} · ${b.h}</b><span>${b.r}</span>${b.m===null||b.m===undefined?'':`<em class="${b.m?'':'off'}">${b.m?'You did what they did.':'You broke from history.'}</em>`}</li>`).join('')}</ul>`:`<p class="note">Every decision you make adds a page: what the real owners did, and how it turned out.</p>`}</div>`; }
+function recPanel(full){
+  const y=S.year;
+  let h=`<section class="panel ${tab==='rec'?'on':''}"><h2>The record book<small>You against history</small></h2><div class="pb">`;
+  h+=chart();
+  if(!full){
+    const feed=S.log.filter(l=>l.k!=='season'&&l.k!=='pen').slice(-9).reverse();
+    h+=`<div class="sec"><div class="lab"><span>Off the wire</span></div><ul class="feed">${feed.length?feed.map(l=>`<li class="${l.k}"><b>${l.y}</b><span>${l.t}</span></li>`).join(''):`<li class="wire"><b>1910</b><span>${WIRE[1910]}</span></li>`}</ul></div>`;
+    h+=bookHTML();
+    const sales=REAL_SALES.filter(s=>s[0]<=y).slice(-4);
+    h+=`<div class="sec"><div class="lab"><span>What a ball club sells for</span><em>Real sales</em></div><dl class="rows">${sales.map(s=>row(`${s[0]} · ${s[1]}`,money(s[2]))).join('')}${y>=1916?`<dt class="tot">${y} · The park and club at Clark &amp; Addison</dt><dd class="tot">${money(S.club.value)}</dd>`:''}</dl></div>`;
+  }
+  const seasons=S.hist.filter(r=>r.att!=null).slice().reverse();
+  if(seasons.length)h+=`<div class="sec"><div class="lab"><span>Season by season</span></div><div class="scroll"><table class="log"><thead><tr><th>Year</th><th>W–L</th><th>Fin</th><th>Paid</th><th>Real W–L</th><th>Real paid</th></tr></thead><tbody>${seasons.map(r=>{ const R=REAL[r.y]; return `<tr class="${r.pen?'pen':''}"><td>${r.y}${r.ws?' ★':r.pen?' ⚑':''}</td><td>${r.W}–${r.L}</td><td>${r.fin}</td><td>${num(r.att)}</td><td class="r">${R[0]}–${R[1]}${REAL_TITLES.includes(r.y)?' ★':REAL_PENNANTS.includes(r.y)?' ⚑':''}</td><td class="r">${num(R[3])}</td></tr>`; }).join('')}</tbody></table></div></div>`;
+  if(full)h+=bookHTML();
+  return h+'</div></section>';
+}
+function bindChart(){
+  const w=document.getElementById('chart'); if(!w)return; const svg=w.querySelector('svg'), tip=document.getElementById('tip'), xh=svg.querySelector('#xh');
+  const {d,x1}=chartDims(), W=CW, ml=40, mr=84;
+  const move=ev=>{ const b=svg.getBoundingClientRect(), px=(ev.clientX-b.left)/b.width*W; const yr=Math.round(1916+(px-ml)/(W-ml-mr)*(x1-1916)); const r=d.find(q=>q.y===yr);
+    if(!r){ tip.hidden=true; xh.setAttribute('visibility','hidden'); return; }
+    const X=ml+(yr-1916)/(x1-1916)*(W-ml-mr); xh.setAttribute('x1',X); xh.setAttribute('x2',X); xh.setAttribute('visibility','visible');
+    tip.hidden=false; tip.style.left=Math.max(96,Math.min(b.width-96,X/W*b.width))+'px'; tip.style.top='18px';
+    tip.innerHTML=`<b>${yr}${r.ws?' · champions':r.pen?' · pennant':''}</b>${esc(S.fam)}: ${num(r.att)} (${r.W}–${r.L})<br>Real ${N.club}: ${num(r.realAtt)} (${REAL[yr][0]}–${REAL[yr][1]})`; };
+  svg.addEventListener('pointermove',move); svg.addEventListener('pointerdown',move);
+  svg.addEventListener('pointerleave',()=>{ tip.hidden=true; xh.setAttribute('visibility','hidden'); });
+}
+
+/* ---------- action bar + cards ---------- */
+function bar(){
+  const l=S.log.length?S.log[S.log.length-1]:null, y=S.year, busy=S.queue.length>0||!!reveal;
+  const lastSeason=[...S.log].reverse().find(q=>q.k==='season'||q.k==='pen');
+  const txt=lastSeason?`${lastSeason.y}: ${lastSeason.t}`:(l?`${l.y}: ${l.t}`:'1910. You have a factory, $400,000 and a product that sells for a nickel. Set the advertising budget, then play the year.');
+  return `<footer class="bar"><div><div class="last">${txt}</div><div class="btns"><button class="btn" data-act="next" ${busy?'disabled':''} title="Play on until something needs deciding (N)">Next decision ▸▸</button><button class="btn red" data-act="play" ${busy?'disabled':''} title="Space">${y<1916?'Close out':'Play'} ${y} ▸</button></div></div></footer>`;
+}
+function modal(){
+  if(!S||S.over){ vroot.innerHTML=''; return; }
+  if(reveal){
+    const tag=reveal.matched===null?'':`<span class="tag ${reveal.matched?'same':'broke'}">${reveal.matched?'You did what they did':'You broke from history'}</span>`;
+    vroot.innerHTML=`<div class="veil" role="dialog" aria-modal="true" aria-labelledby="wh"><div class="wirecard real"><div class="in">
+      <div class="k"><span class="stamp">What really happened</span><span>${reveal.k}</span></div>
+      <h3 id="wh">${reveal.h}</h3>
+      <p class="you">You chose: <b>${reveal.pick}</b> ${tag}</p>
+      <p>${reveal.r}</p>
+      <div class="choices"><button class="choice go" data-act="ok"><b>On with it</b></button></div>
+    </div></div></div>`;
+    const f=vroot.querySelector('.choice'); if(f)f.focus({preventScroll:true}); return;
+  }
+  if(!S.queue.length||S.queue[0].special){ vroot.innerHTML=''; return; }
+  const e=S.queue[0], m=e.make(S), n=S.queue.filter(q=>!q.special).length;
+  vroot.innerHTML=`<div class="veil" role="dialog" aria-modal="true" aria-labelledby="wh"><div class="wirecard"><div class="in">
+    <div class="k"><span>${m.k}</span><span>${n>1?`1 of ${n}`:'Your call'}</span></div>
+    <h3 id="wh">${m.h}</h3><p>${m.b}</p>
+    <div class="choices">${m.c.map((c,i)=>`<button class="choice" data-act="choose" data-v="${i}" ${c.off?'disabled':''}><b>${c.t}</b>${c.s||c.off?`<small>${c.off?'Not enough cash or credit. ':''}${c.s||''}</small>`:''}</button>`).join('')}</div>
+  </div></div></div>`;
+  const f=vroot.querySelector('.choice:not(:disabled)'); if(f)f.focus({preventScroll:true});
+}
+
+/* ---------- 1981 report card and the final ledger ---------- */
+function verdictScreen(kind){
+  const rep=kind==='report', R=rep?report81(S):null, id=rep?R.ending:S.ending, E=(rep?ENDINGS81:ENDINGS)[id], sc=rep?R.score:S.score;
+  const yEnd=rep?1981:lastY(), real=realThrough(yEnd), own=ownsClub(S), win=rep?(id==='dynasty'||id==='installment'):(id==='century'||id==='prodigal');
+  const share=rep?`THE FRIENDLY CONFINES\nThe ${S.fam} family, 1910–1981\n${E.t}: ${E.s}\nGrade ${sc.grade} (${sc.total} pts)\nPennants ${S.pennants.length} · World Series ${S.titles.length} · ${(S.totAtt/1e6).toFixed(1)}M fans\nThe Wrigleys: 6 · 0 · ${(real.att/1e6).toFixed(1)}M, sold 1981\nNet worth ${money(netWorth(S))}`
+    :`THE FRIENDLY CONFINES\nThe ${S.fam} family, 1910–${yEnd}\n${E.t}: ${E.s}\nGrade ${sc.grade} (${sc.total} pts)${S.report81?` · 1981: ${ENDINGS81[S.report81.ending].t}`:''}\nPennants ${S.pennants.length} · World Series ${S.titles.length} · ${(S.totAtt/1e6).toFixed(0)}M fans\nThe real club: ${real.pen} · ${real.ws} · ${(real.att/1e6).toFixed(0)}M, three owners\nNet worth ${money(netWorth(S))}`;
+  const conf=win?`<div class="confetti">${Array.from({length:46},(_,i)=>`<i style="left:${(i*37)%100}%;background:${['var(--red)','#fff','var(--gold)'][i%3]};animation-delay:${(i%9)*.18}s"></i>`).join('')}</div>`:'';
+  const ladder=(rep?GRADES:GRADES16).slice(0,7).map(g=>g[0]+' '+g[1]).join(' · ');
+  const r81=S.report81;
+  const then=!rep&&r81?`<section class="panel on"><h2>What 1981 was worth</h2><div class="pb"><dl class="rows">
+      ${row('Your line in 1981',`${ENDINGS81[r81.ending].t} · ${r81.score.grade}`)}
+      ${row('The company, 1981',money(r81.coValue))}${row(S.co.sold?`The company, sold ${S.co.sold}`:'The company, '+yEnd,money(S.co.sold?(S.flags.marsWhole||0):S.co.value))}
+      ${row('The ball club, 1981',money(r81.clubValue))}${row('The ball club, '+yEnd,money(S.club.value))}</dl>
+      <p class="note">In real life the club the Wrigleys sold for $20.5 million was worth $845 million by 2009. The stock they kept instead grew into a $23 billion company. Bill Wrigley gave up the smaller fortune to protect the bigger one, and lost the only one of the two that people remember.</p></div></section>`:'';
+  app.innerHTML=`<section class="end">
+    <div class="stack">
+      <div class="verdict">${conf}
+        <div class="k">December 31, ${yEnd} · The ${esc(S.fam)} family${rep?' · where history stopped':''}</div>
+        <h1>${E.t}</h1><div class="s">${E.s}</div><p>${E.b(esc(S.fam))}</p>
+        <div class="flags">${flagsHTML(true)}</div>
+        <div class="grade"><b>${sc.grade}</b><small>${sc.total} PTS</small></div>
+        ${rep?`<div class="btns"><button class="btn red" data-act="choose" data-v="0" style="font-size:22px;padding:12px 20px 10px">Keep going · 1982 ▸</button></div><p style="color:var(--board-dim);font-size:13.5px">History stops here. The game does not. Ahead: Harry Caray, collusion, the fight over lights, a third funeral, a $23 billion offer for the company, and the hundredth season in 2016.${S.club.soldYear?' The club will come up for sale again.':''}</p>`:''}
+      </div>
+      ${recPanel(true).replace('class="panel ','class="panel on ')}
+    </div>
+    <div class="stack">
+      <section class="panel on"><h2>${rep?'The 1981 ledger':'The final ledger'}</h2><div class="pb"><table class="score">${sc.rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]>0?'+':''}${r[1]}</td></tr>`).join('')}<tr class="tot"><td>Grade ${sc.grade}</td><td>${sc.total}</td></tr></table><p class="note">The ladder: ${ladder}.${rep?' Playing every card the way the Wrigleys did lands a C.':''}</p></div></section>
+      <section class="panel on"><h2>You against history</h2><div class="pb"><table class="vs"><tr><th></th><th>${esc(S.fam)}</th><th>Real ${N.club}</th></tr>
+        <tr><td>Pennants</td><td>${S.pennants.length}</td><td>${real.pen}</td></tr><tr><td>World Series won</td><td>${S.titles.length}</td><td>${real.ws}</td></tr>
+        <tr><td>Fans through the gate</td><td>${num(S.totAtt)}</td><td>${num(real.att)}</td></tr>
+        <tr><td>Estate tax, 1977</td><td>${money(S.flags.tax2||0)}</td><td>about $40M</td></tr>
+        ${rep?'':`<tr><td>Estate tax, 1999</td><td>${S.flags.qtip&&!S.flags.tax3?'Deferred':money(S.flags.tax3||0)}</td><td>not public</td></tr>`}
+        <tr><td>The ball club</td><td>${own?(S.flags.boughtBack?'Bought back 2009':'Kept'):S.club.soldYear?'Sold '+S.club.soldYear:S.club.boughtYear?'Lost':'Never owned'}</td><td>${rep?'Sold 1981, $20.5M':'Sold 1981 and 2009'}</td></tr>
+        <tr><td>The company</td><td>${S.co.sold?'Sold '+S.co.sold:S.co.control?pct(famCo(S))+', in control':pct(famCo(S))+', control lost'}</td><td>${rep?'Kept':'Sold 2008, $23B'}</td></tr></table></div></section>
+      ${then}
+      <section class="panel on"><h2>Post your line</h2><div class="pb"><textarea class="share" id="share" readonly aria-label="Your result, ready to copy">${esc(share)}</textarea><div class="btns"><button class="btn" data-act="copy">Copy</button>${rep?'':`<button class="btn red" data-act="again">Start a new family</button>`}</div></div></section>
+    </div></section>`;
+  bindChart();
+}
+
+/* ---------- render + actions ---------- */
+function render(){
+  if(!S){ title(); vroot.innerHTML=''; return; }
+  if(S.over){ verdictScreen('final'); vroot.innerHTML=''; return; }
+  if(!reveal&&S.queue.length&&S.queue[0].special==='report'){ verdictScreen('report'); vroot.innerHTML=''; return; }
+  app.innerHTML=board()+tabsHTML()+`<main class="cols"><div class="stack">${clubPanel()}</div><div class="stack">${coPanel()}${famPanel()}</div><div class="stack">${recPanel()}</div></main>`+bar();
+  modal(); bindChart();
+}
+function begin(){ S=newGame({fam:cleanName(setup.fam),product:setup.product}); tab='club'; reveal=null; save(); render(); window.scrollTo(0,0); }
+const blocked=()=>!S||S.over||S.queue.length||reveal;
+function play(){ if(blocked())return; playYear(S); armed=null; save(); render(); if(S.over||(S.queue[0]&&S.queue[0].special))window.scrollTo(0,0); }
+function next(){ if(blocked())return; let n=0; do{ playYear(S); n++; }while(!S.over&&!S.queue.length&&n<12); armed=null; save(); render(); if(S.over||(S.queue[0]&&S.queue[0].special))window.scrollTo(0,0); }
+function arm(k,fn){ if(armed===k){ armed=null; fn(); } else armed=k; }
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-act]'); if(!b||b.disabled)return; const a=b.dataset.act, v=b.dataset.v;
+  if(a!=='sellclub'&&a!=='sellco')armed=null;
+  switch(a){
+    case 'prod': { const f=document.getElementById('fam'); if(f)setup.fam=f.value; setup.product=v; render(); return; }
+    case 'continue': S=load(); reveal=null; render(); return;
+    case 'again': S=null; reveal=null; save(); render(); window.scrollTo(0,0); return;
+    case 'copy': { const t=document.getElementById('share'); const done=()=>{ b.textContent='Copied'; }; const fb=()=>{ t.focus(); t.select(); b.textContent='Selected. Press Ctrl+C'; };
+      try{ navigator.clipboard.writeText(t.value).then(done,fb); }catch(e){ fb(); } return; }
+    case 'tab': tab=v; break;
+    case 'play': play(); return;
+    case 'next': next(); return;
+    case 'choose': { const wasReport=S.queue[0]&&S.queue[0].special; const out=resolve(S,+v); reveal=(out&&out.r)?out:null; if(S.over||wasReport||(!reveal&&S.queue[0]&&S.queue[0].special))window.scrollTo(0,0); break; }
+    case 'ok': reveal=null; if(S.queue[0]&&S.queue[0].special)window.scrollTo(0,0); break;
+    case 'pay': S.club.pay=+v; break;
+    case 'price': S.club.price=+v; break;
+    case 'gift': S.gift=+v; break;
+    case 'ins': +v>0?buyIns(S,+v):dropIns(S,-v); break;
+    case 'build': build(S,v); break;
+    case 'buy': buyClub(S,.10); break;
+    case 'paybill': payBill(S,S.cash*+v); break;
+    case 'sellco': arm('sellco',()=>sellCo(S,.05)); break;
+    case 'sellclub': arm('sellclub',()=>sellClub(S,S.club.value,S.bill>0?'estate':'choice')); break;
+  }
+  save(); render();
+});
+document.addEventListener('submit',ev=>{ if(ev.target.id==='setup'){ ev.preventDefault(); setup.fam=document.getElementById('fam').value; begin(); } });
+document.addEventListener('input',ev=>{ if(ev.target.id==='ad'&&S){ S.co.ad=+ev.target.value/100; const l=document.getElementById('adlab'); if(l)l.textContent=adLabel(S.co.ad); } });
+document.addEventListener('change',ev=>{ if(ev.target.id==='ad'&&S){ valueCo(S,S.year); save(); render(); const el=document.getElementById('ad'); if(el)el.focus({preventScroll:true}); } });
+document.addEventListener('keydown',ev=>{
+  if(!S||S.over||ev.metaKey||ev.ctrlKey||ev.altKey)return; const t=ev.target.tagName;
+  if(reveal){ if(ev.key===' '||ev.key==='Enter'){ ev.preventDefault(); const c=vroot.querySelector('.choice'); if(c)c.click(); } return; }
+  if(S.queue.length){ if(S.queue[0].special)return; const n=+ev.key; if(n>=1&&n<=9){ const c=vroot.querySelectorAll('.choice')[n-1]; if(c&&!c.disabled){ ev.preventDefault(); c.click(); } } return; }
+  if(t==='INPUT'||t==='TEXTAREA'||t==='BUTTON')return;
+  if(ev.key===' '){ ev.preventDefault(); play(); } else if(ev.key==='n'||ev.key==='N'){ next(); }
+});
+
+/* ---------- boot (keeps a game alive across republishes) ---------- */
+function start(d){ if(d&&d.S)S=de(d.S); if(d&&d.tab)tab=d.tab; render(); }
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({S:S?ser(S):null,tab}));
+if(hot&&hot.ready)hot.ready(start); else start((hot&&hot.data)||{});
+})();
+</script>
+
+</body></html>

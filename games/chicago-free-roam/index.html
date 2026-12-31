@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Chicago free roam</title>
+<meta name="claude:search" content="A playable 3D open-world sandbox game set in a scaled-down Chicago: Wrigleyville, Lake Shore Drive and the Loop on the real street grid. Walk, drive, bike, boat and ride the L, run gig jobs and missions, and buy property, businesses and cars. Third-person city driving game with a minimap, GPS map, weather and seasons.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* One visual world: the Chicago flag. Lake-blue bars, red six-point stars, white field, set on night-navy glass.
+   Layout: full-screen 3D view; HUD pinned to the four corners; menus are centred sheets. */
+:root{color-scheme:dark;--lake:#41b6e6;--star:#e4002b;--ink:#0b1626;--ink2:#13233a;--paper:#f4f7fa;--dim:#9db0c4;--good:#3ddc97;--bad:#ff6b6b;--line:rgba(255,255,255,.13);
+  --disp:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;--body:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#0b1626;color:var(--paper);font-family:var(--body);font-size:14px;-webkit-user-select:none;user-select:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hidden{display:none!important}
+#view,#view canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+kbd{display:inline-block;min-width:20px;padding:1px 6px;margin-right:6px;border-radius:4px;background:var(--paper);color:var(--ink);font:700 12px var(--body);text-align:center;vertical-align:1px}
+button{font:600 13px var(--body);color:var(--paper);background:var(--ink2);border:1px solid var(--line);border-radius:6px;padding:7px 11px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--lake);background:#1a3050}button:focus-visible{outline:2px solid var(--lake);outline-offset:2px}
+button:disabled{opacity:.42;cursor:default}button.primary{background:var(--star);border-color:var(--star)}button.primary:hover:not(:disabled){background:#ff1f45}
+button kbd{background:rgba(255,255,255,.16);color:var(--paper);min-width:17px;padding:0 4px;font-size:11px}
+.glass{background:rgba(11,22,38,.84);border:1px solid var(--line);backdrop-filter:blur(6px)}
+</style>
+</head>
+<body>
+<div id="view"></div>
+
+<style>
+#start{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:flex-start;padding:5vh 5vw;background:linear-gradient(90deg,rgba(11,22,38,.9) 0,rgba(11,22,38,.55) 46%,rgba(11,22,38,0) 78%)}
+#start .box{max-width:560px}
+.flag{display:flex;flex-direction:column;gap:9px;margin-bottom:16px;width:330px}.flag i{height:13px;background:var(--lake)}.flag div{display:flex;gap:16px;padding:1px 14px}.flag svg{width:36px;fill:var(--star)}
+#start h1{font:900 clamp(64px,11vw,132px)/.84 var(--disp);letter-spacing:.01em;margin:0;text-transform:uppercase}
+#start h2{font:700 22px var(--disp);letter-spacing:.09em;text-transform:uppercase;color:var(--lake);margin:12px 0 10px}
+#start p{color:#d5dfea;line-height:1.5;margin:0 0 16px;max-width:52ch}
+#startbtns{display:flex;gap:10px;flex-wrap:wrap}#startbtns button{font:800 20px var(--disp);letter-spacing:.06em;text-transform:uppercase;padding:11px 26px}
+#load{font:700 18px var(--disp);letter-spacing:.1em;color:var(--lake)}
+#start small{display:block;margin-top:16px;color:var(--dim)}
+</style>
+<div id="start"><div class="box">
+  <div class="flag"><i></i><div>
+    <svg viewBox="-10 -10 20 20"><polygon points="0,-9 2.6,-4.5 7.8,-4.5 5.2,0 7.8,4.5 2.6,4.5 0,9 -2.6,4.5 -7.8,4.5 -5.2,0 -7.8,-4.5 -2.6,-4.5"/></svg>
+    <svg viewBox="-10 -10 20 20"><polygon points="0,-9 2.6,-4.5 7.8,-4.5 5.2,0 7.8,4.5 2.6,4.5 0,9 -2.6,4.5 -7.8,4.5 -5.2,0 -7.8,-4.5 -2.6,-4.5"/></svg>
+    <svg viewBox="-10 -10 20 20"><polygon points="0,-9 2.6,-4.5 7.8,-4.5 5.2,0 7.8,4.5 2.6,4.5 0,9 -2.6,4.5 -7.8,4.5 -5.2,0 -7.8,-4.5 -2.6,-4.5"/></svg>
+    <svg viewBox="-10 -10 20 20"><polygon points="0,-9 2.6,-4.5 7.8,-4.5 5.2,0 7.8,4.5 2.6,4.5 0,9 -2.6,4.5 -7.8,4.5 -5.2,0 -7.8,-4.5 -2.6,-4.5"/></svg>
+  </div><i></i></div>
+  <h1>Chicago<br>free roam</h1>
+  <h2>Build 0.4 · Roosevelt Road to Wilmette</h2>
+  <p>You have $2,500, a Lakeview studio and a ’98 hatchback. Drive, bike, boat or ride the L across the real street grid, from the Museum Campus up through Wrigleyville, Uptown, Edgewater and Rogers Park. Work gigs, buy property and businesses, and earn the four stars. Or ignore all of it and just explore.</p>
+  <div id="load">BUILDING THE CITY…</div>
+  <div id="startbtns" class="hidden"><button id="continue" class="primary hidden">Continue</button><button id="newgame" class="primary">New game</button></div>
+  <small>Desktop keyboard and mouse. W A S D to move, F to use, M for the map, Tab for your phone.</small>
+</div></div>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none}
+#cash{position:absolute;left:16px;top:14px;padding:10px 14px 11px;min-width:232px;border-top:5px solid var(--lake);border-bottom:5px solid var(--lake)}
+#money{font:800 40px/1 var(--disp);letter-spacing:.01em;font-variant-numeric:tabular-nums}#nw{color:var(--dim);font-size:12px;margin-top:2px}
+#stars{display:flex;gap:7px;margin:8px 0 5px}#stars svg{width:22px;fill:rgba(255,255,255,.16)}#stars svg.on{fill:var(--star)}
+#goal{font-size:12px;color:#d5dfea;max-width:230px;line-height:1.3}
+#enw{height:5px;background:rgba(255,255,255,.14);margin-top:8px}#en{height:100%;background:var(--good);width:80%}#en.low{background:var(--bad)}
+#top{position:absolute;left:50%;top:14px;transform:translateX(-50%);text-align:center}
+#time{display:inline-flex;gap:14px;align-items:baseline;padding:6px 16px}#clock{font:800 26px/1 var(--disp);font-variant-numeric:tabular-nums}#date,#wx{color:#d5dfea;font-size:13px}
+#loc{margin-top:6px;font:700 19px var(--disp);letter-spacing:.07em;text-transform:uppercase;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+#gd{display:inline-block;margin-top:6px;padding:3px 10px;background:var(--star);font:700 14px var(--disp);letter-spacing:.09em}
+#job{position:absolute;right:16px;top:14px;padding:10px 14px;min-width:210px;max-width:300px;border-left:5px solid var(--lake);display:none}#job.show{display:block}
+#job b{display:block;font:700 17px var(--disp);letter-spacing:.05em;text-transform:uppercase}#job span{display:block;color:#d5dfea;font-size:13px}#job em{font-style:normal;font-weight:700;color:var(--lake);font-variant-numeric:tabular-nums}
+#mini{position:absolute;left:16px;bottom:16px;width:210px;height:210px;border:3px solid var(--ink);outline:1px solid var(--line);border-radius:4px}
+#spd{position:absolute;right:20px;bottom:18px;text-align:right;text-shadow:0 2px 8px rgba(0,0,0,.8)}#mph{font:900 66px/.85 var(--disp);font-variant-numeric:tabular-nums}#unit{font:700 15px var(--disp);letter-spacing:.14em;color:var(--lake)}#grip{font:700 13px var(--disp);letter-spacing:.1em;color:#ffd23f;min-height:16px}
+#prompt{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);padding:9px 16px;font-weight:600;font-size:15px;white-space:nowrap;display:none}#prompt.show{display:block}
+#toast{position:absolute;left:50%;bottom:116px;transform:translateX(-50%);max-width:min(680px,80vw);padding:8px 16px;text-align:center;font-weight:500;line-height:1.35;opacity:0;transition:opacity .25s;border-left:5px solid var(--lake)}
+#toast.show{opacity:1}#toast.good{border-left-color:var(--good)}#toast.bad{border-left-color:var(--bad)}
+#banner{position:absolute;left:50%;top:24%;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .4s;padding:14px 34px;border-top:6px solid var(--lake);border-bottom:6px solid var(--lake)}
+#banner.show{opacity:1}#banner b{display:block;font:900 46px/1 var(--disp);letter-spacing:.04em;text-transform:uppercase}#banner span{display:block;margin-top:6px;color:#d5dfea;max-width:46ch}
+@media (max-width:760px){#cash{min-width:0;padding:7px 10px}#money{font-size:28px}#goal,#nw{display:none}#mini{width:130px;height:130px}#job{top:auto;bottom:160px;right:10px}#mph{font-size:44px}#top{top:8px}#clock{font-size:20px}#loc{font-size:14px}#date{display:none}}
+</style>
+<div id="hud" class="hidden">
+  <div id="cash" class="glass"><div id="money">$2,500</div><div id="nw"></div><div id="stars"></div><div id="goal"></div><div id="enw" title="Energy"><div id="en"></div></div></div>
+  <div id="top"><div id="time" class="glass"><span id="clock">7:36 AM</span><span id="date"></span><span id="wx"></span></div><div id="loc"></div><div id="gd" class="hidden"></div></div>
+  <div id="job" class="glass"></div>
+  <canvas id="mini" width="210" height="210"></canvas>
+  <div id="spd" class="hidden"><div id="grip"></div><div id="mph">0</div><div id="unit">MPH</div></div>
+  <div id="toast" class="glass"></div>
+  <div id="prompt" class="glass"></div>
+  <div id="banner" class="glass"></div>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(6,12,22,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.sheet{background:var(--ink);border:1px solid var(--line);border-top:6px solid var(--lake);width:min(1040px,100%);height:min(88vh,820px);display:flex;flex-direction:column}
+.sheet header{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.sheet header h2{font:800 26px var(--disp);letter-spacing:.06em;text-transform:uppercase;margin:0}.sheet header span{color:var(--dim);font-variant-numeric:tabular-nums}.sheet header button{margin-left:auto}
+#pmain{display:flex;min-height:0;flex:1}#tabs{display:flex;flex-direction:column;gap:4px;padding:12px;border-right:1px solid var(--line);width:178px;flex:none}
+#tabs button{text-align:left;background:none;border-color:transparent}#tabs button.on{background:var(--lake);color:var(--ink);font-weight:700}#tabs button.on kbd{background:rgba(11,22,38,.25);color:var(--ink)}
+#pbody{flex:1;overflow:auto;padding:6px 20px 24px;user-select:text;-webkit-user-select:text}
+#pbody h3{font:800 20px var(--disp);letter-spacing:.07em;text-transform:uppercase;color:var(--lake);margin:18px 0 8px}
+#pbody p{margin:4px 0;line-height:1.45;color:#d5dfea;max-width:70ch}.dim{color:var(--dim)!important}.up{color:var(--good)}.dn{color:var(--bad)}
+.card{position:relative;background:var(--ink2);border:1px solid var(--line);border-left:4px solid transparent;border-radius:4px;padding:11px 14px;margin:8px 0}
+.card.own{border-left-color:var(--good)}.card.lock{opacity:.6}.card b{font-size:15px}.card em{position:absolute;right:14px;top:10px;font:800 20px var(--disp);font-style:normal;font-variant-numeric:tabular-nums}
+.card button{margin:8px 6px 0 0}.card p.row{display:flex;justify-content:space-between;gap:16px;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%}td,th{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;font-variant-numeric:tabular-nums}th{color:var(--dim);font-weight:600;font-size:12px}
+td button{margin:2px 4px 2px 0;padding:5px 8px}.spark{width:80px;height:24px}.spark polyline{fill:none;stroke:var(--lake);stroke-width:1.6}
+.keys td:first-child{white-space:nowrap;width:120px}.line td,.line th{text-align:center;padding:5px 6px}.line td:first-child{text-align:left}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.grid label{display:flex;flex-direction:column;gap:5px;color:var(--dim);font-size:12px;font-weight:600}
+select{font:600 14px var(--body);color:var(--paper);background:var(--ink2);border:1px solid var(--line);border-radius:6px;padding:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.starrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.starrow div{background:var(--ink2);border:1px solid var(--line);padding:12px;border-radius:4px}.starrow svg{width:30px;fill:rgba(255,255,255,.16);display:block;margin-bottom:6px}.starrow .on svg{fill:var(--star)}.starrow b{display:block}.starrow span{color:var(--dim);font-size:12.5px}
+@media (max-width:700px){#pmain{flex-direction:column}#tabs{flex-direction:row;width:auto;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}#tabs button{white-space:nowrap}}
+</style>
+<div id="phone" class="ov hidden"><div class="sheet">
+  <header><h2>City phone</h2><span id="pcash"></span><button data-close><kbd>Tab</kbd>Close</button></header>
+  <div id="pmain"><nav id="tabs"></nav><div id="pbody"></div></div>
+</div></div>
+
+<style>
+#mapov .sheet{width:100%;height:100%;max-height:none}#mapwrap{position:relative;flex:1;min-height:0}#mapc{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#layers{display:flex;flex-wrap:wrap;gap:6px;padding:8px 18px;border-bottom:1px solid var(--line)}#layers button{padding:5px 10px}#layers button.on{background:var(--lake);color:var(--ink);border-color:var(--lake)}
+#mapinfo{position:absolute;left:12px;bottom:12px;padding:7px 12px;background:rgba(11,22,38,.88);border-left:4px solid var(--lake);font-weight:500;pointer-events:none}
+</style>
+<div id="mapov" class="ov hidden" style="padding:0"><div class="sheet">
+  <header><h2>Chicago</h2><span>Streets by address: State and Madison are zero</span><button data-close><kbd>M</kbd>Close</button></header>
+  <div id="layers"></div>
+  <div id="mapwrap"><canvas id="mapc"></canvas><div id="mapinfo"></div></div>
+</div></div>
+
+<style>
+#modal .sheet{width:min(560px,100%);height:auto;max-height:88vh}#mbody{padding:14px 18px 4px;overflow:auto;user-select:text;-webkit-user-select:text}#mbody p{margin:0 0 10px;line-height:1.5;color:#d5dfea}
+#mbtns{display:flex;flex-direction:column;gap:8px;padding:10px 18px 18px}#mbtns button{text-align:left;padding:10px 12px;font-size:14px}
+#golf .sheet{width:auto;height:auto;max-height:96vh}#golfc{display:block;height:min(72vh,650px);aspect-ratio:520/650;touch-action:none;cursor:crosshair}#golfmsg{padding:9px 16px;color:#d5dfea;max-width:520px;min-height:38px;line-height:1.35}
+</style>
+<div id="modal" class="ov hidden"><div class="sheet"><header><h2 id="mtitle"></h2></header><div id="mbody"></div><div id="mbtns"></div></div></div>
+<div id="golf" class="ov hidden"><div class="sheet"><header><h2>Lakefront Links</h2><span>Three holes · par 12</span><button id="golfquit">Walk off</button></header><canvas id="golfc" width="520" height="650"></canvas><div id="golfmsg"></div></div></div>
+
+<style>
+#touch{position:fixed;inset:0;pointer-events:none}#stick{position:absolute;left:22px;bottom:160px;width:110px;height:110px;border-radius:50%;background:rgba(11,22,38,.5);border:2px solid var(--line);pointer-events:auto;touch-action:none}
+#nub{position:absolute;left:33px;top:33px;width:44px;height:44px;border-radius:50%;background:var(--lake)}
+#tbtn{position:absolute;right:14px;bottom:86px;display:grid;grid-template-columns:repeat(2,64px);gap:8px;pointer-events:auto}#tbtn button{height:52px;font:800 15px var(--disp);letter-spacing:.05em;background:rgba(11,22,38,.7)}
+</style>
+<div id="touch" class="hidden"><div id="stick"><div id="nub"></div></div><div id="tbtn"><button data-k="KeyF">USE</button><button data-k="brake">BRAKE</button><button data-k="KeyJ">JOB</button><button data-k="run">RUN</button><button data-k="KeyM">MAP</button><button data-k="Tab">PHONE</button></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/world.js"></script>
+<script src="js/render.js"></script>
+<script src="js/landmarks.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+<script>boot().catch(e => { document.getElementById('load').textContent = 'Could not start: ' + e.message; console.error(e); });</script>
+</body>
+</html>

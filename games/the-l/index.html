@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The L</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Libre+Franklin:wght@400;600;700&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout idea: riveted iron shell; a pastel ward map sheet on the left; cobalt porcelain-enamel sign panels on the right. Single theme by choice. */
+  --iron:#161d1a; --iron2:#222c27; --iron3:#34413a;
+  --enamel:#1c408c; --enamel-d:#122b63; --enamel-l:#2a55b3;
+  --white:#f7f5ec; --ink:#15171a; --red:#c5301c; --gold:#d6a11c; --paper:#efe8d2; --lake:#b9d4d8;
+  --good:#2f7d4f; --warn:#b7791f;
+  --disp:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --body:"Libre Franklin","Helvetica Neue",Arial,sans-serif;
+  --old:"Old Standard TT",Georgia,"Times New Roman",serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--iron);color:var(--white);font:14px/1.45 var(--body);
+  background-image:radial-gradient(circle at 12px 12px,rgba(255,255,255,.06) 1.5px,transparent 2.5px);background-size:48px 48px}
+button{font:inherit;cursor:pointer}
+#app{height:100%;display:flex;flex-direction:column}
+/* enamel signs */
+.sign{background:linear-gradient(180deg,var(--enamel-l) 0%,var(--enamel) 38%,var(--enamel-d) 100%);border:3px solid var(--white);border-radius:7px;
+  box-shadow:0 0 0 2px #0b1b40,0 4px 0 2px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.22);color:var(--white);position:relative}
+.sign.w{background:linear-gradient(180deg,#fdfcf6,#e9e5d6);color:var(--ink);border-color:var(--ink);box-shadow:0 0 0 2px #c9c4b0,0 4px 0 2px rgba(0,0,0,.45),inset 0 2px 0 #fff}
+.sign.r{background:linear-gradient(180deg,#d8452f,#b02815 60%,#8f1e0e);box-shadow:0 0 0 2px #5a1208,0 4px 0 2px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.25)}
+.bolts::before,.bolts::after{content:"";position:absolute;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d9d6c8,#55554e 70%);box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+.bolts::before{left:7px}.bolts::after{right:7px}
+/* top bar */
+#top{display:flex;gap:10px;align-items:stretch;padding:10px 12px 8px;flex-wrap:wrap}
+#brand{padding:2px 26px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+#brand b{font:900 34px/0.95 var(--disp);letter-spacing:.06em}
+#brand span{font:600 11px/1 var(--disp);letter-spacing:.22em;opacity:.9;margin-top:3px}
+.stat{padding:5px 14px;min-width:92px;display:flex;flex-direction:column;justify-content:center}
+.stat i{font:600 11px/1 var(--disp);letter-spacing:.16em;font-style:normal;opacity:.85;text-transform:uppercase}
+.stat b{font:800 23px/1.05 var(--disp);letter-spacing:.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat b.neg{color:#ffb4a6}
+#trust{flex:1 1 260px;padding:6px 14px;min-width:240px}
+#trust i{font:600 11px/1 var(--disp);letter-spacing:.16em;font-style:normal;text-transform:uppercase;display:flex;justify-content:space-between}
+.tbar{display:flex;height:18px;border:2px solid var(--white);border-radius:3px;overflow:hidden;margin:4px 0 3px;background:#0b1b40}
+.tbar div{height:100%;transition:width .4s}
+.t-you{background:var(--red)}.t-yk{background:#111}.t-in{background:var(--gold)}
+.tleg{display:flex;gap:12px;font:600 12px/1.1 var(--disp);letter-spacing:.06em;flex-wrap:wrap}
+.tleg span::before{content:"";display:inline-block;width:9px;height:9px;margin-right:4px;border:1px solid var(--white);vertical-align:-1px}
+.tleg .a::before{background:var(--red)}.tleg .b::before{background:#111}.tleg .c::before{background:var(--gold)}
+#endbtn{padding:0 22px;font:900 20px/1 var(--disp);letter-spacing:.08em;color:var(--white);min-height:52px}
+#endbtn small{display:block;font:600 10px/1 var(--disp);letter-spacing:.2em;opacity:.85;margin-top:4px}
+#endbtn:hover{filter:brightness(1.12)}
+#ticker{margin:0 12px 8px;padding:5px 12px;background:var(--iron2);border:1px solid var(--iron3);border-radius:4px;font:italic 14px/1.3 var(--old);color:#e6e0c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ticker b{font:800 12px var(--disp);letter-spacing:.14em;font-style:normal;color:var(--gold);margin-right:8px}
+/* main */
+#main{flex:1;display:flex;gap:12px;padding:0 12px 12px;min-height:0}
+#mapwrap{flex:1 1 auto;min-width:0;background:#0e1311;border:1px solid var(--iron3);border-radius:6px;position:relative}
+#mapscroll{position:absolute;inset:0;overflow:auto;text-align:center}
+#map{height:100%}
+#mapwrap svg{height:100%;max-width:none;display:inline-block;vertical-align:top}
+#mapwrap[data-z="2"] #map{height:150%}#mapwrap[data-z="3"] #map{height:210%}
+#maptools{position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:3}
+#maptools button{width:34px;height:30px;border-radius:5px;border:2px solid var(--ink);background:#fdfcf6;color:var(--ink);font:800 16px var(--disp)}
+#maptools button.on{background:var(--red);color:#fff}
+#panel{flex:0 0 clamp(360px,36vw,520px);display:flex;flex-direction:column;min-height:0}
+#tabs{display:flex;gap:4px;margin-bottom:8px}
+#tabs button{flex:1;padding:7px 2px 6px;border:2px solid var(--white);border-radius:5px;background:var(--enamel-d);color:var(--white);font:800 13px/1 var(--disp);letter-spacing:.07em;text-transform:uppercase}
+#tabs button kbd{display:block;font:600 9px var(--disp);opacity:.6;margin-bottom:2px}
+#tabs button.on{background:#fdfcf6;color:var(--ink);border-color:var(--ink)}
+#tabs button .dot{color:var(--gold)}
+#tab{flex:1;overflow:auto;padding:14px 16px 18px}
+h2{font:900 24px/1 var(--disp);letter-spacing:.07em;text-transform:uppercase;margin:0 0 4px;text-wrap:balance}
+h3{font:800 14px/1.1 var(--disp);letter-spacing:.16em;text-transform:uppercase;margin:16px 0 6px;padding-bottom:4px;border-bottom:2px solid rgba(255,255,255,.35)}
+p{margin:0 0 8px}
+.lede{font:italic 15px/1.4 var(--old);opacity:.95}
+.btn{display:inline-block;padding:6px 12px;border-radius:5px;border:2px solid var(--ink);background:#fdfcf6;color:var(--ink);font:800 14px/1.1 var(--disp);letter-spacing:.07em;text-transform:uppercase;box-shadow:0 2px 0 rgba(0,0,0,.4);text-decoration:none}
+.btn:hover{background:#fff}.btn:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn.red{background:var(--red);color:#fff;border-color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:3px 8px;font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:4px 6px;text-align:right;border-bottom:1px solid rgba(255,255,255,.18);font-size:13px;vertical-align:middle}
+td:first-child,th:first-child{text-align:left}
+th{font:800 11px var(--disp);letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.chip{display:inline-block;padding:1px 7px;border-radius:9px;font:800 11px/1.5 var(--disp);letter-spacing:.08em;text-transform:uppercase;border:1px solid currentColor}
+.chip.g{background:#e3f1e6;color:var(--good)}.chip.y{background:#fbf0d4;color:#8a5a0c}.chip.x{background:#fbe0db;color:#a3230f}.chip.k{background:#111;color:#fff}
+.plate{margin:8px 0;padding:10px 26px;text-align:center}
+.plate b{display:block;font:900 26px/1 var(--disp);letter-spacing:.06em;text-transform:uppercase}
+.plate i{display:block;font:600 12px/1.2 var(--disp);letter-spacing:.2em;text-transform:uppercase;font-style:normal;margin-top:3px}
+.seg3{display:flex;border:2px solid var(--white);border-radius:5px;overflow:hidden}
+.seg3 button{flex:1;padding:6px 4px;border:0;border-right:2px solid var(--white);background:transparent;color:var(--white);font:700 12px/1.15 var(--disp);letter-spacing:.05em;text-transform:uppercase}
+.seg3 button:last-child{border-right:0}
+.seg3 button.on{background:#fdfcf6;color:var(--ink)}
+.seg3 button small{display:block;font:600 11px var(--body);letter-spacing:0;text-transform:none;opacity:.85}
+.lab{font:800 11px var(--disp);letter-spacing:.16em;text-transform:uppercase;margin:10px 0 4px;opacity:.9}
+.dots{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0}
+.dots span{width:13px;height:13px;border-radius:50%;border:2px solid;opacity:0;animation:pop .25s forwards}
+.dots .W{border-color:#111}.dots .R{border-color:#fdfcf6}.dots .L{border-color:var(--gold)}
+.dots .W.aye{background:#111}.dots .R.aye{background:#fdfcf6}.dots .L.aye{background:var(--gold)}
+@keyframes pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+.verdict{font:900 30px/1 var(--disp);letter-spacing:.1em;margin:6px 0}
+.note{font-size:12.5px;opacity:.85}
+.dlist{max-height:240px;overflow:auto;border:1px solid rgba(255,255,255,.3);border-radius:4px}
+.dlist button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:6px 8px;border:0;border-bottom:1px solid rgba(255,255,255,.15);background:transparent;color:var(--white);font-size:13px}
+.dlist button.on{background:rgba(255,255,255,.18)}
+.dlist button:hover{background:rgba(255,255,255,.1)}
+.pack{padding:10px 14px;margin:0 0 10px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
+.pack b{font:900 20px/1 var(--disp);letter-spacing:.05em;text-transform:uppercase}
+.pack span{grid-column:1;font-size:12.5px}
+.pack .price{grid-row:1/3;grid-column:2;text-align:center}
+.pack .price b{display:block;font-size:22px}
+.clip{font:15px/1.5 var(--old);color:var(--ink);background:#f3ecd6;padding:10px 14px;margin:8px 0;border-left:5px solid var(--ink)}
+.clip b{font-weight:700}.clip small{display:block;font:800 11px var(--disp);letter-spacing:.15em;text-transform:uppercase;margin-bottom:2px;color:#7b1d0e}
+/* tooltip sign */
+#tip{position:fixed;z-index:40;pointer-events:none;padding:8px 20px 8px;min-width:150px;max-width:260px;text-align:center;display:none}
+#tip b{display:block;font:900 20px/1 var(--disp);letter-spacing:.06em;text-transform:uppercase}
+#tip i{display:block;font:600 11px/1.2 var(--disp);letter-spacing:.2em;text-transform:uppercase;font-style:normal;margin:2px 0 4px}
+#tip span{display:block;font:600 12px/1.3 var(--body)}
+/* modal */
+#veil{position:fixed;inset:0;background:rgba(8,11,10,.82);z-index:50;display:none;align-items:center;justify-content:center;padding:16px;overflow:auto}
+#veil.on{display:flex}
+.card{width:min(640px,100%);background:#f3ecd6;color:var(--ink);border:2px solid var(--ink);box-shadow:8px 8px 0 rgba(0,0,0,.55);padding:22px 26px 20px;font:16px/1.5 var(--old);max-height:100%;overflow:auto}
+.card .date{font:800 12px var(--disp);letter-spacing:.22em;text-transform:uppercase;border-top:3px double var(--ink);border-bottom:1px solid var(--ink);padding:4px 0;display:flex;justify-content:space-between}
+.card h1{font:700 30px/1.08 var(--old);margin:12px 0 10px;text-wrap:balance}
+.card .ch{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.card .ch button{text-align:left;padding:9px 12px;border:2px solid var(--ink);background:#fdfcf6;color:var(--ink);font:600 14px/1.3 var(--body);border-radius:4px}
+.card .ch button:hover:not([disabled]){background:var(--enamel);color:#fff}
+.card .ch button[disabled]{opacity:.45;cursor:not-allowed}
+.card .ch kbd{font:900 14px var(--disp);margin-right:8px;padding:0 6px;border:1px solid currentColor;border-radius:3px}
+.card .real{margin-top:14px;padding-top:10px;border-top:3px double var(--ink)}
+.card .real small{font:800 12px var(--disp);letter-spacing:.2em;text-transform:uppercase;color:#7b1d0e}
+.card .res{font:600 14px var(--body);background:#e4dcc0;padding:6px 10px;margin-top:10px}
+/* start + end */
+.wide{width:min(900px,100%)}
+.start{background:var(--iron2);border:1px solid var(--iron3);padding:22px;border-radius:8px;color:var(--white);max-height:100%;overflow:auto}
+.hero{padding:16px 40px;text-align:center;margin-bottom:14px}
+.hero b{font:900 clamp(56px,11vw,104px)/.85 var(--disp);letter-spacing:.05em;display:block}
+.hero i{font:600 15px var(--disp);letter-spacing:.3em;text-transform:uppercase;font-style:normal}
+.charters{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}
+.charter{padding:14px 16px;text-align:left;color:inherit;cursor:pointer}
+.charter:hover{filter:brightness(1.1)}
+.charter kbd{font:900 13px var(--disp);border:1px solid currentColor;padding:0 6px;border-radius:3px}
+.charter b{display:block;font:900 22px/1 var(--disp);letter-spacing:.05em;text-transform:uppercase;margin:6px 0 4px}
+.charter span{display:block;font-size:13px;line-height:1.4}
+.charter em{display:block;font:800 11px var(--disp);letter-spacing:.16em;text-transform:uppercase;font-style:normal;margin-top:8px}
+.punch{position:fixed;top:-20px;width:10px;height:10px;border-radius:50%;z-index:60;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.punch{display:none}.dots span{animation:none;opacity:1}.tbar div{transition:none}}
+@media (max-width:900px){
+  html,body{height:auto}#app{height:auto}
+  #main{flex-direction:column}
+  #mapwrap{height:78vh;flex:none}
+  #panel{flex:none}#tab{overflow:visible}
+  #brand b{font-size:26px}.stat b{font-size:19px}.stat{min-width:76px;padding:4px 10px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"></div>
+  <div id="ticker"></div>
+  <div id="main">
+    <div id="mapwrap" data-z="1"><div id="maptools"></div><div id="mapscroll"><div id="map"></div></div></div>
+    <div id="panel"><div id="tabs"></div><div id="tab" class="sign"></div></div>
+  </div>
+</div>
+<div id="tip" class="sign bolts"></div>
+<div id="veil"></div>
+<script>
+'use strict';
+/* ================= PAID PACK CONFIG =================
+   Put a payment link (Stripe Payment Link, Gumroad, etc.) next to a pack id to turn its button on.
+   Blank = the pack shows as "Not on sale yet". Chicago 1892 is always free. */
+const STORE={ny:'',london:'',boston:'',philly:'',paris:'',pass:''};
+
+/* ================= THE GRID (half-mile streets, real names of the period) ================= */
+const X0=-18,X1=4,Y0=-15,Y1=19;
+const ROWN={19:'Howard',18:'Touhy',17:'Pratt',16:'Devon',15:'Peterson',14:'Bryn Mawr',13:'Foster',12:'Lawrence',11:'Montrose',10:'Irving Park',9:'Addison',8:'Belmont',7:'Diversey',6:'Fullerton',5:'Armitage',4:'North Ave',3:'Division',2:'Chicago Ave',1:'Lake St',0:'Madison',
+ '-1':'Harrison','-2':'12th St','-3':'18th St','-4':'22nd St','-5':'26th St','-6':'31st St','-7':'35th St','-8':'39th St','-9':'43rd St','-10':'47th St','-11':'51st St','-12':'55th St','-13':'59th St','-14':'63rd St','-15':'67th St'};
+const COLN={4:'Stony Island',3:'Woodlawn',2:'Cottage Grove',1:'South Park',0:'State','-1':{n:'Sedgwick',c:'Market',s:'Stewart'},'-2':'Halsted','-3':'Racine','-4':'Ashland','-5':'Robey','-6':'Western','-7':'California','-8':'Kedzie','-9':'Central Park','-10':'Crawford','-11':'44th Ave','-12':'48th Ave','-13':'52nd Ave','-14':'Central','-15':'Austin','-16':'Ridgeland','-17':'Oak Park Ave','-18':'Harlem'};
+const SPECIAL={'4,-14':'Jackson Park','-2,-9':'Stock Yards','-8,6':'Logan Square','-7,4':'Humboldt Park','-9,0':'Garfield Park','-7,-3':'Douglas Park','-5,4':'Wicker Park','-1,6':'Lincoln Park','-3,17':'Rogers Park','-3,19':'Howard (Evanston line)','-18,1':'Harlem (Oak Park)','-2,-14':'Englewood','2,-14':'Washington Park','3,-12':'Hyde Park','3,-13':'University','3,-10':'Kenwood','-2,-6':'Bridgeport','-4,-3':'Pilsen','-5,12':'Ravenswood','-3,14':'Edgewater','0,0':'Madison & State','-1,0':'Madison & Market'};
+const K=(x,y)=>x+','+y, PK=s=>s.split(',').map(Number);
+const SK=(a,b)=>((a[0]<b[0]||(a[0]===b[0]&&a[1]<b[1]))?a[0]+','+a[1]+'|'+b[0]+','+b[1]:b[0]+','+b[1]+'|'+a[0]+','+a[1]);
+function maxX(y){return y>=13?-3:y>=10?-2:y>=5?-1:y>=-3?0:y>=-6?1:y>=-8?2:y>=-10?3:4;}
+function land(x,y){return y>=Y0&&y<=Y1&&x>=X0&&x<=maxX(y);}
+const isDT=(x,y)=>x>=-1&&x<=0&&y>=-1&&y<=1;
+const RING=[[-1,1],[0,1],[0,0],[0,-1],[-1,-1],[-1,0]];
+const RINGSEG={};RING.forEach((a,i)=>{RINGSEG[SK(a,RING[(i+1)%6])]=1;});
+const DTSEG=Object.assign({[SK([-1,0],[0,0])]:1},RINGSEG);
+function colName(x,y){const c=COLN[x];return typeof c==='string'?c:(y>=2?c.n:y<=-2?c.s:c.c);}
+function stName(x,y){return SPECIAL[K(x,y)]||ROWN[y];}
+function stCross(x,y){return SPECIAL[K(x,y)]?ROWN[y]+' & '+colName(x,y):'& '+colName(x,y);}
+function bridge(a,b){if(a[1]===b[1]&&Math.min(a[0],b[0])===-2&&Math.max(a[0],b[0])===-1&&a[1]>=-3&&a[1]<=1)return true;
+  if(a[0]===b[0]&&a[0]>=-1&&Math.min(a[1],b[1])===1&&Math.max(a[1],b[1])===2)return true;return false;}
+
+/* ================= FRANCHISE DISTRICTS ================= */
+const TINT=['#f1cfc8','#f2e4a8','#cfe2c0','#d9cfe6','#f0d9b6','#cfdde6'];
+const DIST=[
+ ['DT','Downtown',[[-1,0,-1,1]],4],
+ ['NN','Near North',[[-3,0,2,5]],0],['LV','Lake View',[[-4,-1,6,9]],1],['UP','Uptown',[[-4,-2,10,14]],2],['RP','Rogers Park',[[-5,-3,15,19]],0],
+ ['RV','Ravenswood',[[-9,-5,10,14],[-9,-6,15,19]],3],['WT','West Town',[[-9,-4,2,5]],2],['LS','Logan Square',[[-10,-5,6,9]],5],
+ ['NWL','Near West, Lake St',[[-5,-2,0,1]],1],['NSO','Near South',[[-1,1,-5,-2]],5],['NWH','Near West, Harrison',[[-5,-2,-3,-1]],3],
+ ['GPK','Garfield Park',[[-10,-6,0,1]],0],['LWN','Lawndale',[[-10,-6,-5,-1]],1],['AUS','Austin',[[-15,-11,0,1]],2],['CIC','Cicero',[[-15,-11,-5,-1]],4],['OAK','Oak Park',[[-18,-16,-3,3]],3],
+ ['PIL','Pilsen & Bridgeport',[[-5,-2,-7,-4]],2],['DGB','Grand Boulevard',[[-1,2,-10,-6]],0],['SYD','Stock Yards',[[-6,-2,-12,-8]],4],
+ ['WPK','Washington Park',[[-1,2,-13,-11]],1],['HPK','Hyde Park',[[3,4,-13,-9]],3],['WDL','Woodlawn',[[1,4,-15,-14]],2],['ENG','Englewood',[[-6,0,-15,-13]],5],
+ ['NWP','Jefferson',[[X0,X1,2,Y1]],4],['SWP','Southwest Prairie',[[X0,X1,Y0,-2]],0],['WSP','Far West',[[X0,X1,Y0,Y1]],5]
+].map(d=>({id:d[0],name:d[1],r:d[2],tint:TINT[d[3]]}));
+const DBY={};DIST.forEach(d=>DBY[d.id]=d);
+const _dc={};
+function distOf(x,y){const k=K(x,y);if(_dc[k])return _dc[k];for(const d of DIST)for(const r of d.r)if(x>=r[0]&&x<=r[1]&&y>=r[2]&&y<=r[3])return _dc[k]=d;return DIST[DIST.length-1];}
+const DNODES={};for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++)if(land(x,y)){const d=distOf(x,y);(DNODES[d.id]=DNODES[d.id]||[]).push([x,y]);}
+
+/* ================= COMPANIES, PLANS, DESTINATIONS ================= */
+const T=(yr,h)=>(yr-1892)*2+h-1;           // h: 0 spring, 1 fall. T(1892,1)=0
+const yearOf=t=>1892+Math.floor((t+1)/2), halfOf=t=>(t+1)%2;
+const when=t=>(halfOf(t)?'Fall ':'Spring ')+yearOf(t);
+const CO={SS:{n:'South Side Rapid Transit',s:'Alley L',col:'#1f6e4a'},LS:{n:'Lake Street Elevated',s:'Lake Street',col:'#141414'},MW:{n:'Metropolitan West Side',s:'Metropolitan',col:'#8a4b14'},NW:{n:'Northwestern Elevated',s:'Northwestern',col:'#141414'}};
+const PCOL='#c5301c';
+const START={
+ SS:{cash:700e3,debt:1500e3,fr:['NSO','DGB','WPK'],pre:[[[0,-1],[0,-8]]],lvl:'Standard',blurb:'The real first road, open since June from Congress to 39th. The World\'s Fair opens at Jackson Park in May 1893 and you have one winter to reach it.'},
+ LS:{cash:900e3,debt:900e3,fr:['NWL','GPK'],pre:[[[-1,1],[-5,1]]],lvl:'Standard',blurb:'Four stations out Lake Street through the most crowded wards in the city. In real life Yerkes took this road in 1894. Here it is yours and he wants it.'},
+ NW:{cash:1500e3,debt:500e3,fr:['NN','LV'],pre:[],lvl:'Hard',blurb:'A charter, a bank balance and no track. The North Side is cabbage fields past Fullerton, and the first thing you need is a bridge over the river.'}};
+const AIPRE={SS:[[[0,-1],[0,-8]]]};
+const PLAN={
+ SS:[{t:1,fast:1,p:[[0,-8],[1,-8],[1,-14],[4,-14]]},{t:T(1906,0),p:[[1,-13],[-2,-13],[-2,-14],[-4,-14]]},{t:T(1907,0),p:[[1,-8],[2,-8],[2,-9],[3,-9]]},{t:T(1908,0),p:[[0,-8],[-2,-8],[-2,-9],[-4,-9]]}],
+ LS:[{t:T(1893,1),fast:1,p:[[-1,1],[-7,1]]},{t:T(1894,0),p:[[-7,1],[-13,1]]},{t:T(1899,0),p:[[-13,1],[-15,1]]},{t:T(1901,0),p:[[-15,1],[-18,1]]}],
+ MW:[{t:T(1895,0),fast:1,p:[[-1,-1],[-12,-1]]},{t:T(1895,0),fast:1,p:[[-4,-1],[-4,4],[-5,4],[-5,6],[-8,6]]},{t:T(1895,1),p:[[-5,4],[-9,4]]},{t:T(1896,0),p:[[-4,-1],[-4,-3],[-6,-3]]},{t:T(1902,0),p:[[-6,-3],[-6,-4],[-10,-4]]},{t:T(1902,1),p:[[-12,-1],[-13,-1]]},{t:T(1905,0),p:[[-13,-1],[-17,-1]]},{t:T(1907,0),p:[[-10,-4],[-12,-4]]}],
+ NW:[{t:T(1900,0),fast:1,p:[[-1,1],[-1,4],[-2,4],[-2,9],[-3,9],[-3,12]]},{t:T(1907,0),fast:1,p:[[-2,8],[-4,8],[-4,12],[-9,12]]},{t:T(1908,0),fast:1,p:[[-3,12],[-3,19]]}]};
+const DEST=[
+ {k:'4,-14',n:"World's Columbian Exposition",a:1,b:2,r:45000,fair:1},{k:'4,-14',n:'Jackson Park',a:3,b:999,r:1500},
+ {k:'2,-14',n:'Washington Park Race Track',a:0,b:T(1905,0),r:2500},{k:'-2,-9',n:'Union Stock Yards',a:0,b:999,r:5000},
+ {k:'-5,-1',n:'West Side Grounds, National League',a:1,b:T(1915,1),r:1800},{k:'3,-13',n:'University of Chicago',a:0,b:999,r:1200},
+ {k:'-1,6',n:'Lincoln Park',a:0,b:999,r:1500},{k:'-2,-14',n:'Englewood shops',a:0,b:999,r:2500},
+ {k:'-6,8',n:'Riverview Park',a:T(1904,0),b:999,r:3500,park:1},{k:'1,-14',n:'White City amusement park',a:T(1905,0),b:999,r:4000,park:1},
+ {k:'-9,-2',n:'Sears, Roebuck plant',a:T(1906,0),b:999,r:3500},{k:'-12,-4',n:'Hawthorne Works',a:T(1905,0),b:999,r:4500},
+ {k:'-3,9',n:'Weeghman Park',a:T(1914,0),b:999,r:2500}];
+function expand(p){const o=[p[0].slice()];for(let i=1;i<p.length;i++){let [x,y]=o[o.length-1];const [tx,ty]=p[i];while(x!==tx){x+=Math.sign(tx-x);o.push([x,y]);}while(y!==ty){y+=Math.sign(ty-y);o.push([x,y]);}}return o;}
+
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* ================= STATE ================= */
+let S=null;
+const isYk=c=>c!==S.co&&(c==='LS'||c==='NW');
+const AIs=()=>Object.keys(CO).filter(c=>c!==S.co);
+const ykActive=()=>S.t<T(1900,0);
+const ykName=()=>ykActive()?'Yerkes':'Yerkes syndicate';
+function log(m){S.log.unshift({t:S.t,m});if(S.log.length>60)S.log.pop();}
+function newGame(co){
+  const st=START[co];
+  S={v:1,co,t:0,cash:st.cash,debt:st.debt,rep:50,scandal:0,boodle:0,seg:{},rights:{},fr:{},comp:{},dev:{},own:{},elec:{MW:1,NW:1},pwr:null,opexAdj:0,
+     loop:{owner:null,openT:null,open:false},pending:[],cool:{},prog:{},council:false,built:[],seen:[],queue:[],log:[],fl:{},last:null,hist:[],over:false,endless:false,bondShut:-1,final:null};
+  for(const c in CO){S.fr[c]={};S.prog[c]=PLAN[c].map(()=>0);S.own[c]=c===co?{you:1,yk:0,in:0}:{you:0,yk:0,in:0};}
+  for(const c in CO)if(isYk(c))S.own[c].yk=.7;
+  st.fr.forEach(d=>S.fr[co][d]=1);
+  st.pre.forEach(p=>{const n=expand(p);for(let i=0;i<n.length-1;i++)S.seg[SK(n[i],n[i+1])]=co;});
+  for(const c of AIs())(AIPRE[c]||[]).forEach(p=>{const n=expand(p);for(let i=0;i<n.length-1;i++){S.seg[SK(n[i],n[i+1])]=c;[n[i],n[i+1]].forEach(q=>{if(!isDT(q[0],q[1]))S.fr[c][distOf(q[0],q[1]).id]=1;});}});
+  log('Charter granted to the '+CO[co].n+'.');
+  aiFile();queueCards();
+}
+function hasFr(c,n){return isDT(n[0],n[1])||!!S.fr[c][distOf(n[0],n[1]).id];}
+
+/* ================= RIDERSHIP MODEL (simulated) ================= */
+const COEF=14000;
+function sector(x,y){if(x>=-5&&x<=-2&&y>=-3&&y<=1)return 1.25;if(x<=-11)return .8;if(x<=-7&&(y>=7||y<=-6))return .7;if(x>=-6&&x<=-2&&y<=-8&&y>=-12)return .9;if(x>=-4&&y>=2)return 1.1;if(x>=0&&y<=-2)return 1.1;return 1;}
+function baseRaw(x,y,t){if(isDT(x,y))return 0;const yr=yearOf(t)+halfOf(t)*.5,d=.5*Math.hypot(x,y),k=2+.08*(yr-1892);let b=COEF*Math.exp(-d/k);if(d<1.5)b*=.5+.33*d;return b*sector(x,y);}
+function destR(k,t){let r=0;for(const d of DEST)if(d.k===k&&t>=d.a&&t<=d.b){let v=d.r;if(d.fair&&S.fl.fairNight)v*=1.25;if(d.park&&S.fl.parks)v*=1.3;r+=v;}return r;}
+function baseR(x,y){const k=K(x,y);return baseRaw(x,y,S.t)*(1+(S.dev[k]||0))+destR(k,S.t);}
+function panicMult(){const t=S.t;return (t>=2&&t<=8)?.86:(t>=30&&t<=32)?.93:1;}
+function compute(){
+  const st={},adj={};
+  const add=(c,a,b)=>{(st[a]=st[a]||{})[c]=1;(st[b]=st[b]||{})[c]=1;const A=adj[c]=adj[c]||{};(A[a]=A[a]||[]).push(b);(A[b]=A[b]||[]).push(a);};
+  for(const sk in S.seg){const c=S.seg[sk];if(c==='LOOP')continue;const [a,b]=sk.split('|');add(c,a,b);(S.rights[sk]||[]).forEach(c2=>add(c2,a,b));}
+  const acc=S.loop.open?1:.72,pm=panicMult(),R={st,co:{},acc};
+  for(const c in CO){
+    const A=adj[c]||{},conn={},q=[];
+    for(const r of RING){const k=K(r[0],r[1]);if(A[k]){conn[k]=1;q.push(k);}}
+    for(let qi=0;qi<q.length;qi++){const k=q[qi];for(const n of A[k]||[])if(!conn[n]){conn[n]=conn[k]+1;q.push(n);}}
+    let tot=0;const nodes={};
+    for(const k in A){const [x,y]=PK(k);if(isDT(x,y))continue;
+      let rivals=0,near=0;for(const c2 in st[k])if(c2!==c)rivals++;
+      if(!rivals)for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const s2=st[K(x+dx,y+dy)];if(s2)for(const c2 in s2)if(c2!==c)near=1;}
+      let r=baseR(x,y)*(rivals?1/(1+.8*rivals):near?.78:1)*acc*(conn[k]?clamp((Math.max(0,-1-x,x)+Math.max(0,-1-y,y-1))/(conn[k]-1),.35,1):.15)*pm;
+      if(c===S.co){r*=1+(S.rep-50)/600;if(!S.elec[c]&&S.t>=T(1898,0))r*=.92;if(S.fl.transfer)r*=1.05;if(S.fl.strike===S.t)r*=.85;}
+      nodes[k]=r;tot+=r;}
+    let segs=0;for(const sk in S.seg)if(S.seg[sk]===c)segs++;
+    R.co[c]={riders:tot,nodes,segs,conn,rev:tot*182*.05};
+  }
+  return R;
+}
+function opexRate(){let r=!S.elec[S.co]?.60:S.pwr==='insull'?.53:.50;r+=S.opexAdj;if(S.fl.wageCut>S.t)r-=.04;return r;}
+function statement(R){
+  const me=R.co[S.co],rev=me.rev;let comp=0;
+  for(const k in me.nodes){const [x,y]=PK(k),p=S.comp[distOf(x,y).id]||0;if(p)comp+=me.nodes[k]*182*.05*p;}
+  const city=S.fl.cityShare?rev*.03:0,opex=rev*opexRate(),maint=me.segs*2000;
+  let toll=0,loopInc=0,div=0;
+  if(S.loop.open){if(S.loop.owner==='P'){for(const c of AIs())loopInc+=R.co[c].rev*.06;}else toll=rev*.06;}
+  for(const c of AIs())div+=S.own[c].you*R.co[c].rev*.2;
+  const interest=S.debt*.0275;
+  const net=rev-comp-city-opex-maint-toll+loopInc+div-interest;
+  return {rev,comp:comp+city,opex,maint,toll,loopInc,div,interest,net,riders:me.riders};
+}
+function trust(R){
+  let you=0,yk=0,ins=0,tot=0;
+  for(const c in CO){const r=R.co[c].riders,o=S.own[c];tot+=r;you+=r*o.you;yk+=r*o.yk;ins+=r*o.in;}
+  if(S.loop.open){const lv=tot*.08;if(S.loop.owner==='P'){const o=S.own[S.co];you+=lv*o.you;ins+=lv*o.in;yk+=lv*o.yk;}else{const c=AIs().find(isYk),o=S.own[c];you+=lv*o.you;ins+=lv*o.in;yk+=lv*o.yk;}}
+  const s=(you+yk+ins)||1;return {you:you/s,yk:yk/s,ins:ins/s};
+}
+
+/* ================= MONEY ================= */
+const annualRev=R=>R.co[S.co].rev*2;
+function bondCap(R){return 5*annualRev(R)+500e3;}
+function valuation(R){return Math.max(600e3,8*annualRev(R)+100e3*R.co[S.co].segs-S.debt);}
+function stockPrice(c,R){return Math.max(40e3,.05*5*R.co[c].rev*2);}
+const floatOf=c=>{const o=S.own[c];return Math.max(0,1-o.you-o.yk-o.in);};
+function segCost(a,b){const m=Math.max(baseRaw(a[0],a[1],S.t),baseRaw(b[0],b[1],S.t));let c=190e3+90e3*Math.min(2,m/5000);if(bridge(a,b))c+=150e3;if(S.elec[S.co])c+=20e3;return Math.round(c*(1+.015*(yearOf(S.t)-1892))/1e3)*1e3;}
+function elecCost(kind,R){const n=R.co[S.co].segs;return kind==='own'?250e3+60e3*n:25e3*n;}
+function electrify(kind,R){const c=elecCost(kind,R);if(S.cash<c)return false;S.cash-=c;S.elec[S.co]=1;S.pwr=kind;if(kind==='insull'){S.own[S.co].you-=.06;S.own[S.co].in+=.06;}log(kind==='own'?'Powerhouse fired up. The steam dummies go to the scrap line.':'Third rail live on Chicago Edison current. Mr. Insull takes 6% of the stock.');return true;}
+function sellInsull(R,mult){const o=S.own[S.co];if(o.you<=.2)return 0;const cash=Math.round(.1*valuation(R)*(mult||1));o.you-=.1;o.in+=.1;S.cash+=cash;return cash;}
+
+/* ================= CITY HALL ================= */
+function blocs(t){const yr=yearOf(t);const W=yr<=1895?42:Math.max(10,42-4*(yr-1895)),R=yr<=1895?8:Math.min(40,8+4*(yr-1895));return {W,R,L:68-W-R};}
+function fee(d){if(d==='LOOP')return 350e3;let s=0;for(const [x,y] of DNODES[d]||[])s+=baseRaw(x,y,S.t);let f=30e3+1.8*s;if(S.fl.allen>S.t)f*=.7;return Math.round(f/1e3)*1e3;}
+function ykInterest(d){if(d==='LOOP')return true;for(const c of AIs())if(isYk(c)){if(S.fr[c][d])return true;for(const st of PLAN[c])for(const n of expand(st.p))if(!isDT(n[0],n[1])&&distOf(n[0],n[1]).id===d)return true;}return false;}
+function whip(d,o){
+  const bl=blocs(S.t),opp=ykActive()&&ykInterest(d);
+  const w=clamp([.12,.62,.92][o.b]*(opp?(o.b===2?.8:.55):1),0,1);
+  const r=clamp(.2+[0,.33,.58][o.c]+(S.rep-50)/200-o.b*.2-S.scandal/250+(opp?.15:0),0,1);
+  const l=clamp(.3+(o.f?.45:0)+(S.rep-50)/200-(opp?.1:0),0,1);
+  return {bl,opp,w:bl.W*w,r:bl.R*r,l:bl.L*l,exp:bl.W*w+bl.R*r+bl.L*l};
+}
+function offerCost(d,o){const F=fee(d);return {file:Math.round(.25*F),boodle:Math.round([0,.5,1.1][o.b]*F),front:o.f?Math.round(.7*F):0};}
+function petition(d,o){
+  const c=offerCost(d,o),w=whip(d,o),up=c.file+c.boodle+c.front;
+  if(S.council||S.cash<up)return null;
+  S.council=true;S.cash-=up;S.boodle+=c.boodle;
+  const swing=Math.floor(Math.random()*7)-3;
+  const aW=clamp(Math.round(w.w+swing*.5),0,w.bl.W),aR=clamp(Math.round(w.r+swing*.3),0,w.bl.R),aL=clamp(Math.round(w.l+swing*.2),0,w.bl.L);
+  const ayes=aW+aR+aL,pass=ayes>=35;
+  S.scandal+=[0,8,18][o.b]*(yearOf(S.t)>=1897?1.6:1);
+  const name=d==='LOOP'?'Union Loop':DBY[d].name;
+  if(pass){
+    if(d==='LOOP'){S.loop.owner='P';S.loop.openT=S.t+3;S.debt+=1400e3;S.pending=S.pending.filter(p=>p.c!=='LOOP');log('The council gives YOU the Union Loop, '+ayes+' to '+(68-ayes)+'. $1.4M in Loop bonds issued. Trains circle downtown in '+when(S.t+3)+'.');}
+    else{S.fr[S.co][d]=1;if(o.c)S.comp[d]=[0,.03,.06][o.c];if(!o.b)S.rep=Math.min(100,S.rep+3);log('Ordinance passed, '+ayes+' to '+(68-ayes)+': you may build in '+name+'.');}
+  }else{S.cash+=c.front;log('Ordinance defeated, '+ayes+' to '+(68-ayes)+'. '+name+' stays closed to you this session.');}
+  return {pass,ayes,aW,aR,aL,bl:w.bl,name};
+}
+function fightChance(p,how){const bl=blocs(S.t);if(how==='boodle')return yearOf(S.t)<1897?.7:.45;return clamp(.2+(S.rep-50)/100+bl.R/68*.6,0.05,.9);}
+function fight(i,how){
+  const p=S.pending[i];if(!p||S.council||p.c==='LOOP')return null;const F=fee(p.d),cost=how==='boodle'?Math.round(.6*F):10e3;
+  if(S.cash<cost||(how==='press'&&S.rep<55))return null;
+  S.council=true;S.cash-=cost;const ch=fightChance(p,how);
+  if(how==='boodle'){S.scandal+=10*(yearOf(S.t)>=1897?1.6:1);S.boodle+=cost;}
+  const win=Math.random()<ch;
+  if(win){S.pending.splice(i,1);S.cool[p.c+p.d]=S.t+6;if(how==='press')S.rep=Math.min(100,S.rep+2);log('You sank the '+CO[p.c].s+' ordinance for '+DBY[p.d].name+'. They cannot refile for three years.');}
+  else log('The '+CO[p.c].s+' ordinance for '+DBY[p.d].name+' survives your fight.');
+  return {win,name:DBY[p.d].name,co:CO[p.c].s};
+}
+
+/* ================= BUILDING ================= */
+const CREWS=5;
+function myNodes(){const n={};for(const sk in S.seg)if(S.seg[sk]===S.co){const [a,b]=sk.split('|');n[a]=1;n[b]=1;}RING.forEach(r=>n[K(r[0],r[1])]=1);return n;}
+function frontier(){
+  const out=[],seen={},mine=myNodes();
+  for(const k in mine){const [x,y]=PK(k);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const b=[x+dx,y+dy];if(!land(b[0],b[1]))continue;const sk=SK([x,y],b);if(seen[sk]||S.seg[sk]||DTSEG[sk])continue;seen[sk]=1;
+    const ends=[[x,y],b],need=ends.filter(n=>!hasFr(S.co,n)).map(n=>distOf(n[0],n[1]).id);
+    const far=mine[K(b[0],b[1])]&&!isDT(b[0],b[1])?null:b;
+    out.push({sk,a:[x,y],b,need:[...new Set(need)],cost:segCost([x,y],b),isNew:!mine[K(b[0],b[1])]});}}
+  return out;
+}
+function build(sk){
+  const f=frontier().find(q=>q.sk===sk);if(!f)return 'Not adjacent to your track.';
+  if(f.need.length)return 'No franchise for '+DBY[f.need[0]].name+'. Go to City Hall.';
+  if(S.built.length>=CREWS)return 'All '+CREWS+' construction crews are busy this half-year.';
+  if(S.cash<f.cost)return 'Not enough cash. Sell bonds or stock at the Exchange.';
+  S.seg[sk]=S.co;S.cash-=f.cost;S.built.push({sk,cost:f.cost});return '';
+}
+function undo(){const b=S.built.pop();if(b){delete S.seg[b.sk];S.cash+=b.cost;}}
+
+/* ================= RIVALS ================= */
+function aiFile(){
+  for(const c of AIs())PLAN[c].forEach((st,i)=>{const nodes=expand(st.p);if(S.t<st.t-1||S.prog[c][i]>=nodes.length-1)return;
+    for(const n of nodes){if(isDT(n[0],n[1]))continue;const d=distOf(n[0],n[1]).id;if(S.fr[c][d]||S.pending.some(p=>p.c===c&&p.d===d)||(S.cool[c+d]||0)>S.t)continue;
+      S.pending.push({c,d,t:S.t+1});log('Ordinance pending: '+(isYk(c)?ykName()+"'s ":'the ')+CO[c].s+' asks the council for '+DBY[d].name+'.');}});
+  if(S.t===T(1895,1)&&!S.loop.owner&&!S.pending.some(p=>p.c==='LOOP'))S.pending.push({c:'LOOP',d:'LOOP',t:T(1896,1)});
+}
+function resolvePending(){
+  S.pending=S.pending.filter(p=>{if(p.t>S.t)return true;
+    if(p.c==='LOOP'){if(!S.loop.owner){S.loop.owner='Y';S.loop.openT=T(1897,1);log('The council hands Yerkes the Union Loop. Every road will pay his toll to reach downtown.');}return false;}
+    S.fr[p.c][p.d]=1;log('Council grants '+DBY[p.d].name+' to the '+CO[p.c].s+'.');return false;});
+}
+function openLoop(){if(S.loop.owner&&!S.loop.open&&S.t>=S.loop.openT){S.loop.open=true;for(const sk in RINGSEG)S.seg[sk]='LOOP';log('The Union Loop is open. Trains from every road now circle downtown'+(S.loop.owner==='P'?' on your steel, and pay you for it.':', and every road pays the Loop toll.'));}}
+function aiBuild(){
+  for(const c of AIs())PLAN[c].forEach((st,i)=>{if(S.t<st.t)return;const nodes=expand(st.p),total=nodes.length-1;let rate=st.fast?99:4,did=0;
+    while(S.prog[c][i]<total&&rate>0){const a=nodes[S.prog[c][i]],b=nodes[S.prog[c][i]+1];if(!hasFr(c,a)||!hasFr(c,b))break;const sk=SK(a,b);
+      if(!DTSEG[sk]){const o=S.seg[sk];if(!o)S.seg[sk]=c;else if(o!==c){const r=S.rights[sk]=S.rights[sk]||[];if(!r.includes(c))r.push(c);}did++;rate--;}
+      S.prog[c][i]++;}
+    if(did){const e=nodes[S.prog[c][i]];log('The '+CO[c].s+' opens '+did+' new station'+(did>1?'s':'')+', now reaching '+stName(e[0],e[1])+(SPECIAL[K(e[0],e[1])]?'':' & '+colName(e[0],e[1]))+'.');}});
+  if(S.t>=T(1896,0))S.elec.LS=1;if(S.t>=T(1898,0))S.elec.SS=1;
+}
+function insullTurn(){
+  for(const c of AIs()){const o=S.own[c];
+    if(isYk(c)&&S.t>=T(1900,0)&&o.yk>.4)o.yk=Math.max(.4,o.yk-.03);
+    if(S.t>=T(1898,0)&&o.in<.5){const buy=Math.min(floatOf(c),S.t>=T(1905,0)?.035:.02,.5-o.in);o.in+=buy;}}
+}
+
+/* ================= HISTORY CARDS (dates and events are real; your choices are not) ================= */
+const money=n=>{const a=Math.abs(n),s=n<0?'-':'';return a>=1e6?s+'$'+(a/1e6).toFixed(2)+'M':s+'$'+Math.round(a/1e3)+'k';};
+const CARDS=[
+{id:'first',t:0,date:'June 6, 1892',head:'The first train runs beside the alley',
+ body:()=>'A small steam locomotive pulled wooden coaches from 39th Street to Congress Street in 14 minutes. The fare is a nickel. '+(S.co==='SS'?'The road is yours.':'The South Side company is first into service and your charter is next.')+' Four companies hold charters, the council sells street rights to whoever pays, and Charles Tyson Yerkes already owns the streetcars on the North and West Sides.',
+ ch:[{l:'Open the books',f:()=>''}],
+ real:'Chicago called it the Alley L. State law required consent from the owners of a majority of the frontage on a street before an elevated could go up over it. The South Side company avoided the signatures by buying a strip of private land beside the alleys between State and Wabash and building there.'},
+{id:'fair',t:1,date:'May 1, 1893',head:'The Fair opens at Jackson Park',
+ body:()=>'The World\'s Columbian Exposition expects more than a hundred thousand visitors a day for six months. Any road with a station at Jackson Park this spring and fall will carry them. All-night trains would cost extra crews and coal.',
+ ch:[{l:'Run trains to the Fair all night ($60k)',ok:()=>S.cash>=60e3,f:()=>{S.cash-=60e3;S.fl.fairNight=1;return 'Night crews hired. Fair traffic at your Jackson Park station rises by a quarter, if you have one.';}},{l:'Keep the regular timetable',f:()=>'The timetable stands.'}],
+ real:'The Alley L reached Jackson Park on May 12, 1893, eleven days after opening day. Inside the grounds the Intramural Railway ran electric trains off a third rail, and traction men from every city came to study it. The Fair counted more than 27 million admissions.'},
+{id:'panic',t:2,date:'October 1893',head:'Banks fail from New York to Denver',
+ body:()=>'The Fair closes on October 30 and the Panic has reached La Salle Street. No banker will take new bonds until 1895. Traffic is falling on every road in the city.',
+ ch:[{l:'Cut wages ten percent',f:()=>{S.fl.wageCut=S.t+4;S.rep-=8;if(Math.random()<.3){S.fl.strike=S.t;return 'Operating costs fall for two years. The trainmen walk out for three weeks and you lose 15% of this half-year\'s fares.';}return 'Operating costs fall for two years. The men take it, and remember it.';}},
+     {l:'Hold wages and ride it out',f:()=>{S.rep+=4;return 'The men stay loyal and the newspapers notice.';}},
+     {l:'Sell a tenth of the company to Samuel Insull for cash',ok:()=>S.own[S.co].you>.3,f:()=>{const c=sellInsull(compute(),.7);return 'Insull pays '+money(c)+' at a panic price for 10% of your stock.';}}],
+ real:'South Side traffic collapsed when the Fair closed. The company went into receivership in 1895 and was reorganized in 1897 as the South Side Elevated Railroad.',
+ after:()=>{S.bondShut=T(1895,0);}},
+{id:'yerkes',t:3,date:'Spring 1894',head:'Mr. Yerkes would like a word',
+ body:()=>'Charles Tyson Yerkes controls the North and West Side streetcar systems and the aldermen who vote on them. He proposes that your stations exchange transfers with his cars. In return he wants a small block of your stock.',
+ ch:[{l:'Sign the transfer agreement (fares +5%, Yerkes gets 5% of your stock)',f:()=>{S.fl.transfer=1;S.own[S.co].you-=.05;S.own[S.co].yk+=.05;return 'Streetcar transfers feed your stations. Yerkes now owns 5% of your road.';}},{l:'Keep him out',f:()=>'You keep your stock. His aldermen will keep voting against you.'}],
+ real:'Yerkes had served seven months in a Philadelphia prison for larceny before he came to Chicago in 1881. By 1894 he ran the North and West Side streetcars and had taken control of the Lake Street Elevated. Theodore Dreiser later turned him into Frank Cowperwood in The Financier and The Titan.'},
+{id:'electric',t:5,date:'May 6, 1895',head:'The Metropolitan opens without a single locomotive',
+ body:()=>{const R=compute();return 'The Metropolitan West Side runs electric motor cars off a third rail: no smoke, no cinders, quicker starts. Riders will not put up with steam much longer. Your own powerhouse would cost '+money(elecCost('own',R))+'. Samuel Insull of Chicago Edison will sell you current for '+money(elecCost('insull',R))+' and 6% of your stock.';},
+ ch:[{l:'Build our own powerhouse',ok:()=>S.cash>=elecCost('own',compute()),f:()=>{electrify('own',compute());return 'Electric service begins. Operating costs fall from 60% to 50% of fares.';}},
+     {l:'Buy current from Insull',ok:()=>S.cash>=elecCost('insull',compute()),f:()=>{electrify('insull',compute());return 'Electric service begins. Operating costs fall to 53% of fares and Insull holds 6% more of your stock.';}},
+     {l:'Stay with steam for now',f:()=>'The locomotives stay. You can electrify later from the Build tab. After 1898 steam costs you riders.'}],
+ real:'The Metropolitan was the first elevated railroad in the country to open with electric traction. Lake Street converted in 1896. The South Side followed in 1898 with Frank Sprague\'s multiple-unit control, which let one motorman run every motor in the train. It was the first railway in the world to use it, and nearly every subway since works the same way.'},
+{id:'loop',t:6,date:'Fall 1895',head:'One loop of track to join them all',
+ body:()=>'Every elevated road ends at a stub terminal on the edge of downtown, and riders walk the rest. Yerkes has filed for a single loop of track around the business district that every company would share and pay him to use. The council votes in the fall of 1896. Until then you can file your own Loop ordinance at City Hall: $350k in fees, and $1.4M in bonds to build it if you win.',
+ ch:[{l:'Fight him for it',f:()=>{S.fl.tab='hall';S.fl.hallD='LOOP';return 'City Hall is open. The Union Loop is on the calendar this session and next.';}},{l:'Let him build it and pay the toll',f:()=>'You will pay 6% of fares to reach the Loop when it opens.'}],
+ real:'Yerkes needed signatures from property owners on each street. On Van Buren the big owners refused, so he chartered a line running a mile farther west, gathered easy signatures out past Halsted where land was cheap, and used them to carry the whole street. He never built the western mile. The Loop was complete in October 1897.'},
+{id:'allen',t:9,date:'Spring 1897',head:'Fifty years, says Springfield',
+ body:()=>'Franchises run twenty years, and Yerkes wants fifty. His men are in Springfield with a bill and a satchel. The Municipal Voters\' League is counting the aldermen who will be asked to deliver.',
+ ch:[{l:'Send your lobbyist to stand with Yerkes (franchise fees 30% off for two years)',f:()=>{S.scandal+=15;S.rep-=8;S.fl.allen=S.t+4;return 'The council remembers its friends. So do the newspapers.';}},
+     {l:'Give $15k to the Municipal Voters\' League',ok:()=>S.cash>=15e3,f:()=>{S.cash-=15e3;S.rep+=10;return 'Your name runs on the right side of the Tribune for once.';}},
+     {l:'Stay out of it',f:()=>'You say nothing to either side.'}],
+ real:'The Allen Law passed in June 1897 and let councils grant fifty-year franchises. When Yerkes brought his extension ordinances to the Chicago council in December 1898, crowds packed the galleries, some of them carrying nooses. The council voted him down, the legislature repealed the law in 1899, and Yerkes began selling out.'},
+{id:'exit',t:T(1900,0),date:'May 31, 1900',head:'Yerkes sails for London',
+ body:()=>{const R=compute();const ys=AIs().filter(isYk);const cost=ys.reduce((s,c)=>s+3*stockPrice(c,R)*.8,0);return (S.co==='NW'?'':'The Northwestern Elevated opens to Wilson Avenue today, his last Chicago road. ')+'Yerkes is selling everything he owns in the city. A Philadelphia syndicate is buying, but a block of his elevated shares can be had first: 15% of '+ys.map(c=>'the '+CO[c].s).join(' and ')+' for '+money(cost)+'.';},
+ ch:[{l:'Buy the block',ok:()=>{const R=compute();return S.cash>=AIs().filter(isYk).reduce((s,c)=>s+3*stockPrice(c,R)*.8,0);},f:()=>{const R=compute();let cost=0;AIs().filter(isYk).forEach(c=>{cost+=3*stockPrice(c,R)*.8;S.own[c].yk-=.15;S.own[c].you+=.15;});S.cash-=cost;return 'You now own 15% of his roads. Their riders count toward your share of the trust, and they pay you dividends.';}},
+     {l:'Let Philadelphia have them',f:()=>'The Widener and Elkins syndicate takes the lot.'}],
+ real:'Yerkes sold his Chicago holdings to the Widener and Elkins syndicate and moved to London, where he financed and electrified much of the Underground, including the lines now called the Bakerloo, Piccadilly and Northern. He died in 1905. The telescope he paid for still stands at Yerkes Observatory in Wisconsin.'},
+{id:'muni',t:T(1903,0),date:'Spring 1903',head:'"Immediate municipal ownership"',
+ body:()=>'The Mueller Law lets Illinois cities own their transit lines, and Judge Edward Dunne is running for mayor on taking them. Reform aldermen want to know where the elevated companies stand.',
+ ch:[{l:'Offer the city 3% of gross and transfers at every station',f:()=>{S.rep+=12;S.fl.cityShare=1;return 'You pay the city 3% of fares from now on. The reformers call you the honest road.';}},
+     {l:'Fund the opposition quietly ($80k)',ok:()=>S.cash>=80e3,f:()=>{S.cash-=80e3;S.scandal+=19;S.boodle+=80e3;return 'The money moves through three law offices. Not quietly enough.';}},
+     {l:'Say nothing',f:()=>{S.rep-=4;return 'Silence reads as opposition.';}}],
+ real:'Dunne won in 1905 and never got his municipal system. The 1907 Settlement Ordinances left the streetcars in private hands and gave the city 55 percent of their net receipts. Chicago did not own its transit until the Chicago Transit Authority bought the L in 1947.'},
+{id:'parks',t:T(1905,0),date:'May 1905',head:'White City lights up 63rd Street',
+ body:()=>'A new amusement park named for the Fair opens at 63rd and South Park with a tower of electric lights. Riverview opened at Belmont and Western last year. The park men will split the cost of combined ride-and-admission tickets.',
+ ch:[{l:'Sell combined tickets ($20k)',ok:()=>S.cash>=20e3,f:()=>{S.cash-=20e3;S.fl.parks=1;return 'Park traffic at any of your stations beside an amusement park rises 30%.';}},{l:'Pass',f:()=>'No tickets.'}],
+ real:'Amusement parks were planted at the far ends of transit lines on purpose. Summer weekend crowds filled trains that would otherwise have run empty, and several traction companies built the parks themselves.'},
+{id:'p1907',t:T(1907,1),date:'October 1907',head:'Another panic, and an offer from Mr. Insull',
+ body:()=>'The Knickerbocker Trust has failed in New York and the bond market is shut for a year. Insull has merged his companies into Commonwealth Edison, and his Fisk Street turbines make current cheaper than any railroad powerhouse can. He will supply your whole road for 5% of the stock.',
+ ch:[{l:'Take the bulk power contract (costs fall 3 points, Insull gets 5%)',ok:()=>S.own[S.co].you>.25,f:()=>{S.opexAdj-=.03;S.own[S.co].you-=.05;S.own[S.co].in+=.05;if(!S.elec[S.co]){S.elec[S.co]=1;S.pwr='insull';}return 'Commonwealth Edison powers your trains.';}},{l:'Keep things as they are',f:()=>'You decline.'}],
+ real:'Fisk Street Station opened in 1903 with the largest steam turbines then built. Insull sold power so cheaply that the elevated companies shut their own powerhouses and became his biggest customers. By 1911 they also owed him money, and that was his way in.',
+ after:()=>{S.bondShut=T(1908,1);}},
+{id:'burnham',t:T(1909,1),date:'July 4, 1909',head:'Make no little plans',
+ body:()=>'Daniel Burnham and Edward Bennett have published the Plan of Chicago for the Commercial Club: a lakefront of parks, wide boulevards, and subways under the Loop to relieve the elevated. The Club is taking subscriptions.',
+ ch:[{l:'Subscribe $50k',ok:()=>S.cash>=50e3,f:()=>{S.cash-=50e3;S.rep+=8;return 'Your name is printed among the subscribers.';}},{l:'Decline',f:()=>'You keep your money.'}],
+ real:'The Plan gave Chicago its lakefront parks, Wacker Drive and the widened Michigan Avenue. The subway took longer. The first one opened under State Street in October 1943.'},
+{id:'through',t:T(1913,1),date:'November 3, 1913',head:'One fare, north to south',
+ body:()=>'Trains now run through the Loop from the North Side to the South Side, and a rider can transfer between any two roads without paying twice.',ch:[{l:'Continue',f:()=>''}],
+ real:'Through-routing and free transfers began on November 3, 1913. The four companies kept separate books until they merged as the Chicago Rapid Transit Company in 1924.'}
+];
+function queueCards(){for(const c of CARDS)if(c.t===S.t&&!S.seen.includes(c.id))S.queue.push(c.id);}
+
+/* ================= THE HALF-YEAR ================= */
+const END_T=T(1911,1),END2_T=T(1924,1);
+function endTurn(){
+  if(S.over)return;
+  const R=compute(),st=statement(R);S.cash+=st.net;S.last=st;S.hist.push({t:S.t,r:Math.round(st.riders),net:Math.round(st.net),tr:trust(R).you});
+  for(const k in R.st){const [x,y]=PK(k);if(!isDT(x,y))S.dev[k]=Math.min(.6,(S.dev[k]||0)+.02);}
+  if(S.scandal>=100){const fine=Math.min(250e3,Math.max(0,S.cash));S.cash-=250e3;S.rep-=25;S.scandal=60;log('A grand jury indicts two of your officers for bribing aldermen. Fines and lawyers cost $250k.');}
+  else if(S.scandal>=60){S.rep-=4;log('The Tribune prints the names of aldermen on your payroll. Your reputation suffers.');}
+  S.scandal=Math.max(0,S.scandal-3);S.rep=clamp(S.rep,0,100);
+  let guard=0;while(S.cash<0&&S.own[S.co].you>.2&&guard++<8){const c=sellInsull(R,.5);log('The payroll cannot be met. Insull\'s bankers cover it and take 10% of your stock for '+money(c)+'.');}
+  if(S.cash<0){S.over=true;S.final={bust:true};return;}
+  if((S.t===END_T&&!S.endless)||S.t>=END2_T){S.over=true;S.final={bust:false,tr:trust(R),riders:st.riders,R:null};return;}
+  S.t++;S.council=false;S.built=[];
+  resolvePending();openLoop();aiBuild();aiFile();insullTurn();queueCards();
+}
+function finalSummary(){
+  const R=compute(),tr=trust(R),me=R.co[S.co];
+  const order=[['you',tr.you],['yk',tr.yk],['ins',tr.ins]].sort((a,b)=>b[1]-a[1]);const rank=order.findIndex(o=>o[0]==='you')+1;
+  const soul=S.boodle<=0&&S.rep>=65?'The Reformer':S.boodle<150e3&&S.rep>=50?'A Practical Man':S.boodle<600e3?'A Friend of the Council':'Gray Wolf';
+  let stations=0;for(const k in me.nodes)stations++;
+  return {tr,rank,soul,stations,miles:me.segs/2,riders:me.riders,own:S.own[S.co].you};
+}
+
+/* ================= UI ================= */
+if(typeof document!=='undefined')(function(){
+const $=s=>document.querySelector(s);
+const C=26,ML=74,MT=30,MB=64,W=ML+(7-X0)*C+12,H=MT+(Y1-Y0)*C+MB;
+const px=x=>ML+(x-X0)*C,py=y=>MT+(Y1-y)*C;
+let tab='build',sel=null,density=false,hallD=null,offer={b:1,c:0,f:true},roll=null,msg='',cardState=null,R=null;
+const num=n=>Math.round(n).toLocaleString('en-US');
+const pct=v=>Math.round(v*100)+'%';
+const ccol=c=>c===S.co?PCOL:c==='LOOP'?'#b8860b':CO[c].col;
+function save(){try{localStorage.setItem('theL_v1',JSON.stringify(S));}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem('theL_v1')||'null');return s&&s.v===1?s:null;}catch(e){return null;}}
+function wipe(){try{localStorage.removeItem('theL_v1');}catch(e){}}
+
+function render(){
+  if(!S){startScreen();return;}
+  R=compute();
+  if(S.fl.tab){tab=S.fl.tab;hallD=S.fl.hallD||hallD;delete S.fl.tab;delete S.fl.hallD;}
+  top();ticker();drawMap();tabs();panel();modal();save();
+}
+function top(){
+  const st=statement(R),tr=trust(R);
+  $('#top').innerHTML=`<div id="brand" class="sign bolts"><b>THE L</b><span>CHICAGO · 1892</span></div>
+  <div class="stat sign w"><i>${halfOf(S.t)?'Fall':'Spring'}</i><b>${yearOf(S.t)}</b></div>
+  <div class="stat sign"><i>Cash</i><b class="${S.cash<0?'neg':''}">${money(S.cash)}</b></div>
+  <div class="stat sign"><i>Fares a day</i><b>${num(st.riders)}</b></div>
+  <div class="stat sign"><i>This half-year</i><b class="${st.net<0?'neg':''}">${st.net>=0?'+':''}${money(st.net)}</b></div>
+  <div id="trust" class="sign"><i><span>Goal: the biggest share of the 1911 trust</span><span>${S.t<=END_T?(END_T-S.t+1)+' sessions left':'Running to 1924'}</span></i>
+    <div class="tbar"><div class="t-you" style="width:${tr.you*100}%"></div><div class="t-yk" style="width:${tr.yk*100}%"></div><div class="t-in" style="width:${tr.ins*100}%"></div></div>
+    <div class="tleg"><span class="a">You ${pct(tr.you)}</span><span class="b">${ykName()} ${pct(tr.yk)}</span><span class="c">Insull ${pct(tr.ins)}</span></div></div>
+  <button id="endbtn" class="sign r" data-act="end">END HALF-YEAR ▸<small>SPACE</small></button>`;
+}
+function ticker(){const l=S.log[0];$('#ticker').innerHTML='<b>DISPATCH</b>'+(msg||(l?when(l.t)+'. '+l.m:''));}
+function drawMap(){
+  const fr=S.t>=0?frontier():[];
+  let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of the elevated railroads of Chicago">
+  <defs><pattern id="wv" width="14" height="6" patternUnits="userSpaceOnUse"><path d="M0 3 Q3.5 0 7 3 T14 3" fill="none" stroke="#8fb4ba" stroke-width=".6"/></pattern></defs>
+  <rect x="3" y="3" width="${W-6}" height="${H-6}" fill="#efe8d2" stroke="#15171a" stroke-width="2"/><rect x="8" y="8" width="${W-16}" height="${H-16}" fill="none" stroke="#15171a" stroke-width=".6"/>`;
+  // lake
+  let lk=`M${W-9} 9 L${px(maxX(Y1)+.62)} 9`;for(let y=Y1;y>=Y0;y--)lk+=` L${px(maxX(y)+.62)} ${py(y)}`;lk+=` L${px(maxX(Y0)+.62)} ${H-9} L${W-9} ${H-9}Z`;
+  s+=`<path d="${lk}" fill="#b9d4d8"/><path d="${lk}" fill="url(#wv)"/><path d="${lk}" fill="none" stroke="#5f8a92" stroke-width="1"/>`;
+  // ward tints
+  for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++)if(land(x,y)){const d=distOf(x,y),mine=d.id==='DT'||S.fr[S.co][d.id];
+    s+=`<rect x="${px(x)-C/2}" y="${py(y)-C/2}" width="${C}" height="${C}" fill="${d.tint}" opacity="${mine?1:.5}" data-n="${K(x,y)}"/>`;
+    if(density){const b=baseR(x,y);s+=`<rect x="${px(x)-C/2}" y="${py(y)-C/2}" width="${C}" height="${C}" fill="#b01c0a" opacity="${Math.min(.75,b/15000).toFixed(2)}" pointer-events="none"/>`;}}
+  // parks, river
+  const park=(x0,x1,y0,y1)=>`<rect x="${px(x0)}" y="${py(y1)}" width="${(x1-x0)*C}" height="${(y1-y0)*C}" rx="4" fill="#a9c894" opacity=".85" pointer-events="none"/>`;
+  s+=park(-.95,-.42,4.4,7.6)+park(3.6,4.5,-14.6,-12.7)+park(1.1,1.9,-13.3,-11.1)+park(-9.5,-8.5,-.4,.9)+park(-8,-7,3,4)+park(-7.8,-7,-3.2,-2);
+  const P=a=>a.map((p,i)=>(i?'L':'M')+px(p[0])+' '+py(p[1])).join(' ');
+  s+=`<path d="${P([[.6,.75],[-1.3,.75],[-1.7,2],[-2.5,3.5],[-3.3,5],[-4.3,7],[-5.2,9],[-5.8,11.5],[-6.6,14],[-7.5,16.5]])} ${P([[-1.3,.75],[-1.3,-3],[-2.2,-4.5],[-4,-5.6],[-6.5,-6.5],[-10,-7.4],[-18.4,-9.5]])}" fill="none" stroke="#7fa9b3" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/>`;
+  // streets
+  s+='<g stroke="#8d8769" pointer-events="none">';
+  for(let y=Y0;y<=Y1;y++)s+=`<line x1="${px(X0)-C/2}" y1="${py(y)}" x2="${px(maxX(y))+9}" y2="${py(y)}" stroke-width="${y%2===0?.8:.35}"/>`;
+  for(let x=X0;x<=X1;x++){let yt=Y0;for(let y=Y0;y<=Y1;y++)if(land(x,y))yt=y;s+=`<line x1="${px(x)}" y1="${py(Y0)+C/2}" x2="${px(x)}" y2="${py(yt)-9}" stroke-width="${x%2===0?.8:.35}"/>`;}
+  s+='</g><g font-family="Old Standard TT,Georgia,serif" font-style="italic" font-size="8.2" fill="#3b3a30" pointer-events="none">';
+  for(let y=Y0;y<=Y1;y++)s+=`<text x="${px(X0)-C/2-4}" y="${py(y)+2.8}" text-anchor="end">${ROWN[y]}</text>`;
+  for(let x=X0;x<=X1;x++){const n=typeof COLN[x]==='string'?COLN[x]:COLN[x].s;s+=`<text transform="translate(${px(x)+3},${py(Y0)+C/2+6}) rotate(-58)" text-anchor="end">${n}</text>`;}
+  s+='</g><g font-family="Big Shoulders Display,Arial Narrow,sans-serif" font-weight="800" font-size="7.5" letter-spacing="1.2" fill="#3b3a30" opacity=".55" text-anchor="middle" pointer-events="none">';
+  for(const d of DIST){if(d.id==='DT'||d.id==='WSP'||d.id==='NWP'||d.id==='SWP')continue;const r=d.r[0];s+=`<text x="${px((r[0]+Math.min(r[1],maxX(r[3])))/2)}" y="${py((r[2]+r[3])/2+.5)+3}">${d.name.toUpperCase().replace('&','&amp;')}</text>`;}
+  s+='</g>';
+  // destinations
+  for(const d of DEST)if(S.t>=d.a&&S.t<=d.b&&!(d.k==='4,-14'&&!d.fair&&S.t<3)){const [x,y]=PK(d.k);s+=`<path d="M${px(x)-7} ${py(y)-9} l3.2 0 l1.6 -3.2 l1.6 3.2 l3.2 0 l-2.6 2.2 l1 3.4 l-3.2 -2 l-3.2 2 l1 -3.4z" fill="${d.fair?'#c5301c':'#15171a'}" stroke="#efe8d2" stroke-width=".6" pointer-events="none"/>`;}
+  // frontier
+  for(const f of fr){const ok=!f.need.length,col=ok?PCOL:'#6b6b63';
+    s+=`<line x1="${px(f.a[0])}" y1="${py(f.a[1])}" x2="${px(f.b[0])}" y2="${py(f.b[1])}" stroke="${col}" stroke-width="${sel===f.sk?4.5:2.6}" stroke-dasharray="3.5 3.5" opacity="${sel===f.sk?1:.75}" pointer-events="none"/>`;
+    if(f.isNew)s+=`<circle cx="${px(f.b[0])}" cy="${py(f.b[1])}" r="3" fill="#efe8d2" stroke="${col}" stroke-width="1.3" pointer-events="none"/>`;}
+  // track
+  const segs=Object.keys(S.seg);
+  const line=(sk,col,w,dash)=>{const [a,b]=sk.split('|').map(PK);return `<line x1="${px(a[0])}" y1="${py(a[1])}" x2="${px(b[0])}" y2="${py(b[1])}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"${dash?` stroke-dasharray="${dash}"`:''} pointer-events="none"/>`;};
+  for(const sk of segs)s+=line(sk,'#fdfcf6',S.seg[sk]===S.co?8.5:7);
+  for(const sk of segs){const c=S.seg[sk];s+=line(sk,ccol(c),c===S.co?5.6:4.2);if(c==='LOOP')s+=line(sk,'#15171a',1.2);(S.rights[sk]||[]).forEach(c2=>s+=line(sk,ccol(c2),1.8,'3 4'));}
+  if(S.loop.owner&&!S.loop.open)for(const sk in RINGSEG)s+=line(sk,'#b8860b',3,'2 3');
+  // stations
+  for(const k in R.st){const [x,y]=PK(k),n=Object.keys(R.st[k]),mine=R.st[k][S.co];
+    s+=`<circle cx="${px(x)}" cy="${py(y)}" r="${n.length>1?4.6:3.7}" fill="#fdfcf6" stroke="${mine?PCOL:'#15171a'}" stroke-width="${n.length>1?2:1.5}" pointer-events="none"/>`;}
+  for(const r of RING)if(!R.st[K(r[0],r[1])])s+=`<rect x="${px(r[0])-3}" y="${py(r[1])-3}" width="6" height="6" fill="#fdfcf6" stroke="#15171a" stroke-width="1.2" pointer-events="none"/>`;
+  // hit areas
+  for(const f of fr)s+=`<line x1="${px(f.a[0])}" y1="${py(f.a[1])}" x2="${px(f.b[0])}" y2="${py(f.b[1])}" stroke="transparent" stroke-width="15" stroke-linecap="round" data-seg="${f.sk}" style="cursor:pointer"/>`;
+  // cartouche in the lake
+  const cx=px(2.55),cy=py(17.6);
+  s+=`<g pointer-events="none"><rect x="${cx-106}" y="${cy-30}" width="212" height="188" fill="#efe8d2" stroke="#15171a" stroke-width="1.4"/><rect x="${cx-102}" y="${cy-26}" width="204" height="180" fill="none" stroke="#15171a" stroke-width=".5"/>
+  <text x="${cx}" y="${cy-9}" text-anchor="middle" font-family="Old Standard TT,serif" font-style="italic" font-size="10" fill="#15171a">Map of the</text>
+  <text x="${cx}" y="${cy+13}" text-anchor="middle" font-family="Big Shoulders Display,sans-serif" font-weight="900" font-size="19" textLength="186" lengthAdjust="spacingAndGlyphs" fill="#15171a">ELEVATED RAILROADS</text>
+  <text x="${cx}" y="${cy+30}" text-anchor="middle" font-family="Big Shoulders Display,sans-serif" font-weight="800" font-size="12" letter-spacing="3" fill="#15171a">OF CHICAGO · ${yearOf(S.t)}</text>
+  <line x1="${cx-90}" y1="${cy+38}" x2="${cx+90}" y2="${cy+38}" stroke="#15171a" stroke-width=".6"/>`;
+  const leg=[[PCOL,CO[S.co].s+' (you)',5.6]];AIs().forEach(c=>leg.push([ccol(c),CO[c].s+(isYk(c)?', '+ykName():''),4.2]));leg.push(['#b8860b','Union Loop'+(S.loop.owner?S.loop.owner==='P'?' (yours)':' (Yerkes)':', unbuilt'),4.2]);
+  leg.forEach((l,i)=>{s+=`<line x1="${cx-96}" y1="${cy+51+i*14}" x2="${cx-70}" y2="${cy+51+i*14}" stroke="${l[0]}" stroke-width="${l[2]}" stroke-linecap="round"/><text x="${cx-63}" y="${cy+54+i*14}" font-family="Libre Franklin,sans-serif" font-size="8.6" font-weight="600" fill="#15171a">${l[1]}</text>`;});
+  s+=`<path d="M${cx-96} ${cy+122} l3 0 l1.5 -3 l1.5 3 l3 0 l-2.4 2 l.9 3.2 l-3 -1.9 l-3 1.9 l.9 -3.2z" fill="#15171a"/><text x="${cx-63}" y="${cy+126}" font-family="Libre Franklin,sans-serif" font-size="8.6" font-weight="600" fill="#15171a">Place that fills trains</text>
+  <line x1="${cx-96}" y1="${cy+142}" x2="${cx-96+C*2}" y2="${cy+142}" stroke="#15171a" stroke-width="2"/><line x1="${cx-96}" y1="${cy+138}" x2="${cx-96}" y2="${cy+146}" stroke="#15171a"/><line x1="${cx-96+C*2}" y1="${cy+138}" x2="${cx-96+C*2}" y2="${cy+146}" stroke="#15171a"/><line x1="${cx-96+C}" y1="${cy+139.5}" x2="${cx-96+C}" y2="${cy+144.5}" stroke="#15171a"/>
+  <text x="${cx-96+C*2+7}" y="${cy+145}" font-family="Old Standard TT,serif" font-style="italic" font-size="9" fill="#15171a">one mile · N ↑</text></g>`;
+  s+=`<text x="${px(5.2)}" y="${py(1)}" text-anchor="middle" font-family="Old Standard TT,serif" font-style="italic" font-size="17" letter-spacing="5" fill="#4d7a83" transform="rotate(90 ${px(5.2)} ${py(1)})" pointer-events="none">LAKE MICHIGAN</text></svg>`;
+  $('#map').innerHTML=s;
+  $('#maptools').innerHTML=`<button data-act="zoom" data-a="1" title="Zoom in" aria-label="Zoom in">+</button><button data-act="zoom" data-a="-1" title="Zoom out" aria-label="Zoom out">−</button><button data-act="dens" class="${density?'on':''}" title="Shade the map by potential fares (D)" aria-label="Toggle fares shading">$</button>`;
+}
+function tabs(){
+  const pend=S.pending.length;
+  const T_=[['build','Build'],['hall','City Hall'],['exch','Exchange'],['ledger','Ledger'],['scrap','History'],['tix','Cities']];
+  $('#tabs').innerHTML=T_.map((t,i)=>`<button data-act="tab" data-a="${t[0]}" class="${tab===t[0]?'on':''}"><kbd>${i+1}</kbd>${t[1]}${t[0]==='hall'&&pend?' <span class="dot">●</span>':''}</button>`).join('');
+}
+function segInfo(f){const b=f.isNew?f.b:f.a;const est=baseR(b[0],b[1])*R.acc*panicMult();return {b,est};}
+function panel(){
+  const el=$('#tab');let h='';
+  if(tab==='build'){
+    const fr=frontier(),open=fr.filter(f=>!f.need.length),me=R.co[S.co];
+    h+=`<h2>${CO[S.co].n}</h2><p class="lede">Click a dashed red segment on the map to lay half a mile of structure and open a station. Grey dashes need a franchise first.</p>
+    <div class="row"><span class="chip g">${CREWS-S.built.length} of ${CREWS} crews free</span><span class="chip ${S.elec[S.co]?'g':'y'}">${S.elec[S.co]?'Electric':'Steam'}</span><span class="chip ${S.loop.open?'g':'y'}">${S.loop.open?'On the Loop':'Stub terminal'}</span>
+    <button class="btn sm" data-act="undo" ${S.built.length?'':'disabled'}>Undo last (U)</button></div>`;
+    if(sel){const f=fr.find(q=>q.sk===sel);if(f){const i=segInfo(f);h+=`<div class="plate sign w bolts"><b>${stName(i.b[0],i.b[1])}</b><i>${stCross(i.b[0],i.b[1])}</i></div><p>${money(f.cost)} to build. About ${num(i.est)} fares a day now. ${f.need.length?'Needs a franchise for '+DBY[f.need[0]].name+'.':''}</p><div class="row">${f.need.length?`<button class="btn" data-act="gohall" data-a="${f.need[0]}">Go to City Hall</button>`:`<button class="btn red" data-act="build" data-a="${f.sk}">Build (B)</button>`}</div>`;}}
+    if(!S.elec[S.co]&&S.t>=5)h+=`<h3>Electrify</h3><p class="note">Steam costs 60% of fares to run. After 1898 it also drives riders away.</p><div class="row"><button class="btn sm" data-act="elec" data-a="own" ${S.cash>=elecCost('own',R)?'':'disabled'}>Own powerhouse ${money(elecCost('own',R))}</button><button class="btn sm" data-act="elec" data-a="insull" ${S.cash>=elecCost('insull',R)?'':'disabled'}>Insull's current ${money(elecCost('insull',R))} + 6% stock</button></div>`;
+    const best=open.map(f=>({f,i:segInfo(f)})).filter(q=>q.f.isNew).sort((a,b)=>b.i.est/b.f.cost-a.i.est/a.f.cost).slice(0,6);
+    h+=`<h3>Best open segments</h3>`;
+    if(best.length){h+=`<table><tr><th>Station</th><th>Cost</th><th>Fares/day</th><th></th></tr>`+best.map(q=>`<tr><td>${stName(q.i.b[0],q.i.b[1])} ${stCross(q.i.b[0],q.i.b[1])}</td><td>${money(q.f.cost)}</td><td>${num(q.i.est)}</td><td><button class="btn sm" data-act="build" data-a="${q.f.sk}">Build</button></td></tr>`).join('')+`</table>`;}
+    else h+=`<p class="note">Nothing you hold a franchise for is open. Win a district at City Hall.</p>`;
+    const tops=Object.entries(me.nodes).sort((a,b)=>b[1]-a[1]).slice(0,6);
+    if(tops.length){h+=`<h3>Your busiest stations</h3><table>`+tops.map(([k,r])=>{const [x,y]=PK(k);return `<tr><td>${stName(x,y)} ${stCross(x,y)}</td><td>${num(r)}</td></tr>`;}).join('')+`</table>`;}
+    h+=`<p class="note" style="margin-top:12px">Stations grow the neighborhood around them 2% every half-year. A line that wanders loses riders: people want the short way downtown. A second road within half a mile takes a share of the fares. Keys: 1 to 6 tabs, Space ends the half-year, D shades the map by fares.</p>`;
+  }
+  else if(tab==='hall'){
+    const bl=blocs(S.t);
+    h+=`<h2>City Hall</h2><p class="lede">${S.council?'The council has adjourned. One ordinance or one fight per session.':'One ordinance or one fight per session. 35 of 68 votes carries.'}</p>
+    <div class="tbar" style="height:14px"><div style="width:${bl.W/.68}%;background:#111"></div><div style="width:${bl.R/.68}%;background:#fdfcf6"></div><div style="width:${bl.L/.68}%;background:var(--gold)"></div></div>
+    <div class="tleg"><span class="b">Gray Wolves ${bl.W}: vote for cash</span><span style="--c:#fff" class="w2">Reform ${bl.R}: vote for city terms</span><span class="c">Ward men ${bl.L}: vote for frontage consents</span></div>`;
+    if(roll){
+      if(roll.dots){const d=[];let i=0;const put=(cls,n,aye)=>{for(let j=0;j<n;j++)d.push(`<span class="${cls}${j<aye?' aye':''}" style="animation-delay:${(i++)*12}ms"></span>`);};put('W',roll.bl.W,roll.aW);put('R',roll.bl.R,roll.aR);put('L',roll.bl.L,roll.aL);
+        h+=`<h3>Roll call: ${roll.name}</h3><div class="dots">${d.join('')}</div><div class="verdict" style="color:${roll.pass?'#9be7b4':'#ffb4a6'}">${roll.pass?'PASSED':'DEFEATED'} ${roll.ayes} TO ${68-roll.ayes}</div>`;}
+      else h+=`<h3>${roll.co} ordinance, ${roll.name}</h3><div class="verdict" style="color:${roll.win?'#9be7b4':'#ffb4a6'}">${roll.win?'KILLED IN COMMITTEE':'IT SURVIVES'}</div>`;
+    }
+    if(S.pending.length){h+=`<h3>Rival ordinances pending</h3><table>`+S.pending.map((p,i)=>p.c==='LOOP'?`<tr><td><b>Yerkes</b>: the Union Loop</td><td>vote ${when(p.t)}</td><td>win it yourself below</td></tr>`:
+      `<tr><td><b>${CO[p.c].s}</b>: ${DBY[p.d].name}</td><td><button class="btn sm" data-act="fight" data-a="${i}|boodle" ${S.council||S.cash<.6*fee(p.d)?'disabled':''} title="Pay the Gray Wolves to bury it">Buy votes ${money(.6*fee(p.d))} · ${pct(fightChance(p,'boodle'))}</button></td><td><button class="btn sm" data-act="fight" data-a="${i}|press" ${S.council||S.rep<55?'disabled':''} title="Needs reputation 55">Newspapers $10k · ${pct(fightChance(p,'press'))}</button></td></tr>`).join('')+`</table><p class="note">Left alone, these pass next session. A rival station within half a mile takes a share of your fares.</p>`;}
+    const fr=frontier(),need={};fr.forEach(f=>f.need.forEach(d=>need[d]=1));
+    let list=DIST.filter(d=>d.id!=='DT'&&DNODES[d.id]&&!S.fr[S.co][d.id]).sort((a,b)=>(need[b.id]?1:0)-(need[a.id]?1:0)||fee(b.id)-fee(a.id));
+    const loopOpen=!S.loop.owner&&S.t>=T(1895,1);
+    if(hallD&&hallD!=='LOOP'&&S.fr[S.co][hallD])hallD=null;if(hallD==='LOOP'&&!loopOpen)hallD=null;
+    if(!hallD)hallD=loopOpen?'LOOP':(list[0]&&list[0].id);
+    h+=`<h3>File an ordinance</h3><div class="dlist">`+(loopOpen?`<button data-act="hd" data-a="LOOP" class="${hallD==='LOOP'?'on':''}"><b>THE UNION LOOP</b><span>${money(fee('LOOP'))}</span></button>`:'')+
+      list.map(d=>`<button data-act="hd" data-a="${d.id}" class="${hallD===d.id?'on':''}"><span>${d.name}${need[d.id]?' <span class="chip y">next to your track</span>':''}${ykActive()&&ykInterest(d.id)?' <span class="chip k">Yerkes</span>':''}</span><span>${money(fee(d.id))}</span></button>`).join('')+`</div>`;
+    if(hallD){const isL=hallD==='LOOP',o=isL?Object.assign({},offer,{c:0}):offer,w=whip(hallD,o),c=offerCost(hallD,o),tot=c.file+c.boodle+c.front,F=fee(hallD);
+      h+=`<div class="plate sign w bolts"><b>${isL?'Union Loop':DBY[hallD].name}</b><i>${isL?'Ordinance for a downtown loop':'Ordinance to build an elevated railroad'}</i></div>
+      <div class="lab">Gray Wolves</div><div class="seg3">${['No money','An envelope','A satchel'].map((t,i)=>`<button data-act="ob" data-a="${i}" class="${o.b===i?'on':''}">${t}<small>${i?money([0,.5,1.1][i]*F)+', scandal +'+Math.round([0,8,18][i]*(yearOf(S.t)>=1897?1.6:1)):'clean hands'}</small></button>`).join('')}</div>`;
+      if(!isL)h+=`<div class="lab">Reformers: share of fares paid to the city</div><div class="seg3">${['None','3% of gross','6% of gross'].map((t,i)=>`<button data-act="oc" data-a="${i}" class="${o.c===i?'on':''}">${t}<small>${i?'for good, in this district':'keep it all'}</small></button>`).join('')}</div>`;
+      h+=`<div class="lab">Ward men: frontage consents</div><div class="seg3">${['Skip','Buy the signatures'].map((t,i)=>`<button data-act="of" data-a="${i}" class="${(o.f?1:0)===i?'on':''}">${t}<small>${i?money(.7*F)+', refunded if you lose':'free'}</small></button>`).join('')}</div>
+      <p style="margin-top:10px"><b>Whip count: ${Math.max(0,Math.round(w.exp)-3)} to ${Math.min(68,Math.round(w.exp)+3)} ayes.</b> You need 35. Wolves ${Math.round(w.w)}, Reform ${Math.round(w.r)}, Ward men ${Math.round(w.l)}.${w.opp?' Yerkes is working the floor against you.':''}</p>
+      <div class="row"><button class="btn red" data-act="petition" ${S.council||S.cash<tot?'disabled':''}>Call the roll · ${money(tot)}</button><span class="note">Filing fee ${money(c.file)} is paid either way.${isL?' Winning adds $1.4M of Loop bonds.':''}</span></div>`;}
+    h+=`<h3>Your standing</h3><p>Reputation <b>${Math.round(S.rep)}</b> of 100. Scandal <b>${Math.round(S.scandal)}</b> ${S.scandal>=60?'<span class="chip x">in the papers</span>':S.scandal>=35?'<span class="chip y">whispers</span>':'<span class="chip g">quiet</span>'}. At 60 the Tribune names names. At 100 the grand jury sits.</p>`;
+  }
+  else if(tab==='exch'){
+    const cap=bondCap(R),shut=S.t<S.bondShut,V=valuation(R),o=S.own[S.co];
+    h+=`<h2>The Exchange</h2><p class="lede">Bonds cost 5.5% a year. Stock sold to Insull is cash today and his share of the trust in 1911.</p>
+    <h3>Bonds</h3><p>Outstanding <b>${money(S.debt)}</b> of a ${money(cap)} limit. Interest ${money(S.debt*.0275)} each half-year. ${shut?'<span class="chip x">Market shut by the panic until '+when(S.bondShut)+'</span>':''}</p>
+    <div class="row"><button class="btn" data-act="bond" data-a="250000" ${shut||S.debt+250e3>cap?'disabled':''}>Sell $250k</button><button class="btn" data-act="bond" data-a="1000000" ${shut||S.debt+1e6>cap?'disabled':''}>Sell $1M</button><button class="btn" data-act="repay" ${S.cash>=250e3&&S.debt>=250e3?'':'disabled'}>Retire $250k</button></div>
+    <h3>Your stock</h3><p>You hold <b>${pct(o.you)}</b>${o.in>.001?', Insull '+pct(o.in):''}${o.yk>.001?', Yerkes '+pct(o.yk):''}. The road is valued at ${money(V)}.</p>
+    <div class="row"><button class="btn" data-act="sell" ${o.you>.3?'':'disabled'}>Sell 10% to Insull for ${money(.1*V)}</button></div>
+    <h3>Buy into the other roads</h3><table><tr><th>Road</th><th>Fares/day</th><th>You</th><th>Insull</th><th>Float</th><th>5% block</th></tr>`+
+    AIs().map(c=>{const oo=S.own[c],fl=floatOf(c),p=stockPrice(c,R);return `<tr><td>${CO[c].s}${isYk(c)?' <span class="chip k">'+(ykActive()?'Yerkes':'synd.')+' '+pct(oo.yk)+'</span>':''}</td><td>${num(R.co[c].riders)}</td><td>${pct(oo.you)}</td><td>${pct(oo.in)}</td><td>${pct(fl)}</td><td><button class="btn sm" data-act="buy" data-a="${c}" ${fl>=.049&&S.cash>=p&&R.co[c].riders>0?'':'disabled'}>${money(p)}</button></td></tr>`;}).join('')+`</table>
+    <p class="note">Every share you hold in another road counts its riders toward your slice of the trust and pays you a dividend. Insull starts buying the float in 1898 and stops at 50% of each road.</p>`;
+  }
+  else if(tab==='ledger'){
+    const st=statement(R),row=(a,b,neg)=>`<tr><td>${a}</td><td>${neg&&b?'−':''}${money(b)}</td></tr>`;
+    h+=`<h2>Ledger</h2><h3>This half-year, as it stands</h3><table>${row('Fares at 5¢',st.rev)}${row('Running the trains ('+pct(opexRate())+')',st.opex,1)}${row('Structure upkeep',st.maint,1)}${st.comp?row('Paid to the city',st.comp,1):''}${st.toll?row('Loop toll',st.toll,1):''}${st.loopInc?row('Loop tolls collected',st.loopInc):''}${st.div?row('Dividends from other roads',st.div):''}${row('Bond interest',st.interest,1)}<tr><td><b>Net</b></td><td><b>${money(st.net)}</b></td></tr></table>
+    <h3>The roads</h3><table><tr><th>Road</th><th>Miles</th><th>Fares/day</th></tr>`+Object.keys(CO).sort((a,b)=>R.co[b].riders-R.co[a].riders).map(c=>`<tr><td><span style="display:inline-block;width:10px;height:10px;background:${ccol(c)};border:1px solid #fff;margin-right:6px"></span>${CO[c].n}${c===S.co?' (you)':''}</td><td>${(R.co[c].segs/2).toFixed(1)}</td><td>${num(R.co[c].riders)}</td></tr>`).join('')+`</table>`;
+    if(S.hist.length>1){const hs=S.hist,mx=Math.max(...hs.map(q=>q.r),1),w=440,hh=90;const pts=hs.map((q,i)=>(i/(hs.length-1)*w).toFixed(1)+','+(hh-q.r/mx*(hh-8)).toFixed(1)).join(' ');
+      h+=`<h3>Your fares a day since 1892</h3><svg viewBox="0 0 ${w} ${hh+16}" style="width:100%"><polygon points="0,${hh} ${pts} ${w},${hh}" fill="rgba(255,255,255,.18)"/><polyline points="${pts}" fill="none" stroke="#fdfcf6" stroke-width="2"/><circle cx="${w}" cy="${(hh-hs[hs.length-1].r/mx*(hh-8)).toFixed(1)}" r="3.5" fill="#c5301c" stroke="#fff"/><text x="0" y="${hh+13}" fill="#fdfcf6" font-size="10" font-family="Libre Franklin,sans-serif">${yearOf(hs[0].t)}</text><text x="${w}" y="${hh+13}" text-anchor="end" fill="#fdfcf6" font-size="10" font-family="Libre Franklin,sans-serif">${yearOf(hs[hs.length-1].t)} · ${num(hs[hs.length-1].r)}</text></svg>`;}
+    h+=`<h3>Dispatches</h3>`+S.log.slice(0,25).map(l=>`<p class="note"><b>${when(l.t)}.</b> ${l.m}</p>`).join('');
+    h+=`<div class="row" style="margin-top:14px"><button class="btn sm" data-act="new">Abandon this charter and start over</button></div>`;
+  }
+  else if(tab==='scrap'){
+    h+=`<h2>History</h2><p class="lede">What really happened, as you reach it. Dates, people and events are real. Fares, costs and votes in the game are simulated.</p>`;
+    const seen=CARDS.filter(c=>S.seen.includes(c.id));
+    h+=seen.length?seen.map(c=>`<div class="clip"><small>${c.date}</small><b>${c.head}.</b> ${c.real}</div>`).join(''):'<p class="note">Nothing yet.</p>';
+    h+=`<p class="note">${seen.length} of ${CARDS.length} collected.</p>`;
+  }
+  else if(tab==='tix'){
+    const P=[['ny','New York 1868','The El','Charles Harvey\'s cable line on Ninth Avenue, Jay Gould\'s Manhattan Railway, and August Belmont\'s subway coming in 1904.','$3.99'],
+      ['london','London 1900','The Tube','Yerkes gets off the boat with American money. Beat J. P. Morgan to the deep-level lines under the West End.','$3.99'],
+      ['boston','Boston 1894','Tremont Street','America\'s first subway against Henry Whitney\'s streetcar empire and a city that hates digging up the Common.','$2.99'],
+      ['philly','Philadelphia 1901','Market Street','Widener and Elkins on home ground. One subway-elevated line and a City Hall worse than Chicago\'s.','$2.99'],
+      ['paris','Paris 1898','Le Métropolitain','Fulgence Bienvenüe has two years to open Line 1 for the 1900 Exposition.','$3.99'],
+      ['pass','All five cities','Season pass','Every city pack above, and each new one as it is surveyed.','$9.99']];
+    h+=`<h2>Other cities</h2><p class="lede">Chicago 1892 is free, start to finish. Each other city is its own map, rivals and history.</p>
+    <div class="pack sign w"><b>Chicago 1892 · The L</b><span>Yerkes, Insull and the Union Loop. You are playing it.</span><div class="price"><b>FREE</b><span class="chip g">Open</span></div></div>`+
+    P.map(p=>`<div class="pack sign"><b>${p[1]} · ${p[2]}</b><span>${p[3]}</span><div class="price"><b>${p[4]}</b>${STORE[p[0]]?`<a class="btn sm" href="${STORE[p[0]]}" target="_blank" rel="noopener">Buy</a>`:'<span class="chip y">Not on sale yet</span>'}</div></div>`).join('');
+  }
+  el.innerHTML=h;
+}
+function modal(){
+  const v=$('#veil');
+  if(S.over){endScreen();return;}
+  if(!S.queue.length){v.classList.remove('on');v.innerHTML='';cardState=null;return;}
+  const c=CARDS.find(q=>q.id===S.queue[0]);
+  if(!cardState||cardState.id!==c.id)cardState={id:c.id,body:c.body(),res:null};
+  let h=`<div class="card" role="dialog" aria-label="${c.head}"><div class="date"><span>${c.date}</span><span>Chicago</span></div><h1>${c.head}</h1><p>${cardState.body}</p>`;
+  if(cardState.res===null)h+=`<div class="ch">`+c.ch.map((o,i)=>`<button data-act="choose" data-a="${i}" ${o.ok&&!o.ok()?'disabled':''}><kbd>${i+1}</kbd>${o.l}</button>`).join('')+`</div>`;
+  else h+=(cardState.res?`<div class="res">${cardState.res}</div>`:'')+`<div class="real"><small>What really happened</small><p>${c.real}</p></div><div class="ch"><button data-act="cardok"><kbd>↵</kbd>Continue</button></div>`;
+  v.innerHTML=h+'</div>';v.classList.add('on');
+}
+function startScreen(){
+  const sv=load();
+  $('#top').innerHTML='';$('#ticker').innerHTML='';$('#map').innerHTML='';$('#tabs').innerHTML='';$('#tab').innerHTML='';
+  $('#veil').innerHTML=`<div class="start wide"><div class="hero sign bolts"><b>THE L</b><i>Chicago · 1892</i></div>
+  <p class="lede" style="font-size:17px">Build the elevated railroads of Chicago on the real street grid, half a mile at a time. Buy your franchises from a council that is for sale, outrun Charles Tyson Yerkes, and keep Samuel Insull's hands off your stock.</p>
+  <p><b>How you win:</b> in the fall of 1911 the roads merge into one trust. Hold the biggest share of it. Your share is your daily fares, times the stock you still own, plus any stock you bought in the other roads.</p>
+  <div class="charters">${Object.keys(START).map((c,i)=>`<button class="charter sign ${i===0?'':i===1?'w':'r'}" data-act="start" data-a="${c}"><kbd>${i+1}</kbd><b>${CO[c].n}</b><span>${START[c].blurb}</span><em>${START[c].lvl} · ${money(START[c].cash)} cash · ${money(START[c].debt)} bonds</em></button>`).join('')}</div>
+  ${sv?`<div class="row"><button class="btn" data-act="resume">Resume ${CO[sv.co].s}, ${when(sv.t)}</button></div>`:''}
+  <p class="note" style="margin-top:12px">People, dates and events are real. Fares, costs and council votes are simulated. Best on a desktop. On a phone, use the + button to zoom the map.</p></div>`;
+  $('#veil').classList.add('on');
+}
+function endScreen(){
+  const v=$('#veil');
+  if(S.final.bust){v.innerHTML=`<div class="card"><div class="date"><span>${when(S.t)}</span><span>Circuit Court of Cook County</span></div><h1>Receivership</h1><p>The payroll could not be met and there was no stock left to sell. A federal judge has appointed a receiver for the ${CO[S.co].n}. The South Side company went the same way in 1895 and came back two years later under new owners.</p><div class="ch"><button data-act="new"><kbd>↵</kbd>Take out a new charter</button></div></div>`;v.classList.add('on');return;}
+  const f=finalSummary(),late=S.t>=END2_T;
+  const title=f.rank===1?'Chairman of the Chicago Elevated Railways':f.rank===2?'Vice-chairman, with a vote that counts':'Bought out, with a pension and a pass';
+  const line=f.rank===1?'The trust is yours. Insull takes a seat on your board and sells you power.':f.rank===2?'You sit on the board. Someone else sits at the head of the table.':'The trust is formed without you. Your road is a line on someone else\'s map.';
+  v.innerHTML=`<div class="start wide"><div class="hero sign ${f.rank===1?'r':''} bolts"><i>${late?'1924 · Chicago Rapid Transit':'Fall 1911 · The roads merge'}</i><b style="font-size:clamp(30px,6vw,56px);line-height:1;margin-top:6px">${title}</b></div>
+  <p class="lede" style="font-size:17px">${line}</p>
+  <div class="tbar" style="height:26px"><div class="t-you" style="width:${f.tr.you*100}%"></div><div class="t-yk" style="width:${f.tr.yk*100}%"></div><div class="t-in" style="width:${f.tr.ins*100}%"></div></div>
+  <div class="tleg" style="font-size:15px"><span class="a">You ${pct(f.tr.you)}</span><span class="b">Yerkes syndicate ${pct(f.tr.yk)}</span><span class="c">Insull ${pct(f.tr.ins)}</span></div>
+  <table style="margin-top:12px"><tr><td>Fares a day on your road</td><td>${num(f.riders)}</td></tr><tr><td>Route miles built</td><td>${f.miles.toFixed(1)}</td></tr><tr><td>Stations</td><td>${f.stations}</td></tr><tr><td>Stock you still hold</td><td>${pct(f.own)}</td></tr><tr><td>Paid to aldermen</td><td>${money(S.boodle)}</td></tr><tr><td>How Chicago remembers you</td><td><b>${f.soul}</b></td></tr></table>
+  <div class="clip"><small>What really happened</small>In 1911 Samuel Insull organized the Chicago Elevated Railways Collateral Trust and pooled all four companies under his control. Through-routing and free transfers began November 3, 1913, and the roads merged as the Chicago Rapid Transit Company in 1924. Insull's utility empire collapsed in 1932. The Chicago Transit Authority bought the L in 1947 and still runs most of the structure built before 1911.</div>
+  <div class="row">${late?'':'<button class="btn red" data-act="continue">Keep running the road to 1924</button>'}<button class="btn" data-act="new">New charter</button></div></div>`;
+  v.classList.add('on');
+  if(f.rank===1&&!endScreen.done){endScreen.done=1;const cols=['#c5301c','#fdfcf6','#d6a11c','#1c408c'];for(let i=0;i<70;i++){const p=document.createElement('div');p.className='punch';p.style.left=Math.random()*100+'vw';p.style.background=cols[i%4];p.style.animationDuration=(2.5+Math.random()*3)+'s';p.style.animationDelay=Math.random()*1.5+'s';document.body.appendChild(p);setTimeout(()=>p.remove(),7500);}}
+}
+/* actions */
+function act(a,arg,ev){
+  msg='';
+  if(a==='start'){newGame(arg);tab='build';sel=null;roll=null;hallD=null;endScreen.done=0;}
+  else if(a==='resume'){S=load();}
+  else if(a==='new'){wipe();S=null;$('#veil').classList.remove('on');render();return;}
+  else if(!S)return;
+  else if(a==='tab'){tab=arg;}
+  else if(a==='end'){if(S.queue.length||S.over)return;roll=null;sel=null;endTurn();}
+  else if(a==='build'){const e=build(arg);if(e)msg=e;else{sel=null;}}
+  else if(a==='undo'){undo();}
+  else if(a==='elec'){if(!electrify(arg,R))msg='Not enough cash to electrify.';}
+  else if(a==='gohall'){tab='hall';hallD=arg;roll=null;}
+  else if(a==='hd'){hallD=arg;roll=null;}
+  else if(a==='ob'){offer.b=+arg;}else if(a==='oc'){offer.c=+arg;}else if(a==='of'){offer.f=!!+arg;}
+  else if(a==='petition'){const o=hallD==='LOOP'?Object.assign({},offer,{c:0}):offer;const r=petition(hallD,o);if(r){roll=Object.assign({dots:1},r);if(r.pass)hallD=null;$('#tab').scrollTop=0;}}
+  else if(a==='fight'){const [i,how]=arg.split('|');const r=fight(+i,how);if(r){roll=r;$('#tab').scrollTop=0;}}
+  else if(a==='bond'){const n=+arg;if(S.t>=S.bondShut&&S.debt+n<=bondCap(R)){S.debt+=n;S.cash+=n;}}
+  else if(a==='repay'){if(S.cash>=250e3&&S.debt>=250e3){S.debt-=250e3;S.cash-=250e3;}}
+  else if(a==='sell'){if(S.own[S.co].you>.3){const c=sellInsull(R,S.t<S.bondShut?.7:1);log('Insull buys 10% of your stock for '+money(c)+'.');}}
+  else if(a==='buy'){const p=stockPrice(arg,R);if(floatOf(arg)>=.049&&S.cash>=p){S.cash-=p;S.own[arg].you+=.05;log('You buy 5% of the '+CO[arg].s+' for '+money(p)+'.');}}
+  else if(a==='zoom'){const m=$('#mapwrap');m.dataset.z=clamp(+m.dataset.z+ +arg,1,3);return;}
+  else if(a==='dens'){density=!density;}
+  else if(a==='choose'){const c=CARDS.find(q=>q.id===S.queue[0]),o=c.ch[+arg];if(!o||(o.ok&&!o.ok())||!cardState||cardState.res!==null)return;cardState.res=o.f()||'';if(c.after)c.after();S.rep=clamp(S.rep,0,100);S.seen.push(c.id);}
+  else if(a==='cardok'){if(cardState&&cardState.res!==null){S.queue.shift();cardState=null;}}
+  else if(a==='continue'){S.over=false;S.endless=true;S.final=null;S.t++;S.council=false;S.built=[];resolvePending();openLoop();aiBuild();aiFile();insullTurn();queueCards();}
+  render();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(b){if(b.disabled)return;act(b.dataset.act,b.dataset.a,e);return;}
+  const sg=e.target.closest('[data-seg]');if(sg&&S){const sk=sg.dataset.seg,f=frontier().find(q=>q.sk===sk);if(!f)return;
+    if(f.need.length){sel=sk;tab='build';render();return;}
+    if(lastPointer==='touch'&&sel!==sk){sel=sk;tab='build';render();return;}
+    act('build',sk);}
+});
+let lastPointer='mouse';
+document.addEventListener('pointerdown',e=>{lastPointer=e.pointerType||'mouse';},true);
+const tip=$('#tip');
+$('#map').addEventListener('pointermove',e=>{
+  if(!S||e.pointerType==='touch'){tip.style.display='none';return;}
+  const sg=e.target.closest('[data-seg]'),nd=e.target.closest('[data-n]');let h='';
+  if(sg){const f=frontier().find(q=>q.sk===sg.dataset.seg);if(f){const i=segInfo(f);h=`<b>${stName(i.b[0],i.b[1])}</b><i>${stCross(i.b[0],i.b[1])}</i><span>${f.need.length?'Franchise needed: '+DBY[f.need[0]].name:'Click to build · '+money(f.cost)}</span><span>about ${num(i.est)} fares a day</span>`;}}
+  else if(nd){const [x,y]=PK(nd.dataset.n),k=nd.dataset.n,d=distOf(x,y);const here=R.st[k]?Object.keys(R.st[k]).map(c=>CO[c].s+' '+num(R.co[c].nodes[k]||0)).join(', '):'';const ds=DEST.filter(q=>q.k===k&&S.t>=q.a&&S.t<=q.b).map(q=>q.n).join(', ');
+    h=`<b>${stName(x,y)}</b><i>${stCross(x,y)}</i><span>${d.name}${d.id!=='DT'?(S.fr[S.co][d.id]?' · your franchise':' · no franchise'):''}</span>${isDT(x,y)?'':`<span>${here?here+' fares a day':'potential '+num(baseR(x,y))+' fares a day'}</span>`}${ds?`<span>★ ${ds}</span>`:''}`;}
+  if(!h){tip.style.display='none';return;}
+  tip.innerHTML=h;tip.style.display='block';const r=tip.getBoundingClientRect();let X=e.clientX+16,Y=e.clientY+16;if(X+r.width>innerWidth-8)X=e.clientX-r.width-14;if(Y+r.height>innerHeight-8)Y=e.clientY-r.height-14;tip.style.left=X+'px';tip.style.top=Y+'px';
+});
+$('#map').addEventListener('pointerleave',()=>{tip.style.display='none';});
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,textarea,select')||e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key;
+  if(!S){if(k>='1'&&k<='3'){act('start',Object.keys(START)[+k-1]);e.preventDefault();}return;}
+  if(S.over){return;}
+  if(S.queue.length){if(cardState&&cardState.res===null&&k>='1'&&k<='9'){act('choose',+k-1);e.preventDefault();}else if(cardState&&cardState.res!==null&&(k==='Enter'||k===' ')){act('cardok');e.preventDefault();}return;}
+  if(k>='1'&&k<='6'){act('tab',['build','hall','exch','ledger','scrap','tix'][+k-1]);e.preventDefault();}
+  else if(k===' '){if(e.target.closest('button'))return;act('end');e.preventDefault();}
+  else if(k==='u'||k==='U')act('undo');
+  else if(k==='d'||k==='D')act('dens');
+  else if((k==='b'||k==='B')&&sel)act('build',sel);
+});
+function boot(d){if(d&&d.S)S=d.S;render();}
+try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(()=>({S}));}catch(e){}
+if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(()=>boot(window.claude.hot.data||{}));else boot({});
+})();
+</script>
+</body>
+</html>

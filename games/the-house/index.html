@@ -1,0 +1,866 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}</style></head><body>
+<title>The House</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,700;6..96,900&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --ground:#170C0E; --panel:#201216; --panel2:#2B181C; --raise:#352024;
+  --line:#4A2A2F; --line-soft:#392226;
+  --ink:#F3E9D8; --dim:#B49B84; --faint:#7C6558;
+  --brass:#D4A93A; --brass-lo:#8A6C1E; --brass-hi:#F0D177;
+  --felt:#0E4F3A; --felt-lo:#0A3A2B; --felt-hi:#15644A;
+  --rose:#FF3D62;
+  --good:#4FBF86; --bad:#E8556A; --warn:#E5A62C;
+  --c-white:#EDE6D6; --c-red:#C0392B; --c-green:#1E7A4A; --c-black:#14141A; --c-purple:#7A45B5; --c-orange:#E07A1F;
+  --cell:58px;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:'Barlow',system-ui,-apple-system,sans-serif;
+  font-size:14px; line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+  background-image:
+    radial-gradient(1100px 500px at 50% -10%, rgba(212,169,58,.10), transparent 65%),
+    radial-gradient(700px 400px at 100% 100%, rgba(255,61,98,.05), transparent 60%);
+  background-attachment:fixed;
+}
+button{font-family:inherit; color:inherit; cursor:pointer; border:none; background:none}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--brass-hi); outline-offset:2px}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace; font-variant-numeric:tabular-nums}
+.num{font-family:'IBM Plex Mono',ui-monospace,monospace; font-variant-numeric:tabular-nums; letter-spacing:-.02em}
+.lbl{font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--faint); font-weight:600}
+
+/* ---------- marquee ---------- */
+header{
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#241318,#1A0E11);
+  position:sticky; top:0; z-index:40;
+  box-shadow:0 10px 30px rgba(0,0,0,.5);
+}
+.marq{max-width:1420px; margin:0 auto; padding:10px 18px; display:flex; align-items:center; gap:22px; flex-wrap:wrap}
+.logo{display:flex; align-items:baseline; gap:10px; min-width:190px}
+.logo b{
+  font-family:'Bodoni Moda',Didot,Georgia,serif; font-weight:900; font-size:30px; letter-spacing:.01em;
+  color:var(--brass-hi); text-shadow:0 0 22px rgba(212,169,58,.35); line-height:1;
+}
+.logo span{font-size:9px; letter-spacing:.3em; color:var(--faint); text-transform:uppercase}
+.stat{display:flex; flex-direction:column; gap:1px; min-width:82px}
+.stat .v{font-family:'IBM Plex Mono',monospace; font-variant-numeric:tabular-nums; font-size:17px; font-weight:600; line-height:1.15}
+.stat .v.money{color:var(--brass-hi)}
+.vrule{width:1px; align-self:stretch; background:var(--line-soft)}
+.stars{color:var(--brass); font-size:15px; letter-spacing:2px; line-height:1.15}
+.stars i{color:var(--line); font-style:normal}
+.meters{display:flex; gap:12px; margin-left:auto; flex-wrap:wrap}
+.meter{width:104px}
+.meter .top{display:flex; justify-content:space-between; align-items:baseline}
+.meter .top b{font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:600; color:var(--dim)}
+.bar{height:5px; background:#33191E; border-radius:3px; overflow:hidden; margin-top:3px}
+.bar i{display:block; height:100%; border-radius:3px; transition:width .5s cubic-bezier(.2,.7,.3,1)}
+
+/* ---------- layout ---------- */
+main{max-width:1420px; margin:0 auto; padding:16px 18px 30px; display:grid; grid-template-columns:236px minmax(0,1fr) 312px; gap:16px; align-items:start}
+.panel{min-width:0; background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line); border-radius:4px}
+.panel>h3{
+  margin:0; padding:9px 12px; font-family:'Bodoni Moda',Georgia,serif; font-weight:700; font-size:15px;
+  letter-spacing:.02em; border-bottom:1px solid var(--line-soft); color:var(--brass-hi);
+  display:flex; justify-content:space-between; align-items:center;
+}
+.panel>h3 small{font-family:'Barlow'; font-size:9px; letter-spacing:.16em; color:var(--faint); font-weight:600}
+
+/* ---------- build rail ---------- */
+.rail{position:sticky; top:74px; max-height:calc(100vh - 92px); display:flex; flex-direction:column}
+.railscroll{overflow-y:auto; padding:8px; display:flex; flex-direction:column; gap:12px; scrollbar-width:thin; scrollbar-color:var(--line) transparent}
+.group .glbl{font-size:9px; letter-spacing:.2em; text-transform:uppercase; color:var(--faint); font-weight:700; padding:2px 4px 6px}
+.item{
+  width:100%; display:grid; grid-template-columns:32px 1fr; gap:9px; align-items:center; text-align:left;
+  padding:7px 8px; border:1px solid transparent; border-radius:3px; background:#2A171B; transition:.14s;
+}
+.item+.item{margin-top:5px}
+.item:hover:not(:disabled){background:var(--raise); border-color:var(--line)}
+.item.sel{background:#3D2226; border-color:var(--brass); box-shadow:inset 2px 0 0 var(--brass)}
+.item:disabled{opacity:.34; cursor:not-allowed}
+.item .n{font-size:12.5px; font-weight:600; line-height:1.2}
+.item .c{font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--brass); font-variant-numeric:tabular-nums}
+.item.locked .c{color:var(--faint)}
+.item svg{display:block}
+
+/* ---------- floor ---------- */
+.floorwrap{padding:12px; overflow-x:auto}
+.floortop{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:0 2px 10px; flex-wrap:wrap}
+.tools{display:flex; gap:6px}
+.tool{padding:4px 10px; font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; border:1px solid var(--line); border-radius:3px; color:var(--dim); background:#26151A}
+.tool:hover{color:var(--ink); border-color:var(--brass-lo)}
+.tool.on{background:var(--brass); color:#241318; border-color:var(--brass); }
+.floor{
+  position:relative; margin:0 auto; width:max-content;
+  padding:10px; border:1px solid var(--line);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.03), transparent 40%),
+    repeating-linear-gradient(45deg, var(--felt-lo) 0 9px, var(--felt) 9px 18px);
+  box-shadow:inset 0 0 70px rgba(0,0,0,.6);
+}
+.grid{display:grid; grid-template-columns:repeat(13,var(--cell)); grid-auto-rows:var(--cell); gap:2px; position:relative}
+.cell{
+  position:relative; border:1px solid rgba(255,255,255,.045); border-radius:2px;
+  background:rgba(0,0,0,.14); display:flex; align-items:center; justify-content:center;
+}
+.cell.traffic::after{content:''; position:absolute; inset:0; background:var(--brass); opacity:calc(var(--t) * .55); pointer-events:none; border-radius:2px}
+.cell.door{background:linear-gradient(180deg,#3A2A12,#1B1408); border-color:var(--brass-lo)}
+.cell.door::before{content:'ENTRANCE'; font-size:7px; letter-spacing:.1em; color:var(--brass); font-weight:700}
+.cell.ok{cursor:pointer}
+.cell.ok:hover{background:rgba(212,169,58,.16); border-color:var(--brass)}
+.cell.bad:hover{background:rgba(255,61,98,.18); border-color:var(--rose)}
+.unit{
+  position:absolute; inset:1px; border-radius:2px; display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(180deg,#2E1A1E,#1D1013); border:1px solid var(--line);
+  box-shadow:0 2px 5px rgba(0,0,0,.45); cursor:pointer; transition:transform .12s, box-shadow .12s;
+}
+.unit:hover{transform:translateY(-2px); box-shadow:0 6px 12px rgba(0,0,0,.55); border-color:var(--brass-lo); z-index:3}
+.unit.drop{animation:dropin .35s cubic-bezier(.3,1.5,.5,1)}
+@keyframes dropin{0%{transform:scale(.5); opacity:0}100%{transform:scale(1); opacity:1}}
+.unit .tag{
+  position:absolute; bottom:-1px; left:0; right:0; text-align:center; font-family:'IBM Plex Mono',monospace;
+  font-size:8.5px; font-weight:600; background:rgba(0,0,0,.62); border-radius:0 0 2px 2px; letter-spacing:-.03em;
+}
+.unit .tag.up{color:var(--good)} .unit .tag.dn{color:var(--bad)}
+.unit .hot{position:absolute; top:-3px; right:-3px; width:8px; height:8px; border-radius:50%; background:var(--rose); box-shadow:0 0 8px var(--rose)}
+.pat{position:absolute; width:7px; height:7px; border-radius:50%; pointer-events:none; z-index:5; transition:transform 1s linear, opacity .3s; box-shadow:0 0 6px currentColor}
+.float{position:absolute; font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:600; pointer-events:none; z-index:8; animation:rise 1.5s ease-out forwards; text-shadow:0 1px 3px #000}
+@keyframes rise{0%{opacity:0; transform:translateY(4px)}20%{opacity:1}100%{opacity:0; transform:translateY(-26px)}}
+
+/* ---------- action bar ---------- */
+.actbar{display:flex; gap:10px; align-items:center; padding:10px 12px; border-top:1px solid var(--line-soft); flex-wrap:wrap}
+.btn{
+  padding:10px 20px; border-radius:3px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; font-size:12px;
+  background:linear-gradient(180deg,var(--brass-hi),var(--brass)); color:#20120F; border:1px solid var(--brass-hi);
+  box-shadow:0 0 0 rgba(212,169,58,0); transition:.16s;
+}
+.btn:hover{box-shadow:0 0 20px rgba(212,169,58,.4); transform:translateY(-1px)}
+.btn:disabled{opacity:.4; cursor:not-allowed; transform:none; box-shadow:none}
+.btn.ghost{background:none; color:var(--dim); border:1px solid var(--line)}
+.btn.ghost:hover{color:var(--ink); border-color:var(--brass-lo); box-shadow:none}
+.hint{font-size:11.5px; color:var(--faint); margin-left:auto; max-width:360px; text-align:right}
+.goalwrap{display:flex; flex-direction:column; gap:4px; min-width:210px; padding-left:6px}
+.goalwrap .t{display:flex; justify-content:space-between; align-items:baseline; gap:8px}
+.goalwrap .t b{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--brass-hi); font-variant-numeric:tabular-nums}
+
+/* ---------- right rail ---------- */
+.tabs{display:flex; border-bottom:1px solid var(--line-soft)}
+.tab{flex:1; padding:8px 4px; font-size:10px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--faint); border-bottom:2px solid transparent}
+.tab.on{color:var(--brass-hi); border-bottom-color:var(--brass)}
+.tab:hover{color:var(--dim)}
+.tabbody{padding:11px 12px; min-height:470px; max-height:calc(100vh - 190px); overflow-y:auto; scrollbar-width:thin; scrollbar-color:var(--line) transparent}
+.row{display:flex; justify-content:space-between; gap:10px; padding:3.5px 0; font-size:12.5px; border-bottom:1px solid rgba(255,255,255,.035)}
+.row .k{color:var(--dim)}
+.row .v{font-family:'IBM Plex Mono',monospace; font-variant-numeric:tabular-nums; font-weight:600}
+.row.tot{border-top:1px solid var(--line); border-bottom:none; margin-top:6px; padding-top:8px; font-size:15px}
+.row.tot .k{color:var(--ink); font-weight:600; font-family:'Bodoni Moda',Georgia,serif; font-size:16px}
+.up{color:var(--good)} .dn{color:var(--bad)}
+.story{font-size:12px; color:var(--dim); padding:7px 9px; margin-top:7px; border-left:2px solid var(--brass-lo); background:rgba(0,0,0,.22); border-radius:0 3px 3px 0}
+.story b{color:var(--ink); font-weight:600}
+.story.big{border-left-color:var(--rose)}
+.sect{margin:14px 0 6px; font-size:9px; letter-spacing:.2em; text-transform:uppercase; color:var(--faint); font-weight:700}
+.chart{display:flex; align-items:flex-end; gap:2px; height:62px; padding:6px 0; border-bottom:1px solid var(--line-soft)}
+.chart div{flex:1; min-width:2px; border-radius:1px 1px 0 0; align-self:flex-end; opacity:.85}
+.empty{color:var(--faint); font-size:12px; font-style:italic; padding:14px 2px; text-align:center}
+.rec{display:flex; justify-content:space-between; gap:8px; padding:5px 0; border-bottom:1px solid rgba(255,255,255,.035); font-size:12px}
+.rec .k{color:var(--dim)} .rec .v{font-family:'IBM Plex Mono',monospace; color:var(--brass-hi); font-weight:600; text-align:right}
+.rec .s{display:block; color:var(--faint); font-size:10.5px; font-family:'Barlow'; font-weight:400}
+
+/* ---------- inspector / modal ---------- */
+.pop{
+  position:fixed; z-index:60; width:270px; padding:11px 13px; border-radius:4px; pointer-events:none;
+  background:#160C0F; border:1px solid var(--brass-lo); box-shadow:0 16px 40px rgba(0,0,0,.7);
+}
+.pop h4{margin:0 0 2px; font-family:'Bodoni Moda',Georgia,serif; font-size:16px; color:var(--brass-hi); font-weight:700}
+.pop p{margin:4px 0 8px; font-size:11.5px; color:var(--dim); line-height:1.4}
+.pop .row{font-size:11.5px; padding:2px 0}
+.scrim{position:fixed; inset:0; background:rgba(8,4,5,.86); z-index:80; display:flex; align-items:center; justify-content:center; padding:20px; animation:fade .3s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{
+  width:min(560px,100%); max-height:88vh; overflow-y:auto; background:linear-gradient(180deg,#2A171C,#1A0E11);
+  border:1px solid var(--brass-lo); border-radius:5px; padding:26px 30px; box-shadow:0 30px 80px rgba(0,0,0,.8);
+}
+.modal h2{font-family:'Bodoni Moda',Georgia,serif; font-size:32px; margin:0 0 4px; color:var(--brass-hi); font-weight:900; text-wrap:balance}
+.modal .sub{font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--faint); font-weight:600; margin-bottom:16px}
+.modal p{font-size:14px; color:var(--dim); line-height:1.6}
+.modal ul{margin:10px 0; padding-left:18px; color:var(--dim); font-size:13.5px; line-height:1.7}
+.modal ul b{color:var(--ink)}
+.rule{height:1px; background:linear-gradient(90deg,var(--brass-lo),transparent); margin:16px 0}
+.confetti{position:fixed; width:9px; height:14px; z-index:90; pointer-events:none; top:-20px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important; transition-duration:.01ms !important}}
+@media (max-width:1180px){main{grid-template-columns:206px minmax(0,1fr)} .rrail{grid-column:1/-1; position:static} .tabbody{min-height:0}}
+@media (max-width:820px){main{grid-template-columns:minmax(0,1fr); padding:12px 10px 24px} .rail{position:static; max-height:none} .railscroll{max-height:200px; display:grid; grid-template-columns:1fr 1fr; gap:8px; align-items:start} .marq{gap:12px; padding:8px 12px} .logo b{font-size:24px} .meters{margin-left:0; width:100%} .meter{flex:1; min-width:70px} .hint{max-width:100%; text-align:left; margin-left:0} .goalwrap{flex:1} :root{--cell:44px}}
+</style>
+
+<header>
+  <div class="marq">
+    <div class="logo"><b>The House</b><span id="tier">Sawdust Joint</span></div>
+    <div class="vrule"></div>
+    <div class="stat"><span class="lbl">Bankroll</span><span class="v money" id="bank">$0</span></div>
+    <div class="stat"><span class="lbl">Night</span><span class="v" id="night">—</span></div>
+    <div class="stat"><span class="lbl">Last Night</span><span class="v" id="lastnet">—</span></div>
+    <div class="stat"><span class="lbl">Rating</span><span class="stars" id="rating"></span></div>
+    <div class="meters" id="meters"></div>
+  </div>
+</header>
+
+<main>
+  <section class="panel rail">
+    <h3>Order Book <small id="railnote">Click, then place</small></h3>
+    <div class="railscroll" id="rail"></div>
+  </section>
+
+  <section class="panel">
+    <div class="floorwrap">
+      <div class="floortop">
+        <div class="tools">
+          <button class="tool" id="tTraffic">Foot Traffic</button>
+          <button class="tool" id="tSell">Sell Mode</button>
+        </div>
+        <div class="lbl" id="floorstat"></div>
+      </div>
+      <div class="floor"><div class="grid" id="grid"></div></div>
+    </div>
+    <div class="actbar">
+      <button class="btn" id="run">Open the Doors</button>
+      <button class="btn ghost" id="runweek">Run a Week</button>
+      <button class="btn ghost" id="cashout" style="display:none">Cash Out</button>
+      <div class="goalwrap" id="goal"></div>
+      <div class="hint" id="hint"></div>
+    </div>
+  </section>
+
+  <section class="panel rrail">
+    <div class="tabs">
+      <button class="tab on" data-tab="ledger">Ledger</button>
+      <button class="tab" data-tab="floor">The Floor</button>
+      <button class="tab" data-tab="vault">The Vault</button>
+    </div>
+    <div class="tabbody" id="tabbody"></div>
+  </section>
+</main>
+
+<div id="pop"></div>
+<div id="modalhost"></div>
+
+<script>
+'use strict';
+const COLS=13, ROWS=8, DOOR={c:6,r:7}, HOURS=12;
+const $=s=>document.querySelector(s), el=(t,c)=>{const n=document.createElement(t); if(c)n.className=c; return n;};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function fmt(n){const s=n<0?'-':'';n=Math.abs(Math.round(n));
+  if(n>=1e6)return s+'$'+(n/1e6).toFixed(n>=1e7?1:2)+'M';
+  return s+'$'+n.toLocaleString('en-US');}
+function fmtS(n){return (n>=0?'+':'')+fmt(n);}
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const DAYMULT=[.72,.70,.78,.92,1.30,1.55,1.02];
+
+/* ============ ICONS ============ */
+const I={
+ slots:'<rect x="10" y="7" width="20" height="26" rx="3" fill="#3A2126" stroke="#C0392B"/><rect x="13" y="11" width="14" height="9" rx="1" fill="#0E4F3A"/><circle cx="16.5" cy="15.5" r="1.6" fill="#EDE6D6"/><circle cx="20" cy="15.5" r="1.6" fill="#D4A93A"/><circle cx="23.5" cy="15.5" r="1.6" fill="#EDE6D6"/><rect x="14" y="23" width="12" height="3" rx="1.5" fill="#C0392B"/><path d="M30 14v7" stroke="#D4A93A" stroke-width="2" stroke-linecap="round"/><circle cx="30" cy="12" r="2.2" fill="#C0392B"/>',
+ vpoker:'<rect x="9" y="9" width="22" height="22" rx="3" fill="#3A2126" stroke="#7A45B5"/><rect x="12" y="12" width="7" height="10" rx="1" fill="#EDE6D6"/><rect x="21" y="12" width="7" height="10" rx="1" fill="#EDE6D6"/><path d="M15.5 14.5l1.5 2.5-1.5 2.5-1.5-2.5z" fill="#C0392B"/><path d="M24.5 14.5l1.5 2.5-1.5 2.5-1.5-2.5z" fill="#14141A"/><rect x="12" y="25" width="16" height="3" rx="1.5" fill="#7A45B5"/>',
+ bj:'<path d="M5 27a15 15 0 0 1 30 0z" fill="#0E4F3A" stroke="#D4A93A" stroke-width="1.2"/><path d="M9 27a11 11 0 0 1 22 0" fill="none" stroke="#EDE6D6" stroke-width=".8" opacity=".55"/><circle cx="13" cy="24" r="2" fill="#C0392B"/><circle cx="20" cy="21.5" r="2" fill="#1E7A4A"/><circle cx="27" cy="24" r="2" fill="#14141A" stroke="#EDE6D6" stroke-width=".5"/><rect x="16" y="28.5" width="8" height="4" rx="1" fill="#3A2126"/>',
+ rou:'<circle cx="20" cy="20" r="13" fill="#0E4F3A" stroke="#D4A93A" stroke-width="1.2"/><circle cx="20" cy="20" r="8" fill="#1D1013"/><path d="M20 7v26M7 20h26M11 11l18 18M29 11L11 29" stroke="#D4A93A" stroke-width=".7" opacity=".6"/><circle cx="20" cy="20" r="3" fill="#C0392B"/><circle cx="20" cy="10.5" r="1.8" fill="#EDE6D6"/>',
+ craps:'<rect x="4" y="12" width="32" height="16" rx="7" fill="#0E4F3A" stroke="#D4A93A" stroke-width="1.2"/><rect x="8" y="16" width="24" height="8" rx="4" fill="none" stroke="#EDE6D6" stroke-width=".7" opacity=".5"/><rect x="12" y="16.5" width="7" height="7" rx="1.5" fill="#EDE6D6" transform="rotate(-12 15.5 20)"/><rect x="21" y="16.5" width="7" height="7" rx="1.5" fill="#C0392B" transform="rotate(14 24.5 20)"/><circle cx="15" cy="20" r=".9" fill="#14141A"/><circle cx="24.5" cy="20" r=".9" fill="#EDE6D6"/>',
+ poker:'<path d="M13 8h14l7 7v10l-7 7H13l-7-7V15z" fill="#0E4F3A" stroke="#D4A93A" stroke-width="1.2"/><circle cx="20" cy="20" r="4.5" fill="none" stroke="#EDE6D6" stroke-width=".8" opacity=".5"/><circle cx="13" cy="14" r="1.6" fill="#C0392B"/><circle cx="27" cy="14" r="1.6" fill="#1E7A4A"/><circle cx="13" cy="26" r="1.6" fill="#14141A"/><circle cx="27" cy="26" r="1.6" fill="#7A45B5"/>',
+ bac:'<rect x="4" y="13" width="32" height="14" rx="3" fill="#0E4F3A" stroke="#D4A93A" stroke-width="1.4"/><rect x="4" y="13" width="32" height="14" rx="3" fill="none" stroke="#F0D177" stroke-width=".5" opacity=".6" transform="scale(.97) translate(.6 .6)"/><rect x="10" y="16" width="6" height="8" rx="1" fill="#EDE6D6"/><rect x="24" y="16" width="6" height="8" rx="1" fill="#EDE6D6"/><circle cx="20" cy="20" r="2.4" fill="#D4A93A"/>',
+ book:'<rect x="5" y="8" width="30" height="20" rx="2" fill="#14141A" stroke="#D4A93A"/><path d="M8 13h10M8 17h13M8 21h8M24 13h8M24 17h8M24 21h5" stroke="#4FBF86" stroke-width="1.4" stroke-linecap="round"/><rect x="15" y="30" width="10" height="3" rx="1" fill="#3A2126"/>',
+ bar:'<path d="M11 9h18l-7 9v10h4v3H14v-3h4V18z" fill="#3A2126" stroke="#D4A93A" stroke-width="1.2"/><path d="M13.5 11h13l-2.5 3.2h-8z" fill="#C0392B"/>',
+ buffet:'<path d="M7 26h26v3H7z" fill="#D4A93A"/><path d="M8 26a12 8 0 0 1 24 0z" fill="#3A2126" stroke="#EDE6D6" stroke-width=".8"/><circle cx="20" cy="14" r="1.8" fill="#D4A93A"/><path d="M11 31h18" stroke="#8A6C1E" stroke-width="1.5"/>',
+ steak:'<circle cx="20" cy="20" r="10" fill="#3A2126" stroke="#EDE6D6" stroke-width=".9"/><path d="M15 16.5c2-2 8-2 10 1.5s-2 6-5.5 5-6.5-4.5-4.5-6.5z" fill="#C0392B"/><path d="M6 11v7M9 11v7M7.5 18v11" stroke="#D4A93A" stroke-width="1.3" stroke-linecap="round"/><path d="M33 11v18M33 11c-2 2-2 6 0 7" stroke="#D4A93A" stroke-width="1.3" stroke-linecap="round"/>',
+ lounge:'<path d="M6 32c0-14 4-24 14-24s14 10 14 24z" fill="#3A2126" stroke="#C0392B" stroke-width="1"/><path d="M11 32c0-11 2-19 9-19s9 8 9 19" fill="none" stroke="#D4A93A" stroke-width=".8" opacity=".7"/><rect x="17" y="7" width="6" height="9" rx="3" fill="#D4A93A"/><path d="M20 16v5" stroke="#D4A93A" stroke-width="1.6"/>',
+ cage:'<rect x="7" y="9" width="26" height="22" rx="2" fill="#3A2126" stroke="#D4A93A" stroke-width="1.2"/><path d="M12 9v22M17 9v22M23 9v22M28 9v22" stroke="#8A6C1E" stroke-width="1.1"/><rect x="14" y="17" width="12" height="7" rx="1" fill="#1D1013" stroke="#F0D177" stroke-width=".8"/><path d="M17 20.5h6" stroke="#D4A93A" stroke-width="1.4"/>',
+ surv:'<path d="M20 6v6" stroke="#8A6C1E" stroke-width="2"/><path d="M9 20a11 9 0 0 1 22 0z" fill="#3A2126" stroke="#D4A93A" stroke-width="1.2"/><circle cx="20" cy="18.5" r="3.2" fill="#14141A" stroke="#FF3D62" stroke-width="1"/><circle cx="20" cy="18.5" r="1.1" fill="#FF3D62"/><path d="M12 24l-3 8M28 24l3 8" stroke="#8A6C1E" stroke-width="1" opacity=".7"/>',
+ highlimit:'<rect x="4" y="10" width="4" height="20" rx="2" fill="#8A6C1E"/><rect x="32" y="10" width="4" height="20" rx="2" fill="#8A6C1E"/><circle cx="6" cy="9" r="2.6" fill="#D4A93A"/><circle cx="34" cy="9" r="2.6" fill="#D4A93A"/><path d="M8 13c6 9 18 9 24 0" fill="none" stroke="#C0392B" stroke-width="3.4" stroke-linecap="round"/>',
+ hotel:'<path d="M11 33V9l9-4 9 4v24z" fill="#3A2126" stroke="#D4A93A" stroke-width="1.1"/><path d="M15 13h3v3h-3zM22 13h3v3h-3zM15 19h3v3h-3zM22 19h3v3h-3zM15 25h3v3h-3zM22 25h3v3h-3z" fill="#F0D177" opacity=".85"/><path d="M20 5V2" stroke="#FF3D62" stroke-width="1.5"/><circle cx="20" cy="1.5" r="1.5" fill="#FF3D62"/>',
+ club:'<circle cx="20" cy="17" r="9" fill="#1D1013" stroke="#7A45B5" stroke-width="1.3"/><path d="M20 8v18M11 17h18M13.5 10.5l13 13M26.5 10.5l-13 13" stroke="#7A45B5" stroke-width="1"/><circle cx="20" cy="17" r="2.4" fill="#F0D177"/><path d="M8 30h24M11 33h18" stroke="#FF3D62" stroke-width="1.6" stroke-linecap="round"/>'
+};
+function icon(k,s){return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 40 40" aria-hidden="true">'+I[k]+'</svg>';}
+
+/* ============ CATALOG ============ */
+const CAT=[
+ {id:'slots',name:'Slot Bank',kind:'game',fam:'machine',tier:1,cost:9000,up:110,cap:1,hph:480,bet:2.5,edge:.085,vol:3.4,
+  blurb:'The bread and butter. Fills the front of the room and never asks for a raise.'},
+ {id:'vpoker',name:'Video Poker',kind:'game',fam:'machine',tier:1,cost:12000,up:130,cap:1,hph:640,bet:3,edge:.028,vol:4.2,
+  blurb:'Locals live on these. Thin hold, but they sit for hours and drink for free.'},
+ {id:'bj',name:'Blackjack Pit',kind:'game',fam:'table',tier:1,cost:44000,up:790,cap:6,hph:1250,bet:20,edge:.019,vol:1.15,
+  blurb:'Everybody thinks they can beat it. Some of them actually can.'},
+ {id:'rou',name:'Roulette',kind:'game',fam:'table',tier:2,cost:56000,up:830,cap:6,hph:940,bet:15,edge:.0526,vol:2.4,
+  blurb:'Two green pockets doing all the work. The best hold on the floor.'},
+ {id:'craps',name:'Craps Table',kind:'game',fam:'table',tier:2,cost:70000,up:1180,cap:8,hph:1350,bet:22,edge:.0145,vol:1.1,
+  blurb:'Loud, crowded, contagious. Thin edge, but a hot roll fills the whole room.'},
+ {id:'poker',name:'Poker Room',kind:'game',fam:'table',tier:2,cost:62000,up:1290,cap:9,hph:0,rake:31,bet:0,edge:0,vol:0,
+  blurb:'You take the rake, not the risk. Zero variance, and it keeps the locals coming.'},
+ {id:'bac',name:'Baccarat Salon',kind:'game',fam:'table',tier:4,cost:130000,up:1950,cap:7,hph:9000,bet:150,edge:.0115,vol:.95,
+  blurb:'Where whales play. One weekend can make your month — or erase your quarter.'},
+ {id:'book',name:'Sportsbook',kind:'game',fam:'table',tier:5,cost:145000,up:1650,cap:12,hph:820,bet:40,edge:.045,vol:1.9,
+  blurb:'Seats, screens, and a reason to stay all day. Sundays are a different animal.'},
+ {id:'bar',name:'Center Bar',kind:'am',tier:1,cost:19000,up:270,covers:60,rev:22,
+  blurb:'Keeps players in their seats. Everything within two squares plays longer.'},
+ {id:'cage',name:'Cage & Pit Boss',kind:'am',tier:1,cost:26000,up:310,covers:0,rev:0,sec:1,
+  blurb:'Eyes on the pit. Cuts what advantage players take off your tables nearby.'},
+ {id:'buffet',name:'Buffet',kind:'am',tier:2,cost:42000,up:640,covers:120,rev:16,
+  blurb:'Cheap, enormous, and the single best locals magnet ever invented.'},
+ {id:'lounge',name:'Lounge & Stage',kind:'am',tier:3,cost:72000,up:1020,covers:80,rev:26,
+  blurb:'A two-drink minimum and a guy doing Sinatra. Draws a crowd off the street.'},
+ {id:'steak',name:'Steakhouse',kind:'am',tier:3,cost:98000,up:1450,covers:45,rev:52,
+  blurb:'Comps you can hand a whale. Nothing lifts your reputation faster.'},
+ {id:'surv',name:'Surveillance',kind:'am',tier:3,cost:58000,up:520,covers:0,rev:0,sec:2.2,
+  blurb:'The eye in the sky. Cools heat and takes the counters off your floor.'},
+ {id:'highlimit',name:'High-Limit Room',kind:'am',tier:4,cost:155000,up:940,covers:0,rev:0,
+  blurb:'Whales bet bigger beside it — but only if it sits away from the front doors.'},
+ {id:'hotel',name:'Hotel Tower',kind:'am',tier:4,cost:310000,up:2700,covers:0,rev:0,
+  blurb:'Guests upstairs are patrons downstairs. Every single night of the week.'},
+ {id:'club',name:'Nightclub',kind:'am',tier:5,cost:230000,up:2500,covers:140,rev:40,
+  blurb:'A velvet rope and a line out front. Young money, late nights, real buzz.'}
+];
+const BY={}; CAT.forEach(c=>BY[c.id]=c);
+
+/* ============ PATRONS ============ */
+const ARCH={
+ local:{name:'Locals',hrs:3.0,bet:.7,em:1.0,comp:.14,col:'#4FBF86',
+   pref:{slots:1.0,vpoker:1.5,bj:.9,rou:.7,craps:.8,poker:1.4,bac:.05,book:1.0}},
+ tourist:{name:'Tourists',hrs:2.2,bet:1.0,em:1.18,comp:.09,col:'#EDE6D6',
+   pref:{slots:1.35,vpoker:.6,bj:1.1,rou:1.35,craps:1.15,poker:.35,bac:.15,book:.85}},
+ degen:{name:'Degenerates',hrs:4.6,bet:1.5,em:1.28,comp:.16,col:'#E07A1F',
+   pref:{slots:1.2,vpoker:.8,bj:1.25,rou:1.1,craps:1.6,poker:.9,bac:.3,book:1.5}},
+ whale:{name:'Whales',hrs:4.0,bet:9,em:.92,comp:.40,col:'#7A45B5',
+   pref:{slots:.3,vpoker:.05,bj:1.5,rou:.6,craps:.8,poker:.2,bac:3.2,book:.5}},
+ sharp:{name:'Advantage Players',hrs:4.0,bet:2.4,em:-1.5,comp:.05,col:'#FF3D62',
+   pref:{slots:.05,vpoker:1.7,bj:3.2,rou:.05,craps:.4,poker:1.1,bac:.2,book:1.3}}
+};
+
+/* ============ STATE ============ */
+let S;
+function newGame(){
+ S={bank:250000,night:0,units:[],grid:new Array(COLS*ROWS).fill(null),
+   loyalty:22,prestige:8,buzz:14,heat:5,
+   hist:[],last:null,recs:{},tab:'ledger',sel:null,sell:false,traffic:false,
+   cashed:false,streak:0,peak:0,log:[]};
+}
+const TRAFFIC=(()=>{const t=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+  const d=Math.hypot(c-DOOR.c,(r-DOOR.r)*1.15);
+  t.push(clamp(Math.pow(1-d/12.5,1.25),.10,1));}
+  return t;})();
+const idx=(c,r)=>r*COLS+c;
+
+/* ============ DERIVED ============ */
+function invested(){return S.units.reduce((a,u)=>a+BY[u.id].cost,0);}
+function upkeep(){return S.units.reduce((a,u)=>a+BY[u.id].up,0);}
+function ratingPts(){
+ const games=S.units.filter(u=>BY[u.id].kind==='game').length;
+ const ams=S.units.filter(u=>BY[u.id].kind==='am').length;
+ const distinct=new Set(S.units.map(u=>u.id)).size;
+ return games*1 + distinct*3 + ams*4 + invested()/90000;
+}
+function stars(){const p=ratingPts();return p>=205?5:p>=115?4:p>=58?3:p>=24?2:1;}
+const TIERS=['Sawdust Joint','Locals Casino','Boulevard Room','Resort & Casino','Strip Icon'];
+function avgNet(n){const h=S.hist.slice(-n);return h.length?h.reduce((a,x)=>a+x.net,0)/h.length:0;}
+function valuation(){return Math.max(0,invested()*.75 + avgNet(30)*300 + S.prestige*24000 + S.loyalty*16000 + S.bank*.5);}
+const GOAL=25000000;
+
+function near(u,rad,fn){let n=0;for(const o of S.units){if(o===u)continue;
+  if(Math.max(Math.abs(o.c-u.c),Math.abs(o.r-u.r))<=rad&&fn(o))n++;}return n;}
+
+function bonuses(u){
+ const d=BY[u.id], b={hours:1,handle:1,whale:1,sec:0,notes:[]};
+ if(d.kind==='game'){
+   const bar=near(u,2,o=>o.id==='bar');
+   if(bar){b.hours*=1.10;b.notes.push(['Bar service','+10% time on device']);}
+   if(d.fam==='table'){
+     const pit=near(u,1,o=>BY[o.id].fam==='table');
+     if(pit>=2){b.handle*=1.12;b.notes.push(['Pit energy','+12% handle']);}
+     const hl=near(u,2,o=>o.id==='highlimit');
+     if(hl){b.whale*=1.7;b.notes.push(['High-limit room','whales bet 70% bigger']);}
+   }
+   if(d.fam==='machine'){
+     const bank=Math.min(4,near(u,1,o=>BY[o.id].fam==='machine'));
+     if(bank){b.handle*=1+bank*.045;b.notes.push(['Slot bank x'+(bank+1),'+'+(bank*4.5).toFixed(0)+'% handle']);}
+   }
+   let sec=0; for(const o of S.units){const od=BY[o.id]; if(!od.sec)continue;
+     if(Math.max(Math.abs(o.c-u.c),Math.abs(o.r-u.r))<=3)sec+=od.sec;}
+   b.sec=sec; if(sec)b.notes.push(['Watched pit','sharps take '+Math.round(clamp(sec*.32,0,.8)*100)+'% less']);
+ }
+ if(u.id==='highlimit'){
+   const t=TRAFFIC[idx(u.c,u.r)];
+   if(t>.5){b.whale=0;b.notes.push(['Too close to the doors','no whale draw — put it in back']);}
+   else b.notes.push(['Quiet corner','whale draw active']);
+ }
+ return b;
+}
+
+/* ============ EVENTS ============ */
+const EVENTS=[
+ {w:9,test:()=>true,go:c=>{c.mult*=1.22;return['A convention let out early','The boulevard is thick with lanyards and per-diem money.'];}},
+ {w:8,test:()=>S.units.some(u=>u.id==='buffet'),go:c=>{c.add.local+=22;return['Bus tour from out of town','Forty seniors, one buffet, six hours on the nickel slots.'];}},
+ {w:7,test:()=>S.prestige>40,go:c=>{c.add.whale+=2;return['A player is in town','Somebody flew in for the weekend and asked for a line of credit.'];}},
+ {w:7,test:()=>true,go:c=>{c.add.sharp+=2;return['A counting team is working','Two men, one signal, and a spread nobody at the table noticed.'];}},
+ {w:6,test:()=>S.units.some(u=>u.id==='slots'),go:c=>{const j=Math.round(S.units.filter(u=>u.id==='slots').length*rnd(350,1000)*(1+stars()*.25)+5000);c.cash-=j;c.buzz+=13;S.recs.jack=Math.max(S.recs.jack||0,j);
+   return['Jackpot on the floor','A '+fmt(j)+' hit on the bank by the door. The sirens are good advertising.'];}},
+ {w:6,test:()=>S.heat>55,go:c=>{const f=Math.round(upkeep()*rnd(1,3)+8000);c.cash-=f;S.heat-=22;
+   return['Gaming board walkthrough','They found paperwork problems. '+fmt(f)+' and a very long afternoon.'];}},
+ {w:5,test:()=>S.units.some(u=>u.id==='craps'),go:c=>{c.craps=true;c.buzz+=9;
+   return['Hot roll at the craps table','Forty minutes without a seven. The whole room came over to watch.'];}},
+ {w:5,test:()=>S.units.some(u=>u.id==='lounge'||u.id==='club'),go:c=>{c.pres+=6;c.mult*=1.1;
+   return['Somebody famous in the lounge','Two photos, one gossip column, a hundred new phone numbers.'];}},
+ {w:5,test:()=>true,go:c=>{c.mult*=.80;return['Rival opened down the boulevard','Free play coupons in every mailbox in the valley.'];}},
+ {w:4,test:()=>true,go:c=>{c.mult*=1.35;c.add.degen+=6;return['Fight night in the arena','Everybody wants action, and the arena bar closed at ten.'];}},
+ {w:4,test:()=>true,go:c=>{const f=Math.round(upkeep()*rnd(.3,1.2)+900);c.cash-=f;return['Compressor failure','The floor hit eighty-four degrees before anyone found the valve. '+fmt(f)+'.'];}},
+ {w:4,test:()=>S.loyalty>45,go:c=>{c.loy+=5;c.add.local+=14;return['The paper ran a nice piece','"Where the town still eats." Circulation forty thousand.'];}},
+ {w:3,test:()=>S.units.some(u=>u.id==='steak'),go:c=>{c.pres+=5;c.add.whale+=1;return['The steakhouse got a write-up','A chef with a name attached to it now. Comps that mean something.'];}},
+ {w:3,test:()=>S.prestige>55,go:c=>{c.add.whale+=3;c.mult*=1.1;return['Baccarat tournament weekend','Every salon in town is calling the same forty phone numbers. You got some.'];}},
+ {w:3,test:()=>true,go:c=>{c.mult*=.85;c.loy-=3;return['Dealer walkout over tokes','Half the pit stood down for three hours. Word travels.'];}}
+];
+
+/* ============ NIGHT SIM ============ */
+function simulate(){
+ const dow=S.night%7, ctx={mult:DAYMULT[dow],add:{local:0,tourist:0,degen:0,whale:0,sharp:0},cash:0,buzz:0,pres:0,loy:0,craps:false};
+ let story=null;
+ const pool=EVENTS.filter(e=>e.test());
+ if(Math.random()<.42&&pool.length){
+   let tot=pool.reduce((a,e)=>a+e.w,0),roll=Math.random()*tot,ev=pool[0];
+   for(const e of pool){roll-=e.w;if(roll<=0){ev=e;break;}}
+   story=ev.go(ctx);
+ }
+ const st=stars();
+ const ams=id=>S.units.filter(u=>u.id===id).length;
+ // ---- crowd ----
+ let base=(30 + S.loyalty*1.5 + S.prestige*1.1 + S.buzz*.9 + ams('hotel')*55 + ams('buffet')*14 + ams('lounge')*10 + ams('club')*22)*ctx.mult;
+ base*=rnd(.88,1.14);
+ const seats=S.units.filter(u=>BY[u.id].kind==='game').reduce((a,u)=>a+BY[u.id].cap,0);
+ base=Math.min(base, seats*3.4+12);
+ const counts={
+  local:Math.round(base*(.30+S.loyalty/280))+ctx.add.local,
+  tourist:Math.round(base*(.26+S.buzz/420))+ctx.add.tourist,
+  degen:Math.round(base*.16)+ctx.add.degen,
+  whale:Math.round(S.prestige/16*ctx.mult*rnd(.4,1.5))+ctx.add.whale,
+  sharp:Math.round((S.prestige/50+S.buzz/70)*rnd(0,1.6))+ctx.add.sharp
+ };
+ for(const k in counts)counts[k]=Math.max(0,counts[k]);
+ if(S.heat>60){counts.whale=Math.round(counts.whale*.5); ctx.cash-=Math.round(upkeep()*.12*(S.heat-60)/40);}
+ // ---- seat inventory ----
+ const stock=S.units.filter(u=>BY[u.id].kind==='game').map(u=>{
+   const d=BY[u.id],b=bonuses(u);
+   return {u,d,b,left:d.cap*HOURS,handle:0,win:0,pl:0,heads:0,t:TRAFFIC[idx(u.c,u.r)]};
+ });
+ if(!stock.length)return {empty:true,dow,story};
+ const order=['whale','sharp','degen','local','tourist'], visitors=[];
+ let turned=0;
+ for(const kind of order){
+  const A=ARCH[kind];
+  for(let i=0;i<counts[kind];i++){
+   let best=null,bs=-1;
+   for(const s of stock){
+     const pref=A.pref[s.u.id]||0; if(pref<=0)continue;
+     if(s.left<A.hrs*.5)continue;
+       let sc=pref*(.35+s.t*.85)*s.b.handle;
+     if(kind==='whale')sc*=s.b.whale>0?s.b.whale:.6;
+     sc*=rnd(.75,1.25);
+     if(sc>bs){bs=sc;best=s;}
+   }
+   if(!best){turned++;continue;}
+   const hrs=Math.min(best.left,A.hrs*rnd(.7,1.3)*best.b.hours);
+   best.left-=hrs; best.heads++;
+   visitors.push({kind,A,s:best,hrs});
+  }
+ }
+ // ---- money ----
+ let handle=0,win=0,comps=0,fnb=0,jack=0;
+ const tales=[];
+ for(const v of visitors){
+  const {A,s}=v, d=s.d;
+  if(d.rake){const r=d.rake*v.hrs*(A.bet>1?1.3:1); s.win+=r; s.pl+=r; win+=r; continue;}
+  const bet=d.bet*A.bet*(v.kind==='whale'?s.b.whale||1:1);
+  const h=d.hph*A.bet*(v.kind==='whale'?s.b.whale||1:1)*v.hrs*s.b.handle*(ctx.craps&&d.id==='craps'?1.5:1);
+  let em=A.em;
+  if(v.kind==='sharp')em*=1-clamp(s.b.sec*.32,0,.82);
+  let theo=h*d.edge*em;
+  let sd=d.vol*Math.sqrt(Math.max(1,bet*h))*.95;
+  if(ctx.craps&&d.id==='craps')theo-=h*.02;
+  const res=theo+gauss()*sd;
+  s.handle+=h; s.win+=res; s.pl+=res; handle+=h; win+=res;
+  comps+=Math.abs(theo)*A.comp;
+  if(v.kind==='whale'&&Math.abs(res)>60000)tales.push([res<0,'A player at '+d.name.toLowerCase()+' '+(res<0?'walked out with '+fmt(-res):'gave back '+fmt(res))+' over '+v.hrs.toFixed(0)+' hours.']);
+  if(v.kind==='sharp'&&res<-9000)tales.push([true,'Somebody spread from a hundred to a thousand at '+d.name.toLowerCase()+' and took '+fmt(-res)+'.']);
+ }
+ for(const u of S.units){const d=BY[u.id]; if(d.covers)fnb+=d.rev*Math.min(visitors.length,d.covers)*rnd(.75,1.15);}
+ if(ams('hotel'))fnb+=ams('hotel')*Math.min(visitors.length*.5,110)*88;
+ const up=upkeep(), net=win+fnb-comps-up+ctx.cash;
+ // ---- meters ----
+ const tLoy=clamp(18+ams('vpoker')*2.2+ams('poker')*7+ams('buffet')*13+ams('slots')*1.1+ams('bar')*3-Math.max(0,S.prestige-45)*.72,0,100);
+ const tPres=clamp(6+ams('bac')*9+ams('highlimit')*11+ams('steak')*10+ams('hotel')*8+ams('club')*9+ams('rou')*2.5+ams('book')*4+st*4-Math.max(0,S.loyalty-45)*.34,0,100);
+ const tBuzz=clamp(10+ams('craps')*8+ams('lounge')*9+ams('club')*13+ams('bar')*4+ams('book')*4,0,100);
+ const sec=S.units.reduce((a,u)=>a+(BY[u.id].sec||0),0);
+ return {dow,story,tales,visitors:visitors.length,turned,counts,stock,handle,win,fnb,comps,up,net,extra:ctx.cash,
+   tLoy,tPres,tBuzz,heatD:counts.sharp*4.4-sec*2.4-S.heat*.06,dLoy:ctx.loy,dPres:ctx.pres,dBuzz:ctx.buzz};
+}
+
+function applyNight(R){
+ S.night++;
+ if(R.empty){S.hist.push({net:0,n:S.night});return;}
+ S.bank+=R.net;
+ S.loyalty=clamp(S.loyalty+(R.tLoy-S.loyalty)*.16+R.dLoy,0,100);
+ S.prestige=clamp(S.prestige+(R.tPres-S.prestige)*.16+R.dPres,0,100);
+ S.buzz=clamp(S.buzz+(R.tBuzz-S.buzz)*.20+R.dBuzz,0,100);
+ S.heat=clamp(S.heat+R.heatD,0,100);
+ S.hist.push({net:R.net,n:S.night});
+ S.last=R;
+ const r=S.recs;
+ if(!r.best||R.net>r.best.v)r.best={v:R.net,n:S.night};
+ if(!r.worst||R.net<r.worst.v)r.worst={v:R.net,n:S.night};
+ if(!r.crowd||R.visitors>r.crowd.v)r.crowd={v:R.visitors,n:S.night};
+ if(!r.drop||R.handle>r.drop.v)r.drop={v:R.handle,n:S.night};
+ S.streak=R.net>0?S.streak+1:0;
+ r.streak=Math.max(r.streak||0,S.streak);
+ S.peak=Math.max(S.peak,S.bank);
+ for(const s of R.stock){const u=s.u; u.last=s.pl; u.hot=s.pl<-4000;}
+}
+
+/* ============ RENDER ============ */
+function renderHead(){
+ $('#bank').textContent=fmt(S.bank);
+ $('#bank').style.color=S.bank<0?'var(--bad)':'';
+ $('#night').textContent=S.night===0?'—':('#'+S.night+' '+DAYS[S.night%7]);
+ const ln=S.hist.length?S.hist[S.hist.length-1].net:null;
+ const e=$('#lastnet');
+ e.textContent=ln===null?'—':fmtS(ln);
+ e.className='v '+(ln===null?'':ln>=0?'up':'dn');
+ const st=stars(); let h='';
+ for(let i=0;i<5;i++)h+= i<st?'★':'<i>★</i>';
+ $('#rating').innerHTML=h;
+ $('#tier').textContent=TIERS[st-1];
+ const M=[['Loyalty',S.loyalty,'var(--good)'],['Prestige',S.prestige,'var(--c-purple)'],['Buzz',S.buzz,'var(--brass)'],['Heat',S.heat,'var(--rose)']];
+ $('#meters').innerHTML=M.map(m=>'<div class="meter"><div class="top"><span class="lbl">'+m[0]+'</span><b>'+Math.round(m[1])+'</b></div><div class="bar"><i style="width:'+m[1]+'%;background:'+m[2]+'"></i></div></div>').join('');
+ $('#floorstat').innerHTML=S.units.length+' units &nbsp;·&nbsp; upkeep '+fmt(upkeep())+'/night &nbsp;·&nbsp; valuation '+fmt(valuation());
+ $('#cashout').style.display=(valuation()>=GOAL&&!S.cashed)?'':'none';
+ const v=valuation(), pc=Math.min(100,v/GOAL*100);
+ $('#goal').innerHTML='<div class="t"><span class="lbl">Cash-out value</span><b>'+fmt(v)+' / '+fmt(GOAL)+'</b></div>'+'<div class="bar" style="height:6px"><i style="width:'+pc+'%;background:linear-gradient(90deg,var(--brass-lo),var(--brass-hi))"></i></div>';
+}
+
+function renderRail(){
+ const st=stars(), r=$('#rail'); r.innerHTML='';
+ const groups=[['Gaming',CAT.filter(c=>c.kind==='game')],['Amenities',CAT.filter(c=>c.kind==='am')]];
+ for(const [label,list] of groups){
+  const g=el('div','group'); g.innerHTML='<div class="glbl">'+label+'</div>';
+  for(const c of list){
+   const lock=c.tier>st, poor=c.cost>S.bank;
+   const b=el('button','item'+(S.sel===c.id?' sel':'')+(lock?' locked':''));
+   b.disabled=lock||poor;
+   b.innerHTML='<span>'+icon(c.id,30)+'</span><span><span class="n">'+c.name+'</span><br><span class="c">'+(lock?('Unlocks at rating '+c.tier):fmt(c.cost))+'</span></span>';
+   b.onclick=()=>{S.sel=S.sel===c.id?null:c.id; S.sell=false; draw();};
+   b.onmouseenter=e=>showPop(e,c); b.onmouseleave=hidePop;
+   g.appendChild(b);
+  }
+  r.appendChild(g);
+ }
+ $('#railnote').textContent=S.sel?'Click a square':'Click, then place';
+}
+
+function renderGrid(){
+ const g=$('#grid'); g.innerHTML='';
+ for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+  const i=idx(c,r), d=el('div','cell');
+  d.dataset.i=i;
+  if(c===DOOR.c&&r===DOOR.r){d.className+=' door'; g.appendChild(d); continue;}
+  if(S.traffic){d.className+=' traffic'; d.style.setProperty('--t',TRAFFIC[i].toFixed(2));}
+  const u=S.grid[i];
+  if(u){
+   const un=el('div','unit'); un.innerHTML=icon(u.id,34);
+   if(u.last!==undefined&&S.last){const t=el('span','tag '+(u.last>=0?'up':'dn')); t.textContent=fmtS(u.last).replace('$',''); un.appendChild(t);}
+   if(u.hot)un.appendChild(el('span','hot'));
+   un.onclick=ev=>{ev.stopPropagation(); if(S.sell)sell(u); };
+   un.onmouseenter=ev=>showPop(ev,BY[u.id],u); un.onmouseleave=hidePop;
+   d.appendChild(un);
+  } else if(S.sel){
+   d.className+=' ok';
+   d.onclick=()=>place(c,r);
+  }
+  g.appendChild(d);
+ }
+ $('#tTraffic').classList.toggle('on',S.traffic);
+ $('#tSell').classList.toggle('on',S.sell);
+}
+
+function renderTabs(){
+ document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===S.tab));
+ const b=$('#tabbody'); b.innerHTML='';
+ if(S.tab==='ledger')b.innerHTML=ledgerHTML();
+ else if(S.tab==='floor')b.innerHTML=floorHTML();
+ else b.innerHTML=vaultHTML();
+}
+function row(k,v,cls){return '<div class="row"><span class="k">'+k+'</span><span class="v '+(cls||'')+'">'+v+'</span></div>';}
+function ledgerHTML(){
+ const R=S.last;
+ if(!R)return '<div class="empty">Build a floor, then open the doors.</div>'+
+   '<div class="sect">How it works</div><div class="story">Squares near the <b>entrance</b> get the most foot traffic — put machines up front. Tables want to be clustered into a <b>pit</b>. A <b>bar</b> keeps everyone within two squares playing longer. Turn on <b>Foot Traffic</b> to see the room the way your patrons walk it.</div>';
+ if(R.empty)return '<div class="empty">Nothing on the floor to play.</div>';
+ let h='<div class="lbl">Night '+S.night+' · '+DAYS[(S.night-1)%7]+'</div>';
+ if(R.story)h+='<div class="story big"><b>'+R.story[0]+'.</b> '+R.story[1]+'</div>';
+ h+='<div class="sect">Drop &amp; Hold</div>';
+ h+=row('Handle',fmt(R.handle));
+ h+=row('Gaming win',fmt(R.win),R.win>=0?'up':'dn');
+ h+=row('Hold','<span>'+(R.handle?(R.win/R.handle*100).toFixed(2):'0.00')+'%</span>');
+ h+=row('Food &amp; beverage',fmt(R.fnb),'up');
+ h+='<div class="sect">Out</div>';
+ h+=row('Comps',fmt(-R.comps),'dn');
+ h+=row('Payroll &amp; upkeep',fmt(-R.up),'dn');
+ if(R.extra)h+=row('Incidents',fmt(R.extra),R.extra>=0?'up':'dn');
+ h+='<div class="row tot"><span class="k">Net</span><span class="v '+(R.net>=0?'up':'dn')+'">'+fmtS(R.net)+'</span></div>';
+ h+='<div class="sect">The Room</div>';
+ h+=row('On the floor',R.visitors+' people');
+ for(const k in R.counts)if(R.counts[k])h+=row(ARCH[k].name,R.counts[k]);
+ if(R.turned)h+=row('Turned away','<span class="dn">'+R.turned+'</span>');
+ if(R.tales&&R.tales.length){h+='<div class="sect">Word from the pit</div>';
+  R.tales.slice(0,4).forEach(t=>h+='<div class="story'+(t[0]?' big':'')+'">'+t[1]+'</div>');}
+ return h;
+}
+function floorHTML(){
+ if(!S.units.length)return '<div class="empty">Nothing built yet.</div>';
+ const gs=S.units.filter(u=>BY[u.id].kind==='game');
+ let h='<div class="sect">Last night by unit</div>';
+ if(!S.last||S.last.empty)h+='<div class="empty">No results yet.</div>';
+ else{
+  const sorted=gs.slice().sort((a,b)=>(b.last||0)-(a.last||0));
+  sorted.forEach(u=>{h+=row(BY[u.id].name+' <span style="color:var(--faint)">'+String.fromCharCode(65+u.c)+(u.r+1)+'</span>',fmtS(u.last||0),(u.last||0)>=0?'up':'dn');});
+ }
+ h+='<div class="sect">Standing costs</div>';
+ const byId={}; S.units.forEach(u=>{byId[u.id]=(byId[u.id]||0)+1;});
+ for(const k in byId)h+=row(byId[k]+'× '+BY[k].name,fmt(BY[k].up*byId[k])+'/nt');
+ h+='<div class="row tot"><span class="k">Upkeep</span><span class="v dn">'+fmt(upkeep())+'</span></div>';
+ return h;
+}
+function vaultHTML(){
+ const r=S.recs;
+ let h='<div class="sect">Net by night</div>';
+ const hh=S.hist.slice(-40);
+ if(hh.length<2)h+='<div class="empty">Not enough nights yet.</div>';
+ else{
+  const m=Math.max(...hh.map(x=>Math.abs(x.net)),1);
+  h+='<div class="chart">'+hh.map((x,i)=>{
+    const hgt=Math.max(2,Math.abs(x.net)/m*56);
+    const c=x.net>=0?'var(--good)':'var(--bad)';
+    return '<div style="height:'+hgt+'px;background:'+c+';opacity:'+(i===hh.length-1?1:.7)+'"></div>';}).join('')+'</div>';
+  h+='<div class="row"><span class="k">30-night average</span><span class="v '+(avgNet(30)>=0?'up':'dn')+'">'+fmtS(avgNet(30))+'</span></div>';
+ }
+ h+='<div class="sect">The Record Book</div>';
+ const R=(k,v,s)=>'<div class="rec"><span class="k">'+k+(s?'<span class="s">'+s+'</span>':'')+'</span><span class="v">'+v+'</span></div>';
+ h+=R('Best night',r.best?fmt(r.best.v):'—',r.best?'Night '+r.best.n:'');
+ h+=R('Worst night',r.worst?fmt(r.worst.v):'—',r.worst?'Night '+r.worst.n:'');
+ h+=R('Biggest jackpot paid',r.jack?fmt(r.jack):'—');
+ h+=R('Biggest crowd',r.crowd?r.crowd.v+' people':'—',r.crowd?'Night '+r.crowd.n:'');
+ h+=R('Biggest handle',r.drop?fmt(r.drop.v):'—');
+ h+=R('Longest green streak',(r.streak||0)+' nights');
+ h+=R('Peak bankroll',fmt(S.peak));
+ h+='<div class="sect">The Book on You</div>';
+ h+=R('Valuation',fmt(valuation()),'Cash out at '+fmt(GOAL));
+ h+=R('Invested in the floor',fmt(invested()));
+ const path=S.prestige>S.loyalty+12?'Chasing the whales':S.loyalty>S.prestige+12?'A locals joint':'Playing it both ways';
+ h+=R('Reputation',path);
+ return h;
+}
+function draw(){renderHead();renderRail();renderGrid();renderTabs();}
+
+/* ============ POPUP ============ */
+function showPop(ev,d,u){
+ const p=$('#pop'); let h='<h4>'+d.name+'</h4><p>'+d.blurb+'</p>';
+ if(d.kind==='game'){
+  h+=row('Seats',d.cap);
+  h+=row('House edge',d.rake?'rake':(d.edge*100).toFixed(2)+'%');
+  h+=row('Swing',d.rake?'none':d.vol<=1.2?'steady':d.vol<=2.5?'moderate':'wild');
+ }else{
+  if(d.rev)h+=row('Covers a night',d.covers);
+  if(d.sec)h+=row('Security','strong');
+ }
+ h+=row('Buy',fmt(d.cost));
+ h+=row('Upkeep',fmt(d.up)+'/night');
+ if(u){
+  const b=bonuses(u);
+  h+='<div class="sect" style="margin:9px 0 3px">On this square</div>';
+  h+=row('Foot traffic',Math.round(TRAFFIC[idx(u.c,u.r)]*100)+'%');
+  if(u.last!==undefined)h+=row('Last night',fmtS(u.last),u.last>=0?'up':'dn');
+  b.notes.forEach(n=>{h+='<div class="row"><span class="k" style="color:var(--brass)">'+n[0]+'</span><span class="v" style="font-size:10.5px;color:var(--dim);font-weight:400">'+n[1]+'</span></div>';});
+  if(S.sell)h+='<p style="color:var(--rose);margin-top:8px">Click to sell for '+fmt(d.cost*.5)+'.</p>';
+ }
+ p.className='pop'; p.innerHTML=h;
+ const rect=ev.currentTarget.getBoundingClientRect();
+ let x=rect.right+10, y=rect.top;
+ if(x+280>innerWidth)x=rect.left-280;
+ if(y+p.offsetHeight>innerHeight-8)y=Math.max(8,innerHeight-p.offsetHeight-8);
+ p.style.left=x+'px'; p.style.top=y+'px';
+}
+function hidePop(){$('#pop').className='';$('#pop').innerHTML='';}
+
+/* ============ ACTIONS ============ */
+let audio=null;
+function blip(f,t,v){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+ const o=audio.createOscillator(),g=audio.createGain();o.type=t||'triangle';o.frequency.value=f;
+ g.gain.setValueAtTime(v||.05,audio.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.18);
+ o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.2);}catch(e){}}
+function place(c,r){
+ const d=BY[S.sel]; if(!d||d.cost>S.bank)return;
+ const i=idx(c,r); if(S.grid[i])return;
+ const u={id:d.id,c,r}; S.grid[i]=u; S.units.push(u); S.bank-=d.cost;
+ blip(660,'triangle',.05);
+ if(d.cost>S.bank&&BY[S.sel].cost>S.bank)S.sel=null;
+ draw();
+ const cell=document.querySelector('[data-i="'+i+'"] .unit'); if(cell)cell.classList.add('drop');
+}
+function sell(u){
+ const d=BY[u.id]; S.bank+=d.cost*.5;
+ S.grid[idx(u.c,u.r)]=null; S.units.splice(S.units.indexOf(u),1);
+ blip(240,'sine',.05); hidePop(); draw();
+}
+function patronDots(R){
+ const g=$('#grid'), gr=g.getBoundingClientRect();
+  const list=[];
+ R.stock.forEach(s=>{for(let i=0;i<Math.min(s.heads,5);i++)list.push(s);});
+ const doorEl=document.querySelector('[data-i="'+idx(DOOR.c,DOOR.r)+'"]');
+ if(!doorEl)return;
+ const db=doorEl.getBoundingClientRect();
+ list.slice(0,46).forEach((s,i)=>{
+  setTimeout(()=>{
+   const t=document.querySelector('[data-i="'+idx(s.u.c,s.u.r)+'"]'); if(!t)return;
+   const tb=t.getBoundingClientRect();
+   const d=el('div','pat');
+   d.style.color=pick(['#4FBF86','#EDE6D6','#E07A1F','#7A45B5']);
+   d.style.background='currentColor';
+   d.style.left=(db.left-gr.left+22)+'px'; d.style.top=(db.top-gr.top+22)+'px';
+   g.appendChild(d);
+   requestAnimationFrame(()=>{d.style.transform='translate('+(tb.left-db.left+rnd(-8,8))+'px,'+(tb.top-db.top+rnd(-8,8))+'px)';});
+   setTimeout(()=>{d.style.opacity='0';setTimeout(()=>d.remove(),400);},1400);
+  },i*32);
+ });
+ R.stock.forEach(s=>{
+  if(!s.heads)return;
+  setTimeout(()=>{
+   const t=document.querySelector('[data-i="'+idx(s.u.c,s.u.r)+'"]'); if(!t)return;
+   const tb=t.getBoundingClientRect();
+   const f=el('div','float'); f.textContent=fmtS(s.pl);
+   f.style.color=s.pl>=0?'var(--good)':'var(--bad)';
+   f.style.left=(tb.left-gr.left)+'px'; f.style.top=(tb.top-gr.top-4)+'px';
+   g.appendChild(f); setTimeout(()=>f.remove(),1600);
+  },1250+rnd(0,350));
+ });
+}
+let busy=false;
+function runNight(anim){
+ if(busy)return; const R=simulate();
+ if(R.empty){applyNight(R);draw();toast('Nothing on the floor to play.');return;}
+ busy=true; $('#run').disabled=true; $('#runweek').disabled=true;
+ applyNight(R);
+ if(anim){patronDots(R); blip(520,'square',.04);}
+ setTimeout(()=>{
+  draw(); busy=false; $('#run').disabled=false; $('#runweek').disabled=false;
+  blip(R.net>=0?740:180,'triangle',.05);
+  checkState();
+ },anim?1900:60);
+}
+function runWeek(){
+ if(busy)return; busy=true;
+ let n=0, sum=0, tales=[];
+ const step=()=>{
+  const R=simulate(); applyNight(R);
+  if(!R.empty){sum+=R.net; if(R.story)tales.push(R.story);}
+  n++;
+  renderHead();
+  if(n<7&&S.bank>-50000)setTimeout(step,90);
+  else{busy=false;draw();
+    toast('Seven nights: '+fmtS(sum)+(tales.length?' · '+tales[0][0]:''));
+    checkState();}
+ };
+ step();
+}
+function toast(t){$('#hint').textContent=t;}
+function checkState(){
+ if(S.bank<-150000&&!S.cashed){S.cashed=true;ending('bust');return;}
+ const st=stars();
+ if(st>(S.seenStar||1)){S.seenStar=st;toast('Rating up — you are a '+TIERS[st-1]+' now. New units unlocked.');}
+ else if(valuation()>=GOAL&&!S.cashed)toast('You can cash out whenever you want. Or keep going.');
+ else toast('');
+}
+
+/* ============ ENDING ============ */
+function confetti(){
+ const cols=['#D4A93A','#F0D177','#C0392B','#EDE6D6','#7A45B5','#1E7A4A'];
+ for(let i=0;i<90;i++){
+  const c=el('div','confetti');
+  c.style.left=Math.random()*100+'vw'; c.style.background=pick(cols);
+  c.style.transform='rotate('+rnd(0,360)+'deg)';
+  document.body.appendChild(c);
+  const dur=rnd(2600,5200);
+  c.animate([{transform:'translateY(0) rotate(0deg)',opacity:1},{transform:'translateY('+(innerHeight+60)+'px) rotate('+rnd(360,1080)+'deg)',opacity:.9}],{duration:dur,easing:'linear'});
+  setTimeout(()=>c.remove(),dur);
+ }
+}
+function ending(kind){
+ S.cashed=true;
+ const v=valuation(), st=stars();
+ let title,sub,body;
+ if(kind==='bust'){
+  title='The Doors Are Chained';
+  sub='Night '+S.night+' · Closed by the gaming board';
+  body='<p>The bank called the note and the board pulled the license the same week. They auctioned the tables to a room in Reno and the slot banks to a truck stop in Barstow.</p>'+
+   '<p>You ran it for <b>'+S.night+' nights</b>. Somebody in this town will tell the story wrong for thirty years.</p>';
+ }else{
+  const path=S.prestige>S.loyalty+12?'strip':S.loyalty>S.prestige+12?'locals':'both';
+  title=path==='strip'?'The Whale Room':path==='locals'?'The Town’s Place':'The Operator';
+  sub='Night '+S.night+' · Sold for '+fmt(v);
+  body=path==='strip'
+   ? '<p>You sold to a group out of Macau who wanted the baccarat book and the phone numbers that came with it. They kept the name on the sign for eighteen months, then didn’t.</p>'
+   : path==='locals'
+   ? '<p>You sold to the people who worked there. The buffet stayed open through the transition, which is the only detail anybody in town actually remembers.</p>'
+   : '<p>You sold to a REIT that had been circling for a year. They liked that the floor made money on a Tuesday, which almost none of them do.</p>';
+  body+='<p>On your last night the pit stopped dealing for ninety seconds and the whole room turned around and applauded. Then everybody went back to losing money, which is the highest compliment this business has.</p>';
+  confetti();
+ }
+ const rec=S.recs;
+ const host=$('#modalhost');
+ host.innerHTML='<div class="scrim"><div class="modal"><h2>'+title+'</h2><div class="sub">'+sub+'</div>'+body+
+  '<div class="rule"></div><ul>'+
+  '<li>Rating at the end: <b>'+'★'.repeat(st)+' '+TIERS[st-1]+'</b></li>'+
+  '<li>Best night: <b>'+(rec.best?fmt(rec.best.v):'—')+'</b>, worst: <b>'+(rec.worst?fmt(rec.worst.v):'—')+'</b></li>'+
+  '<li>Biggest crowd: <b>'+(rec.crowd?rec.crowd.v+' people':'—')+'</b></li>'+
+  '<li>Biggest handle in a night: <b>'+(rec.drop?fmt(rec.drop.v):'—')+'</b></li>'+
+  '<li>Floor at the end: <b>'+S.units.length+' units</b>, '+fmt(invested())+' invested</li>'+
+  '</ul><div class="rule"></div>'+
+  '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="again">Open a New Room</button><button class="btn ghost" id="keep">Keep Running It</button></div></div></div>';
+ $('#again').onclick=()=>{host.innerHTML='';newGame();draw();};
+ $('#keep').onclick=()=>{host.innerHTML=''; if(kind==='bust'){S.bank=Math.max(S.bank,25000);} S.cashed=false; draw();};
+}
+
+/* ============ INTRO ============ */
+function intro(){
+ $('#modalhost').innerHTML='<div class="scrim"><div class="modal"><h2>You bought a carpet joint.</h2>'+
+ '<div class="sub">Two hundred fifty thousand dollars · one empty room</div>'+
+ '<p>Everything in a casino is a decision about <b>square footage</b>. Machines pay for themselves up front where the foot traffic is. Tables want to sit together in a pit. Whales want a quiet corner and a steak.</p>'+
+ '<ul><li><b>Build the floor</b> — buy from the order book, place it on a square.</li>'+
+ '<li><b>Open the doors</b> — one night at a time, whenever you want.</li>'+
+ '<li><b>The math is real</b> — you hold a small percentage of a very large number. Some nights the number holds you.</li>'+
+ '<li><b>Get out at twenty-five million</b> — or don’t, and see how far it goes.</li></ul>'+
+ '<div class="rule"></div><button class="btn" id="go">Unlock the Doors</button></div></div>';
+ $('#go').onclick=()=>{$('#modalhost').innerHTML=''; S.sel='slots'; draw();};
+}
+
+/* ============ WIRE ============ */
+newGame(); draw(); intro();
+$('#run').onclick=()=>runNight(true);
+$('#runweek').onclick=runWeek;
+$('#cashout').onclick=()=>ending('sell');
+$('#tTraffic').onclick=()=>{S.traffic=!S.traffic;draw();};
+$('#tSell').onclick=()=>{S.sell=!S.sell; if(S.sell)S.sel=null; draw();};
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{S.tab=t.dataset.tab;renderTabs();});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){S.sel=null;S.sell=false;draw();}
+ if(e.key===' '&&!busy&&!$('#modalhost').firstChild){e.preventDefault();runNight(true);}
+ if(e.key==='t'||e.key==='T'){S.traffic=!S.traffic;draw();}
+});
+toast('Slot banks near the doors. Space runs a night.');
+</script>
+
+</body></html>

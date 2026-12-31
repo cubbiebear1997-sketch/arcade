@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cubbiebear Arcade</title>
+<meta name="claude:search" content="Cubbiebear Arcade is a landing page and game hub for Adam Niedbalski's browser sim games: college sports, baseball, golf, tycoon, history and money games. Visitors pick the Free Play or Originals shelf, search and filter the lineup, play any game in a built-in player, join the email list and unlock a supporter pass with a code. It looks like a hand-operated ballpark scoreboard in dark green with white lettering. Also a game portal, game library or storefront.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Plan: a hand-operated ballpark scoreboard. Green board, chalk-white rules and lettering,
+   lamps for status (lit amber = play now). One theme on purpose. Layout: masthead line score,
+   filter rail, lineup grid of plates, pass window, owner's clipboard (hidden). */
+:root{
+  color-scheme:dark;
+  --board:#143a2b; --board-deep:#0c261c; --plate:#1a4735; --rule:#3d6b57;
+  --chalk:#f1eee2; --chalk-dim:#b5c4b6; --lamp:#f6b63a; --lamp-ink:#231a04; --red:#e2553b; --ivy:#7fc491;
+  --display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--board-deep);color:var(--chalk);font-family:var(--body);font-size:16px;line-height:1.5}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-size:19px;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;padding:9px 18px;border:2px solid var(--chalk);background:transparent;color:var(--chalk);cursor:pointer;border-radius:3px}
+.btn:hover{background:var(--chalk);color:var(--board-deep)}
+.btn.lit{background:var(--lamp);border-color:var(--lamp);color:var(--lamp-ink)}
+.btn.lit:hover{background:#ffd06e;border-color:#ffd06e}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+
+<style>
+.mast{background:var(--board);border-bottom:6px solid var(--board-deep);box-shadow:inset 0 -2px 0 var(--rule)}
+.mast .wrap{padding-top:22px;padding-bottom:0}
+.topline{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:center;color:var(--chalk-dim)}
+.topline nav{display:flex;flex-wrap:wrap;gap:18px}
+.topline a{text-decoration:none}.topline a:hover{color:var(--lamp)}
+h1{font-family:var(--display);font-weight:900;font-size:clamp(50px,10vw,116px);line-height:.88;letter-spacing:.01em;text-transform:uppercase;margin:20px 0 12px;text-wrap:balance}
+h1 span{color:var(--lamp)}
+.lede{max-width:60ch;font-size:18px;margin:0 0 20px}
+.linescore{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:2px solid var(--chalk);max-width:640px;margin-bottom:26px}
+.linescore div{padding:8px 12px;border-right:2px solid var(--chalk)}
+.linescore div:last-child{border-right:0}
+.linescore b{display:block;font-family:var(--display);font-weight:800;font-size:38px;line-height:1;font-variant-numeric:tabular-nums}
+.linescore span{color:var(--chalk-dim)}
+@media (max-width:520px){.linescore{grid-template-columns:repeat(2,minmax(0,1fr))}.linescore div:nth-child(2){border-right:0}.linescore div:nth-child(-n+2){border-bottom:2px solid var(--chalk)}}
+.doors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
+.door{font:inherit;text-align:left;color:var(--chalk-dim);background:var(--board-deep);border:2px solid var(--rule);border-bottom:0;padding:12px 16px 14px;cursor:pointer;border-radius:4px 4px 0 0;opacity:.8}
+.door b{display:block;font-family:var(--display);font-weight:900;font-size:clamp(24px,4vw,36px);line-height:1;text-transform:uppercase;color:var(--chalk)}
+.door span{font-size:14px}
+.door[aria-selected=true]{opacity:1;border-color:var(--chalk);background:var(--board-deep);box-shadow:inset 0 4px 0 var(--lamp)}
+.door:hover{opacity:1}
+@media (max-width:520px){.door span{display:none}}
+</style>
+<header class="mast">
+  <div class="wrap">
+    <div class="topline mono">
+      <span>Chicago, Ill. &middot; Plays in your browser &middot; No download, no account</span>
+      <nav><a href="#list">Email list</a></nav>
+    </div>
+    <h1>Cubbiebear <span>Arcade</span></h1>
+    <p class="lede">Sim games about the business behind the thing you love: conference realignment, a ball club held across four generations, a ski pass priced too cheap. Built by Adam Niedbalski.</p>
+    <div class="linescore" aria-label="Arcade totals">
+      <div><b id="n-all">0</b><span class="mono">Games</span></div>
+      <div><b id="n-free">0</b><span class="mono">Free Play</span></div>
+      <div><b id="n-orig">0</b><span class="mono">Originals</span></div>
+      <div><b id="n-beta">0</b><span class="mono">In beta</span></div>
+    </div>
+    <div class="doors" role="tablist" aria-label="Shelves">
+      <button class="door" role="tab" id="door-free" data-shelf="f"><b>Free Play</b><span>Fan-made sims of real sports and real places. Free, always.</span></button>
+      <button class="door" role="tab" id="door-orig" data-shelf="o"><b>Originals</b><span>Our own worlds and history. Free to play, with a supporter pass.</span></button>
+    </div>
+  </div>
+</header>
+
+<style>
+.rail{position:sticky;top:0;z-index:5;background:var(--board-deep);border-bottom:2px solid var(--rule)}
+.rail .wrap{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding-top:12px;padding-bottom:12px}
+.rail input[type=search]{flex:1 1 220px;min-width:0;font:inherit;color:var(--chalk);background:var(--board);border:2px solid var(--rule);border-radius:3px;padding:8px 12px}
+.rail input::placeholder{color:var(--chalk-dim)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--chalk-dim);background:transparent;border:1px solid var(--rule);border-radius:99px;padding:6px 11px;cursor:pointer}
+.chip:hover{color:var(--chalk);border-color:var(--chalk)}
+.chip[aria-pressed=true]{background:var(--chalk);color:var(--board-deep);border-color:var(--chalk)}
+</style>
+<div class="rail" id="lineup">
+  <div class="wrap">
+    <input type="search" id="q" placeholder="Search this shelf: golf, 1893, Chicago" aria-label="Search games">
+    <div class="chips" id="cats" role="group" aria-label="Filter by category"></div>
+  </div>
+</div>
+
+<style>
+main{padding:22px 0 10px}
+.notice{border-left:4px solid var(--rule);padding:6px 0 6px 14px;margin:0 0 18px;color:var(--chalk-dim);font-size:14px;max-width:80ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.plate{display:flex;flex-direction:column;gap:10px;background:var(--plate);border:1px solid var(--rule);border-top:4px solid var(--lamp);border-radius:3px;padding:14px 16px 16px;min-width:0}
+.plate.beta{border-top-color:var(--rule)}
+.plate.feat{grid-column:span 2;background:var(--board)}
+@media (max-width:600px){.plate.feat{grid-column:auto}}
+.plate header{display:flex;justify-content:space-between;gap:10px;color:var(--chalk-dim)}
+.status{display:inline-flex;align-items:center;gap:7px;color:var(--lamp)}
+.beta .status{color:var(--chalk-dim)}
+.lampdot{width:10px;height:10px;border-radius:50%;background:var(--lamp);box-shadow:0 0 8px var(--lamp)}
+.beta .lampdot{background:transparent;border:1.5px solid var(--chalk-dim);box-shadow:none}
+.plate h3{font-family:var(--display);font-weight:800;font-size:30px;line-height:1;text-transform:uppercase;letter-spacing:.02em;margin:0;overflow-wrap:anywhere}
+.plate.feat h3{font-size:44px}
+.plate p{margin:0;font-size:15px}
+.plate .meta{color:var(--chalk-dim);margin-top:auto}
+.plate .btn{font-size:17px;padding:6px 16px;align-self:flex-start}
+.empty{padding:40px 0;color:var(--chalk-dim)}
+.count{color:var(--chalk-dim);margin:0 0 14px}
+</style>
+<main>
+  <div class="wrap">
+    <p class="notice" id="notice"></p>
+    <p class="count mono" id="count" aria-live="polite"></p>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="empty" hidden>No games match that. Clear the search or pick another category.</p>
+  </div>
+</main>
+
+<style>
+.band{background:var(--board);border-top:2px solid var(--rule);border-bottom:2px solid var(--rule);margin-top:34px;padding:38px 0}
+.band h2{font-family:var(--display);font-weight:900;font-size:clamp(36px,6vw,60px);line-height:.95;text-transform:uppercase;margin:6px 0 12px;text-wrap:balance}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:32px;align-items:start}
+@media (max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.band ul{padding-left:18px;margin:0 0 18px;max-width:58ch}
+.band li{margin-bottom:6px}
+.window{background:var(--board-deep);border:2px solid var(--chalk);border-radius:3px;padding:18px}
+.window h3{font-family:var(--display);font-weight:800;font-size:26px;text-transform:uppercase;margin:0 0 6px}
+.window p{margin:0 0 12px;color:var(--chalk-dim);font-size:15px}
+.code-row{display:flex;flex-wrap:wrap;gap:8px}
+.code-row input{flex:1 1 150px;min-width:0;font-family:var(--mono);font-size:16px;letter-spacing:.1em;text-transform:uppercase;color:var(--chalk);background:var(--board);border:2px solid var(--rule);border-radius:3px;padding:8px 12px}
+#pass-msg{min-height:1.5em;margin:10px 0 0;font-size:15px}
+#pass-msg.ok{color:var(--ivy)} #pass-msg.no{color:var(--red)}
+.passed{display:none;color:var(--ivy)} body.has-pass .passed{display:inline}
+body:not(.shelf-o) #pass{display:none}
+</style>
+<section class="band" id="pass">
+  <div class="wrap">
+    <div class="two">
+      <div>
+        <span class="mono" style="color:var(--lamp)">Supporter pass &middot; Originals only <span class="passed">&middot; unlocked on this device</span></span>
+        <h2>Every Original is free to play. The pass buys the extra innings.</h2>
+        <ul>
+          <li>Scenario packs for the Originals as each one ships, starting with the other six world's fairs.</li>
+          <li>New Originals a week before the public lineup.</li>
+          <li>Your name on the supporters board, if you want it there.</li>
+        </ul>
+        <a class="btn lit" id="buy" href="#list" target="_blank" rel="noopener">Get the pass</a>
+        <p class="mono" id="buy-note" style="color:var(--chalk-dim);margin:12px 0 0"></p>
+      </div>
+      <div class="window">
+        <h3>Already a supporter?</h3>
+        <p>Enter the code from your receipt. It unlocks packs in this browser.</p>
+        <form id="pass-form" class="code-row">
+          <input id="pass-code" name="pass-code" autocomplete="off" spellcheck="false" aria-label="Supporter code" placeholder="CODE">
+          <button class="btn" type="submit">Unlock</button>
+        </form>
+        <p id="pass-msg" role="status"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.list{padding:40px 0 34px}
+.list h2{font-family:var(--display);font-weight:900;font-size:clamp(34px,5vw,52px);line-height:1;text-transform:uppercase;margin:0 0 10px}
+.list p{max-width:60ch;margin:0 0 16px}
+footer{border-top:1px solid var(--rule);padding:18px 0 40px;color:var(--chalk-dim)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+footer a{text-decoration:none}footer a:hover{color:var(--lamp)}
+</style>
+<section class="list" id="list">
+  <div class="wrap">
+    <h2>One email when a new game goes live</h2>
+    <p>The list runs through Adam's Substack, Adaptive Asset Analytics. Free. You'll get the newsletter too, and you can turn that part off.</p>
+    <a class="btn lit" id="sub" href="#" target="_blank" rel="noopener">Join the list on Substack</a>
+    <p class="mono" id="sub-url" style="color:var(--chalk-dim);margin-top:12px"></p>
+  </div>
+</section>
+<footer>
+  <div class="wrap mono">
+    <span>Cubbiebear Holdings &middot; Chicago</span>
+    <span>Free Play games are unofficial and not affiliated with any league, team, school or event.</span>
+  </div>
+</footer>
+
+<style>
+#player{position:fixed;inset:0;z-index:50;background:var(--board-deep);display:none;flex-direction:column}
+body.playing #player{display:flex} body.playing{overflow:hidden}
+.pbar{display:flex;align-items:center;gap:12px;padding:6px 10px;background:var(--board);border-bottom:2px solid var(--rule);min-height:44px}
+.pbar .btn{font-size:15px;padding:4px 12px}
+.pbar b{font-family:var(--display);font-weight:800;font-size:20px;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pbar small{color:var(--chalk-dim);font-size:12px;margin-left:auto;text-align:right;min-width:0}
+.pbar a.own{color:var(--chalk-dim);font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+@media (max-width:640px){.pbar small{display:none}.pbar a.own{margin-left:auto}}
+#frame{flex:1;width:100%;border:0;background:#fff}
+</style>
+<div id="player" role="dialog" aria-label="Game player">
+  <div class="pbar">
+    <button class="btn" id="p-back" type="button">&larr; Lineup</button>
+    <b id="p-title"></b>
+    <small id="p-note"></small>
+    <a class="own" id="p-own" href="#" target="_blank" rel="noopener">Own tab &nearr;</a>
+  </div>
+  <iframe id="frame" title="Game" allow="fullscreen; autoplay; gamepad" allowfullscreen></iframe>
+</div>
+
+
+
+<script>
+/* ============ EDIT HERE ============ */
+const CONFIG = {
+  substack: "https://adamniedbalski.substack.com/subscribe",
+  payUrl: "",            // payment link for the pass. Leave "" until it exists.
+  passPrice: "",         // e.g. "$15 once"
+  passHash: "9a3ac44d3fe4edaa28a32810dc117511876f762c2b1c44faeb04dd1ba3d9f7b5"  // SHA-256 of the code, uppercase
+};
+const CATS = {college:"College", baseball:"Baseball", golf:"Golf", sports:"More sports", tycoon:"Tycoons", history:"History & Chicago", money:"Money school"};
+/* s: "f" Free Play (real names, nothing sold) · "o" Originals (pass and packs allowed) */
+const GAMES = [{"id": "conference-wars", "t": "Conference Wars", "c": "college", "s": "f", "beta": 0, "feat": 1, "era": "2005 → 2035", "b": "You're the commissioner in 2005. Sign the TV deal, poach the school next door, and keep your league alive through realignment."}, {"id": "saturday-dynasty", "t": "Saturday Dynasty", "c": "college", "s": "f", "beta": 0, "feat": 1, "era": "1995 → today", "b": "You're the athletic director. Hire the coach, fund the roster, pour the concrete and keep the donors close. 138 FBS programs at their real stadiums."}, {"id": "hot-seat", "t": "Hot Seat", "c": "college", "s": "f", "beta": 0, "feat": 0, "era": "2026 →", "b": "A college football coaching career: 138 FBS and 20 FCS jobs, the 12-team playoff, NIL bidding wars and the portal. Start small and win more than they expect."}, {"id": "bowl-season", "t": "Bowl Season", "c": "college", "s": "f", "beta": 0, "feat": 0, "era": "Year by year", "b": "You run the worst bowl game in America, 30th of 30, kicking off on a weekday at 11 a.m. Sell the name, court conferences and pass 24 rivals on the way to New Year's Day."}, {"id": "hoops-wars", "t": "Hoops Wars", "c": "college", "s": "f", "beta": 0, "feat": 0, "era": "2024 → 2054", "b": "Run a basketball conference through 30 years of March money, NIL and betrayal."}, {"id": "athletic-dept", "t": "Athletic Dept.", "c": "college", "s": "f", "beta": 0, "feat": 0, "era": "8 seasons", "b": "You run the department, not the huddle. Set the budget, sign the deals, manage the donors and answer to the president."}, {"id": "full-member", "t": "Full Member", "c": "college", "s": "f", "beta": 1, "feat": 0, "era": "1980 → 2040", "b": "College realignment with 208 real schools. Play it as an athletic director who wants to grow or a commissioner who wants to survive."}, {"id": "hardwood-dynasty", "t": "Hardwood Dynasty", "c": "college", "s": "f", "beta": 1, "feat": 0, "era": "2026-27", "b": "A basketball athletic director: build the schedule, set the travel budget, run the arena and get to March. 145 real programs."}, {"id": "road-to-williamsport", "t": "Road to Williamsport", "c": "baseball", "s": "f", "beta": 0, "feat": 1, "era": "Summer by summer", "b": "You're the manager and the general manager. Thirteen twelve-year-olds, one summer, and about a one-in-1,500 shot at the last game in August."}, {"id": "friendly-confines", "t": "The Friendly Confines", "c": "baseball", "s": "f", "beta": 0, "feat": 0, "era": "1910 → 2016", "b": "Build a nickel fortune, buy the ball club, build the park. Then still own it when the estate tax comes due in 1981."}, {"id": "baseball-pyramid", "t": "The Baseball Pyramid", "c": "baseball", "s": "f", "beta": 0, "feat": 0, "era": "2027 →", "b": "The closed league opened. Own a club and climb from summer wood-bat ball to the Show, building the ballpark that lets you host it."}, {"id": "the-farm", "t": "The Farm", "c": "baseball", "s": "f", "beta": 0, "feat": 0, "era": "1960 → 2050", "b": "Run a club's scouting and minor-league department. Send scouts out, decide whose reports to believe, and wait years to find out who was right."}, {"id": "blue", "t": "Blue", "c": "baseball", "s": "f", "beta": 0, "feat": 0, "era": "Career", "b": "You're the umpire. Call balls and strikes from rookie ball up while a robo-zone grades every pitch and managers come out to yell."}, {"id": "the-ballot", "t": "The Ballot", "c": "baseball", "s": "f", "beta": 0, "feat": 0, "era": "1936 → 2025", "b": "You hold a Hall of Fame vote. Real writers' ballots, year by year. Mark up to ten names, then see who history let in."}, {"id": "rebel-league", "t": "Rebel League", "c": "baseball", "s": "f", "beta": 0, "feat": 0, "era": "1960s → 80s", "b": "Start a league the establishment says can't last. Steal their stars, invade their cities, and get absorbed on your terms."}, {"id": "relocation", "t": "Relocation", "c": "baseball", "s": "f", "beta": 1, "feat": 0, "era": "1953 → 2022", "b": "Eleven real case files. You own a franchise in trouble and cities are bidding with stadiums."}, {"id": "owners-box", "t": "The Owner's Box", "c": "baseball", "s": "f", "beta": 1, "feat": 0, "era": "1960 → 2050", "b": "Buy a baseball franchise in the year you choose and run it for decades: labor, television, relocation, expansion."}, {"id": "the-circuit", "t": "The Circuit", "c": "golf", "s": "f", "beta": 0, "feat": 1, "era": "College → Tour", "b": "A pro golf career, one week at a time. Every entry fee, flight and hotel comes out of your own account."}, {"id": "major-sunday", "t": "Major Sunday", "c": "golf", "s": "f", "beta": 0, "feat": 0, "era": "One round", "b": "Every round is a Sunday at a major. You start in contention with 18 holes to win it."}, {"id": "world-tour-golf", "t": "World Tour Golf", "c": "golf", "s": "f", "beta": 1, "feat": 0, "era": "Career", "b": "A 3D golf game with a three-click swing and original courses."}, {"id": "post-time", "t": "Post Time", "c": "sports", "s": "f", "beta": 0, "feat": 0, "era": "2027 →", "b": "Start with $100,000, two honest claimers, one unraced homebred colt and his dam. Win the Derby, then win it with a horse you bred."}, {"id": "directeur-sportif", "t": "Directeur Sportif", "c": "sports", "s": "f", "beta": 0, "feat": 0, "era": "21 stages", "b": "You run the team car. 21 stages and 3,333 km from Barcelona to Paris. Make the call every morning, then watch your rider in the standings."}, {"id": "the-network", "t": "The Network", "c": "sports", "s": "f", "beta": 0, "feat": 0, "era": "1960 → 2030", "b": "You run sports for one of the Big Four networks. Real rights packages come up for sealed bids every year."}, {"id": "sports-city-tycoon", "t": "Sports City Tycoon", "c": "sports", "s": "f", "beta": 0, "feat": 0, "era": "2027 →", "b": "Start with empty lots and build a ballpark district around a club you own."}, {"id": "american-real-estate-empire", "t": "American Real Estate Empire", "c": "tycoon", "s": "f", "beta": 0, "feat": 1, "era": "1995 → today", "b": "Chicago, January 1995. You have $50,000 and no reputation. Buy a duplex, fix it, refinance, and expand across 18 cities against five rivals."}, {"id": "resort-king", "t": "Resort King", "c": "tycoon", "s": "f", "beta": 0, "feat": 0, "era": "1960 → 2050", "b": "A hotel dynasty on real geography. You begin with a cheque book and a ferry ticket to Mackinac Island."}, {"id": "press-baron", "t": "Press Baron", "c": "tycoon", "s": "f", "beta": 0, "feat": 0, "era": "1960 → 2050", "b": "One storefront, one press. Build a Chicago neighborhood paper into radio, television and whatever comes after."}, {"id": "the-limited", "t": "The Limited", "c": "tycoon", "s": "f", "beta": 0, "feat": 0, "era": "1960 → 2050", "b": "A Midwestern railroad out of Chicago across Michigan and Wisconsin. Pick your year and dispatch the day."}, {"id": "chicago-parking-empire", "t": "Chicago Parking Empire", "c": "tycoon", "s": "f", "beta": 0, "feat": 0, "era": "2008 →", "b": "Run the concession that operates Chicago's parking meters, neighborhood by neighborhood on the real map."}, {"id": "the-rouge", "t": "The Rouge", "c": "tycoon", "s": "f", "beta": 0, "feat": 0, "era": "1903 → 1975", "b": "Dearborn, 1903. Buy the iron ranges, ore boats and mills until you make every input yourself, and measure your fortune against Henry Ford's."}, {"id": "regents-table", "t": "The Regents' Table", "c": "tycoon", "s": "f", "beta": 0, "feat": 0, "era": "1870 → 2050", "b": "You are the board, and the meeting is every other year. Set tuition, hire faculty, buy the land next door and pour concrete."}, {"id": "the-name", "t": "The Name", "c": "history", "s": "f", "beta": 0, "feat": 0, "era": "1900 →", "b": "A Lloyd's Name with unlimited liability. Write your lines each year, take the real catastrophe years, and try to pass it down."}, {"id": "president", "t": "President: The Campaign", "c": "history", "s": "f", "beta": 0, "feat": 0, "era": "1960 → 2024", "b": "Seventeen real elections built on state-by-state returns. Take over a campaign and try to change the map."}, {"id": "chicago-free-roam", "t": "Chicago Free Roam", "c": "history", "s": "f", "beta": 1, "feat": 0, "era": "Sandbox", "b": "$2,500, a Lakeview studio and a '98 hatchback. Drive, bike, boat or ride the L from the Museum Campus to Wilmette."}, {"id": "treaty-wars", "t": "Treaty Wars", "c": "money", "s": "f", "beta": 0, "feat": 0, "era": "20-year career", "b": "A reinsurance career that starts with the job interview. Price treaties, watch your aggregation and survive the bids."}, {"id": "peak-season", "t": "Peak Season", "c": "tycoon", "s": "o", "beta": 0, "feat": 1, "era": "1995 →", "b": "You own one mountain. Buy the hills, launch the pass, and price the competition into the ground. Or don't."}, {"id": "undercard", "t": "Undercard", "c": "sports", "s": "o", "beta": 0, "feat": 1, "era": "1975 → 2000", "b": "You do not fight. You decide who fights whom. Build a stable, make a champion, then make the fight everyone wants."}, {"id": "expositions", "t": "Expositions of the World", "c": "history", "s": "o", "beta": 0, "feat": 1, "era": "1876 → 1967", "b": "Seven world's fairs on one engine, starting with Chicago 1893. Win the fair in Congress, build on deadline, run the gate, decide what survives."}, {"id": "last-trip", "t": "Last Trip of the Season", "c": "history", "s": "o", "beta": 0, "feat": 1, "era": "1958 → 1975", "b": "A Great Lakes captain's career. Haul ore, read the weather, bring the crew home."}, {"id": "the-house", "t": "The House", "c": "tycoon", "s": "o", "beta": 0, "feat": 0, "era": "Open-ended", "b": "Start with a sawdust joint and $250,000. Place slots, pits and bars square by square and build the rating."}, {"id": "the-syndicate", "t": "The Syndicate", "c": "tycoon", "s": "o", "beta": 0, "feat": 0, "era": "1960 → 2050", "b": "Start a reinsurance company with $10 million of seed capital, in 1960 or any year after."}, {"id": "american-dream", "t": "American Dream", "c": "tycoon", "s": "o", "beta": 0, "feat": 0, "era": "1950 → 2025", "b": "January 1950, $10,000 to your name and eight rival families. Found a business and build a dynasty over 75 years."}, {"id": "las-vegas-empire", "t": "Las Vegas Empire", "c": "tycoon", "s": "o", "beta": 0, "feat": 0, "era": "Open-ended", "b": "Start with $5 million, an aging casino and a small hotel. Build a hospitality and entertainment empire."}, {"id": "gilded-cottage", "t": "Gilded Cottage", "c": "tycoon", "s": "o", "beta": 0, "feat": 0, "era": "Gilded Age", "b": "Build an oil fortune, then the summer cottage it pays for. Real prices, real taxes, real heirs."}, {"id": "the-l", "t": "The L", "c": "history", "s": "o", "beta": 0, "feat": 0, "era": "1892 →", "b": "Build Chicago's elevated lines on the real street grid, half a mile at a time, from a council that is for sale."}, {"id": "charter", "t": "Charter", "c": "tycoon", "s": "o", "beta": 1, "feat": 0, "era": "1975 → 2030", "b": "Illinois, 1975: one bank, one office, no branches. Roll up the county map through every deregulation wave and keep the board from firing you."}, {"id": "hub-control", "t": "Hub Control", "c": "tycoon", "s": "o", "beta": 1, "feat": 0, "era": "10 quarters", "b": "Run an airline hub on a live clock: gates, slots, fuel, and a flag carrier whose stock you want to own."}, {"id": "great-fire", "t": "Great Fire", "c": "history", "s": "o", "beta": 1, "feat": 0, "era": "1871 → 1909", "b": "Rebuild Chicago after the fire, lot by lot, and catch Potter Palmer before the Plan of 1909."}, {"id": "setback", "t": "Setback", "c": "history", "s": "o", "beta": 1, "feat": 0, "era": "1871 → today", "b": "A Loop developer building under whatever height and setback code is in force that decade."}, {"id": "block-boss", "t": "Block Boss", "c": "money", "s": "o", "beta": 0, "feat": 0, "era": "Ages 8-10", "b": "You have $10 and 10 days. Run the best lemonade stand on the block and beat Zoe's Juice Stand across the street."}, {"id": "lifeflow", "t": "LifeFlow", "c": "money", "s": "o", "beta": 0, "feat": 0, "era": "Month by month", "b": "Pick a career and run a life one month at a time: save, invest, pay down debt, chase the raise."}];
+const UNTESTED = ["world-tour-golf","chicago-free-roam"];
+/* ============ END EDIT ============ */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let shelf = "f", cat = "all";
+const NOTICE = {
+  f: "Free Play games are unofficial, fan-made simulations. They are not affiliated with, sponsored by or endorsed by any league, team, school, tour or event named in them. Nothing on this shelf is for sale.",
+  o: "Originals are set in invented worlds or in history. All of them are free to play. The supporter pass adds scenario packs and early access."
+};
+function card(g){
+  return `<article class="plate${g.beta?" beta":""}${g.feat?" feat":""}">
+    <header class="mono"><span class="status"><i class="lampdot"></i>${g.beta?"Beta":"Play now"}</span><span>${esc(CATS[g.c])}</span></header>
+    <h3>${esc(g.t)}</h3><p>${esc(g.b)}</p>
+    <div class="meta mono">${esc(g.era)}</div>
+    <a class="btn lit" href="#play-${g.id}">Play</a></article>`;
+}
+function draw(){
+  const q = $("q").value.trim().toLowerCase();
+  const list = GAMES.filter(g => g.s===shelf && (cat==="all"||g.c===cat) &&
+      (!q || (g.t+" "+g.b+" "+CATS[g.c]+" "+g.era).toLowerCase().includes(q)))
+    .sort((a,b) => (a.beta-b.beta) || (b.feat-a.feat));
+  $("grid").innerHTML = list.map(card).join("");
+  $("empty").hidden = list.length > 0;
+  $("count").textContent = list.length + (list.length===1?" game":" games") + (cat==="all"?"":" in "+CATS[cat]);
+  $("notice").textContent = NOTICE[shelf];
+}
+function chips(){
+  const used = new Set(GAMES.filter(g => g.s===shelf).map(g => g.c));
+  if (cat!=="all" && !used.has(cat)) cat = "all";
+  const all = [["all","All"]].concat(Object.entries(CATS).filter(([k]) => used.has(k)));
+  $("cats").innerHTML = all.map(([k,v]) => `<button type="button" class="chip" data-c="${k}" aria-pressed="${k===cat}">${esc(v)}</button>`).join("");
+}
+function setShelf(s){
+  shelf = s;
+  document.body.classList.toggle("shelf-o", s==="o");
+  $("door-free").setAttribute("aria-selected", s==="f"); $("door-orig").setAttribute("aria-selected", s==="o");
+  chips(); draw();
+}
+$("cats").addEventListener("click", e => { const b = e.target.closest(".chip"); if(!b) return; cat = b.dataset.c; chips(); draw(); });
+$("q").addEventListener("input", draw);
+for (const d of document.querySelectorAll(".door")) d.addEventListener("click", () => { location.hash = d.dataset.shelf==="o" ? "#originals" : "#free"; });
+
+$("n-all").textContent = GAMES.length;
+$("n-free").textContent = GAMES.filter(g => g.s==="f").length;
+$("n-orig").textContent = GAMES.filter(g => g.s==="o").length;
+$("n-beta").textContent = GAMES.filter(g => g.beta).length;
+
+$("sub").href = CONFIG.substack;
+$("sub-url").textContent = CONFIG.substack.replace(/^https?:\/\//,"");
+if (CONFIG.payUrl){ $("buy").href = CONFIG.payUrl; if (CONFIG.passPrice) $("buy").textContent = "Get the pass · " + CONFIG.passPrice; }
+else { $("buy").href = CONFIG.substack; $("buy").textContent = "Tell me when the pass opens"; $("buy-note").textContent = "The pass isn't on sale yet. The email list hears first."; }
+
+/* supporter pass: an honor-system unlock kept in this browser */
+const KEY = "cubbiebear.pass";
+let had = false; try { had = localStorage.getItem(KEY) === "1"; } catch(e){}
+document.body.classList.toggle("has-pass", had);
+async function sha(s){
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2,"0")).join("");
+}
+$("pass-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const m = $("pass-msg"), v = $("pass-code").value.trim().toUpperCase();
+  if (!v){ m.className = "no"; m.textContent = "Type the code from your receipt."; return; }
+  let ok = false; try { ok = (await sha(v)) === CONFIG.passHash; } catch(err){}
+  if (ok){ try { localStorage.setItem(KEY,"1"); } catch(err){} document.body.classList.add("has-pass"); m.className = "ok"; m.textContent = "Unlocked. Thanks for backing the arcade."; $("pass-code").value = ""; }
+  else { m.className = "no"; m.textContent = "That code didn't match. Check the receipt email and try again."; }
+});
+
+/* player: each game runs in its own folder, shown here in a frame */
+function play(g){
+  $("p-title").textContent = g.t;
+  $("p-note").textContent = g.s==="f" ? "Unofficial fan-made simulation. Not affiliated with any league, team, school or event." : "A Cubbiebear Original";
+  const src = "games/" + g.id + "/index.html";
+  $("p-own").href = src;
+  if ($("frame").getAttribute("src") !== src) $("frame").setAttribute("src", src);
+  document.body.classList.add("playing");
+}
+function stop(){ document.body.classList.remove("playing"); $("frame").removeAttribute("src"); }
+$("p-back").addEventListener("click", () => { const g = GAMES.find(x => "#play-"+x.id === location.hash); location.hash = g && g.s==="o" ? "#originals" : "#free"; });
+addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("playing")) $("p-back").click(); });
+
+function ownerRows(){ if(!$("owner-rows")) return;
+  $("owner-rows").innerHTML = GAMES.map(g => `<tr><td><b>${esc(g.t)}</b><br>${esc(CATS[g.c])}</td>
+    <td><span class="tag ${g.s}">${g.s==="f"?"Free Play":"Originals"}</span>${g.beta?' <span class="tag b">Beta</span>':""}</td>
+    <td>${UNTESTED.includes(g.id)?"Not testable in my sandbox":"Loaded and took 40 random clicks with no crash"}</td>
+    <td>${esc(g.note)}</td></tr>`).join("");
+}
+function route(){
+  const h = location.hash;
+  
+  const g = h.startsWith("#play-") ? GAMES.find(x => "#play-"+x.id === h) : null;
+  if (g){ if (g.s !== shelf) setShelf(g.s); play(g); return; }
+  if (document.body.classList.contains("playing")) stop();
+  if (h === "#originals") setShelf("o"); else if (h === "#free" || !h) setShelf("f");
+  
+  if (h === "#list") $("list").scrollIntoView();
+}
+addEventListener("hashchange", route);
+setShelf("f"); route();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

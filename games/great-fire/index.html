@@ -1,0 +1,1256 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Great Fire</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;600;700&family=Courier+Prime:wght@400;700&family=Holtwood+One+SC&family=Sorts+Mill+Goudy:ital@0;1&display=swap">
+<style>
+:root{
+  /* Layout: an open Sanborn fire-insurance atlas on green bookcloth. Map sheet left, ledger leaves right; one column on phones. */
+  --cloth:#1c3127; --cloth-hi:#284434; --gilt:#d4b56c; --gilt-dim:#a08b56;
+  --paper:#ece5cf; --paper-2:#e0d6b8; --rule:#b5a883; --ink:#24201b; --ink-2:#5c5345;
+  --frame:#efcd55; --brick:#eb9d95; --stone:#94b9d5; --steel:#c48e5b; --char:#5f584f; --water:#a9cde0; --park:#bdd09d;
+  --fire:#e2521b; --fire-2:#f6a428;
+  --you:#b0241b; --palmer:#683c8e; --brooks:#11707b; --leiter:#86590f;
+  --good:#2f6b33; --bad:#a3271d;
+  --f-display:"Holtwood One SC","Rockwell",Georgia,serif;
+  --f-body:"Sorts Mill Goudy",Georgia,"Times New Roman",serif;
+  --f-label:"Archivo Narrow","Arial Narrow","Helvetica Neue",Arial,sans-serif;
+  --f-fig:"Courier Prime","Courier New",monospace;
+  color-scheme:light;
+}
+html{background:var(--cloth)}
+body{
+  background-color:var(--cloth); color:var(--paper); font-family:var(--f-body); font-size:15px; line-height:1.4;
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.02) 0 2px,transparent 2px 5px),repeating-linear-gradient(-45deg,rgba(0,0,0,.06) 0 2px,transparent 2px 6px);
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px)); padding-block:14px 56px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gilt);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+
+/* Plate */
+.plate{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:18px;padding:10px 16px;border:1px solid var(--gilt-dim);box-shadow:inset 0 0 0 4px var(--cloth),inset 0 0 0 5px rgba(212,181,108,.45)}
+.brand h1{font-family:var(--f-display);font-weight:400;color:var(--gilt);margin:0;font-size:clamp(24px,3.6vw,36px);letter-spacing:.04em;line-height:1;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+.brand p{margin:4px 0 0;font-family:var(--f-label);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gilt-dim)}
+.yearbox{border-left:1px solid var(--gilt-dim);padding-left:16px}
+.yr{font-family:var(--f-display);font-size:32px;line-height:1;color:var(--paper);font-variant-numeric:tabular-nums}
+.era{font-family:var(--f-label);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gilt)}
+.goal{font-size:14px;color:var(--paper);opacity:.92;min-width:0}
+.goal b{color:var(--gilt);font-weight:400;font-family:var(--f-label);letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+.endbtn{font-family:var(--f-display);font-size:17px;background:var(--gilt);color:var(--cloth);border:0;padding:12px 18px;box-shadow:inset 0 0 0 2px var(--cloth),inset 0 0 0 3px var(--gilt),0 2px 0 rgba(0,0,0,.4);white-space:nowrap}
+.endbtn span{font-family:var(--f-label);font-size:10px;letter-spacing:.1em;opacity:.7;margin-left:6px;vertical-align:2px}
+.endbtn:hover{filter:brightness(1.07)}
+.endbtn:disabled{opacity:.5;cursor:wait}
+.ticker{font-style:italic;color:var(--paper);opacity:.85;font-size:14px;padding:0 4px;min-height:1.4em}
+.ticker b{font-style:normal;font-family:var(--f-label);letter-spacing:.12em;text-transform:uppercase;font-size:11px;color:var(--gilt);margin-right:8px}
+
+/* Race + coach */
+.race{min-width:0;display:flex;flex-direction:column;gap:4px}
+.race .rl{display:flex;justify-content:space-between;gap:8px;font-family:var(--f-label);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gilt)}
+.race .bar{height:14px;border:1px solid var(--gilt-dim);display:flex;background:var(--cloth)}
+.race .bar i{display:block;height:100%}
+.race .rv{display:flex;justify-content:space-between;gap:8px;font-family:var(--f-fig);font-size:14px;font-variant-numeric:tabular-nums}
+.race .rv b{font-weight:700}
+.coach{display:flex;gap:12px;align-items:center;background:var(--ink);border:1px solid var(--gilt-dim);border-left:5px solid var(--fire-2);padding:9px 12px;color:var(--paper);min-height:48px}
+.coach .tag{font-family:var(--f-label);font-weight:700;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--fire-2);flex:none}
+.coach .txt{flex:1;min-width:0;font-size:16px}
+.coach .go{font-family:var(--f-label);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;background:var(--fire-2);color:var(--ink);border:0;padding:8px 14px;flex:none}
+.coach .go:hover{filter:brightness(1.08)}
+.viewtog{display:inline-flex;border:1px solid var(--ink)}
+.viewtog button{font-family:var(--f-label);font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;background:var(--paper);color:var(--ink);border:0;padding:6px 14px}
+.viewtog button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.mapwrap.zoom{overflow:auto;max-height:78vh}
+.mapwrap.zoom #map{width:200%;max-width:none}
+.tabs{display:flex;border-bottom:1px solid var(--ink);margin:-2px 0 10px}
+.tabs button{flex:1;font-family:var(--f-label);font-weight:700;font-size:11px;letter-spacing:.16em;text-transform:uppercase;background:none;border:0;border-bottom:3px solid transparent;padding:6px 4px;color:var(--ink-2)}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--you)}
+details.stmt{margin-top:10px}
+details.stmt summary{font-family:var(--f-label);font-size:11px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;color:var(--ink-2)}
+
+/* Desk */
+.desk{display:grid;grid-template-columns:minmax(0,1fr) 352px;gap:16px;align-items:start}
+.sheet{background:var(--paper);color:var(--ink);padding:12px 14px 10px;border:1px solid rgba(0,0,0,.4);box-shadow:0 2px 0 rgba(0,0,0,.25),0 20px 44px rgba(0,0,0,.45);min-width:0}
+.sheethead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:6px;flex-wrap:wrap}
+.kicker{font-family:var(--f-label);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-2)}
+.sheethead h2{margin:2px 0 0;font-family:var(--f-label);font-weight:700;font-size:clamp(15px,2vw,19px);letter-spacing:.14em;text-transform:uppercase}
+.ovl{display:flex;gap:6px}
+.chip{font-family:var(--f-label);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;background:transparent;border:1px solid var(--ink);color:var(--ink);padding:4px 8px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px;align-items:center}
+.tool{font-family:var(--f-label);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;background:var(--paper);border:1px solid var(--ink);color:var(--ink);padding:6px 9px;display:inline-flex;gap:7px;align-items:center}
+.tool .sw{width:14px;height:14px;border:1px solid var(--ink);display:inline-block}
+.tool[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.tool[aria-pressed="true"] .sw{border-color:var(--paper)}
+.tool:disabled{opacity:.45;cursor:not-allowed}
+.tool .lock{font-size:10px;letter-spacing:.04em;opacity:.8}
+.stepper{display:inline-flex;align-items:stretch;border:1px solid var(--ink);margin-left:auto}
+.stepper button{background:var(--paper);border:0;width:30px;font-size:17px;color:var(--ink)}
+.stepper button:hover{background:var(--paper-2)}
+.stepper .sv{font-family:var(--f-label);font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:6px 8px;border-left:1px solid var(--ink);border-right:1px solid var(--ink);min-width:96px;text-align:center}
+.stepper .sv b{font-family:var(--f-fig);font-size:14px}
+.mapwrap{position:relative}
+#map{width:100%;height:auto;display:block;cursor:crosshair;touch-action:manipulation}
+.tip{position:absolute;pointer-events:none;background:var(--paper);color:var(--ink);border:1px solid var(--ink);box-shadow:3px 3px 0 rgba(0,0,0,.18);padding:7px 9px;font-size:13px;max-width:240px;z-index:3}
+.tip .a{font-family:var(--f-label);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+.tip .n{font-family:var(--f-fig);font-size:12.5px}
+.tip .act{margin-top:4px;padding-top:4px;border-top:1px dashed var(--rule);font-family:var(--f-label);font-size:12px}
+.firebanner{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:var(--ink);color:var(--fire-2);font-family:var(--f-label);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:12.5px;padding:8px 12px;max-width:92%;text-align:center;border:1px solid var(--fire);z-index:4}
+.hint{margin:6px 0 0;font-family:var(--f-label);font-size:12px;letter-spacing:.04em;color:var(--ink-2)}
+
+/* Ledger leaves */
+.ledger{display:flex;flex-direction:column;gap:12px;min-width:0}
+.leaf{background:var(--paper);color:var(--ink);padding:11px 14px 12px;border:1px solid rgba(0,0,0,.4);box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.leaf h3{margin:0 0 8px;font-family:var(--f-label);font-weight:700;font-size:11px;letter-spacing:.2em;text-transform:uppercase;border-bottom:1px solid var(--ink);padding-bottom:4px;display:flex;justify-content:space-between;gap:8px}
+.leaf h3 span{font-weight:400;letter-spacing:.08em;color:var(--ink-2)}
+.rows{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:14px}
+.rows .n,.num{font-family:var(--f-fig);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.rows .sub{color:var(--ink-2)}
+.rows .tot{border-top:1px solid var(--ink);padding-top:3px;font-weight:700}
+.pos{color:var(--good)} .neg{color:var(--bad)}
+.stand{display:grid;grid-template-columns:18px 14px 1fr auto;gap:5px 8px;align-items:center;font-size:14px}
+.stand .rk{font-family:var(--f-fig);color:var(--ink-2)}
+.stand .sq{width:12px;height:12px;display:inline-block;border:1px solid var(--ink)}
+.stand .me{font-weight:700}
+.stand small{display:block;font-family:var(--f-label);font-size:11px;letter-spacing:.06em;color:var(--ink-2);text-transform:uppercase}
+#spark{width:100%;height:72px;display:block;margin-top:8px}
+.btnrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.btn{font-family:var(--f-label);font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;background:var(--paper);border:1px solid var(--ink);color:var(--ink);padding:6px 9px}
+.btn:hover{background:var(--paper-2)}
+.btn.dark{background:var(--ink);color:var(--paper)}
+.btn.dark:hover{background:#3a332a}
+.btn.warn{border-color:var(--bad);color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.carriers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:6px}
+.carrier{border:1px solid var(--ink);background:var(--paper);color:var(--ink);padding:5px 6px;text-align:left;font-size:12px;line-height:1.2}
+.carrier b{display:block;font-family:var(--f-label);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.carrier[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.meter{height:9px;border:1px solid var(--ink);background:var(--paper-2);position:relative;margin:3px 0 6px}
+.meter i{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
+.lotname{font-family:var(--f-label);font-weight:700;font-size:16px;letter-spacing:.06em;text-transform:uppercase;line-height:1.1}
+.lotsub{font-size:13px;color:var(--ink-2);margin-bottom:6px}
+.opts{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.opt{display:grid;grid-template-columns:16px 1fr auto;gap:8px;align-items:center;text-align:left;border:1px solid var(--ink);background:var(--paper);color:var(--ink);padding:6px 8px;font-size:13px}
+.opt:hover{background:var(--paper-2)}
+.opt:disabled{opacity:.45;cursor:not-allowed}
+.opt .sw{width:14px;height:14px;border:1px solid var(--ink)}
+.opt .n{font-family:var(--f-fig);font-size:12.5px;text-align:right}
+.opt small{display:block;color:var(--ink-2);font-size:11.5px}
+.empty{color:var(--ink-2);font-style:italic;font-size:14px}
+.key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;font-size:13px}
+.key h3{grid-column:1/-1}
+.key div{display:flex;align-items:center;gap:7px}
+.key .sw{width:16px;height:12px;border:1px solid var(--ink);flex:none}
+.foot{font-family:var(--f-label);font-size:11.5px;letter-spacing:.08em;color:var(--gilt-dim);text-align:center;padding-top:6px}
+.foot button{background:none;border:0;color:var(--gilt);text-decoration:underline;font-family:inherit;letter-spacing:inherit;font-size:inherit;padding:0 4px}
+
+/* Modal */
+.modal{position:fixed;inset:0;background:rgba(14,26,20,.82);display:flex;align-items:center;justify-content:center;z-index:20;padding:20px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px));overflow-y:auto}
+.modal-in{width:min(560px,100%);margin:auto}
+.slip{background:var(--paper);color:var(--ink);padding:20px 22px 18px;border:1px solid var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.5);transform:rotate(-.4deg);position:relative}
+.slip::before,.slip::after{content:"";position:absolute;top:-9px;width:70px;height:20px;background:rgba(236,229,207,.6);border:1px solid rgba(0,0,0,.08)}
+.slip::before{left:18px;transform:rotate(-4deg)} .slip::after{right:18px;transform:rotate(3deg)}
+.slip-k{font-family:var(--f-label);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-2);border-bottom:1px solid var(--ink);padding-bottom:5px}
+.slip h3{font-family:var(--f-display);font-weight:400;font-size:clamp(22px,4vw,28px);margin:10px 0 8px;line-height:1.1;text-wrap:balance}
+.slip p{font-size:16.5px;margin:0 0 12px;max-width:62ch}
+.choices{display:flex;flex-direction:column;gap:7px}
+.choice{text-align:left;border:1px solid var(--ink);background:var(--paper);color:var(--ink);padding:9px 11px}
+.choice:hover{background:var(--ink);color:var(--paper)}
+.choice b{display:block;font-family:var(--f-label);font-size:14.5px;letter-spacing:.04em;text-transform:uppercase}
+.choice span{display:block;font-size:13.5px;opacity:.8}
+.reveal{border:2px solid var(--you);padding:10px 12px;margin-top:10px;position:relative}
+.stamp{font-family:var(--f-label);font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--you);font-size:11.5px;margin-bottom:4px}
+.reveal p{font-size:15px;margin-bottom:10px}
+.claims{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 12px}
+.claims td{padding:5px 4px;border-bottom:1px dotted var(--rule)}
+.claims td.num{font-family:var(--f-fig)}
+.claims tr.pending td{opacity:.35}
+.claims tfoot td{border-top:2px solid var(--ink);border-bottom:0;font-weight:700}
+
+/* Cover */
+.cover{background:var(--cloth-hi);color:var(--paper);border:1px solid var(--gilt-dim);padding:26px 24px 22px;box-shadow:inset 0 0 0 6px var(--cloth-hi),inset 0 0 0 7px var(--gilt-dim),0 24px 60px rgba(0,0,0,.6)}
+.cover .vol{font-family:var(--f-label);letter-spacing:.3em;text-transform:uppercase;font-size:11px;color:var(--gilt-dim);text-align:center}
+.cover h2{font-family:var(--f-display);font-weight:400;color:var(--gilt);text-align:center;font-size:clamp(40px,9vw,64px);margin:6px 0 2px;line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.5)}
+.cover .sub{text-align:center;font-style:italic;color:var(--paper);opacity:.9;margin:0 0 14px}
+.cover .pitch{font-size:16px;max-width:60ch;margin:0 auto 14px;text-align:center}
+.cover ul{margin:0 auto 16px;padding:0;list-style:none;max-width:46ch;display:flex;flex-direction:column;gap:5px}
+.cover li{font-size:14.5px;display:flex;gap:9px;align-items:flex-start}
+.cover li .sw{width:13px;height:13px;flex:none;margin-top:4px;border:1px solid var(--paper)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.fields label{font-family:var(--f-label);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gilt-dim);display:flex;flex-direction:column;gap:4px}
+.fields input{font-family:var(--f-body);font-size:16px;background:var(--paper);color:var(--ink);border:1px solid var(--gilt-dim);padding:8px 9px;width:100%}
+.cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.shelf{margin-top:18px;border-top:1px solid var(--gilt-dim);padding-top:12px}
+.shelf h4{margin:0 0 8px;font-family:var(--f-label);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gilt-dim);text-align:center;font-weight:400}
+.spines{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.spine{border:1px solid var(--gilt-dim);padding:8px 6px;text-align:center;font-size:12px;line-height:1.2;min-height:76px;display:flex;flex-direction:column;justify-content:space-between;gap:4px}
+.spine b{font-family:var(--f-label);letter-spacing:.06em;text-transform:uppercase;font-size:12px;color:var(--gilt)}
+.spine.lock{opacity:.6}
+.spine em{font-family:var(--f-label);font-style:normal;font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+.storemsg{text-align:center;font-size:13px;color:var(--gilt);min-height:1.2em;margin-top:8px}
+.grades{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 12px}
+.grade{border:1px solid var(--ink);padding:8px 10px;text-align:center}
+.grade .g{font-family:var(--f-display);font-size:44px;line-height:1}
+.grade .l{font-family:var(--f-label);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2)}
+.share{font-family:var(--f-fig);font-size:12.5px;background:var(--paper-2);border:1px dashed var(--ink-2);padding:8px 10px;white-space:pre-wrap;margin:0 0 10px;user-select:all}
+
+/* Toasts */
+.toasts{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px;z-index:30;pointer-events:none;max-width:min(360px,calc(100% - 32px))}
+.toast{background:var(--ink);color:var(--paper);border-left:4px solid var(--gilt);padding:8px 12px;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.4);animation:tin .25s ease-out}
+.toast.bad{border-left-color:var(--fire)}
+.toast b{font-family:var(--f-label);letter-spacing:.12em;text-transform:uppercase;font-size:11px;color:var(--gilt);display:block}
+@keyframes tin{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+
+@media (max-width:960px){.desk{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){
+  .plate{grid-template-columns:1fr auto;gap:10px 12px}
+  .race{grid-column:1/-1;order:3}
+  .coach{flex-wrap:wrap}
+  .coach .txt{flex-basis:100%;order:2}
+  .coach .go{order:3}
+  .yearbox{border-left:0;padding-left:0;text-align:right}
+  .endbtn{grid-column:1/-1;order:4}
+  .stepper{margin-left:0}
+  .fields{grid-template-columns:1fr}
+  .spines{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sheet{padding:10px 8px}
+}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}}
+</style>
+
+<div class="wrap">
+  <header class="plate">
+    <div class="brand"><h1>Great Fire</h1><p id="firmline">Insurance atlas of the burnt district</p></div>
+    <div class="yearbox"><div class="yr" id="yr">1871</div><div class="era" id="era">The Fire</div></div>
+    <div class="race" id="race"></div>
+    <button id="endBtn" class="endbtn" type="button">End year<span>E</span></button>
+  </header>
+  <div class="coach" id="coach"></div>
+  <div class="ticker" id="ticker"></div>
+  <main class="desk">
+    <section class="sheet" aria-label="Map">
+      <div class="sheethead">
+        <div class="viewtog" role="group" aria-label="View"><button type="button" id="vIso" aria-pressed="true">Skyline</button><button type="button" id="vMap" aria-pressed="false">Atlas</button></div>
+        <div class="ovl"><button class="chip" id="ovValue" type="button" aria-pressed="false">Land value</button><button class="chip" id="ovRisk" type="button" aria-pressed="false">Fire risk</button><button class="chip" id="zoomBtn" type="button" aria-pressed="false">Zoom</button></div>
+      </div>
+      <div class="tools" id="tools"></div>
+      <div class="mapwrap" id="mapwrap"><canvas id="map" aria-label="Map of Chicago blocks"></canvas><div id="tip" class="tip" hidden></div><div id="firebanner" class="firebanner" hidden></div></div>
+      <p class="hint">Pick a material, then click a gray lot to buy and build it in one click. Red flags are yours. Keys 1–6 switch tools, E ends the year.</p>
+    </section>
+    <aside class="ledger">
+      <div class="leaf" id="lotLeaf"></div>
+      <div class="leaf" id="bookLeaf"></div>
+      <div class="leaf" id="infoLeaf"></div>
+    </aside>
+  </main>
+  <div class="foot">Volume I of the atlas · <button id="newBtn" type="button">New game</button> · <button id="shelfBtn" type="button">Atlas volumes</button></div>
+</div>
+<div id="modal" class="modal" hidden><div class="modal-in" id="modalIn"></div></div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* ===================== Store surface =====================
+   Paid volumes reuse this engine with a new map + event deck.
+   To sell: paste a Stripe Payment Link into checkoutUrl. */
+const STORE={price:'$4.99',checkoutUrl:'',volumes:[
+  {id:'chi1871',title:'Chicago',sub:'1871 · the burnt district',free:true},
+  {id:'bos1872',title:'Boston',sub:'1872 · 65 acres downtown',free:false},
+  {id:'bal1904',title:'Baltimore',sub:'1904 · 30 hours of fire',free:false},
+  {id:'sf1906',title:'San Francisco',sub:'1906 · quake & fire',free:false},
+  {id:'white',title:'White City',sub:'1893 · run the World’s Fair',free:false}]};
+const KEY='greatfire_save_v1';
+
+/* ===================== Geometry ===================== */
+const W=20,H=28,C=24,ML=66,MT=14,MR=10,MB=58,LW=ML+W*C+MR,LH=MT+H*C+MB;
+const DIRS4=[[1,0],[-1,0],[0,1],[0,-1]];
+const DIRS8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+const NRIVER=[[3,0],[3,1],[3,2],[3,3],[3,4],[4,4],[4,5],[4,6],[4,7],[4,8],[5,8],[5,9],[5,10],[5,11]];
+const COLN_S={6:'Market',7:'Franklin',8:'Wells',9:'LaSalle',10:'Clark',11:'Dearborn',12:'State',13:'Wabash',14:'Michigan',15:'Lake Park',16:'Lake Park'};
+const COLN_N={4:'Kingsbury',5:'Kingsbury',6:'Market',7:'Franklin',8:'Wells',9:'LaSalle',10:'Clark',11:'Dearborn',12:'State',13:'Rush',14:'Pine',15:'Lake Shore',16:'Lake Shore'};
+const COLN_W={0:'Halsted',1:'Union',2:'Desplaines',3:'Jefferson',4:'Clinton'};
+const ROWN={0:'Fullerton',1:'Webster',2:'Armitage',3:'North',4:'Schiller',5:'Goethe',6:'Division',7:'Oak',8:'Walton',9:'Chicago',10:'Ontario',11:'Kinzie',12:'Fulton',13:'Lake',14:'Randolph',15:'Washington',16:'Madison',17:'Monroe',18:'Adams',19:'Jackson',20:'Van Buren',21:'Harrison',22:'Polk',23:'Taylor',24:'Forquer',25:'DeKoven',26:'Bunker',27:'Twelfth'};
+
+/* ===================== Economy tables ===================== */
+const MATS=['frame','brick','stone','steel'];
+const MATNAME={frame:'Frame',brick:'Brick',stone:'Stone',steel:'Fireproof'};
+const CPS={frame:2200,brick:5400,stone:8600,steel:24000};
+const Q={frame:.75,brick:1,stone:1.2,steel:1.3};
+const UC={frame:1,brick:1,stone:1,steel:2};
+const SPREAD={frame:.16,brick:.05,stone:.025,steel:.006};
+const MATRATE={frame:.026,brick:.009,stone:.006,steel:.0028};
+const DEPT=[1,.82,.66,.52];
+const CARRIERS={none:{name:'Self-insure',sub:'no premium',mult:0},local:{name:'Prairie State',sub:'Chicago mutual',mult:1},london:{name:'Liverpool & London',sub:'always pays',mult:1.7}};
+const DEM={1872:1.6,1873:1.35,1874:1.0,1875:.85,1876:.82,1877:.82,1878:.88,1879:.98,1880:1.05,1881:1.12,1882:1.18,1883:1.2,1884:1.15,1885:1.18,1886:1.22,1887:1.28,1888:1.32,1889:1.36,1890:1.42,1891:1.5,1892:1.62,1893:1.55,1894:.9,1895:.86,1896:.85,1897:.92,1898:1,1899:1.06,1900:1.1,1901:1.14,1902:1.18,1903:1.2,1904:1.18,1905:1.22,1906:1.25,1907:1.08,1908:1.1,1909:1.18};
+const GROW={1872:.08,1873:-.03,1874:-.06,1875:-.06,1876:-.04,1877:-.03,1878:0,1879:.03,1880:.05,1881:.06,1882:.07,1883:.06,1884:.05,1885:.07,1886:.08,1887:.09,1888:.1,1889:.1,1890:.11,1891:.1,1892:.08,1893:0,1894:-.07,1895:-.05,1896:-.03,1897:.02,1898:.04,1899:.05,1900:.05,1901:.05,1902:.05,1903:.05,1904:.04,1905:.05,1906:.05,1907:-.02,1908:.03,1909:.04};
+const COST={1872:1.35,1873:1.15,1874:.9,1875:.86,1876:.85,1877:.85,1878:.88,1891:1.1,1892:1.12,1893:1.1,1894:.9,1895:.88,1896:.9,1897:.92,1906:1.08,1907:1.05};
+const PANIC=new Set([1873,1874,1875,1893,1894,1907]);
+const RIVALS=['palmer','brooks','leiter'];
+const ALL=['you','palmer','brooks','leiter'];
+const WHO={you:{name:'You',short:'You'},palmer:{name:'Potter Palmer',short:'Palmer',note:'State Street'},brooks:{name:'Peter Brooks',short:'Brooks',note:'Boston money'},leiter:{name:'Levi Leiter',short:'Leiter',note:'Buys the dips'}};
+const WIND={SW:[.707,-.707],S:[0,-1],W:[1,0],NW:[.707,.707],N:[0,1],NE:[-.707,.707],E:[-1,0],SE:[-.707,-.707]};
+const LANDMARKS={
+  hotel:{name:'Grand Hotel',from:1872,rule:'Stone or fireproof, 5+ stories, South Division',ok:c=>c.div==='S'&&(c.b.m==='stone'||c.b.m==='steel')&&c.b.s>=5},
+  emporium:{name:'Department Store',from:1879,rule:'5+ stories on State, Dearborn or Wabash',ok:c=>c.div==='S'&&c.x>=11&&c.x<=13&&c.b.s>=5&&c.b.m!=='frame'},
+  exchange:{name:'Exchange',from:1885,rule:'8+ stories, Wells to Dearborn',ok:c=>c.div==='S'&&c.x>=8&&c.x<=11&&c.b.s>=8},
+  theater:{name:'Theater',from:1880,rule:'Brick or better, 4+ stories, South Division',ok:c=>c.div==='S'&&c.b.m!=='frame'&&c.b.s>=4}};
+
+let S=null;
+const ui={view:'iso',zoom:false,tab:'rivals',smoke:[],pulse:0,coach:null,tool:'inspect',stories:4,sel:-1,hover:-1,overlay:null,busy:false,burning:null,flick:0,sellArm:-1};
+let COL={};
+
+/* ===================== RNG (state lives in save) ===================== */
+function R(){let a=(S.rs=(S.rs+0x6D2B79F5)|0);let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ===================== Helpers ===================== */
+const cellAt=(x,y)=>(x<0||y<0||x>=W||y>=H)?null:S.cells[y*W+x];
+const own=(id='you')=>S.cells.filter(c=>c.o===id);
+function dem(){return DEM[S.year]??(1.2+.04*Math.sin(S.year))}
+function grow(){return GROW[S.year]??.03}
+function costIdx(){return COST[S.year]??1}
+function ltv(){return PANIC.has(S.year)?.3:(S.year>=1880?.55:.5)}
+function rate(){return PANIC.has(S.year)?.09:(S.year>=1897?.05:S.year>=1880?.06:.07)}
+function tallF(s){return 1+.05*Math.max(0,s-6)}
+function bv(b){if(!b)return 0;return Math.round(CPS[b.m]*b.s*tallF(b.s)*Math.max(.4,1-.015*b.age));}
+function buildCost(m,s,pid){return Math.round(CPS[m]*s*tallF(s)*costIdx()*((S.players[pid]&&S.players[pid].labor)||1));}
+function askPrice(c,pid){let p=c.lv+bv(c.b)*1.15;if(pid==='you'&&S.discountYear===S.year)p*=.78;return Math.round(p);}
+function allowed(m,c){if(m==='steel'&&S.year<1885)return false;if(m==='frame'&&c&&S.limits[c.div])return false;return true;}
+function maxStories(m){const y=S.year;let cap=m==='frame'?3:m==='brick'?(y>=1880?7:5):m==='stone'?(y>=1880?10:6):(y<1885?0:y<1890?12:y<1892?16:21);if(m==='stone'||m==='steel')cap=Math.min(cap,S.heightCap);return cap;}
+function effS(s){return s<=6?s:6+(s-6)*.8}
+function rentFor(c,m,s,lm){return .022*c.lv*Q[m]*effS(s)*dem()*(c.div==='S'?S.occ:1)*(lm?1.35:1);}
+function rentOf(c){const b=c.b;if(!b||b.uc>0||!c.o||c.o==='city')return 0;return rentFor(c,b.m,b.s,b.lm);}
+function propVal(pid){let v=0;for(const c of S.cells)if(c.o===pid)v+=c.lv+bv(c.b);return v;}
+function nw(pid){const p=S.players[pid];return p.cash+propVal(pid)-p.debt;}
+function ranks(){return ALL.slice().sort((a,b)=>nw(b)-nw(a));}
+function rankOf(id){return ranks().indexOf(id)+1;}
+function isPark(c){return c.t==='park';}
+function nearRiver(x,y){for(const[dx,dy]of DIRS4){const k=geoT(x+dx,y+dy);if(k==='river')return true;}return false;}
+function addr(c){const col=c.div==='S'?COLN_S[c.x]:c.div==='N'?COLN_N[c.x]:COLN_W[c.x];return `${col||'—'} & ${ROWN[c.y]||'—'}`;}
+function divName(d){return d==='S'?'South Division':d==='N'?'North Division':'West Division';}
+function ownerName(o){if(!o)return 'Local owners · for sale';if(o==='city')return 'The city';if(o==='you')return S.firm;const p=S.players[o];return p.estate?`${WHO[o].short} estate`:WHO[o].name;}
+function fmt(n){const a=Math.abs(n),s=n<0?'−':'';if(a>=1e6)return s+'$'+(a/1e6).toFixed(a>=1e7?1:2)+'M';if(a>=1e4)return s+'$'+Math.round(a/1000)+'k';if(a>=1000)return s+'$'+(a/1000).toFixed(1)+'k';return s+'$'+Math.round(a);}
+function fmtFull(n){return(n<0?'−':'')+'$'+Math.round(Math.abs(n)).toLocaleString('en-US');}
+function esc(t){return String(t).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));}
+
+/* ===================== Map construction ===================== */
+const NRSET=new Set(NRIVER.map(([x,y])=>y*W+x));
+function geoT(x,y){
+  if(x<0||y<0||x>=W||y>=H)return null;
+  if(x>=17)return 'lake';
+  if(NRSET.has(y*W+x))return 'river';
+  if(y===12&&x>=5)return 'river';
+  if(y>12&&x===5)return 'river';
+  return 'land';
+}
+function geoDiv(x,y){
+  if(y<12){let mx=-1;for(const[rx,ry]of NRIVER)if(ry===y)mx=Math.max(mx,rx);return x>mx?'N':'W';}
+  if(y===12)return 'W';
+  return x>5?'S':'W';
+}
+function baseLV(c){
+  let v;const{x,y,div}=c;
+  if(div==='S'){const d=Math.hypot(x-12,y-16);v=16000+150000*Math.exp(-d/3.1);}
+  else if(div==='N'){const d=Math.hypot(x-13,(y-10)*.8);v=10000+42000*Math.exp(-d/3.6)+(x>=15?9000:0);}
+  else{const d=Math.hypot(x-5,y-16);v=7000+14000*Math.exp(-d/3.5);}
+  if(nearRiver(x,y))v+=11000;
+  return Math.round(v*(.95+.1*R()));
+}
+function prefire(c){
+  if(c.div==='S'){const center=Math.hypot(c.x-12,c.y-16)<4.5;const r=R();
+    return center?{m:r<.35?'stone':'brick',s:3+Math.floor(R()*3)}:{m:r<.6?'frame':'brick',s:2+Math.floor(R()*2)};}
+  if(c.div==='N')return{m:R()<.75?'frame':'brick',s:2+Math.floor(R()*2)};
+  return{m:R()<.9?'frame':'brick',s:1+Math.floor(R()*2)};
+}
+function inBurn(c){
+  if(c.t!=='land')return false;
+  if(c.div==='W')return c.x>=3&&c.x<=4&&c.y>=19&&c.y<=25;
+  if(c.div==='S')return c.y>=13&&(c.y<=20||(c.y===21&&c.x>=11));
+  if(c.div==='N')return !(c.x===14&&c.y===9);
+  return false;
+}
+function mkP(id,cash,carrier){return{id,cash,debt:0,carrier,labor:1,lms:{},estate:false};}
+
+function newGame(name,firm){
+  S={v:1,rs:(Date.now()^0x5f3759df)|0,year:1872,cells:[],players:{},name:name||'You',firm:firm||'Prairie Land Co.',
+    limits:{S:false,N:false,W:false},heightCap:99,dept:0,premMult:1,premUntil:0,taxRate:.012,civic:5,occ:1,
+    hist:[],seen:{},ach:{},notes:[],tut:0,fires:0,firesSurvived:0,discountYear:0,fairStake:0,ended:false,over:false,statement:null,ticker:'',started:false,claims:null};
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    let t=geoT(x,y);const c={i:y*W+x,x,y,t,div:null,lv:0,b:null,o:null,ch:false,name:''};
+    if(t==='land'){c.div=geoDiv(x,y);
+      if(c.div==='N'&&y<=2&&x>=10)c.t='park';
+      if(c.div==='S'&&x>=15&&y>=13&&y<=22)c.t='park';}
+    S.cells.push(c);
+  }
+  for(const c of S.cells){if(c.t==='land'||c.t==='park'){c.lv=baseLV(c);}if(c.t==='land')c.b=Object.assign(prefire(c),{age:12,uc:0});}
+  const wt=cellAt(14,9);wt.o='city';wt.b={m:'stone',s:4,age:2,uc:0};wt.name='Water Tower';
+  S.players={you:mkP('you',30000,'local'),palmer:mkP('palmer',150000,'london'),brooks:mkP('brooks',200000,'london'),leiter:mkP('leiter',110000,'local')};
+  const give=(id,list)=>list.forEach(([x,y])=>{cellAt(x,y).o=id;});
+  give('palmer',[[12,14],[12,17],[12,18]]);
+  give('leiter',[[12,15],[13,16]]);
+  give('you',[[9,13],[7,15],[10,16],[12,10]]);
+  S.claims=[
+    {co:'Garden City Fire & Marine',home:'Chicago',face:80000,pct:0},
+    {co:'Lakeside Mutual',home:'Chicago',face:70000,pct:+(.1+R()*.1).toFixed(2)},
+    {co:'Knickerbocker & Hudson',home:'New York',face:80000,pct:+(.55+R()*.2).toFixed(2)},
+    {co:'Liverpool & London Fire Office',home:'London',face:70000,pct:1}];
+  calcOcc();ORDER=null;ui.smoke=[];
+}
+
+/* ===================== Year engine ===================== */
+function settle(pid){
+  const p=S.players[pid];const st={rent:0,op:0,tax:0,prem:0,int:0,rec:0,loss:0,sold:0};
+  const cm=CARRIERS[p.carrier].mult;
+  for(const c of S.cells){if(c.o!==pid)continue;
+    const r=rentOf(c);st.rent+=r;st.op+=r*.3;st.tax+=(c.lv+bv(c.b))*S.taxRate;
+    if(c.b&&c.b.uc===0&&cm>0)st.prem+=bv(c.b)*MATRATE[c.b.m]*cm*S.premMult*(c.b.retro?.85:1);}
+  st.int=p.debt*rate();
+  p.cash+=st.rent-st.op-st.tax-st.prem-st.int;
+  return st;
+}
+function forcedSale(id){
+  const mine=own(id).sort((a,b)=>(a.lv+bv(a.b))-(b.lv+bv(b.b)));if(!mine.length)return 0;
+  const c=mine[0];const price=Math.round((c.lv+bv(c.b))*.7);
+  const buyer=RIVALS.filter(r=>r!==id&&S.players[r].cash>=price).sort((a,b)=>RIV[b].zone(c)-RIV[a].zone(c))[0];
+  if(buyer&&RIV[buyer].zone(c)>0){S.players[buyer].cash-=price;c.o=buyer;}else c.o=null;
+  if(id==='you')toast('Forced sale',`${addr(c)} went for ${fmt(price)} to cover your lender.`,true);
+  return price;
+}
+function solvency(id){
+  const p=S.players[id];const cap=ltv()*propVal(id);
+  if(p.debt>cap+1){const call=p.debt-cap;const pay=Math.min(call,Math.max(0,p.cash));p.cash-=pay;p.debt-=pay;let rem=call-pay;
+    let guard=0;while(rem>0&&own(id).length&&guard++<40){const got=forcedSale(id);const d=Math.min(rem,got);p.debt-=d;rem-=d;p.cash+=got-d;}
+    if(id==='you'&&call>1000)S.notes.push(`Your lender called ${fmt(call)} of your loan.`);}
+  if(p.cash<0){const room=Math.max(0,ltv()*propVal(id)-p.debt);const b=Math.min(room,-p.cash);p.debt+=b;p.cash+=b;
+    let guard=0;while(p.cash<0&&own(id).length&&guard++<40)p.cash+=forcedSale(id);}
+}
+function calcOcc(){let f=0;for(const c of S.cells)if(c.div==='S'&&c.b&&c.b.uc===0&&c.o!=='city')f+=c.b.s;const D=240+17*(S.year-1872);S.occ=clamp(f?D/f:1,.6,1);}
+function growLand(){
+  const g=grow();const lms=S.cells.filter(c=>c.b&&c.b.lm&&!c.b.uc);
+  for(const c of S.cells){if(c.t!=='land')continue;let sum=0,n=0,ch=0;
+    for(const[dx,dy]of DIRS4){const k=cellAt(c.x+dx,c.y+dy);if(k&&k.t==='land'){n++;if(k.b&&!k.b.uc)sum+=k.b.s;if(k.ch&&!k.b)ch++;}}
+    const avg=n?sum/n:0;const sp=clamp(.01*(avg-3)/3,-.015,.025)-ch*.004;
+    let lb=0;for(const l of lms){if(Math.abs(l.x-c.x)<=2&&Math.abs(l.y-c.y)<=2){lb=.012;break;}}
+    c.lv=Math.max(3000,c.lv*(1+g+sp+lb+(R()-.5)*.012));}
+}
+
+/* ----- Rivals ----- */
+const RIV={
+  palmer:{lev:.3,buys:2,zone:c=>{if(c.div==='S')return(c.x>=11&&c.x<=13)?3:1;if(c.div==='N'&&c.x>=14&&c.y>=3&&c.y<=10)return S.year>=1882?2.6:.4;return 0;},mat:c=>(S.year>=1888&&allowed('steel',c))?'steel':'stone'},
+  brooks:{lev:.2,buys:1,zone:c=>c.div==='S'?((c.x>=7&&c.x<=11&&c.y>=15&&c.y<=21)?3:1):0,mat:c=>S.year>=1885?'steel':S.year>=1882?'stone':'brick'},
+  leiter:{lev:.25,buys:1,zone:c=>c.div==='S'?((c.x>=11&&c.x<=14&&c.y<=17)?2.5:1.5):c.div==='N'?.6:0,mat:c=>(S.year>=1889&&allowed('steel',c))?'steel':'brick'}};
+function aiBuild(id,c){
+  const p=S.players[id];let m=RIV[id].mat(c);if(!allowed(m,c))m='brick';
+  const per=buildCost(m,1,id)*1.05;const mx=maxStories(m);
+  const s=Math.min(mx,Math.floor((p.cash*.85)/per));if(s<2)return false;
+  const cost=buildCost(m,s,id);p.cash-=cost;c.b={m,s,age:0,uc:UC[m]};c.ch=false;return true;
+}
+function aiTurn(id){
+  const p=S.players[id],cfg=RIV[id];const pv=propVal(id);
+  const tgt=Math.min(cfg.lev,ltv())*pv;
+  if(!PANIC.has(S.year)&&p.debt<tgt-10000){const add=tgt-p.debt;p.debt+=add;p.cash+=add;}
+  if(PANIC.has(S.year)&&p.cash>pv*.1&&p.debt>0){const r=Math.min(p.debt,p.cash*.3);p.debt-=r;p.cash-=r;}
+  const mine=own(id);
+  for(const c of mine)if(!c.b)aiBuild(id,c);
+  let ups=id==='brooks'?2:1;if(p.estate)ups=0;
+  for(const c of mine.slice().sort((a,b)=>b.lv-a.lv)){if(ups<=0)break;
+    if(c.b&&c.b.uc===0){const m=cfg.mat(c);if(!allowed(m,c))continue;const mx=maxStories(m);
+      if(c.b.s<=mx*.5&&c.b.age>=5){const cost=buildCost(m,mx,id);if(p.cash>cost*1.25){p.cash-=cost;c.b={m,s:mx,age:0,uc:UC[m]};ups--;}}}}
+  let nb=cfg.buys;if(id==='leiter'&&dem()<1)nb+=2;if(p.estate)nb=0;
+  const cands=S.cells.filter(c=>c.t==='land'&&!c.o&&cfg.zone(c)>0).map(c=>({c,sc:cfg.zone(c)*Math.pow(c.lv,.7)*(.75+.5*R())/(askPrice(c,id)/c.lv)})).sort((a,b)=>b.sc-a.sc).slice(0,14);
+  for(const{c}of cands){if(nb<=0)break;const price=askPrice(c,id);const m=cfg.mat(c);
+    const need=price+(c.b?0:buildCost(allowed(m,c)?m:'brick',Math.min(4,maxStories(m)||4),id));
+    if(p.cash>=need*1.1){p.cash-=price;c.o=id;if(!c.b)aiBuild(id,c);nb--;}}
+}
+function locals(){
+  const pr=S.year===1872?.3:S.year===1873?.2:.07;
+  for(const c of S.cells){if(c.t!=='land'||c.o||c.b)continue;if(R()>=pr)continue;
+    let m;if(allowed('frame',c))m=c.div==='S'?(R()<.55?'brick':'frame'):(R()<.72?'frame':'brick');else m='brick';
+    const s=m==='frame'?2+Math.floor(R()*2):2+Math.floor(R()*3);c.b={m,s,age:0,uc:0};c.ch=false;}
+}
+
+/* ----- Fire ----- */
+function canBurn(c){return c&&c.t==='land'&&c.b&&c.o!=='city';}
+function randWind(){if(R()<.4)return 'SW';const k=Object.keys(WIND);return k[Math.floor(R()*k.length)];}
+function inBox(c,b){return c.x>=b.x0&&c.x<=b.x1&&c.y>=b.y0&&c.y<=b.y1;}
+function spread(f){
+  const wv=WIND[f.wind],df=DEPT[S.dept],box=f.box,boost=f.boost||1;
+  const burning=new Set([f.start.i]);let front=[f.start];const steps=[[f.start.i]];let guard=0;
+  while(front.length&&guard++<40){const nx=[];
+    for(const c of front){
+      for(const[dx,dy]of DIRS8){const n=cellAt(c.x+dx,c.y+dy);if(!n||burning.has(n.i)||!canBurn(n))continue;if(box&&!inBox(n,box))continue;
+        const L=Math.hypot(dx,dy);const dot=(dx*wv[0]+dy*wv[1])/L;const wm=1+.6*dot;const diag=dx&&dy?.5:1;
+        const p=SPREAD[n.b.m]*(n.b.uc?1.2:1)*(n.b.retro?.7:1)*wm*df*diag*boost;
+        if(R()<p){burning.add(n.i);nx.push(n);}}
+      if(c.b&&c.b.m==='frame'&&R()<.06*df*boost){const n=cellAt(c.x+Math.round(wv[0]*2),c.y+Math.round(wv[1]*2));
+        if(n&&!burning.has(n.i)&&canBurn(n)&&(!box||inBox(n,box))&&R()<SPREAD[n.b.m]*3){burning.add(n.i);nx.push(n);}}}
+    if(nx.length)steps.push(nx.map(c=>c.i));front=nx;}
+  return{steps,cells:[...burning].map(i=>S.cells[i])};
+}
+function weightedPick(arr,wf){let t=0;for(const a of arr)t+=wf(a);let r=R()*t;for(const a of arr){r-=wf(a);if(r<=0)return a;}return arr[arr.length-1];}
+async function animateSteps(steps,label,speed){
+  ui.burning=new Set();showBanner(label);
+  for(const st of steps){for(const i of st){ui.burning.add(i);addSmoke(S.cells[i]);}for(const i of ui.burning)if(Math.random()<.25)addSmoke(S.cells[i]);stepSmoke();ui.flick++;draw();await sleep(speed);}
+  for(let k=0;k<7;k++){stepSmoke();ui.flick++;draw();await sleep(90);}
+}
+async function fadeSmoke(){for(let k=0;k<14&&ui.smoke.length;k++){stepSmoke();draw();await sleep(60);}ui.smoke=[];}
+async function runFires(st){
+  const list=[];const y=S.year;
+  if(y===1874){const s=cellAt(9,23);if(!s.b)s.b={m:'frame',s:2,age:3,uc:0};list.push({start:s,wind:'SW',boost:2.3,box:{x0:6,x1:16,y0:19,y1:27},label:'July 14, 1874 · Fire at Clark & Taylor · wind from the SW'});}
+  const built=S.cells.filter(canBurn);const frames=built.filter(c=>c.b.m==='frame').length;
+  const n=1+Math.round(frames/60)+(R()<.3?1:0);
+  for(let k=0;k<n;k++){const c=weightedPick(built,c=>({frame:4,brick:1,stone:.5,steel:.15})[c.b.m]);if(c)list.push({start:c,wind:randWind()});}
+  const summary=[];
+  for(const f of list){
+    if(!canBurn(f.start))continue;
+    const res=spread(f);const cells=res.cells;if(!cells.length)continue;
+    const touchesYou=cells.some(c=>c.o==='you');
+    if(cells.length>=3||touchesYou){
+      const lbl=f.label||`Fire at ${addr(f.start)} · wind from the ${f.wind} · ${cells.length} block${cells.length>1?'s':''}`;
+      await animateSteps(res.steps,lbl,cells.length>12?55:85);}
+    let total=0;const loss={};
+    for(const c of cells){const v=bv(c.b);total+=v;const k=c.o||'_';loss[k]=(loss[k]||0)+v;}
+    const frac=total<450000?1:Math.max(.12,450000/total);
+    for(const id of ALL){const L=loss[id]||0;if(!L)continue;const p=S.players[id];
+      const pay=p.carrier==='none'?0:p.carrier==='local'?L*frac:L;p.cash+=pay;
+      if(id==='you'){st.loss+=L;st.rec+=pay;}}
+    for(const c of cells){c.b=null;c.ch=true;}
+    ui.burning=null;hideBanner();await fadeSmoke();draw();
+    if(cells.length>=3){S.fires++;summary.push(`${cells.length} blocks at ${addr(f.start)}`);}
+    if(touchesYou){const mine=cells.filter(c=>c.o==='you').length;const L=loss.you||0;const pay=S.players.you.carrier==='none'?0:S.players.you.carrier==='local'?L*frac:L;
+      toast('Fire',`You lost ${mine} building${mine>1?'s':''} worth ${fmt(L)}. Insurance paid ${fmt(pay)}.`,true);}
+    if(frac<.6&&total>=450000)S.notes.push(`Prairie State Mutual paid ${Math.round(frac*100)}¢ on the dollar after a ${fmt(total)} fire.`);
+    if(cells.length>=3&&!touchesYou&&own().some(c=>c.b))S.firesSurvived++;
+  }
+  return summary;
+}
+
+/* ===================== End of year ===================== */
+async function endYear(){
+  if(ui.busy||S.over)return;ui.busy=true;setBusy(true);ui.sellArm=-1;
+  S.notes=[];const y=S.year;
+  const st=settle('you');for(const id of RIVALS)settle(id);
+  let done=0;for(const c of S.cells)if(c.b&&c.b.uc>0){c.b.uc--;if(c.b.uc===0&&c.o==='you')done++;}
+  if(done)toast('Completed',`${done} building${done>1?'s':''} finished. Rent starts next year.`);
+  for(const id of ALL)solvency(id);
+  growLand();calcOcc();
+  for(const id of RIVALS)aiTurn(id);
+  locals();
+  const fireSum=await runFires(st);
+  for(const c of S.cells)if(c.b&&c.b.uc===0)c.b.age++;
+  if(S.premUntil&&y>=S.premUntil){S.premMult=S.premMult/1.6;S.premUntil=0;}
+  st.net=st.rent-st.op-st.tax-st.prem-st.int+st.rec;
+  S.statement=st;S.statementYear=y;
+  S.year++;calcOcc();
+  if(S.year===1885||S.year===1900)S.dept=Math.min(3,S.dept+1);
+  if(S.year===1879&&S.dept===0)S.dept=1;
+  S.hist.push({y:S.year,nw:Object.fromEntries(ALL.map(id=>[id,nw(id)]))});
+  const parts=[];
+  parts.push(`Rents ran ${dem()>=1.2?'hot':dem()>=1?'steady':'soft'}`);
+  if(fireSum.length)parts.push(`Fires: ${fireSum.join('; ')}`);
+  parts.push(`Your net for ${y}: ${fmt(st.net)}`);
+  for(const n of S.notes)parts.push(n);
+  S.ticker=`<b>${y} in review</b>${esc(parts.join(' · '))}`;
+  if(nw('you')<0&&!own().length){S.over=true;}
+  checkAch();save();render();
+  await runCards();
+  ui.busy=false;setBusy(false);save();render();
+}
+
+/* ===================== Player actions ===================== */
+function tryBuy(c,extra=0){
+  if(c.t!=='land'||c.o)return false;const price=askPrice(c,'you');const p=S.players.you;
+  if(p.cash<price+extra){toast('Short of cash',`That takes ${fmt(price+extra)}. You have ${fmt(p.cash)}. Borrow in your books.`,true);return false;}
+  p.cash-=price;c.o='you';return true;
+}
+function tryBuild(c,m,s,quiet){
+  const p=S.players.you;
+  if(!allowed(m,c)){toast('Not allowed',m==='frame'?'Wood is banned inside the fire limits here.':'Fireproof steel arrives in 1885.',true);return false;}
+  const mx=maxStories(m);s=clamp(s,1,mx);const cost=buildCost(m,s,'you');
+  if(p.cash<cost){if(!quiet)toast('Short of cash',`${MATNAME[m]} ×${s} costs ${fmt(cost)}. You have ${fmt(p.cash)}.`,true);return false;}
+  p.cash-=cost;c.b={m,s,age:0,uc:UC[m]};c.ch=false;return true;
+}
+function cellClick(c){
+  if(ui.busy||!c)return;ui.sel=c.i;ui.sellArm=-1;const t=ui.tool;
+  if(t==='buy'&&c.t==='land'&&!c.o){if(tryBuy(c))toast('Bought',`${addr(c)} for ${fmt(askPrice(c,'you'))}.`);}
+  else if(MATS.includes(t)&&c.t==='land'){
+    const s=clamp(ui.stories,1,maxStories(t));
+    if(c.o==='you'&&!c.b){tryBuild(c,t,s);}
+    else if(!c.o&&!c.b){if(!allowed(t,c)){tryBuild(c,t,s);}else{const cost=buildCost(t,s,'you');if(tryBuy(c,cost))tryBuild(c,t,s);}}
+  }
+  checkAch();render();save();
+}
+function rebuild(c,m,s){
+  const p=S.players.you;const demo=Math.round(bv(c.b)*.08);const cost=buildCost(m,s,'you')+demo;
+  if(p.cash<cost){toast('Short of cash',`Knocking down and rebuilding costs ${fmt(cost)}.`,true);return;}
+  p.cash-=demo;c.b=null;tryBuild(c,m,s);render();save();
+}
+function sellLot(c){
+  const price=Math.round((c.lv+bv(c.b))*.92);
+  const buyer=RIVALS.filter(r=>!S.players[r].estate&&S.players[r].cash>=price&&RIV[r].zone(c)>0).sort((a,b)=>RIV[b].zone(c)-RIV[a].zone(c))[0];
+  if(buyer){S.players[buyer].cash-=price;c.o=buyer;}else c.o=null;
+  S.players.you.cash+=price;toast('Sold',`${addr(c)} to ${buyer?WHO[buyer].short:'a local buyer'} for ${fmt(price)}.`);
+  ui.sellArm=-1;render();save();
+}
+function dedicate(c,k){
+  const cost=Math.round(bv(c.b)*.25);const p=S.players.you;
+  if(p.cash<cost){toast('Short of cash',`The fit-out costs ${fmt(cost)}.`,true);return;}
+  p.cash-=cost;c.b.lm=k;c.name=LANDMARKS[k].name;p.lms[k]=c.i;if(k==='theater')S.civic+=2;
+  toast('Landmark',`${addr(c)} is now your ${LANDMARKS[k].name}. Rents ×1.35, and the blocks around it rise faster.`);
+  checkAch();render();save();
+}
+function borrow(amt){const p=S.players.you;const room=Math.max(0,ltv()*propVal('you')-p.debt);const a=Math.min(amt,room);if(a<1000){toast('No room',`Your lender caps you at ${Math.round(ltv()*100)}% of property value.`,true);return;}p.debt+=a;p.cash+=a;render();save();}
+function repay(amt){const p=S.players.you;const a=Math.min(amt,p.debt,p.cash);if(a<=0)return;p.debt-=a;p.cash-=a;render();save();}
+
+/* ===================== Scores ===================== */
+function cityParts(){
+  let built=0,nf=0,land=0,sS=0,nS=0;
+  for(const c of S.cells){if(c.t!=='land'||(c.div!=='S'&&c.div!=='N'))continue;land++;
+    if(c.b&&!c.b.uc){built++;if(c.b.m!=='frame')nf++;if(c.div==='S'){sS+=c.b.s;nS++;}}}
+  const fp=built?nf/built:0,rb=land?built/land:0,avg=nS?sS/nS:0;
+  return{fp,rb,avg,fpPts:35*fp,rbPts:20*rb,skyPts:Math.min(20,avg/8*20),civPts:clamp(S.civic,0,25)};
+}
+function cityScore(){const p=cityParts();return Math.round(p.fpPts+p.rbPts+p.skyPts+p.civPts);}
+function letter(sc){return sc>=88?'A':sc>=80?'A−':sc>=72?'B+':sc>=64?'B':sc>=56?'B−':sc>=48?'C+':sc>=40?'C':sc>=30?'D':'F';}
+function fortuneGrade(){const r=ranks();const me=r.indexOf('you');const a=nw(r[0]),b=nw(r[1]);
+  if(me===0)return a>=b*1.3?'A':'A−';if(me===1)return nw('you')>=a*.85?'B+':'B';if(me===2)return nw('you')>=nw(r[1])*.85?'C+':'C';return 'D';}
+const ACH=[
+  {id:'first',t:'First walls up',test:()=>own().some(c=>c.b&&c.b.uc===0&&c.b.age<=1)},
+  {id:'state',t:'A corner on State Street',test:()=>own().some(c=>c.div==='S'&&c.x===12)},
+  {id:'lots10',t:'Ten lots on the map',test:()=>own().length>=10},
+  {id:'five',t:'Five stories',test:()=>own().some(c=>c.b&&c.b.s>=5)},
+  {id:'ten',t:'Ten stories',test:()=>own().some(c=>c.b&&c.b.s>=10)},
+  {id:'sky',t:'Skyscraper: sixteen stories',test:()=>own().some(c=>c.b&&c.b.s>=16)},
+  {id:'lm',t:'A landmark of your own',test:()=>Object.keys(S.players.you.lms).length>0},
+  {id:'m1',t:'Millionaire',test:()=>nw('you')>=1e6},
+  {id:'m5',t:'Five million',test:()=>nw('you')>=5e6},
+  {id:'top',t:'Richest builder in Chicago',test:()=>S.year>1872&&rankOf('you')===1}];
+function checkAch(){for(const a of ACH){if(!S.ach[a.id]&&a.test()){S.ach[a.id]=S.year;toast('Milestone',a.t);}}}
+
+/* ===================== Event deck ===================== */
+function boost(fn,m){for(const c of S.cells)if(c.t==='land'&&fn(c))c.lv*=m;}
+function cityLandmark(x,y,name,m,s){const c=cellAt(x,y);if(c.o&&c.o!=='city')return;c.o='city';c.b={m,s,age:0,uc:0,lm:'city'};c.ch=false;c.name=name;}
+const EVENTS=[
+ {id:'limits',y:1872,k:'January 1872 · City Council',t:'Where does wood end?',
+  b:'The council wants to ban wooden buildings inside new “fire limits.” Downtown owners want the ban everywhere. North Side workers who own lots want to rebuild cheap cottages before winter, and thousands are ready to march on City Hall.',
+  c:[{l:'Ban wood across the whole burnt district',h:'Frame banned in South and North divisions · City +6',fx:()=>{S.limits.S=S.limits.N=true;S.civic+=6;}},
+     {l:'Ban it downtown only',h:'Frame banned in the South Division · City +3',fx:()=>{S.limits.S=true;S.civic+=3;}},
+     {l:'No limits. Let people rebuild.',h:'Frame allowed everywhere · City −4',fx:()=>{S.civic-=4;}}],
+  r:'After a large protest march in January 1872, the council kept limits on the business district but left much of the North Side open to wooden cottages. A citywide rule came only after another big fire in 1874.'},
+ {id:'palmer72',y:1872,k:'1872 · State Street',t:'Palmer bets the street',
+  b:'Potter Palmer owned much of State Street, and most of it burned. He is borrowing heavily to rebuild it bigger, starting with a new Palmer House hotel.',
+  fx:()=>{const c=cellAt(12,17);if(c.o==='palmer'){c.b={m:'stone',s:6,age:0,uc:1,lm:'hotel'};c.name='Palmer House';S.players.palmer.debt+=90000;S.players.palmer.cash+=90000-buildCost('stone',6,'palmer');}},
+  r:'The new Palmer House opened in 1875 and was advertised as fireproof. Palmer built it largely on borrowed money.'},
+ {id:'panic73',y:1873,k:'September 1873 · Wall Street',t:'The Panic of 1873',
+  b:'Jay Cooke & Company, one of the biggest banks in the country, has failed. Credit is freezing. Lenders are calling loans, rents are slipping, and owners who rebuilt on borrowed money are about to sell cheap.',
+  c:[{l:'Go bargain hunting',h:'Every lot you buy this year is 22% off',fx:()=>{S.discountYear=1873;}},
+     {l:'Raise cash: sell your weakest lot',h:'Sell at market before prices fall',fx:()=>{const m=own().sort((a,b)=>(a.lv+bv(a.b))-(b.lv+bv(b.b)))[0];if(m)sellLot(m);}},
+     {l:'Sit tight',h:'Ride it out',fx:()=>{}}],
+  r:'The panic started a depression that lasted about five years. Chicago building slowed sharply, and owners who had borrowed to rebuild lost properties to their lenders.'},
+ {id:'underwriters',y:1875,k:'October 1874 · National Board of Fire Underwriters',t:'Fix it, or lose your insurance',
+  b:'The July 1874 fire burned dozens of blocks south of the old burnt district, almost all of them wood. Now the national fire underwriters say they will pull out of Chicago unless the city bans wood everywhere and rebuilds its fire department.',
+  c:[{l:'Back the reforms',h:'Wood banned citywide · better fire department · City +6',fx:()=>{S.limits.S=S.limits.N=S.limits.W=true;S.reformed=true;S.dept=Math.min(3,S.dept+1);S.civic+=6;}},
+     {l:'Fight them in the papers',h:'Premiums ×1.6 for three years · City −3',fx:()=>{S.premMult*=1.6;S.premUntil=1877;S.civic-=3;}}],
+  r:'The city gave in. The council extended the fire limits and reorganized the fire department, and the insurance companies stayed.'},
+ {id:'strike77',y:1877,k:'July 1877 · Halsted Street',t:'The Great Railroad Strike',
+  b:'A national rail strike has reached Chicago. Crowds have shut the yards, and your construction crews want a raise before they go back to work.',
+  c:[{l:'Pay the raise',h:'Your building costs +5% · City +3',fx:()=>{S.players.you.labor*=1.05;S.civic+=3;}},
+     {l:'Hire guards and new crews',h:'$6,000 now · costs −3% · City −3',fx:()=>{S.players.you.cash-=6000;S.players.you.labor*=.97;S.civic-=3;}}],
+  r:'Police and federal troops broke the strike after days of fighting at the Halsted Street viaduct. About 30 people were killed.'},
+ {id:'elev',y:1880,k:'1880 · Office blocks',t:'The safe elevator',
+  b:'Passenger elevators with safety brakes are now standard in new office blocks. Upper floors rent as well as lower ones. Brick can now go to 7 stories, stone to 10.',
+  r:'Elevators changed which floors were worth the most. Before them, the top floor of a walk-up was the cheapest space in the building.'},
+ {id:'goldcoast',y:1882,k:'1882 · Lake Shore Drive',t:'Palmer’s castle',
+  b:'Potter Palmer is building a stone castle on the lakefront, far north of downtown. Society is following him, and North Side lakefront lots are climbing.',
+  fx:()=>boost(c=>c.div==='N'&&c.x>=14&&c.y>=3&&c.y<=10,1.3),
+  r:'Palmer’s move helped create the Gold Coast. His castle was torn down in 1950.'},
+ {id:'montauk',y:1882,k:'1882 · Monroe & Dearborn',t:'They’re calling it a sky-scraper',
+  b:'Boston’s Brooks brothers have put up a 10-story office block at Monroe and Dearborn, designed by Burnham & Root. People are starting to call buildings like it sky-scrapers.',
+  fx:()=>{const c=cellAt(11,17);if(!c.o||c.o==='brooks'){c.o='brooks';c.b={m:'stone',s:10,age:0,uc:0};c.ch=false;c.name='Montauk';}},
+  r:'The Montauk Block is often called the first building to be named a skyscraper. It was torn down in 1902.'},
+ {id:'jenney',y:1885,k:'1885 · LaSalle & Adams',t:'A building with bones',
+  b:'William Le Baron Jenney has finished the Home Insurance Building with an iron and steel frame that carries the walls. Fireproof construction is unlocked: taller, lighter, and very hard to burn.',
+  fx:()=>{boost(c=>c.div==='S'&&Math.abs(c.x-9)<=2&&Math.abs(c.y-19)<=2,1.15);cityLandmark(9,19,'Board of Trade','stone',8);},
+  r:'It is widely called the first skyscraper, and it was paid for by an insurance company. The new Board of Trade opened at LaSalle and Jackson the same year.'},
+ {id:'haymarket',y:1886,k:'May 1886 · Haymarket Square',t:'The eight-hour day',
+  b:'Tens of thousands of Chicago workers have struck for an eight-hour day. At a rally in Haymarket Square, someone threw a bomb at police. The city is in an uproar, and your crews are watching what owners do next.',
+  c:[{l:'Give your crews the eight-hour day',h:'Your building costs +5% · City +4',fx:()=>{S.players.you.labor*=1.05;S.civic+=4;}},
+     {l:'Hold the line at ten hours',h:'Costs −3% · City −3',fx:()=>{S.players.you.labor*=.97;S.civic-=3;}}],
+  r:'Seven police officers and at least four civilians died. Eight anarchists were convicted in a trial that is still argued over today, and four were hanged. The eight-hour day spread slowly over the next decades.'},
+ {id:'auditorium',y:1887,k:'1887 · Michigan Avenue',t:'The Auditorium syndicate',
+  b:'Ferdinand Peck wants to build a giant hall on Michigan Avenue: an opera house for everyone, wrapped in a hotel and offices, designed by Adler & Sullivan. He is selling subscriptions to the city’s builders.',
+  c:[{l:'Subscribe $50,000',h:'City +8 · the blocks around it rise faster',fx:()=>{S.players.you.cash-=50000;S.civic+=8;cityLandmark(14,21,'Auditorium','stone',10);}},
+     {l:'Subscribe $10,000',h:'City +3',fx:()=>{S.players.you.cash-=10000;S.civic+=3;cityLandmark(14,21,'Auditorium','stone',10);}},
+     {l:'Pass',h:'It gets built anyway',fx:()=>{cityLandmark(14,21,'Auditorium','stone',10);}}],
+  r:'The Auditorium opened in December 1889 and was one of the largest buildings in the country. Its acoustics are still praised, and Roosevelt University has used it since the 1940s.'},
+ {id:'annex',y:1889,k:'June 1889 · The ballot box',t:'Chicago swallows its suburbs',
+  b:'Voters have approved annexing Hyde Park, Lake View, Jefferson and more. Chicago is now one of the largest cities in the world by area, and downtown is the center of all of it.',
+  fx:()=>boost(c=>c.div==='S',1.05),
+  r:'The 1889 annexation added well over 100 square miles and made Chicago the largest city in the country by area.'},
+ {id:'fair',y:1890,k:'February 1890 · Washington',t:'Chicago gets the fair',
+  b:'Congress has picked Chicago over New York, St. Louis and Washington for the World’s Columbian Exposition. The fair company is selling stock to raise millions. Every hotel and office in town expects a boom.',
+  c:[{l:'Buy $100,000 of fair stock',h:'City +10 · returns a fraction in 1894',fx:()=>{S.players.you.cash-=100000;S.fairStake=100000;S.civic+=10;}},
+     {l:'Buy $25,000',h:'City +4',fx:()=>{S.players.you.cash-=25000;S.fairStake=25000;S.civic+=4;}},
+     {l:'Keep your money in buildings',h:'',fx:()=>{}}],
+  r:'Chicagoans bought millions in fair stock. The fair drew about 27 million visits in 1893, but stockholders got back only a small part of what they paid. That fair is Volume V of this atlas: White City.'},
+ {id:'ward',y:1891,k:'1891 · Lake Park',t:'Montgomery Ward’s lawsuit',
+  b:'The mail-order merchant Montgomery Ward is suing to keep the lakefront east of Michigan Avenue free of buildings, citing an old promise that it stay open forever. Builders want those lots.',
+  c:[{l:'Back Ward',h:'The lakefront stays open · City +6',fx:()=>{S.civic+=6;}},
+     {l:'Back the builders',h:'Lake Park becomes lots for sale · City −6',fx:()=>{for(const c of S.cells)if(c.t==='park'&&c.div==='S'){c.t='land';c.lv=cellAt(14,c.y).lv*.95;}S.civic-=6;}}],
+  r:'Ward fought for about twenty years and won. The lakefront he protected became Grant Park.'},
+ {id:'height',y:1893,k:'1893 · City Council',t:'Too tall?',
+  b:'The Masonic Temple has topped out at 21 stories, and new offices are going empty. Some owners and many critics want a height limit of 130 feet, about 10 stories.',
+  c:[{l:'Vote for the 130-foot cap',h:'Stone and fireproof capped at 10 stories · City +2',fx:()=>{S.heightCap=10;S.civic+=2;}},
+     {l:'Vote against it',h:'Keep building up',fx:()=>{}}],
+  r:'The council passed a 130-foot limit in 1893 and raised it to 260 feet in 1902.'},
+ {id:'panic93',y:1894,k:'Winter 1893 · Everywhere',t:'The fair ends in a panic',
+  b:'The Panic of 1893 is the worst depression the country has seen. Hundreds of banks have failed, rents are falling, and lenders are calling loans downtown.',
+  fx:()=>{if(S.fairStake){const back=Math.round(S.fairStake*.1);S.players.you.cash+=back;S.notes.push(`Fair stock returned ${fmt(back)}.`);}},
+  r:'The depression lasted about four years. The Pullman strike of 1894 shut down much of the country’s rail traffic.'},
+ {id:'loop',y:1897,k:'October 1897 · Lake, Wabash, Van Buren, Wells',t:'The elevated Loop',
+  b:'Elevated trains now circle the heart of downtown. Lots inside the tracks just got more valuable.',
+  fx:()=>boost(c=>c.div==='S'&&c.x>=8&&c.x<=13&&c.y>=13&&c.y<=20,1.15),
+  r:'The Union Loop opened in 1897, and “the Loop” became the name for downtown Chicago.'},
+ {id:'river',y:1900,k:'January 1900 · Sanitary & Ship Canal',t:'The river runs backward',
+  b:'Engineers have reversed the Chicago River, sending sewage toward the Mississippi instead of into the lake. The riverfront stops smelling quite so bad.',
+  fx:()=>boost(c=>nearRiver(c.x,c.y),1.1),
+  r:'The canal opened in January 1900. Missouri sued Illinois over it and lost.'},
+ {id:'palmerdies',y:1902,k:'May 1902',t:'Potter Palmer dies',
+  b:'His widow, Bertha Honoré Palmer, takes over the estate. She holds the buildings and stops chasing new ones. The 130-foot height limit is also raised to 260 feet.',
+  fx:()=>{S.players.palmer.estate=true;if(S.heightCap<99)S.heightCap=20;},
+  r:'Bertha Palmer is often credited with roughly doubling the family fortune after his death.'},
+ {id:'iroquois',y:1904,k:'December 30, 1903 · Randolph Street',t:'The Iroquois Theater fire',
+  b:'A fire in a new theater advertised as fireproof has killed more than 600 people, many of them children at a holiday matinee. The city is closing theaters and inspecting every building for exits and fire safety.',
+  c:[{l:'Retrofit your buildings now',h:'3% of your building value · your fire risk drops · City +4',fx:()=>{let v=0;for(const c of own())if(c.b){v+=bv(c.b);c.b.retro=true;}S.players.you.cash-=Math.round(v*.03);S.civic+=4;}},
+     {l:'Wait for the inspectors',h:'Might cost a fine later',fx:()=>{if(R()<.35){let v=0;for(const c of own())if(c.b)v+=bv(c.b);const f=Math.round(v*.02);S.players.you.cash-=f;S.notes.push(`Inspectors fined you ${fmt(f)}.`);}}}],
+  r:'Investigators found locked and hidden exits and no fire alarm. The disaster led to new fire codes across the country, including exit doors that open outward and lighted exit signs.'},
+ {id:'leiterdies',y:1904,k:'June 1904',t:'Levi Leiter dies',
+  b:'The Leiter estate keeps his buildings and stops buying.',fx:()=>{S.players.leiter.estate=true;},
+  r:'Leiter’s daughter Mary had married Lord Curzon, who became Viceroy of India.'},
+ {id:'sf',y:1906,k:'April 1906 · San Francisco',t:'San Francisco burns',
+  b:'An earthquake and three days of fire have destroyed most of San Francisco. Insurers face the biggest claims in their history, and fire premiums are going up everywhere.',
+  fx:()=>{S.premMult*=1.3;},
+  r:'Some insurers paid in full and others paid cents on the dollar or failed. The disaster pushed the industry toward stronger reserves.'},
+ {id:'panic07',y:1907,k:'October 1907 · Wall Street',t:'The Panic of 1907',
+  b:'A run on New York trust companies has spread across the country. Lenders are tight again this year.',
+  r:'J. P. Morgan organized bankers to stop the panic. It led directly to the creation of the Federal Reserve in 1913.'},
+ {id:'burnham',y:1909,k:'July 1909 · The Commercial Club',t:'The Plan of Chicago',
+  b:'Daniel Burnham and Edward Bennett have published their plan for the city: a lakefront of parks, wide boulevards, and a grand civic center. Thirty-eight years after the fire, Chicago is planning for beauty instead of survival.',
+  r:'Much of the plan was built over the next decades, including Wacker Drive, the Michigan Avenue bridge and much of the lakefront park system.'}
+];
+function randomCard(){
+  if(S.year<1874||R()>.38)return null;
+  const mine=own().filter(c=>c.b&&!c.b.uc&&!c.b.lm);
+  if(mine.length>=2&&R()<.6){
+    const c=mine.sort((a,b)=>b.lv-a.lv)[Math.floor(R()*Math.min(3,mine.length))];
+    const buyer=RIVALS.filter(r=>!S.players[r].estate&&RIV[r].zone(c)>0).sort((a,b)=>S.players[b].cash-S.players[a].cash)[0];if(!buyer)return null;
+    const offer=Math.round((c.lv+bv(c.b))*(1.15+R()*.2));if(S.players[buyer].cash<offer)return null;
+    return{id:'offer'+S.year,k:`${S.year} · An offer`,t:`${WHO[buyer].short} wants ${addr(c)}`,
+      b:`${WHO[buyer].name} has sent a lawyer with a cash offer of ${fmtFull(offer)} for your ${MATNAME[c.b.m].toLowerCase()} block at ${addr(c)}. It is worth about ${fmtFull(c.lv+bv(c.b))} on your books.`,
+      c:[{l:`Take ${fmt(offer)}`,h:'Cash now, and a rival gets the corner',fx:()=>{S.players[buyer].cash-=offer;c.o=buyer;S.players.you.cash+=offer;}},{l:'Turn it down',h:'',fx:()=>{}}]};
+  }
+  const pool=S.cells.filter(c=>c.t==='land'&&!c.o&&c.div==='S');if(!pool.length)return null;
+  const c=pool[Math.floor(R()*pool.length)];const price=Math.round((c.lv+bv(c.b))*.78);
+  return{id:'auction'+S.year,k:`${S.year} · Probate court`,t:`An estate sale at ${addr(c)}`,
+    b:`An estate is selling the lot at ${addr(c)}${c.b?` with its ${c.b.s}-story ${MATNAME[c.b.m].toLowerCase()} building`:''} for ${fmtFull(price)}, about 22% under value. Cash only.`,
+    c:[{l:`Buy it for ${fmt(price)}`,h:S.players.you.cash>=price?'':'You would need to borrow first',fx:()=>{if(S.players.you.cash>=price){S.players.you.cash-=price;c.o='you';}else toast('Short of cash','The estate sold to someone else.',true);}},{l:'Pass',h:'',fx:()=>{}}]};
+}
+async function runCards(){
+  const list=EVENTS.filter(e=>e.y===S.year&&!S.seen[e.id]);
+  const rc=randomCard();if(rc)list.push(rc);
+  for(const e of list){S.seen[e.id]=1;await showCard(e);render();}
+  if(S.over){await finalReport(true);return;}
+  if(S.year===1909&&!S.ended){await finalReport(false);}
+  else if(S.year>1931&&!S.over){S.over=true;await finalReport(false);}
+}
+
+/* ===================== Modals ===================== */
+const modal=document.getElementById('modal'),modalIn=document.getElementById('modalIn');
+function openModal(html){modalIn.innerHTML=html;modal.hidden=false;modal.scrollTop=0;}
+function closeModal(){modal.hidden=true;modalIn.innerHTML='';}
+function showCard(e){
+  return new Promise(res=>{
+    const ch=e.c?e.c.map((c,i)=>`<button class="choice" data-i="${i}" type="button"><b>${esc(c.l)}</b>${c.h?`<span>${esc(c.h)}</span>`:''}</button>`).join(''):'';
+    openModal(`<div class="slip" role="dialog" aria-modal="true" aria-labelledby="ct"><div class="slip-k">${esc(e.k)}</div><h3 id="ct">${esc(e.t)}</h3><p>${esc(e.b)}</p>
+      ${e.c?`<div class="choices" id="choices">${ch}</div>`:''}
+      <div class="reveal" id="reveal" ${e.c?'hidden':''}>${e.r?`<div class="stamp">${e.c?'What really happened':'From the record'}</div><p>${esc(e.r)}</p>`:''}<button class="btn dark" id="cont" type="button">Continue</button></div></div>`);
+    const fin=()=>{closeModal();res();};
+    if(e.c){modalIn.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{const c=e.c[+b.dataset.i];c.fx&&c.fx();
+      modalIn.querySelectorAll('.choice').forEach(x=>{x.disabled=true;if(x!==b)x.style.opacity=.35;});b.style.background='var(--ink)';b.style.color='var(--paper)';
+      if(e.r){document.getElementById('reveal').hidden=false;const k=document.getElementById('cont');k.onclick=fin;k.focus();}else fin();});}
+    else{if(e.fx)e.fx();const k=document.getElementById('cont');k.onclick=fin;setTimeout(()=>k.focus(),30);}
+  });
+}
+function claimsCard(){
+  return new Promise(res=>{
+    const rows=S.claims.map((c,i)=>`<tr class="pending" id="cl${i}"><td><b>${esc(c.co)}</b><br><small>${esc(c.home)}</small></td><td class="num">${fmtFull(c.face)}</td><td class="num" id="cp${i}">…</td><td class="num" id="cv${i}"></td></tr>`).join('');
+    openModal(`<div class="slip"><div class="slip-k">November 1871 · Your claims</div><h3>What the insurers will pay</h3>
+      <p>Your family’s three lots are ash. You held policies with four companies. Sixty-odd insurers went broke paying for this fire. Let’s see who is still standing.</p>
+      <table class="claims"><tbody>${rows}</tbody><tfoot><tr><td>Recovered</td><td></td><td></td><td class="num" id="ctot">$0</td></tr></tfoot></table>
+      <div class="reveal" id="reveal" hidden><div class="stamp">Your position</div><p id="pos"></p><button class="btn dark" id="cont" type="button">Take the map</button></div></div>`);
+    let tot=0,i=0;
+    const step=()=>{if(i>=S.claims.length){S.players.you.cash+=tot;
+        document.getElementById('pos').textContent=`You have ${fmtFull(S.players.you.cash)} in cash, four charred lots, and three rivals with deeper pockets. Lots are cheap this winter and everyone needs a roof. Build fast, build in brick if you can, and be the richest builder in Chicago when the city publishes its great plan in 1909.`;
+        document.getElementById('reveal').hidden=false;const k=document.getElementById('cont');k.onclick=()=>{closeModal();res();};k.focus();return;}
+      const c=S.claims[i];const v=Math.round(c.face*c.pct);tot+=v;
+      document.getElementById('cl'+i).classList.remove('pending');
+      document.getElementById('cp'+i).textContent=c.pct===0?'Failed':Math.round(c.pct*100)+'¢';
+      document.getElementById('cv'+i).textContent=fmtFull(v);document.getElementById('ctot').textContent=fmtFull(tot);i++;setTimeout(step,650);};
+    setTimeout(step,500);
+  });
+}
+function shelfHTML(){
+  return `<div class="shelf"><h4>The atlas</h4><div class="spines">${STORE.volumes.map((v,i)=>`<div class="spine ${v.free?'':'lock'}"><em>Vol. ${['I','II','III','IV','V'][i]}</em><b>${esc(v.title)}</b><span>${esc(v.sub)}</span><em>${v.free?'Playing':'Coming soon'}</em></div>`).join('')}</div>
+    <div class="cta" style="margin-top:10px"><button class="btn" id="unlock" type="button" style="background:transparent;color:var(--gilt);border-color:var(--gilt-dim)">Unlock the full atlas · ${STORE.price}</button></div><div class="storemsg" id="storemsg"></div></div>`;
+}
+function wireShelf(){const u=document.getElementById('unlock');if(!u)return;u.onclick=()=>{if(STORE.checkoutUrl){const a=document.createElement('a');a.href=STORE.checkoutUrl;a.target='_blank';a.rel='noopener';a.click();}else document.getElementById('storemsg').textContent='The next volumes are being drawn now. They’ll unlock here when they ship.';};}
+function titleScreen(){
+  const saved=load();
+  openModal(`<div class="cover"><div class="vol">Insurance Atlas · Volume I</div><h2>Great Fire</h2><p class="sub">Chicago, 1871–1909</p>
+    <p class="pitch">On October 8, 1871, Chicago burned. You inherit four charred lots and a stack of insurance policies. Three rivals with deeper pockets are already buying. Rebuild the city block by block, and be the richest builder in Chicago when Burnham publishes his Plan in 1909.</p>
+    <ul><li><span class="sw" style="background:var(--frame)"></span>Frame is cheap and fast. It also burns.</li><li><span class="sw" style="background:var(--brick)"></span>Brick and stone cost more, rent better, and stop fires.</li><li><span class="sw" style="background:var(--steel)"></span>In 1885 steel arrives, and the skyline goes up.</li><li><span class="sw" style="background:var(--char)"></span>Every year ends with a chance of fire. Insure, or don’t.</li></ul>
+    <div class="fields"><label for="fName">Your name<input id="fName" maxlength="28" placeholder="e.g. J. Whitcomb" value="${esc(saved?saved.name:'')}"></label><label for="fFirm">Your firm<input id="fFirm" maxlength="32" placeholder="Prairie Land Co." value="${esc(saved?saved.firm:'')}"></label></div>
+    <div class="cta">${saved&&!saved.over?`<button class="endbtn" id="cont" type="button">Continue · ${saved.year}</button>`:''}<button class="endbtn" id="start" type="button" ${saved&&!saved.over?'style="background:transparent;color:var(--gilt)"':''}>New game</button></div>
+    ${shelfHTML()}</div>`);
+  wireShelf();
+  const c=document.getElementById('cont');if(c)c.onclick=()=>{S=saved;ORDER=null;closeModal();boot();};
+  document.getElementById('start').onclick=()=>{const n=document.getElementById('fName').value.trim();const f=document.getElementById('fFirm').value.trim();closeModal();newGame(n,f);opening();};
+}
+function finalReport(bust){
+  return new Promise(res=>{
+    const r=ranks();const city=cityScore();const cp=cityParts();const fg=bust?'F':fortuneGrade();const cg=letter(city);
+    const mine=own();const tall=mine.reduce((m,c)=>Math.max(m,c.b?c.b.s:0),0);
+    const strip=mine.filter(c=>c.b).sort((a,b)=>b.b.s-a.b.s).slice(0,12).map(c=>({frame:'\u{1F7E8}',brick:'\u{1F7E5}',stone:'\u{1F7E6}',steel:'\u{1F7EB}'})[c.b.m]).join('');
+    const share=`GREAT FIRE · Chicago 1871–${S.year}\nFortune: #${rankOf('you')} of 4 · ${fmt(nw('you'))} (${fg})\nCity: ${cg} · ${Math.round(cp.fp*100)}% fireproof · tallest ${tall} stories\n${strip||'⬜'}`;
+    const rows=r.map((id,i)=>`<div class="rk">${i+1}</div><span class="sq" style="background:var(--${id})"></span><div class="${id==='you'?'me':''}">${id==='you'?esc(S.firm):esc(ownerName(id))}</div><div class="num">${fmt(nw(id))}</div>`).join('');
+    const final=S.year>1931||bust;
+    openModal(`<div class="slip"><div class="slip-k">${bust?'Receivership':S.year>=1909&&S.year<=1910?'1909 · The Plan of Chicago':`${S.year} · The last sheet`}</div>
+      <h3>${bust?'The bank takes the keys':rankOf('you')===1?'The richest builder in Chicago':'The city you left behind'}</h3>
+      <div class="grades"><div class="grade"><div class="g">${fg}</div><div class="l">Fortune</div></div><div class="grade"><div class="g">${cg}</div><div class="l">City · ${city}/100</div></div></div>
+      <div class="stand" style="margin-bottom:12px">${rows}</div>
+      <p style="font-size:14.5px">${mine.length} lots · tallest ${tall} stories · ${Math.round(cp.fp*100)}% of the city fireproof · ${S.fires} major fires · ${Object.keys(S.ach).length} milestones</p>
+      <div class="share" id="share">${esc(share)}</div>
+      <div class="btnrow"><button class="btn" id="copy" type="button">Copy result</button>${final?'':'<button class="btn dark" id="keep" type="button">Keep building to 1931</button>'}<button class="btn" id="again" type="button">New game</button></div>
+      <div class="reveal"><div class="stamp">Next in the atlas</div><p>Volume V, White City: Chicago won the 1893 World’s Fair. Next, you build it, with a doom clock to opening day.</p></div></div>`);
+    document.getElementById('copy').onclick=()=>{navigator.clipboard.writeText(share).then(()=>toast('Copied','Paste it anywhere.')).catch(()=>{const r2=document.createRange();r2.selectNodeContents(document.getElementById('share'));const s=getSelection();s.removeAllRanges();s.addRange(r2);});};
+    const k=document.getElementById('keep');if(k)k.onclick=()=>{S.ended=true;save();closeModal();res();};
+    document.getElementById('again').onclick=()=>{closeModal();res();titleScreen();};
+    if(final){S.over=true;save();}
+  });
+}
+
+/* ===================== Opening ===================== */
+async function opening(){
+  ui.busy=true;setBusy(true);render();
+  const origin=cellAt(3,25);const wv=WIND.SW;
+  const pass=c=>c&&(inBurn(c)||c.t==='river');
+  const dist=new Map();dist.set(origin.i,0);const q=[origin];
+  while(q.length){q.sort((a,b)=>dist.get(a.i)-dist.get(b.i));const c=q.shift();const d=dist.get(c.i);
+    for(const[dx,dy]of DIRS8){const n=cellAt(c.x+dx,c.y+dy);if(!pass(n))continue;const L=Math.hypot(dx,dy);const dot=(dx*wv[0]+dy*wv[1])/L;
+      const nd=d+L*(1.25-.75*dot)*(n.t==='river'?.7:1);if(!dist.has(n.i)||nd<dist.get(n.i)){dist.set(n.i,nd);q.push(n);}}}
+  const layers=[];for(const[i,d]of dist){const c=S.cells[i];if(!inBurn(c))continue;const k=Math.floor(d*1.1);(layers[k]=layers[k]||[]).push(i);}
+  await sleep(400);
+  await animateSteps(layers.filter(Boolean),'Sunday, October 8, 1871 · 9 p.m. · a barn on DeKoven Street · wind from the southwest',48);
+  for(const c of S.cells)if(inBurn(c)){c.b=null;c.ch=true;}
+  ui.burning=null;await fadeSmoke();draw();
+  showBanner('Tuesday morning, rain. About 300 dead, 100,000 homeless, 17,500 buildings gone across 2,100 acres.');
+  await sleep(2600);hideBanner();
+  S.started=true;calcOcc();S.hist.push({y:1872,nw:Object.fromEntries(ALL.map(id=>[id,0]))});
+  await claimsCard();
+  S.hist[0].nw=Object.fromEntries(ALL.map(id=>[id,nw(id)]));
+  S.ticker='<b>Winter 1871–72</b>The city is ash from Harrison Street to Fullerton. Lots are cheap, labor is not, and every family needs a roof by spring.';
+  render();
+  await runCards();
+  ui.busy=false;ui.tool='brick';ui.stories=4;setBusy(false);save();render();
+}
+function boot(){ui.busy=false;setBusy(false);render();}
+
+/* ===================== Canvas ===================== */
+const cv=document.getElementById('map');const ctx=cv.getContext('2d');
+let PAT={};
+function readCols(){const cs=getComputedStyle(document.documentElement);for(const k of['paper','paper-2','ink','ink-2','rule','frame','brick','stone','steel','char','water','park','fire','fire-2','you','palmer','brooks','leiter'])COL[k]=cs.getPropertyValue('--'+k).trim();}
+function mkPat(w,h,fn){const o=document.createElement('canvas');o.width=w;o.height=h;const g=o.getContext('2d');fn(g);return ctx.createPattern(o,'repeat');}
+function makePatterns(){
+  PAT.char=mkPat(8,8,g=>{g.fillStyle=COL.char;g.fillRect(0,0,8,8);g.strokeStyle='rgba(236,229,207,.28)';g.lineWidth=1;g.beginPath();g.moveTo(0,8);g.lineTo(8,0);g.moveTo(-2,2);g.lineTo(2,-2);g.moveTo(6,10);g.lineTo(10,6);g.stroke();});
+  PAT.water=mkPat(16,8,g=>{g.fillStyle=COL.water;g.fillRect(0,0,16,8);g.strokeStyle='rgba(36,32,27,.22)';g.lineWidth=.8;g.beginPath();g.moveTo(0,5);g.quadraticCurveTo(4,2,8,5);g.quadraticCurveTo(12,8,16,5);g.stroke();});
+  PAT.park=mkPat(9,9,g=>{g.fillStyle=COL.park;g.fillRect(0,0,9,9);g.fillStyle='rgba(47,107,51,.45)';g.beginPath();g.arc(3,3,1.3,0,7);g.arc(7.5,7,1.1,0,7);g.fill();});
+  PAT.uc=mkPat(6,6,g=>{g.strokeStyle='rgba(36,32,27,.55)';g.lineWidth=.8;g.beginPath();g.moveTo(0,6);g.lineTo(6,0);g.stroke();});
+  PAT.vac=mkPat(6,6,g=>{g.fillStyle=COL['paper-2'];g.fillRect(0,0,6,6);g.fillStyle='rgba(36,32,27,.18)';g.fillRect(2,2,1,1);});
+}
+function setLS(v){try{ctx.letterSpacing=v;}catch(e){}}
+/* ----- Isometric skyline ----- */
+const IHW=14,IHH=7,ISP=4.4,IPAD=12,ITOP=58,IK=.8;
+const IW=(W+H)*IHW+IPAD*2,IH=(W+H)*IHH+ITOP+30,IOX=IPAD+H*IHW,IOY=ITOP;
+let ORDER=null;
+function isoOrder(){ORDER=S.cells.map(c=>c.i).sort((a,b)=>{const A=S.cells[a],B=S.cells[b];return(A.x+A.y)-(B.x+B.y)||A.x-B.x;});}
+function isoXY(x,y){return[IOX+(x-y)*IHW,IOY+(x+y)*IHH];}
+function bh(c){if(c.t!=='land'||!c.b)return 0;return c.b.s*ISP*(c.b.uc?(c.b.uc>1?.35:.6):1);}
+function shade(hex,f){const h=hex.replace('#','');const n=parseInt(h.length===3?h.split('').map(x=>x+x).join(''):h,16);const r=Math.min(255,((n>>16)&255)*f)|0,g=Math.min(255,((n>>8)&255)*f)|0,b=Math.min(255,(n&255)*f)|0;return `rgb(${r},${g},${b})`;}
+function poly(pts,fill,stroke,lw){ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||.6;ctx.stroke();}}
+function foot(c,k,h){const[sx,sy]=isoXY(c.x,c.y);const cx=sx,cy=sy+IHH;h=h||0;return[[cx,cy-IHH*k-h],[cx+IHW*k,cy-h],[cx,cy+IHH*k-h],[cx-IHW*k,cy-h]];}
+function drawIso(){
+  ctx.fillStyle=COL.paper;ctx.fillRect(0,0,IW,IH);
+  if(!ORDER)isoOrder();
+  const t=performance.now();ui._mx=1;if(ui.overlay==='value')for(const k of S.cells)if(k.t==='land')ui._mx=Math.max(ui._mx,k.lv);
+  for(const i of ORDER)isoGround(S.cells[i]);
+  for(const i of ORDER){const c=S.cells[i];if(c.t==='land'&&c.b)isoBuilding(c,t);}
+  // labels
+  ctx.save();ctx.fillStyle='rgba(36,32,27,.6)';ctx.textAlign='center';ctx.textBaseline='middle';
+  let [lx,ly]=isoXY(19,12);ctx.translate(lx,ly+IHH);ctx.rotate(Math.atan2(-IHH,IHW));ctx.font='italic 600 14px "Sorts Mill Goudy", Georgia, serif';setLS('7px');ctx.fillText('LAKE MICHIGAN',0,0);ctx.restore();
+  ctx.save();ctx.fillStyle='rgba(36,32,27,.6)';ctx.textAlign='center';ctx.textBaseline='middle';[lx,ly]=isoXY(10.5,12);ctx.translate(lx,ly+IHH);ctx.rotate(Math.atan2(IHH,IHW));ctx.font='italic 600 10px "Sorts Mill Goudy", Georgia, serif';setLS('3px');ctx.fillText('CHICAGO RIVER',0,0);ctx.restore();
+  setLS('0px');
+  // division labels on the ground
+  const glabel=(t2,x,y)=>{const[a,b]=isoXY(x,y);ctx.save();ctx.translate(a,b+IHH);ctx.font='700 10px "Archivo Narrow", sans-serif';setLS('2.5px');ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(236,229,207,.85)';ctx.strokeText(t2,0,0);ctx.fillStyle=COL.ink;ctx.fillText(t2,0,0);ctx.restore();setLS('0px');};
+  glabel('NORTH DIVISION',4,0.4);glabel('WEST DIVISION',0.5,15);glabel('SOUTH DIVISION',13,27.4);
+  // cartouche
+  ctx.save();ctx.fillStyle=COL.paper;ctx.strokeStyle=COL.ink;ctx.lineWidth=1;ctx.fillRect(14,14,232,58);ctx.strokeRect(14.5,14.5,231,57);ctx.strokeRect(18.5,18.5,223,49);
+  ctx.fillStyle=COL.ink;ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font='600 9px "Archivo Narrow", sans-serif';setLS('2.4px');ctx.fillText("BIRD'S-EYE VIEW OF",28,36);setLS('0.5px');ctx.font='22px "Holtwood One SC", Georgia, serif';ctx.fillText('CHICAGO '+S.year,28,61);ctx.restore();setLS('0px');
+  // compass: north is up-right
+  ctx.save();const ax=IW-46,ay=40;ctx.strokeStyle=COL.ink;ctx.fillStyle=COL.ink;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(ax-16,ay+8);ctx.lineTo(ax+14,ay-7);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(ax+18,ay-9);ctx.lineTo(ax+6,ay-8);ctx.lineTo(ax+11,ay-1);ctx.closePath();ctx.fill();ctx.font='700 11px "Archivo Narrow", sans-serif';ctx.fillText('N',ax+20,ay-14);ctx.restore();
+  // smoke
+  for(const p of ui.smoke){ctx.fillStyle=`rgba(70,64,58,${Math.max(0,p.a).toFixed(2)})`;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();}
+}
+function isoGround(c){
+  const[sx,sy]=isoXY(c.x,c.y);const full=[[sx,sy],[sx+IHW,sy+IHH],[sx,sy+2*IHH],[sx-IHW,sy+IHH]];
+  if(c.t==='lake'||c.t==='river'){poly(full,COL.water);ctx.strokeStyle='rgba(36,32,27,.16)';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(sx-6,sy+IHH+1);ctx.quadraticCurveTo(sx-2,sy+IHH-2,sx+2,sy+IHH+1);ctx.stroke();return;}
+  poly(full,COL['paper-2']);
+  const f=foot(c,IK,0);
+  if(c.t==='park'){poly(f,COL.park,'rgba(36,32,27,.3)');const[cx,cy]=[sx,sy+IHH];ctx.fillStyle='rgba(47,107,51,.7)';for(const[dx,dy]of[[-5,-1],[3,-2],[0,2],[6,1]]){ctx.beginPath();ctx.arc(cx+dx,cy+dy-2,2.2,0,7);ctx.fill();}return;}
+  const burning=ui.burning&&ui.burning.has(c.i);
+  if(!c.b||burning&&!c.b){if(c.ch)poly(f,COL.char,'rgba(36,32,27,.5)');else poly(f,COL.paper,'rgba(36,32,27,.35)');
+    if(c.ch){ctx.fillStyle='rgba(236,229,207,.35)';const[cx,cy]=[sx,sy+IHH];ctx.fillRect(cx-4,cy-1,2,1.5);ctx.fillRect(cx+3,cy+1,2,1.5);ctx.fillRect(cx,cy-3,1.5,1.5);}
+    if(ui.overlay)isoOverlay(c,f);
+    if(c.o&&c.o!=='city'){poly(f,null,COL[c.o],c.o==='you'?2.2:1.6);if(c.o==='you')isoFlag(f[0][0],f[0][1]+3);}
+    isoMarks(c,f);}
+}
+function isoFlag(x,y){ctx.strokeStyle=COL.ink;ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-11);ctx.stroke();ctx.fillStyle=COL.you;ctx.beginPath();ctx.moveTo(x,y-11);ctx.lineTo(x+7,y-8.5);ctx.lineTo(x,y-6);ctx.closePath();ctx.fill();}
+function isoOverlay(c,top){
+  if(ui.overlay==='value'){const k=Math.log(c.lv/3000)/Math.log(ui._mx/3000);poly(top,`rgba(36,32,27,${(.1+.6*k).toFixed(2)})`);}
+  else if(ui.overlay==='risk'&&c.b){const v=vuln(c);if(v>=.02)poly(top,`rgba(226,82,27,${Math.min(.85,v*2).toFixed(2)})`);}
+}
+function isoMarks(c,top){
+  const sel=ui.sel===c.i,hov=ui.hover===c.i&&!ui.busy,tgt=ui.coach&&ui.coach.c===c&&!ui.busy;
+  if(hov)poly(top,'rgba(255,255,255,.28)',COL.ink,1.2);
+  if(tgt){const a=.55+.45*Math.sin(performance.now()/220);ctx.save();ctx.setLineDash([]);poly(top,null,`rgba(246,164,40,${a.toFixed(2)})`,3);ctx.restore();}
+  if(sel){ctx.save();ctx.setLineDash([3,2]);poly(top,null,COL.ink,2);ctx.restore();}
+}
+function isoBuilding(c,t){
+  const b=c.b,h=bh(c);const base=foot(c,IK,0),top=foot(c,IK,h);
+  const burning=ui.burning&&ui.burning.has(c.i);
+  let col=COL[b.m];if(burning){const f=(c.i+ui.flick)%3;col=f===0?COL.fire:f===1?COL['fire-2']:'#c9361a';}
+  const L=[base[3],base[2],top[2],top[3]],Rf=[base[2],base[1],top[1],top[2]];
+  if(b.uc){ctx.save();ctx.globalAlpha=.45;poly(L,shade(col,.82));poly(Rf,shade(col,.66));poly(top,col);ctx.restore();ctx.save();ctx.setLineDash([2,2]);poly(L,null,COL.ink,.7);poly(Rf,null,COL.ink,.7);poly(top,null,COL.ink,.7);ctx.restore();
+    ctx.strokeStyle='rgba(36,32,27,.55)';ctx.lineWidth=.6;ctx.beginPath();for(let k=1;k<b.s*(b.uc>1?.35:.6);k+=2){ctx.moveTo(base[3][0],base[3][1]-k*ISP);ctx.lineTo(base[2][0],base[2][1]-k*ISP);ctx.lineTo(base[1][0],base[1][1]-k*ISP);}ctx.stroke();}
+  else{
+    poly(L,shade(col,.84),COL.ink,.55);poly(Rf,shade(col,.68),COL.ink,.55);
+    if(b.m!=='frame'&&b.s>=2&&!burning){ctx.strokeStyle='rgba(36,32,27,.22)';ctx.lineWidth=.5;ctx.beginPath();for(let k=1;k<b.s;k++){const yy=k*ISP;ctx.moveTo(base[3][0],base[3][1]-yy);ctx.lineTo(base[2][0],base[2][1]-yy);ctx.lineTo(base[1][0],base[1][1]-yy);}ctx.stroke();
+      if(b.m==='steel'){ctx.beginPath();for(const fr of[.33,.66]){ctx.moveTo(base[3][0]+(base[2][0]-base[3][0])*fr,base[3][1]+(base[2][1]-base[3][1])*fr);ctx.lineTo(top[3][0]+(top[2][0]-top[3][0])*fr,top[3][1]+(top[2][1]-top[3][1])*fr);ctx.moveTo(base[2][0]+(base[1][0]-base[2][0])*fr,base[2][1]+(base[1][1]-base[2][1])*fr);ctx.lineTo(top[2][0]+(top[1][0]-top[2][0])*fr,top[2][1]+(top[1][1]-top[2][1])*fr);}ctx.stroke();}}
+    if(b.m==='frame'&&!burning){const m1=[(top[0][0]+top[3][0])/2,(top[0][1]+top[3][1])/2-4],m2=[(top[1][0]+top[2][0])/2,(top[1][1]+top[2][1])/2-4];
+      poly([top[3],top[2],m2,m1],shade(col,.95),COL.ink,.5);poly([top[0],top[1],m2,m1],shade(col,1.06),COL.ink,.5);poly([top[2],top[1],m2],shade(col,.7),COL.ink,.5);}
+    else poly(top,col,COL.ink,.6);
+  }
+  if(ui.overlay)isoOverlay(c,top);
+  if(c.o&&c.o!=='city'){poly(top,null,COL[c.o],c.o==='you'?2.2:1.6);if(c.o==='you')isoFlag(top[0][0],top[0][1]+2);}
+  if(b.lm){ctx.fillStyle='#b8902f';ctx.font='700 12px Georgia, serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('\u2605',top[0][0],top[0][1]+IHH*IK-1);}
+  if(burning){ctx.fillStyle=(ui.flick%2)?COL['fire-2']:COL.fire;for(const dx of[-4,0,4]){const fh=6+((c.i*13+ui.flick*7+dx)%7);const bx=top[0][0]+dx,by=top[0][1]+IHH*IK;ctx.beginPath();ctx.moveTo(bx-3,by);ctx.lineTo(bx,by-fh);ctx.lineTo(bx+3,by);ctx.closePath();ctx.fill();}}
+  isoMarks(c,top);
+}
+function pip(x,y,P){let ins=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))ins=!ins;}return ins;}
+function isoPick(px,py){
+  if(!ORDER)isoOrder();
+  for(let k=ORDER.length-1;k>=0;k--){const c=S.cells[ORDER[k]];const h=bh(c);
+    let P;if(h>0){const b=foot(c,IK,0),t2=foot(c,IK,h);P=[t2[0],t2[1],b[1],b[2],b[3],t2[3]];}else{const[sx,sy]=isoXY(c.x,c.y);P=[[sx,sy],[sx+IHW,sy+IHH],[sx,sy+2*IHH],[sx-IHW,sy+IHH]];}
+    if(pip(px,py,P))return c;}
+  return null;
+}
+function addSmoke(c){const h=bh(c);const[sx,sy]=isoXY(c.x,c.y);for(let k=0;k<2;k++)ui.smoke.push({x:sx+(Math.random()-.5)*10,y:sy+IHH-h-4,r:3+Math.random()*3,a:.5,vy:.9+Math.random()*.8,vx:.5+Math.random()*.6});if(ui.smoke.length>260)ui.smoke.splice(0,ui.smoke.length-260);}
+function stepSmoke(){for(const p of ui.smoke){p.y-=p.vy*3;p.x+=p.vx*3;p.r+=.7;p.a-=.035;}ui.smoke=ui.smoke.filter(p=>p.a>0);}
+function viewDims(){return ui.view==='iso'?[IW,IH]:[LW,LH];}
+function sizeCanvas(){const dpr=Math.min(2.5,window.devicePixelRatio||1);const[w,h]=viewDims();cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);makePatterns();draw();}
+function draw(){if(!S)return;if(ui.view==='iso')drawIso();else drawFlat();}
+function drawFlat(){
+  ctx.fillStyle=COL.paper;ctx.fillRect(0,0,LW,LH);
+  ctx.fillStyle=COL['paper-2'];ctx.fillRect(ML,MT,W*C,H*C);
+  for(const c of S.cells)drawCell(c);
+  if(ui.overlay==='value')drawValue();
+  if(ui.overlay==='risk')drawRisk();
+  drawLabels();
+  ctx.strokeStyle=COL.ink;ctx.lineWidth=1.5;ctx.strokeRect(ML-.5,MT-.5,W*C+1,H*C+1);
+  ctx.lineWidth=.6;ctx.strokeRect(ML-4,MT-4,W*C+8,H*C+8);
+  const hv=ui.hover>=0?S.cells[ui.hover]:null;
+  if(hv&&(hv.t==='land'||hv.t==='park')&&!ui.busy){const px=ML+hv.x*C,py=MT+hv.y*C;ctx.strokeStyle=COL.ink;ctx.lineWidth=1.5;ctx.strokeRect(px+.75,py+.75,C-1.5,C-1.5);}
+  if(ui.sel>=0){const s=S.cells[ui.sel];const px=ML+s.x*C,py=MT+s.y*C;ctx.save();ctx.setLineDash([3,2]);ctx.strokeStyle=COL.ink;ctx.lineWidth=2.2;ctx.strokeRect(px-1,py-1,C+2,C+2);ctx.restore();}
+  if(ui.coach&&ui.coach.c&&!ui.busy){const s=ui.coach.c;const px=ML+s.x*C,py=MT+s.y*C;const a=.55+.45*Math.sin(performance.now()/220);ctx.strokeStyle=`rgba(246,164,40,${a.toFixed(2)})`;ctx.lineWidth=3;ctx.strokeRect(px,py,C,C);}
+}
+function drawCell(c){
+  const px=ML+c.x*C,py=MT+c.y*C;
+  if(c.t==='lake'||c.t==='river'){ctx.fillStyle=PAT.water;ctx.fillRect(px,py,C,C);return;}
+  const x0=px+2,y0=py+2,s=C-4;
+  if(c.t==='park'){ctx.fillStyle=PAT.park;ctx.fillRect(x0,y0,s,s);ctx.strokeStyle='rgba(36,32,27,.35)';ctx.lineWidth=.6;ctx.strokeRect(x0+.3,y0+.3,s-.6,s-.6);return;}
+  const burning=ui.burning&&ui.burning.has(c.i);
+  if(burning){const f=(c.i+ui.flick)%3;ctx.fillStyle=f===0?COL.fire:f===1?COL['fire-2']:'#c9361a';ctx.fillRect(x0,y0,s,s);
+    ctx.fillStyle='rgba(255,236,170,.55)';const k=(c.i*7+ui.flick*3)%5;ctx.fillRect(x0+4+k,y0+5,4,8);return;}
+  const b=c.b;
+  if(b){
+    ctx.fillStyle=COL[b.m];
+    if(b.uc){ctx.globalAlpha=.4;ctx.fillRect(x0,y0,s,s);ctx.globalAlpha=1;ctx.fillStyle=PAT.uc;ctx.fillRect(x0,y0,s,s);
+      ctx.save();ctx.setLineDash([2,2]);ctx.strokeStyle=COL.ink;ctx.lineWidth=.8;ctx.strokeRect(x0+.5,y0+.5,s-1,s-1);ctx.restore();}
+    else{ctx.fillRect(x0,y0,s,s);ctx.strokeStyle=COL.ink;ctx.lineWidth=.8;ctx.strokeRect(x0+.4,y0+.4,s-.8,s-.8);
+      if(b.m==='steel'){ctx.strokeStyle='rgba(36,32,27,.35)';ctx.beginPath();ctx.moveTo(x0+3,y0+3);ctx.lineTo(x0+s-3,y0+s-3);ctx.moveTo(x0+s-3,y0+3);ctx.lineTo(x0+3,y0+s-3);ctx.stroke();}}
+    ctx.fillStyle=COL.ink;ctx.font='700 10px "Archivo Narrow", Arial Narrow, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    if(b.lm){ctx.font='700 8.5px "Archivo Narrow", Arial Narrow, sans-serif';ctx.fillText('★',px+C/2,py+C/2-4);ctx.fillText(String(b.s),px+C/2,py+C/2+5);}
+    else if(c.name==='Water Tower'){ctx.font='700 7.5px "Archivo Narrow", sans-serif';ctx.fillText('W.T.',px+C/2,py+C/2);}
+    else ctx.fillText(b.uc?'u.c.':String(b.s),px+C/2,py+C/2+.5);
+  }else if(c.ch){ctx.fillStyle=PAT.char;ctx.fillRect(x0,y0,s,s);}
+  else{ctx.fillStyle=PAT.vac;ctx.fillRect(x0,y0,s,s);ctx.strokeStyle='rgba(36,32,27,.4)';ctx.lineWidth=.6;ctx.strokeRect(x0+.3,y0+.3,s-.6,s-.6);}
+  if(c.o&&c.o!=='city'){const oc=COL[c.o];ctx.strokeStyle=oc;ctx.lineWidth=c.o==='you'?2.4:1.8;ctx.strokeRect(x0+1.2,y0+1.2,s-2.4,s-2.4);
+    ctx.fillStyle=oc;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0+(c.o==='you'?9:7),y0);ctx.lineTo(x0,y0+(c.o==='you'?9:7));ctx.closePath();ctx.fill();}
+}
+function drawValue(){
+  let mx=0;for(const c of S.cells)if(c.t==='land')mx=Math.max(mx,c.lv);
+  ctx.font='700 7.5px "Courier Prime", monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const c of S.cells){if(c.t!=='land')continue;const px=ML+c.x*C,py=MT+c.y*C;const k=Math.log(c.lv/3000)/Math.log(mx/3000);
+    ctx.fillStyle=`rgba(36,32,27,${(.12+.6*k).toFixed(2)})`;ctx.fillRect(px+2,py+2,C-4,C-4);
+    ctx.fillStyle=k>.45?COL.paper:COL.ink;const v=c.lv>=1e6?(c.lv/1e6).toFixed(1)+'M':Math.round(c.lv/1000)+'k';ctx.fillText(v,px+C/2,py+C/2);}
+}
+function vuln(c){if(!c.b)return 0;let fn=0;for(const[dx,dy]of DIRS8){const k=cellAt(c.x+dx,c.y+dy);if(k&&k.b&&k.b.m==='frame')fn++;}return SPREAD[c.b.m]*(1+.35*fn)*DEPT[S.dept]*(c.b.retro?.7:1);}
+function drawRisk(){for(const c of S.cells){if(c.t!=='land'||!c.b)continue;const v=vuln(c);if(v<.02)continue;const px=ML+c.x*C,py=MT+c.y*C;
+  ctx.fillStyle=`rgba(226,82,27,${Math.min(.8,v*1.9).toFixed(2)})`;ctx.fillRect(px+2,py+2,C-4,C-4);}}
+function drawLabels(){
+  ctx.fillStyle=COL.ink;ctx.textBaseline='middle';ctx.textAlign='right';ctx.font='600 9px "Archivo Narrow", Arial Narrow, sans-serif';setLS('0.6px');
+  for(const[y,n]of Object.entries(ROWN))ctx.fillText(n.toUpperCase(),ML-8,MT+(+y)*C+C/2);
+  ctx.save();ctx.textAlign='right';
+  const bottom={0:'Halsted',1:'Union',2:'Desplaines',3:'Jefferson',4:'Clinton',5:'S. Branch',6:'Market',7:'Franklin',8:'Wells',9:'LaSalle',10:'Clark',11:'Dearborn',12:'State',13:'Wabash',14:'Michigan',15:'Lake Park'};
+  for(const[x,n]of Object.entries(bottom)){ctx.save();ctx.translate(ML+(+x)*C+C/2,MT+H*C+8);ctx.rotate(-Math.PI/2);ctx.textBaseline='middle';ctx.fillText(n.toUpperCase(),0,0);ctx.restore();}
+  ctx.restore();
+  setLS('2.2px');ctx.textAlign='center';ctx.font='700 10.5px "Archivo Narrow", Arial Narrow, sans-serif';
+  const halo=(t,x,y)=>{ctx.lineWidth=3.5;ctx.strokeStyle='rgba(236,229,207,.9)';ctx.strokeText(t,x,y);ctx.fillStyle=COL.ink;ctx.fillText(t,x,y);};
+  halo('NORTH DIVISION',ML+11*C,MT+5.5*C);halo('SOUTH DIVISION',ML+10.5*C,MT+24.5*C);
+  ctx.save();ctx.translate(ML+1.5*C,MT+16*C);ctx.rotate(-Math.PI/2);halo('WEST DIVISION',0,0);ctx.restore();
+  ctx.font='italic 600 10px "Sorts Mill Goudy", Georgia, serif';setLS('3px');ctx.fillStyle='rgba(36,32,27,.75)';
+  ctx.fillText('CHICAGO RIVER',ML+11*C,MT+12.5*C);
+  ctx.save();ctx.translate(ML+18.5*C,MT+9*C);ctx.rotate(Math.PI/2);ctx.font='italic 600 13px "Sorts Mill Goudy", Georgia, serif';setLS('6px');ctx.fillText('LAKE MICHIGAN',0,0);ctx.restore();
+  setLS('0px');
+  // north arrow and scale, in the lake
+  const ax=ML+18.5*C,ay=MT+22.5*C;ctx.strokeStyle=COL.ink;ctx.fillStyle=COL.ink;ctx.lineWidth=1;
+  ctx.beginPath();ctx.arc(ax,ay,15,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(ax,ay-13);ctx.lineTo(ax+5,ay+6);ctx.lineTo(ax,ay+2);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(ax,ay-13);ctx.lineTo(ax-5,ay+6);ctx.lineTo(ax,ay+2);ctx.closePath();ctx.stroke();
+  ctx.font='700 10px "Archivo Narrow", sans-serif';ctx.textAlign='center';ctx.fillText('N',ax,ay-21);
+  const sx=ML+17.2*C,sy=MT+26.6*C;ctx.fillRect(sx,sy,C,3);ctx.strokeRect(sx+C,sy,C,3);ctx.font='600 8px "Archivo Narrow", sans-serif';ctx.fillText('1 BLOCK',sx+C,sy+10);
+  if(S.limits.S||S.limits.N){ctx.save();ctx.setLineDash([5,3]);ctx.strokeStyle=COL.you;ctx.lineWidth=1.4;
+    if(S.limits.N&&S.limits.S&&S.limits.W){ctx.strokeRect(ML+1,MT+1,17*C-2,H*C-2);}
+    else{if(S.limits.S)ctx.strokeRect(ML+6*C+1,MT+13*C+1,11*C-2,15*C-2);if(S.limits.N)ctx.strokeRect(ML+4*C+1,MT+1,13*C-2,12*C-2);}
+    ctx.restore();}
+}
+function cellFromEvent(e){const r=cv.getBoundingClientRect();const[w,h]=viewDims();const sx=(e.clientX-r.left)*(w/r.width),sy=(e.clientY-r.top)*(h/r.height);
+  if(ui.view==='iso')return isoPick(sx,sy);const x=Math.floor((sx-ML)/C),y=Math.floor((sy-MT)/C);return cellAt(x,y);}
+
+/* ===================== UI ===================== */
+const $=id=>document.getElementById(id);
+function setBusy(b){$('endBtn').disabled=b;if(S&&$('coach'))renderCoach();}
+function showBanner(t){const b=$('firebanner');b.textContent=t;b.hidden=false;}
+function hideBanner(){$('firebanner').hidden=true;}
+function toast(title,msg,bad){const d=document.createElement('div');d.className='toast'+(bad?' bad':'');d.innerHTML=`<b>${esc(title)}</b>${esc(msg)}`;$('toasts').appendChild(d);setTimeout(()=>d.remove(),bad?4800:3000);while($('toasts').children.length>(innerWidth<700?2:3))$('toasts').firstChild.remove();}
+function era(y){return y<=1872?'The Rebuilding':y<=1878?'The Long Depression':y<=1884?'Recovery':y<=1892?'The Skyscraper Boom':y===1893?'The Fair':y<=1897?'Panic & Pullman':y<=1909?'The New Century':'Afterward';}
+const TOOLS=[{id:'inspect',l:'Inspect'},{id:'buy',l:'Buy lot'},{id:'frame',l:'Frame'},{id:'brick',l:'Brick'},{id:'stone',l:'Stone'},{id:'steel',l:'Fireproof'}];
+function renderTools(){
+  const isMat=MATS.includes(ui.tool);const mx=isMat?maxStories(ui.tool):0;if(isMat)ui.stories=clamp(ui.stories,1,mx||1);
+  $('tools').innerHTML=TOOLS.map((t,i)=>{const mat=MATS.includes(t.id);const lock=t.id==='steel'&&S.year<1885;
+    const banned=t.id==='frame'&&S.limits.S&&S.limits.N&&S.limits.W;
+    return `<button class="tool" type="button" data-t="${t.id}" aria-pressed="${ui.tool===t.id}" ${lock?'disabled':''} title="Key ${i+1}">${mat?`<span class="sw" style="background:var(--${t.id})"></span>`:''}${t.l}${lock?' <span class="lock">1885</span>':''}${banned?' <span class="lock">banned</span>':''}</button>`;}).join('')
+   +(isMat?`<div class="stepper"><button type="button" id="sDn" aria-label="Fewer stories">−</button><div class="sv">Stories <b>${ui.stories}</b> / ${mx}</div><button type="button" id="sUp" aria-label="More stories">+</button></div>`:'');
+  $('tools').querySelectorAll('.tool').forEach(b=>b.onclick=()=>{ui.tool=b.dataset.t;if(MATS.includes(ui.tool))ui.stories=maxStories(ui.tool);renderTools();});
+  if(isMat){$('sDn').onclick=()=>{ui.stories=Math.max(1,ui.stories-1);renderTools();};$('sUp').onclick=()=>{ui.stories=Math.min(maxStories(ui.tool),ui.stories+1);renderTools();};}
+}
+function renderTop(){
+  $('yr').textContent=S.year;$('era').textContent=era(S.year);
+  $('firmline').textContent=`${S.firm} \u00b7 ${S.name}`;
+  const r=ranks();const rk=r.indexOf('you')+1;const foe=rk===1?r[1]:r[0];const a=Math.max(0,nw('you')),b=Math.max(0,nw(foe));const pct=a+b>0?a/(a+b)*100:50;
+  const left=1909-S.year;
+  $('race').innerHTML=`<div class="rl"><span>${rk===1?'You lead':'Catch the leader'} \u00b7 #${rk} of 4</span><span>${S.year<=1909?`${left} year${left===1?'':'s'} to the Plan of 1909`:'Afterward \u00b7 to 1931'}</span></div>
+   <div class="bar"><i style="width:${pct.toFixed(1)}%;background:var(--you)"></i><i style="flex:1;background:var(--${foe})"></i></div>
+   <div class="rv"><span><b>You</b> ${fmt(nw('you'))}</span><span>${esc(ownerName(foe))} <b>${fmt(nw(foe))}</b></span></div>`;
+  $('ticker').innerHTML=S.ticker||'';
+}
+function fireRiskLabel(c){const v=vuln(c);return v>=.3?['High',v]:v>=.1?['Moderate',v]:['Low',v];}
+function renderLot(){
+  const L=$('lotLeaf');
+  if(ui.sel<0){L.innerHTML=`<h3>Selected lot <span>none</span></h3><p class="empty">Click any block on the map to see its value, rent and fire risk.</p>`;return;}
+  const c=S.cells[ui.sel];
+  if(c.t==='lake'||c.t==='river'){L.innerHTML=`<h3>Selected <span>water</span></h3><p class="empty">${c.t==='lake'?'Lake Michigan':'The Chicago River'}. Fire jumped it in 1871.</p>`;return;}
+  if(c.t==='park'){L.innerHTML=`<h3>Selected <span>park</span></h3><div class="lotname">${c.div==='N'?'Lincoln Park':'Lake Park'}</div><p class="empty">Public ground. Not for sale${c.div==='S'&&S.year<1891?', for now':''}.</p>`;return;}
+  const b=c.b;const p=S.players.you;
+  let h=`<h3>Block ${c.x}-${c.y} <span>${divName(c.div)}</span></h3><div class="lotname">${esc(c.name||addr(c))}</div><div class="lotsub">${c.name?esc(addr(c))+' · ':''}${esc(ownerName(c.o))}</div>`;
+  h+=`<div class="rows"><span>Land value</span><span class="n">${fmtFull(c.lv)}</span>`;
+  if(b)h+=`<span>${MATNAME[b.m]} · ${b.s} stor${b.s>1?'ies':'y'}${b.uc?' · under construction':''}${b.lm&&b.lm!=='city'?' · '+LANDMARKS[b.lm].name:''}</span><span class="n">${fmtFull(bv(b))}</span><span>Rent per year</span><span class="n">${fmtFull(b.uc?0:rentFor(c,b.m,b.s,b.lm))}</span>`;
+  else h+=`<span>Building</span><span class="n sub">${c.ch?'burnt':'vacant'}</span>`;
+  h+=`</div>`;
+  if(b){const[lab,v]=fireRiskLabel(c);h+=`<div class="rows" style="margin-top:5px"><span>Fire risk</span><span class="n">${lab}</span></div><div class="meter"><i style="width:${Math.min(100,v*200)}%;background:${v>=.3?'var(--fire)':'var(--ink)'}"></i></div>`;}
+  const opt=(m,s,label,act,extra)=>{const ok=allowed(m,c)&&maxStories(m)>0;const cost=buildCost(m,s,'you')+(extra||0);const r=rentFor(c,m,s,false);const yld=r/cost;
+    return `<button class="opt" type="button" data-act="${act}" data-m="${m}" data-s="${s}" ${ok?'':'disabled'}><span class="sw" style="background:var(--${m})"></span><span>${label}<small>${ok?`~${fmt(r)}/yr rent · ${(yld*100).toFixed(1)}% on cost`:m==='frame'?'Banned in the fire limits':'Unlocks 1885'}</small></span><span class="n">${fmt(cost)}</span></button>`;};
+  if(c.o==='city'){h+=`<p class="empty">A public building. It isn’t for sale.</p>`;}
+  else if(!c.o){const price=askPrice(c,'you');
+    h+=`<div class="opts"><button class="opt" type="button" data-act="buy"><span class="sw" style="background:var(--paper-2)"></span><span>Buy this lot${b?' with its building':''}<small>${S.discountYear===S.year?'Panic price, 22% off':'From local owners'}</small></span><span class="n">${fmt(price)}</span></button>`;
+    if(!b)for(const m of MATS){const s=Math.min(maxStories(m),Math.max(2,ui.stories))||1;h+=opt(m,s,`Buy + build ${MATNAME[m]} ×${s}`,'buybuild',price);}
+    h+=`</div>`;}
+  else if(c.o==='you'){
+    if(!b){h+=`<div class="opts">`;for(const m of MATS){const s=maxStories(m)||1;h+=opt(m,Math.min(s,Math.max(1,MATS.includes(ui.tool)?ui.stories:s)),`Build ${MATNAME[m]}`,'build');}h+=`</div>`;}
+    else if(!b.uc){h+=`<div class="opts">`;
+      for(const m of MATS){const s=maxStories(m);if(s>b.s||(m!==b.m&&s>=b.s&&MATS.indexOf(m)>MATS.indexOf(b.m)))h+=opt(m,s,`Rebuild as ${MATNAME[m]} ×${s}`,'rebuild',Math.round(bv(b)*.08));}
+      for(const[k,lm]of Object.entries(LANDMARKS)){if(S.year<lm.from||p.lms[k]!==undefined||b.lm)continue;const ok=lm.ok(c);
+        h+=`<button class="opt" type="button" data-act="lm" data-k="${k}" ${ok?'':'disabled'}><span class="sw" style="background:var(--paper-2);text-align:center;font-size:10px">★</span><span>Dedicate as ${lm.name}<small>${ok?'Rent ×1.35 · lifts nearby land':lm.rule}</small></span><span class="n">${fmt(bv(b)*.25)}</span></button>`;}
+      h+=`</div>`;}
+    const sp=Math.round((c.lv+bv(b))*.92);
+    h+=`<div class="btnrow"><button class="btn warn" type="button" data-act="sell">${ui.sellArm===c.i?`Confirm sale · ${fmt(sp)}`:`Sell · ${fmt(sp)}`}</button></div>`;}
+  else{h+=`<p class="empty">${esc(ownerName(c.o))} won’t sell. Watch for offers and estate sales.</p>`;}
+  L.innerHTML=h;
+  L.querySelectorAll('[data-act]').forEach(btn=>btn.onclick=()=>{const a=btn.dataset.act,m=btn.dataset.m,s=+btn.dataset.s;
+    if(a==='buy'){if(tryBuy(c))toast('Bought',addr(c));}
+    else if(a==='buybuild'){if(tryBuy(c,buildCost(m,s,'you')))tryBuild(c,m,s);}
+    else if(a==='build')tryBuild(c,m,s);
+    else if(a==='rebuild'){rebuild(c,m,s);return;}
+    else if(a==='lm'){dedicate(c,btn.dataset.k);return;}
+    else if(a==='sell'){if(ui.sellArm===c.i){sellLot(c);return;}ui.sellArm=c.i;}
+    checkAch();render();save();});
+}
+function standHTML(){
+  const r=ranks();
+  return `<div class="stand">${r.map((id,i)=>{const h=S.hist;const prev=h.length>1?h[h.length-2].nw[id]:null;const d=prev!=null?nw(id)-prev:0;
+    return `<div class="rk">${i+1}</div><span class="sq" style="background:var(--${id})"></span><div class="${id==='you'?'me':''}">${id==='you'?esc(S.firm):esc(ownerName(id))}<small>${id==='you'?own().length+' lots':(WHO[id].note+' \u00b7 '+own(id).length+' lots')}</small></div><div class="num">${fmt(nw(id))}${prev!=null?`<small class="${d>=0?'pos':'neg'}">${d>=0?'+':''}${fmt(d)}</small>`:''}</div>`;}).join('')}</div><canvas id="spark" aria-label="Net worth over time"></canvas>`;
+}
+function drawSpark(){
+  const c=$('spark');if(!c)return;const dpr=Math.min(2,window.devicePixelRatio||1);const w=c.clientWidth||300,h=72;c.width=w*dpr;c.height=h*dpr;const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  const H2=S.hist.filter(x=>x.nw.you!==0||x.y>1872);if(H2.length<2){g.fillStyle=COL['ink-2'];g.font='italic 12px Georgia';g.fillText('The race starts when you end 1872.',4,40);return;}
+  let mx=1;for(const p of H2)for(const id of ALL)mx=Math.max(mx,p.nw[id]);
+  g.strokeStyle=COL.rule;g.lineWidth=.5;for(let k=1;k<4;k++){g.beginPath();g.moveTo(0,h*k/4);g.lineTo(w,h*k/4);g.stroke();}
+  const X=i=>4+(w-8)*i/(H2.length-1),Y=v=>h-4-(h-10)*Math.max(0,v)/mx;
+  for(const id of ['palmer','brooks','leiter','you']){g.strokeStyle=COL[id];g.lineWidth=id==='you'?2.2:1.3;g.beginPath();H2.forEach((p,i)=>{const fn=i?'lineTo':'moveTo';g[fn](X(i),Y(p.nw[id]));});g.stroke();
+    const last=H2[H2.length-1];g.fillStyle=COL[id];g.beginPath();g.arc(X(H2.length-1),Y(last.nw[id]),id==='you'?3:2,0,7);g.fill();}
+}
+function renderBooks(){
+  const p=S.players.you;let rent=0,prem=0;const cm=CARRIERS[p.carrier].mult;
+  for(const c of own()){rent+=rentOf(c);if(c.b&&!c.b.uc&&cm)prem+=bv(c.b)*MATRATE[c.b.m]*cm*S.premMult;}
+  const room=Math.max(0,ltv()*propVal('you')-p.debt);
+  const st=S.statement;
+  let h=`<h3>Your books <span>${S.year}</span></h3><div class="rows"><span>Cash</span><span class="n">${fmtFull(p.cash)}</span><span>Property</span><span class="n">${fmtFull(propVal('you'))}</span><span>Mortgage debt</span><span class="n neg">${p.debt?'−'+fmtFull(p.debt):'$0'}</span><span class="tot">Net worth</span><span class="n tot">${fmtFull(nw('you'))}</span>
+    <span class="sub">Rent roll, next year</span><span class="n sub">${fmtFull(rent)}</span><span class="sub">Interest at ${(rate()*100).toFixed(0)}%</span><span class="n sub">${fmtFull(p.debt*rate())}</span></div>
+    <div class="btnrow"><button class="btn" type="button" id="b25">Borrow $25k</button><button class="btn" type="button" id="b100">Borrow $100k</button><button class="btn" type="button" id="r25" ${p.debt&&p.cash>0?'':'disabled'}>Repay $25k</button></div>
+    <div class="rows" style="margin-top:4px"><span class="sub">Lender will add</span><span class="n sub">${fmtFull(room)}${PANIC.has(S.year)?' · panic':''}</span></div>
+    <h3 style="margin-top:12px">Fire insurance <span>${fmt(prem)}/yr</span></h3><div class="carriers">${Object.entries(CARRIERS).map(([k,v])=>`<button type="button" class="carrier" data-c="${k}" aria-pressed="${p.carrier===k}"><b>${v.name}</b>${v.sub}</button>`).join('')}</div>`;
+  if(st)h+=`<details class="stmt"><summary>${S.statementYear} statement \u00b7 net ${fmt(st.net)}</summary><div class="rows" style="margin-top:6px"><span>Rents</span><span class="n">${fmtFull(st.rent)}</span><span class="sub">Operating</span><span class="n sub">−${fmtFull(st.op)}</span><span class="sub">Taxes</span><span class="n sub">−${fmtFull(st.tax)}</span><span class="sub">Premiums</span><span class="n sub">−${fmtFull(st.prem)}</span><span class="sub">Interest</span><span class="n sub">−${fmtFull(st.int)}</span>${st.loss?`<span class="sub">Fire losses (buildings)</span><span class="n neg">−${fmtFull(st.loss)}</span><span class="sub">Insurance paid</span><span class="n pos">${fmtFull(st.rec)}</span>`:''}<span class="tot">Net cash</span><span class="n tot ${st.net>=0?'pos':'neg'}">${fmtFull(st.net)}</span></div></details>`;
+  $('bookLeaf').innerHTML=h;
+  $('b25').onclick=()=>borrow(25000);$('b100').onclick=()=>borrow(100000);$('r25').onclick=()=>repay(25000);
+  $('bookLeaf').querySelectorAll('.carrier').forEach(b=>b.onclick=()=>{p.carrier=b.dataset.c;render();save();});
+}
+function cityHTML(){
+  const cp=cityParts();const sc=cityScore();
+  const lim=S.limits.S&&S.limits.N&&S.limits.W?'Citywide':S.limits.S&&S.limits.N?'Burnt district':S.limits.S?'Downtown only':'None';
+  return `<div class="rows"><span><b>City score</b></span><span class="n"><b>${sc}/100 \u00b7 ${letter(sc)}</b></span></div><div class="meter"><i style="width:${sc}%"></i></div>
+   <div class="rows"><span>Fireproof (not frame)</span><span class="n">${Math.round(cp.fp*100)}%</span><span>Rebuilt</span><span class="n">${Math.round(cp.rb*100)}%</span><span>Downtown skyline</span><span class="n">${cp.avg.toFixed(1)} stories</span><span>Civic standing</span><span class="n">${Math.round(cp.civPts)}/25</span>
+   <span class="sub">Wood banned</span><span class="n sub">${lim}</span><span class="sub">Fire department</span><span class="n sub">${['Volunteer-grade','Reorganized','Steam & alarms','Modern'][S.dept]}</span><span class="sub">Downtown occupancy</span><span class="n sub">${Math.round(S.occ*100)}%</span><span class="sub">Rent demand</span><span class="n sub">\u00d7${dem().toFixed(2)}</span></div>`;
+}
+function keyHTML(){
+  const sw=(v,l)=>`<div><span class="sw" style="background:${v}"></span>${l}</div>`;
+  return `<div class="key">${sw('var(--frame)','Frame (wood)')}${sw('var(--brick)','Brick')}${sw('var(--stone)','Stone')}${sw('var(--steel)','Fireproof')}${sw('var(--char)','Burnt')}${sw('var(--paper)','Empty lot')}${sw('var(--park)','Park')}${sw('var(--water)','Water')}
+   ${ALL.map(id=>`<div><span class="sw" style="background:var(--paper);border:2px solid var(--${id})"></span>${id==='you'?'Yours (red flag)':WHO[id].short}</div>`).join('')}<div style="grid-column:1/-1;font-size:12px;color:var(--ink-2)">Taller is more stories. \u2605 is a landmark. A pulsing gold outline is the suggested move.</div></div>`;
+}
+function renderInfo(){
+  const tabs=[['rivals','Rivals'],['city','City'],['key','Key']];
+  $('infoLeaf').innerHTML=`<div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button type="button" role="tab" data-k="${k}" aria-selected="${ui.tab===k}">${l}</button>`).join('')}</div>${ui.tab==='rivals'?standHTML():ui.tab==='city'?cityHTML():keyHTML()}`;
+  $('infoLeaf').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ui.tab=b.dataset.k;renderInfo();});
+  if(ui.tab==='rivals')drawSpark();
+}
+function render(){if(!S)return;tutTick();ui.coach=nextMove();renderTop();renderCoach();renderTools();renderLot();renderBooks();renderInfo();draw();}
+function tipHTML(c){
+  if(!c||(c.t!=='land'))return null;
+  let h=`<div class="a">${esc(c.name||addr(c))}</div><div>${esc(ownerName(c.o))}</div><div class="n">Land ${fmt(c.lv)}${c.b?` · ${MATNAME[c.b.m]} ×${c.b.s}${c.b.uc?' (u.c.)':''}`:c.ch?' · burnt':' · vacant'}</div>`;
+  const t=ui.tool;
+  if(t==='buy'&&!c.o)h+=`<div class="act">Click to buy · ${fmt(askPrice(c,'you'))}</div>`;
+  if(MATS.includes(t)&&!c.b&&(c.o==='you'||!c.o)){
+    if(!allowed(t,c))h+=`<div class="act">${t==='frame'?'Wood banned here':'Locked until 1885'}</div>`;
+    else{const s=clamp(ui.stories,1,maxStories(t));const bc=buildCost(t,s,'you');const pr=c.o?0:askPrice(c,'you');const r=rentFor(c,t,s,false);
+      h+=`<div class="act">${c.o?'Build':'Buy + build'} ${MATNAME[t]} ×${s} · ${fmt(bc+pr)}<br>~${fmt(r)}/yr · ${(r/(bc+pr)*100).toFixed(1)}% on cost</div>`;}}
+  return h;
+}
+
+/* ===================== Coach ===================== */
+function bestBuildFor(c){let best=null;for(const m of['brick','stone','steel']){if(!allowed(m,c))continue;const s=maxStories(m);if(!s)continue;const cost=buildCost(m,s,'you');const r=rentFor(c,m,s,false);const y=r/cost+(m==='steel'?.02:m==='stone'?.01:0);if(!best||y>best.y)best={m,s,cost,r,y};}return best;}
+function fitStories(m,s,cash,extra){while(s>2&&buildCost(m,s,'you')+(extra||0)>cash)s--;return s;}
+function tutTick(){if(S.tut===undefined)S.tut=99;if(S.tut>=3)return;if(S.year>1872){S.tut=99;return;}
+  if(S.tut===0&&own().some(c=>c.b))S.tut=1;if(S.tut===1&&own().length>4)S.tut=2;}
+function buyBuildMove(k,prefix){const c=k.c,p=S.players.you;const price=askPrice(c,'you');
+  if(c.b)return{t:`${prefix||''}Buy ${addr(c)} with its ${c.b.s}-story ${MATNAME[c.b.m].toLowerCase()} building \u00b7 ${fmt(price)} \u00b7 rent ~${fmt(rentFor(c,c.b.m,c.b.s,false))}/yr`,c,label:'Buy it',go:()=>{if(tryBuy(c))toast('Bought',addr(c));}};
+  const s=fitStories(k.b.m,k.b.s,p.cash,price);const cost=price+buildCost(k.b.m,s,'you');
+  return{t:`${prefix||''}Buy ${addr(c)} and build ${MATNAME[k.b.m].toLowerCase()} \u00d7${s} \u00b7 ${fmt(cost)} \u00b7 rent ~${fmt(rentFor(c,k.b.m,s,false))}/yr`,c,label:'Buy + build',go:()=>{if(tryBuy(c,buildCost(k.b.m,s,'you')))tryBuild(c,k.b.m,s);}};}
+function nextMove(){
+  if(!S.started||S.over)return null;const p=S.players.you;
+  const vac=own().filter(c=>!c.b).sort((a,b)=>b.lv-a.lv);
+  const cands=S.cells.filter(c=>c.t==='land'&&!c.o).map(c=>{const b=bestBuildFor(c);if(!b&&!c.b)return null;const price=askPrice(c,'you');const total=price+(c.b?0:buildCost(b.m,fitStories(b.m,b.s,1e12),'you'));const rent=c.b?rentFor(c,c.b.m,c.b.s,false):b.r;return{c,b,price,total,min:price+(c.b?0:buildCost(b.m,2,'you')),score:(rent+c.lv*.05)/total*Math.pow(c.lv,.3)};}).filter(Boolean).sort((a,b)=>b.score-a.score);
+  if(S.tut===0&&vac.length){const c=vac[0];const s=fitStories('brick',maxStories('brick'),p.cash);
+    return{t:`Step 1 of 3 \u00b7 Your four lots have red flags. Build brick on your best one, ${addr(c)}.`,c,label:`Build brick \u00d7${s}`,go:()=>tryBuild(c,'brick',s)};}
+  if(S.tut===1){const k=cands.slice(0,40).find(k=>k.min<=p.cash);if(k)return buyBuildMove(k,'Step 2 of 3 \u00b7 Grow. Empty lots are cheap this winter. ');S.tut=2;}
+  if(S.tut===2)return{t:'Step 3 of 3 \u00b7 End the year. Rents come in, rivals buy, and fires roll. Then build again.',label:'End year',go:()=>{S.tut=3;endYear();}};
+  for(const c of vac){const b=bestBuildFor(c);if(!b)continue;const s=fitStories(b.m,b.s,p.cash);if(buildCost(b.m,s,'you')<=p.cash)return{t:`Your lot at ${addr(c)} is empty. Build ${MATNAME[b.m].toLowerCase()} \u00d7${s} \u00b7 ${fmt(buildCost(b.m,s,'you'))}`,c,label:'Build',go:()=>tryBuild(c,b.m,s)};}
+  const aff=cands.slice(0,15).find(k=>k.min<=p.cash);
+  if(aff)return buyBuildMove(aff);
+  const room=Math.max(0,ltv()*propVal('you')-p.debt);const top=cands.find(k=>k.min<=p.cash+room);
+  if(top&&!PANIC.has(S.year)&&room>=25000){const need=Math.min(room,Math.ceil((top.min-p.cash+5000)/25000)*25000);
+    return{t:`You can borrow ${fmt(room)}. Borrow ${fmt(need)} and grab ${addr(top.c)} before a rival does.`,c:top.c,label:`Borrow ${fmt(need)}`,go:()=>borrow(need)};}
+  const risky=own().filter(c=>c.b&&!c.b.uc&&c.b.m==='frame'&&allowed('brick',c)).sort((a,b)=>vuln(b)-vuln(a))[0];
+  if(risky){const s=maxStories('brick');const cost=buildCost('brick',s,'you')+Math.round(bv(risky.b)*.08);if(p.cash>=cost)return{t:`Your wooden building at ${addr(risky)} is a fire risk. Rebuild it in brick \u00d7${s} \u00b7 ${fmt(cost)}`,c:risky,label:'Rebuild',go:()=>rebuild(risky,'brick',s)};}
+  const up=own().filter(c=>c.b&&!c.b.uc&&!c.b.lm).map(c=>{const b=bestBuildFor(c);return b&&b.s>=c.b.s*2?{c,b}:null;}).filter(Boolean).sort((a,b)=>b.c.lv-a.c.lv)[0];
+  if(up){const cost=buildCost(up.b.m,up.b.s,'you')+Math.round(bv(up.c.b)*.08);if(p.cash>=cost)return{t:`Go up. Tear down ${addr(up.c)} and rebuild ${MATNAME[up.b.m].toLowerCase()} \u00d7${up.b.s} \u00b7 ${fmt(cost)}`,c:up.c,label:'Go up',go:()=>rebuild(up.c,up.b.m,up.b.s)};}
+  if(p.carrier==='none'&&own().some(c=>c.b))return{t:'You are self-insured. One bad fire could wipe out years of rent.',label:'Insure',go:()=>{p.carrier='london';}};
+  return{t:`Nothing affordable worth buying. End the year to collect about ${fmt(own().reduce((a,c)=>a+rentOf(c),0))} in rent.`,label:'End year',go:()=>endYear()};
+}
+function renderCoach(){
+  const k=ui.coach;const el=$('coach');
+  if(!k||ui.busy){el.innerHTML=`<span class="tag">${ui.busy?'Working':'Next move'}</span><span class="txt">${ui.busy?'The year is playing out\u2026':'\u2014'}</span>`;return;}
+  el.innerHTML=`<span class="tag">Next move</span><span class="txt">${esc(k.t)}</span><button class="go" type="button" id="coachGo">${esc(k.label||'Do it')}</button>`;
+  $('coachGo').onclick=()=>{if(ui.busy)return;if(k.c)ui.sel=k.c.i;k.go();checkAch();render();save();};
+}
+let rafOn=false;function pulseLoop(){if(rafOn)return;rafOn=true;const tick=()=>{if(ui.coach&&ui.coach.c&&!ui.busy&&modal.hidden)draw();requestAnimationFrame(tick);};requestAnimationFrame(tick);}
+
+/* ===================== Persistence ===================== */
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function load(){try{const t=localStorage.getItem(KEY);return t?JSON.parse(t):null;}catch(e){return null;}}
+
+/* ===================== Wiring ===================== */
+cv.addEventListener('mousemove',e=>{if(!S)return;const c=cellFromEvent(e);const i=c?c.i:-1;const tip=$('tip');
+  if(i!==ui.hover){ui.hover=i;draw();}
+  const h=ui.busy?null:tipHTML(c);if(!h){tip.hidden=true;return;}
+  tip.innerHTML=h;tip.hidden=false;const mw=$('mapwrap');const wr=mw.getBoundingClientRect();let x=e.clientX-wr.left+mw.scrollLeft+14,y=e.clientY-wr.top+mw.scrollTop+14;
+  if(x+tip.offsetWidth>wr.width+mw.scrollLeft)x=e.clientX-wr.left+mw.scrollLeft-tip.offsetWidth-10;if(y+tip.offsetHeight>wr.height+mw.scrollTop)y=e.clientY-wr.top+mw.scrollTop-tip.offsetHeight-10;tip.style.left=Math.max(0,x)+'px';tip.style.top=Math.max(0,y)+'px';});
+cv.addEventListener('mouseleave',()=>{ui.hover=-1;$('tip').hidden=true;draw();});
+cv.addEventListener('click',e=>{if(!S)return;cellClick(cellFromEvent(e));});
+$('endBtn').onclick=()=>endYear();
+function setView(v){ui.view=v;$('vIso').setAttribute('aria-pressed',v==='iso');$('vMap').setAttribute('aria-pressed',v==='map');sizeCanvas();}
+$('vIso').onclick=()=>setView('iso');$('vMap').onclick=()=>setView('map');
+function setZoom(z){ui.zoom=z;const mw=$('mapwrap');mw.classList.toggle('zoom',z);$('zoomBtn').setAttribute('aria-pressed',z);if(z)requestAnimationFrame(()=>{mw.scrollLeft=(mw.scrollWidth-mw.clientWidth)/2;mw.scrollTop=(mw.scrollHeight-mw.clientHeight)/2;});}
+$('zoomBtn').onclick=()=>setZoom(!ui.zoom);
+if(innerWidth<700)setZoom(true);
+$('ovValue').onclick=()=>{ui.overlay=ui.overlay==='value'?null:'value';$('ovValue').setAttribute('aria-pressed',ui.overlay==='value');$('ovRisk').setAttribute('aria-pressed','false');draw();};
+$('ovRisk').onclick=()=>{ui.overlay=ui.overlay==='risk'?null:'risk';$('ovRisk').setAttribute('aria-pressed',ui.overlay==='risk');$('ovValue').setAttribute('aria-pressed','false');draw();};
+$('newBtn').onclick=()=>{if(!ui.busy)titleScreen();};
+$('shelfBtn').onclick=()=>{openModal(`<div class="cover"><div class="vol">Insurance Atlas</div><h2 style="font-size:40px">The Atlas</h2>${shelfHTML()}<div class="cta" style="margin-top:12px"><button class="btn" id="closeShelf" type="button">Back to the map</button></div></div>`);wireShelf();$('closeShelf').onclick=closeModal;};
+document.addEventListener('keydown',e=>{if(!S||!modal.hidden||e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();
+  if(k>='1'&&k<='6'){const t=TOOLS[+k-1];if(t.id==='steel'&&S.year<1885)return;ui.tool=t.id;if(MATS.includes(ui.tool))ui.stories=maxStories(ui.tool);renderTools();}
+  else if(k==='e'&&!ui.busy)endYear();else if(k==='escape'){ui.sel=-1;render();}
+  else if((k==='+'||k==='='||k==='arrowup')&&MATS.includes(ui.tool)){ui.stories=Math.min(maxStories(ui.tool),ui.stories+1);renderTools();e.preventDefault();}
+  else if((k==='-'||k==='arrowdown')&&MATS.includes(ui.tool)){ui.stories=Math.max(1,ui.stories-1);renderTools();e.preventDefault();}});
+window.addEventListener('resize',()=>{if(S)drawSpark();});
+if(window.matchMedia)matchMedia('(resolution: 2dppx)').addEventListener?.('change',sizeCanvas);
+
+readCols();pulseLoop();
+newGame('','');   /* a dormant city behind the title cover */
+sizeCanvas();render();
+const fontsReady=document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve();
+fontsReady.then(()=>{draw();});
+titleScreen();
+</script>
+
+</body></html>

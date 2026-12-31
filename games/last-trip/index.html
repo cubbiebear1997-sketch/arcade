@@ -1,0 +1,1047 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Last Trip of the Season</title>
+<meta name="description" content="A Great Lakes captain's career, 1958 to 1975. Haul ore, read the weather, bring the crew home.">
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Big+Shoulders+Display:wght@600;800&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root{
+ --night:#05080a;--steel:#0d1316;--steel2:#141c20;--seam:#26343b;
+ --phos:#7dffb4;--phos2:#2f8f62;--lamp:#ff5a3d;--lamp2:#6e261b;--amber:#ffb648;
+ --brass:#b6925a;--brasshi:#e4c891;--brasslo:#5c4829;
+ --paper:#e7dcc0;--paper2:#d3c6a3;--ink:#262019;--stamp:#a12f20;--blue:#2c4a6e;--dim:#8b9a97;
+ --disp:'Big Shoulders Display','Arial Narrow',Impact,sans-serif;
+ --type:'Special Elite','Courier New',Courier,monospace;
+ --mono:'B612 Mono',ui-monospace,Menlo,Consolas,monospace;
+ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+/* The pilothouse is always at night: both themes share one palette. */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--night:#05080a;--steel:#0d1316}}
+:root[data-theme="dark"]{--night:#05080a;--steel:#0d1316}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100%;background:var(--night);color:#c9d3cf;font-family:var(--mono);font-size:14px;line-height:1.4;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+img,svg{max-width:100%}
+
+#app{max-width:1120px;margin:0 auto;padding:10px 12px 18px;display:grid;gap:10px}
+.top{display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap}
+.brand{font-family:var(--disp);font-weight:800;font-size:22px;letter-spacing:.06em;text-transform:uppercase;color:var(--brasshi);line-height:1}
+.boat{font-family:var(--type);color:var(--dim);font-size:13px}
+.clock{margin-left:auto;color:var(--lamp);font-size:13px;text-shadow:0 0 8px rgba(255,90,61,.45)}
+.tb{display:flex;gap:6px}
+.tb button{background:none;border:1px solid var(--seam);border-radius:2px;padding:4px 9px;font-family:var(--disp);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:13px;color:var(--dim)}
+.tb button:hover{color:var(--brasshi);border-color:var(--brasslo)}
+
+.fleet{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.fc{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;background:var(--steel);border:1px solid var(--seam);border-radius:2px;padding:5px 9px;min-width:0}
+.fc.me{border-color:var(--amber);background:#17140c}
+.fc .rk{font-family:var(--disp);font-weight:800;font-size:24px;color:var(--brass);line-height:1}
+.fc.me .rk{color:var(--amber)}
+.fc .who{min-width:0}
+.fc .who b{display:block;font-family:var(--disp);font-weight:600;font-size:15px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e6ece9}
+.fc .who i{display:block;font-family:var(--type);font-style:normal;font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc .tn{text-align:right;font-size:13px;color:#e6ece9}
+.fc .tn small{display:flex;gap:3px;justify-content:flex-end;margin-top:3px}
+.fc u{width:9px;height:5px;border:1px solid var(--seam);display:block;text-decoration:none}
+.fc u.ok{background:var(--brass);border-color:var(--brass)}
+.fc u.no{background:var(--lamp2);border-color:var(--lamp)}
+.meters{display:flex;gap:6px 22px;flex-wrap:wrap;font-size:12.5px;color:var(--dim);align-items:center}
+.meters span{display:flex;align-items:center;gap:7px}
+.meters .mb{width:84px;height:6px;background:#0a0f11;border:1px solid var(--seam)}
+.meters .mb i{display:block;height:100%;background:var(--brass)}
+.meters .mb.low i{background:var(--lamp)}
+.meters b{color:#e6ece9;font-weight:400}
+.meters .hh b{color:var(--amber)}
+.meters .hh.bad b{color:var(--lamp)}
+
+.bridge{display:grid;grid-template-columns:minmax(280px,430px) minmax(0,1fr);gap:14px;align-items:start}
+.col-scope{display:grid;gap:10px;min-width:0}
+.scope-wrap{position:relative;aspect-ratio:1;border-radius:50%;padding:3.4%;background:conic-gradient(from 25deg,#5c4829,#e4c891,#8a6c3d,#4a3a20,#d6b77c,#6b532d,#e4c891,#5c4829);box-shadow:0 0 0 2px #000,0 14px 40px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.12);will-change:transform}
+.scope-in{position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;background:radial-gradient(circle,#082016 0,#031009 62%,#010604 100%);box-shadow:inset 0 0 26px #000}
+#scope{display:block;width:100%;height:100%}
+#scope .land{fill:rgba(125,255,180,.07)}
+#scope .isl{fill:rgba(125,255,180,.1)}
+#scope .coast2{fill:none;stroke:var(--phos);stroke-width:3.2;stroke-linejoin:round;opacity:.14}
+#scope .coast{fill:none;stroke:var(--phos);stroke-width:.85;stroke-linejoin:round;opacity:.95}
+#scope .strack{fill:none;stroke:var(--phos2);stroke-width:.5;stroke-dasharray:2.2 2.2;opacity:.8}
+#scope .slab text{font-family:var(--mono);font-size:4.3px;fill:var(--phos2);letter-spacing:.3px}
+#scope .rings circle,#scope .rings line{fill:none;stroke:var(--phos2);stroke-width:.35;opacity:.5}
+#scope .ticks line{stroke:var(--phos2);stroke-width:.6;opacity:.8}
+#scope .north{font-family:var(--mono);font-size:6px;fill:var(--phos)}
+#scope .clut{fill:var(--phos);opacity:.5}
+#scope .squall{fill:var(--phos);opacity:.07}
+#scope .blip circle{fill:var(--phos);filter:drop-shadow(0 0 2px var(--phos))}
+#scope .blip text{font-family:var(--mono);font-size:4.2px;fill:var(--phos)}
+#shipmark path{fill:#eafff3}
+#shipmark line{stroke:#eafff3;stroke-width:.5}
+.scope-in.inop #world,.scope-in.inop #dyn,.scope-in.inop .sweep,.scope-in.inop .rings{opacity:.04}
+.sweep{position:absolute;inset:0;border-radius:50%;pointer-events:none;mix-blend-mode:screen;background:conic-gradient(from 0deg,rgba(125,255,180,0) 0deg,rgba(125,255,180,0) 285deg,rgba(125,255,180,.05) 300deg,rgba(125,255,180,.36) 359.4deg,rgba(125,255,180,0) 360deg);animation:spin 4.6s linear infinite}
+.glass{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(120% 90% at 30% 12%,rgba(255,255,255,.09),transparent 46%)}
+.smsg{position:absolute;left:0;right:0;top:58%;text-align:center;font-size:12px;letter-spacing:.14em;color:var(--lamp);text-shadow:0 0 8px rgba(255,90,61,.6);pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes roll{from{transform:rotate(calc(var(--roll,0deg)*-1))}to{transform:rotate(var(--roll,0deg))}}
+.bridge.rolling .scope-wrap,.bridge.rolling .gauges{animation:roll 3.4s ease-in-out infinite alternate}
+
+.chart{position:relative;background:var(--paper);border-radius:2px;box-shadow:inset 0 0 40px rgba(120,90,40,.25),0 6px 18px rgba(0,0,0,.5);overflow:hidden}
+#chart{display:block;width:100%;height:auto}
+#chart .cwater{fill:#c3d0cc;stroke:var(--ink);stroke-width:.9}
+#chart .cisl{fill:var(--paper);stroke:var(--ink);stroke-width:.7}
+#chart text{font-family:var(--type);font-size:7.5px;fill:var(--ink)}
+#chart .rte{fill:none;stroke:var(--ink);stroke-width:.8;stroke-dasharray:3 3;opacity:.35}
+#chart .rte.on{stroke:var(--stamp);stroke-width:1.5;stroke-dasharray:none;opacity:.95}
+#chart .nd{fill:var(--paper);stroke:var(--stamp);stroke-width:1.2}
+#chart .nd.done{fill:var(--stamp)}
+#chart .lee{font-size:9px;fill:var(--blue)}
+#chart .shoal{stroke:var(--ink);stroke-width:.7}
+#chart .wreck{fill:var(--ink);font-size:6.5px}
+#cship{fill:var(--ink);stroke:var(--paper);stroke-width:.8}
+
+.col-panel{display:grid;gap:10px;min-width:0}
+.gauges{display:grid;grid-template-columns:118px repeat(3,minmax(0,1fr));gap:7px}
+.baro{grid-row:span 2;display:grid;justify-items:center;align-content:center;gap:3px;background:var(--steel);border:1px solid var(--seam);border-radius:2px;padding:6px}
+.baro svg{width:100%;max-width:112px;display:block}
+.baro .ring{fill:none;stroke:url(#brassg);stroke-width:5}
+.baro .face{fill:#170b08}
+.baro .tk line{stroke:var(--lamp);stroke-width:1;opacity:.85}
+.baro .tk text{font-family:var(--mono);font-size:7px;fill:var(--lamp);text-anchor:middle}
+.baro .wd{font-family:var(--disp);font-weight:600;font-size:6.5px;fill:var(--lamp);opacity:.7;text-anchor:middle;letter-spacing:.6px}
+#needle{transition:transform 1.2s cubic-bezier(.3,1.4,.5,1)}
+#needle line{stroke:#ffe9df;stroke-width:1.6;stroke-linecap:round}
+.baro .trend{font-size:11.5px;color:var(--lamp);text-align:center}
+.plc{background:var(--steel);border:1px solid var(--seam);border-radius:2px;padding:6px 8px;min-width:0;display:grid;align-content:space-between;gap:3px}
+.pl{font-family:var(--disp);font-weight:600;font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--brass)}
+.plc b{font-weight:700;font-size:19px;color:var(--lamp);text-shadow:0 0 10px rgba(255,90,61,.4);white-space:nowrap}
+.plc b small{font-size:11px;font-weight:400;opacity:.8}
+.plc em{font-style:normal;font-size:11.5px;color:var(--dim)}
+.br{height:9px;background:#090d0f;border:1px solid var(--seam)}
+.br i{display:block;height:100%;width:0;background:var(--amber);transition:width .7s}
+.br.w i{background:#58b7c9}
+.br.bad i{background:var(--lamp)}
+.lamps{grid-column:1/-1;display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+.lmp{display:inline-block;width:11px;height:11px;border-radius:50%;background:#0b1512;border:1px solid var(--seam);margin-right:4px}
+.lmp.on{background:var(--phos);box-shadow:0 0 8px var(--phos)}
+.lmp.dead{background:var(--lamp);box-shadow:0 0 8px var(--lamp)}
+.lamps em{font-style:normal;font-size:11.5px;color:var(--dim)}
+
+.orders{background:linear-gradient(#111a1e,#0c1215);border:1px solid var(--seam);border-radius:2px;padding:14px;display:grid;gap:11px}
+.phd h2{margin:0;font-family:var(--disp);font-weight:800;font-size:26px;letter-spacing:.04em;text-transform:uppercase;color:#f1ead9;line-height:1.05}
+.phd p{margin:3px 0 0;font-family:var(--type);color:var(--dim);font-size:13.5px}
+.tele{margin:0;background:var(--paper);color:var(--ink);font-family:var(--type);font-size:13px;line-height:1.35;padding:9px 12px;white-space:pre-wrap;border-radius:1px;box-shadow:inset 0 0 22px rgba(120,90,40,.22)}
+.mate{margin:0;font-family:var(--type);font-size:14px;color:#d9d2bf;max-width:62ch}
+.cond{margin:0;font-family:var(--type);font-size:14px;color:#d9d2bf;max-width:62ch}
+.cond b{color:var(--lamp);font-weight:400}
+.warn{margin:0;font-family:var(--type);font-size:14px;color:var(--lamp)}
+.fld{display:grid;gap:4px}
+.fl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.fl span{font-family:var(--disp);font-weight:600;letter-spacing:.11em;text-transform:uppercase;font-size:13px;color:var(--brass)}
+.fl b{font-size:14px;color:#f1ead9;font-weight:400}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border:1px solid var(--seam);background:linear-gradient(90deg,#16242a 0 80%,var(--lamp2) 80% 100%)}
+input[type=range]::-moz-range-track{height:8px;border:1px solid var(--seam);background:linear-gradient(90deg,#16242a 0 80%,var(--lamp2) 80% 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:26px;margin-top:-10px;background:linear-gradient(90deg,var(--brasslo),var(--brasshi),var(--brasslo));border:1px solid #000;border-radius:2px}
+input[type=range]::-moz-range-thumb{width:16px;height:26px;background:linear-gradient(90deg,var(--brasslo),var(--brasshi),var(--brasslo));border:1px solid #000;border-radius:2px}
+.ldscale{position:relative;height:16px;font-size:11px;color:var(--dim)}
+.ldscale span{position:absolute;top:0}
+.ldscale .a{left:0}.ldscale .m{left:80%;transform:translateX(-50%);color:var(--brasshi);white-space:nowrap}.ldscale .z{right:0;color:var(--lamp)}
+.ldnote{margin:0;font-family:var(--type);font-size:13px;color:var(--dim);min-height:1.4em}
+.ldnote.over{color:var(--lamp)}
+.rts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rt{text-align:left;background:#0a1013;border:1px solid var(--seam);border-radius:2px;padding:8px 10px;display:grid;gap:3px}
+.rt b{font-family:var(--disp);font-weight:800;font-size:17px;letter-spacing:.05em;text-transform:uppercase;color:#aab6b2}
+.rt span{font-family:var(--type);font-size:12.5px;color:var(--dim);line-height:1.3}
+.rt.on{border-color:var(--amber);background:#17140c}
+.rt.on b{color:var(--amber)}
+.chk{display:flex;gap:9px;align-items:center;font-family:var(--type);font-size:14px;color:#d9d2bf;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--brass);margin:0}
+.chk i{font-style:normal;color:var(--dim);font-size:12.5px;margin-left:6px}
+.acts,.ords{display:grid;gap:8px}
+.acts{grid-template-columns:1.3fr 1fr}
+.ord{position:relative;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;text-align:left;padding:10px 13px;border:1px solid #1d1509;border-radius:3px;color:#1c150b;background:linear-gradient(180deg,#e9cf9b 0,#b6925a 46%,#8d6e3e 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(0,0,0,.25),0 3px 8px rgba(0,0,0,.5)}
+.ord:hover{filter:brightness(1.08)}
+.ord:active{transform:translateY(1px);box-shadow:inset 0 2px 5px rgba(0,0,0,.4)}
+.ord b{font-family:var(--disp);font-weight:800;font-size:20px;letter-spacing:.06em;text-transform:uppercase;line-height:1.05;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.ord span{grid-column:1;font-family:var(--type);font-size:12.5px;color:#3a2d18}
+.ord em{grid-column:2;grid-row:1/span 2;font-style:normal;font-family:var(--disp);font-weight:800;letter-spacing:.07em;text-transform:uppercase;font-size:13.5px;padding:4px 8px;border-radius:2px;background:#101518;color:var(--phos);white-space:nowrap}
+.ord em.t1{color:#cfe6dc}.ord em.t2{color:var(--amber)}.ord em.t3{color:#ff8a4d}.ord em.t4{color:#fff;background:var(--stamp)}
+.ord.off{background:#0a1013;border:1px dashed var(--seam);color:var(--dim);box-shadow:none}
+.ord.off b{color:#6f7d7a;text-shadow:none}.ord.off span{color:#56625f}
+.ord[disabled]{opacity:.5;pointer-events:none}
+.hh{margin:0;font-size:12.5px;color:var(--amber)}
+.hh.bad{color:var(--lamp)}
+.runbar{height:6px;background:#090d0f;border:1px solid var(--seam)}
+.runbar i{display:block;height:100%;width:0;background:var(--phos2)}
+.arr{width:100%;border-collapse:collapse;font-family:var(--type);font-size:14px}
+.arr td{padding:4px 0;border-bottom:1px dotted var(--seam);color:#d9d2bf}
+.arr td:last-child{text-align:right;color:#f1ead9}
+.arr .bad td:last-child{color:var(--lamp)}
+
+.radio{display:grid;gap:0}
+.rhead{font-family:var(--disp);font-weight:600;letter-spacing:.11em;text-transform:uppercase;font-size:13px;color:var(--brass);padding:0 0 4px 2px}
+.paper{background:var(--paper);color:var(--ink);font-family:var(--type);font-size:14px;line-height:1.38;padding:10px 14px;height:176px;overflow:auto;border-radius:2px;box-shadow:inset 0 0 44px rgba(120,90,40,.25),0 6px 18px rgba(0,0,0,.5)}
+.paper p{margin:0 0 5px;max-width:92ch}
+.paper time{color:var(--blue);margin-right:8px}
+.paper .dmg{color:var(--stamp)}
+.paper .hd{text-decoration:underline;text-underline-offset:3px}
+.paper .ch16{border-left:3px solid var(--ink);padding-left:9px;margin-left:1px}
+
+#overlay{position:fixed;inset:0;z-index:20;display:none;background:rgba(2,4,5,.84);overflow:auto;padding:calc(18px + env(safe-area-inset-top,0px)) 12px calc(28px + env(safe-area-inset-bottom,0px))}
+#overlay.on{display:block}
+.sheet{max-width:700px;margin:0 auto;background:var(--paper);color:var(--ink);font-family:var(--type);font-size:15.5px;line-height:1.5;padding:26px 30px 28px;border-radius:2px;box-shadow:0 0 0 1px #000,0 24px 70px #000,inset 0 0 90px rgba(120,90,40,.28)}
+.sheet.wide{max-width:820px}
+.sheet h1{font-family:var(--disp);font-weight:800;text-transform:uppercase;letter-spacing:.02em;font-size:clamp(34px,7.4vw,60px);line-height:.96;margin:0 0 10px}
+.sheet h2{font-family:var(--disp);font-weight:800;text-transform:uppercase;letter-spacing:.04em;font-size:27px;line-height:1;margin:0 0 6px}
+.sheet h3{font-family:var(--disp);font-weight:800;text-transform:uppercase;letter-spacing:.07em;font-size:17px;margin:20px 0 6px;border-bottom:2px solid var(--ink);padding-bottom:2px}
+.sheet p{margin:0 0 11px;max-width:66ch}
+.sheet .dl{font-size:13px;letter-spacing:.06em;color:var(--blue);margin-bottom:8px}
+.sheet .lede{font-size:17px}
+.sheet ul{margin:0 0 12px;padding-left:20px}
+.sheet li{margin-bottom:5px;max-width:64ch}
+.sheet table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 12px}
+.sheet th{font-family:var(--disp);font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:13px;text-align:right;border-bottom:2px solid var(--ink);padding:3px 6px}
+.sheet th:first-child,.sheet td:first-child{text-align:left}
+.sheet th.l,.sheet td.l{text-align:left}
+.sheet td{text-align:right;padding:4px 6px;border-bottom:1px dotted #8a7c5c;vertical-align:top}
+.tw{overflow-x:auto}
+.sheet tr.me td{background:rgba(161,47,32,.1);font-weight:700}
+.sheet .x{color:var(--stamp)}
+.sheet .muted{color:#6b5f48}
+.sheet .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.sheet .laker{display:block;width:100%;height:auto;margin:0 0 10px}
+.stampb{background:none;border:2.5px solid var(--stamp);color:var(--stamp);font-family:var(--disp);font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:18px;padding:8px 16px;border-radius:3px}
+.stampb:hover{background:var(--stamp);color:var(--paper)}
+.inkb{background:none;border:1.5px solid var(--ink);color:var(--ink);font-family:var(--disp);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:16px;padding:8px 14px;border-radius:3px}
+.inkb:hover{background:var(--ink);color:var(--paper)}
+.inkb[disabled]{opacity:.35;pointer-events:none}
+.opts{display:grid;gap:8px;margin:12px 0}
+.opt{text-align:left;background:none;border:1.5px solid var(--ink);border-radius:3px;padding:9px 12px;font-family:var(--type);font-size:15.5px;color:var(--ink)}
+.opt:hover{background:rgba(38,32,25,.08)}
+.opt.right{border-color:#2f6b3f;background:rgba(47,107,63,.14)}
+.opt.wrong{border-color:var(--stamp);background:rgba(161,47,32,.12)}
+.opt[disabled]{pointer-events:none}
+.verdict{display:inline-block;font-family:var(--disp);font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:20px;color:var(--stamp);border:2.5px solid var(--stamp);padding:2px 10px;transform:rotate(-2.5deg);margin:4px 0 12px}
+.verdict.ok{color:#2f6b3f;border-color:#2f6b3f}
+.frm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
+.frm label{display:grid;gap:3px;font-size:13px;color:#6b5f48}
+.frm input{font-family:var(--type);font-size:16px;color:var(--ink);background:rgba(255,255,255,.35);border:0;border-bottom:1.5px solid var(--ink);padding:6px 4px;width:100%;border-radius:0}
+.wo{display:grid;grid-template-columns:1fr auto;gap:3px 12px;padding:8px 0;border-bottom:1px dotted #8a7c5c;align-items:center}
+.wo b{font-family:var(--disp);font-weight:800;letter-spacing:.05em;text-transform:uppercase;font-size:17px}
+.wo span{grid-column:1;font-size:13.5px;color:#4b4132}
+.wo .inkb{grid-column:2;grid-row:1/span 2;font-size:14px;padding:6px 10px;white-space:nowrap}
+.wo.have b::after{content:' fitted';font-family:var(--type);font-weight:400;font-size:12px;letter-spacing:0;text-transform:none;color:#2f6b3f}
+.big{font-family:var(--disp);font-weight:800;font-size:44px;line-height:1}
+.grades{display:flex;gap:26px;flex-wrap:wrap;margin:8px 0 6px}
+.grades div{display:grid}
+.grades span{font-size:13px;color:#6b5f48}
+.sheet.dark{background:#070a0c;color:#c9d3cf;box-shadow:0 0 0 1px #1b2327,0 24px 70px #000}
+.sheet.dark h1{color:#e9e4d6}
+.sheet.dark h3{border-color:#3b474c;color:#aeb9b5}
+.sheet.dark td{border-color:#2a363b}
+.sheet.dark th{border-color:#55626a}
+.sheet.dark .muted,.sheet.dark .grades span{color:#7f8d8a}
+.sheet.dark .inkb{border-color:#aeb9b5;color:#d5dcd9}
+.sheet.dark .inkb:hover{background:#d5dcd9;color:#070a0c}
+.packs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.packs div{border:1px dashed #8a7c5c;padding:7px 9px;font-size:13px;color:#4b4132}
+.packs b{display:block;font-family:var(--disp);font-weight:800;letter-spacing:.05em;text-transform:uppercase;font-size:16px;color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--paper);color:var(--ink);font-family:var(--type);font-size:14px;padding:8px 14px;border-radius:2px;z-index:40;box-shadow:0 8px 24px #000}
+
+@media (max-width:860px){
+ .bridge{grid-template-columns:1fr}
+ .col-scope{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center}
+ .fleet{grid-template-columns:1fr 1fr}
+ .clock{margin-left:0;width:100%;order:5}
+ .gauges{grid-template-columns:92px repeat(3,minmax(0,1fr))}
+ .plc b{font-size:16px}
+ .sheet{padding:20px 18px 22px;font-size:15px}
+ .packs{grid-template-columns:1fr}
+}
+@media (max-width:460px){
+ #app{padding:8px 8px 14px}
+ .gauges{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .baro{grid-row:auto;grid-column:1/-1;grid-template-columns:58px 1fr;justify-items:start;align-items:center;padding:4px 8px}
+ .sheet table{font-size:12.5px}.sheet th{font-size:11.5px;letter-spacing:.04em}.sheet td,.sheet th{padding:3px 4px}
+ .rts,.acts,.frm{grid-template-columns:1fr}
+ .pl{font-size:11px;letter-spacing:.07em}
+ .paper{height:150px;font-size:13.5px}
+ .ord b{font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){
+ .sweep{animation-duration:14s}
+ .bridge.rolling .scope-wrap,.bridge.rolling .gauges{animation:none}
+ #needle,.br i{transition:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+ <header class="top">
+  <div class="brand">Last Trip of the Season</div>
+  <div class="boat" id="boat"></div>
+  <div class="clock" id="clock" aria-live="off"></div>
+  <div class="tb"><button data-act="book">Log book</button><button data-act="snd" id="sndb">Sound on</button></div>
+ </header>
+ <section class="fleet" id="fleet" aria-label="Fleet standings, fall tonnage"></section>
+ <section class="meters" id="meters"></section>
+ <main class="bridge" id="bridge">
+  <div class="col-scope">
+   <div class="scope-wrap"><div class="scope-in" id="scopeIn"><svg id="scope" viewBox="-100 -100 200 200" role="img" aria-label="Radar scope"></svg><div class="sweep"></div><div class="glass"></div><div class="smsg" id="smsg"></div></div></div>
+   <div class="chart"><svg id="chart" role="img" aria-label="Track chart of Lake Superior"></svg></div>
+  </div>
+  <div class="col-panel">
+   <div class="gauges" id="gauges"></div>
+   <div class="orders" id="panel"></div>
+  </div>
+ </main>
+ <section class="radio"><div class="rhead">Radio and deck log</div><div class="paper" id="log" aria-live="polite"></div></section>
+</div>
+<div id="overlay"><div class="sheet" id="sheet"></div></div>
+<script>
+'use strict';
+/* ===== LAST TRIP OF THE SEASON : engine (no DOM) ===== */
+const START=1958,FITZ=1975,END=1985;
+const BASE_TONS=19000,TPI=105,BASE_FB=14.75,WAVE_K=.31;
+const SLACK=12,LOCK=10,WAIT=10;
+const K={FBW:.07,HATCH:1.25,IN:.17,HULL:.8};
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const TRIPNAME=['October run','November run','Last trip of the season'];
+const LEGH=[9,9,8,3];
+let G=null;
+
+function rnd(){G.seed=(G.seed+0x6D2B79F5)>>>0;let t=G.seed;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;}
+function rr(a,b){return a+(b-a)*rnd();}
+function ri(a,b){return Math.floor(rr(a,b+1));}
+function pick(a){return a[Math.floor(rnd()*a.length)];}
+function gauss(){let u=0;while(u===0)u=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185307*rnd());}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+
+const RIVALS=[
+ {id:0,cap:'Vandermeer',first:'Dutch',boat:'Calumet Pride',inch:4,mishapAt:52,mishapK:.007,skipLast:999,delayAt:999,longYear:1972,blurb:'Loads past the mark and has never been seen to check down. Wins pennants. Every few years the boat spends the winter getting new plates.'},
+ {id:1,cap:'Kowalczyk',first:'Tom',boat:'Josephine Brandt',inch:0,mishapAt:68,mishapK:.005,skipLast:86,delayAt:55,longYear:1974,blurb:'Steady. Loads a hair under the mark and does about what you would do.'},
+ {id:2,cap:'Lindqvist',first:'Einar',boat:'Northern Light',inch:-5,mishapAt:999,mishapK:0,skipLast:68,delayAt:40,longYear:1976,blurb:'Anchors early and lays up early. Has never hurt a man. The office keeps him because his crews never quit.'}
+];
+const MISHAP=['buckled her deck plating in the blow','lost her rudder off the Keweenaw','found a shoal and went to the yard under tow','sprung a hatch coaming and flooded a hold'];
+const UPG=[
+ {id:'steel',name:'Renew hull steel',cost:1,rep:true,desc:'Cut out tired plate and frames. Hull fatigue drops by 25.'},
+ {id:'hatches',name:'New hatch covers and clamps',cost:1,desc:'Boarding seas do 40% less damage to the hatches.'},
+ {id:'pumps',name:'Bigger ballast pumps',cost:1,desc:'Clears water almost twice as fast.'},
+ {id:'radar2',name:'Second radar set',cost:1,desc:'One can drown and you can still see.'},
+ {id:'fatho',name:'Fathometer',cost:1,desc:'Depth under the keel. Much less chance of finding a shoal when you are blind.'},
+ {id:'fax',name:'Weather facsimile',cost:1,from:1964,desc:'Forecast errors cut in half.'},
+ {id:'thruster',name:'Bow thruster',cost:1,from:1966,desc:'Faster work at the dock. One hour back on every trip.'},
+ {id:'oil',name:'Convert from coal to oil',cost:2,from:1968,desc:'Checking down costs 3 hours a leg instead of 4.'},
+ {id:'gear',name:'Exposure suits and inflatable rafts',cost:1,desc:'Carries no cargo. The crew notices that you bought it.'},
+ {id:'long',name:'Lengthen the hull 96 feet',cost:4,from:1970,desc:'28% more cargo every trip. A longer hull works harder in a seaway.'},
+ {id:'galley',name:'Crew bonus and a better galley',cost:1,rep:true,desc:'Crew trust rises by 8.'}
+];
+const PORTS=[
+ {n:'Allouez ore docks, Superior',s:'Superior',p:[-91.98,46.74]},
+ {n:'Missabe ore docks, Duluth',s:'Duluth',p:[-92.03,46.77]},
+ {n:'Missabe ore docks, Two Harbors',s:'Two Harbors',p:[-91.64,47.0]},
+ {n:'Reserve Mining dock, Silver Bay',s:'Silver Bay',p:[-91.22,47.27]}
+];
+const DEST=['Cleveland','Toledo','Detroit','Lorain','Gary','Ashtabula','Conneaut'];
+const ROUTES={
+ north:{name:'North shore',extra:[1,1,1,0],
+  via:[[[-89.9,47.72],[-89.27,48.01],[-88.75,48.22]],[[-87.2,48.36],[-86.62,48.1]],[[-85.72,47.45]],[[-84.78,46.62],[-84.62,46.51]]],
+  nodes:[null,[-88.35,48.33],[-86.38,47.82],[-84.9,46.86],[-84.45,46.51]],
+  at:['','Off Passage Island','Off Otter Head','Whitefish Point','The Soo'],
+  lee:['the dock','Thunder Bay','Michipicoten Island','Whitefish Bay'],
+  haz:['the Isle Royale reefs',null,'Six Fathom Shoal, off Caribou Island',null],
+  legName:['up the Minnesota shore','along the Canadian shore','down the east end to Whitefish Point','up Whitefish Bay to the Soo']},
+ direct:{name:'Direct track',extra:[0,0,0,0],
+  via:[[[-90.3,47.22]],[],[],[[-84.78,46.62],[-84.62,46.51]]],
+  nodes:[null,[-87.55,47.62],[-86.1,47.15],[-84.9,46.86],[-84.45,46.51]],
+  at:['','Off Keweenaw Point','Mid-lake, north of Grand Marais','Whitefish Point','The Soo'],
+  lee:['the dock','Bete Grise, under the Keweenaw',null,'Whitefish Bay'],
+  haz:[null,'Stannard Rock',null,null],
+  legName:['past the Apostles to the Keweenaw','across the open lake','down the east end to Whitefish Point','up Whitefish Bay to the Soo']}
+};
+const EXPO={north:{NE:[.85,.5,.6,.35],NW:[.45,.5,1.15,.6],SW:[.8,.95,.9,.3]},
+            direct:{NE:[1,.95,.85,.35],NW:[.75,.9,1.1,.6],SW:[.55,.6,.75,.3]}};
+
+function legalInches(y){return y<1969?0:y<1971?13:y<1973?26:y<1976?39:26;}
+function capTons(inch,long){return Math.round((BASE_TONS+inch*TPI)*(long?1.28:1)/10)*10;}
+function freeboard(inch){return BASE_FB-inch/12;}
+function intensity(st,phi){const d=phi-st.peak;const sh=d<=-4?.08:d===-3?.2:d===-2?.42:d===-1?.72:d===0?1:d===1?.8:d===2?.55:d===3?.3:d===4?.15:.08;return st.S*sh;}
+function windDir(st,phi){return st.type==='sw'?'SW':st.type==='nw'?'NW':(phi<st.peak?'NE':'NW');}
+function seasAt(T,leg,phi){const I=intensity(T.storm,phi),dir=windDir(T.storm,phi),ex=EXPO[T.route][dir][Math.min(leg,3)];return{I,dir,ft:I*ex*WAVE_K,kt:10+I*.6};}
+function baro(T){const I0=intensity(T.storm,T.phi),I1=intensity(T.storm,T.phi+1),d=I1-I0;
+ return{p:30.12-1.22*I0/100,trend:d>12?'Falling fast':d>3?'Falling':d<-12?'Rising fast':d<-3?'Rising':'Steady',d};}
+
+function newGame(name,boat,seed){
+ G={v:1,seed:(seed===undefined?((Date.now()^Math.floor(Math.random()*1e9))>>>0):seed>>>0),name:name||'You',boat:boat||'Henry C. Aldous',
+  year:START,tripIdx:0,standing:50,crew:55,careerTons:0,pennants:0,bestCargo:0,bestYear:0,seasons:[],orders:0,
+  ship:{fatigue:0,hull:100,hatch:100,up:{}},
+  rivals:RIVALS.map(r=>({id:r.id,tons:0,career:0,pennants:0,out:false,delay:0,trips:[],note:''})),
+  season:null,trip:null,cards:[],quiz:[0,0],stats:{ground:0,cited:0},searched:null,lastRel:0,lastRoute:'direct',phase:'pre',end:null,board:null};
+ startSeason();
+ return G;
+}
+function startSeason(){
+ const sh=G.ship;
+ G.season={delay:0,trips:[],cancelled:false,tons:0,stress:0,wx:0,st0:G.standing,cr0:G.crew};
+ G.rivals.forEach(r=>{r.tons=0;r.out=false;r.delay=0;r.trips=[];r.note='';});
+ sh.hull=100-sh.fatigue;sh.hatch=100;G.tripIdx=0;G.trip=null;G.board=null;
+ G.season.wx=Math.round(gauss()*6);
+ if(G.year>=1977&&!sh.up.fatho){sh.up.fatho=true;}
+ if(G.year>=1980&&!sh.up.gear){sh.up.gear=true;}
+}
+function mkTrip(){
+ const y=G.year,i=G.tripIdx,up=G.ship.up;
+ let S,mon,day,hr=ri(5,21),port=ri(0,3);
+ const wx=G.season.wx||0;
+ if(i===0){S=clamp(32+wx+16*gauss(),3,80);mon=9;day=ri(6,24);}
+ else if(i===1){S=clamp(54+wx+17*gauss(),10,92);mon=10;day=ri(5,24);}
+ else{S=clamp(61+wx+17*gauss(),14,95);mon=11;day=ri(2,12);}
+ const r=rnd();let type=r<.45?'back':r<.75?'nw':'sw';
+ const q=rnd();let peak=q<.14?0:q<.5?1:q<.86?2:3;
+ let final=false;
+ if(i===1&&y===1958){S=70;type='back';peak=2;day=17;}
+ if(i===1&&y===1966){S=83;type='nw';peak=2;day=28;}
+ if(i===1&&y===FITZ){S=92;type='back';peak=2;day=9;hr=23.17;port=2;final=true;}
+ const err=(up.fax?.5:1)*(1.25-(Math.min(y,FITZ)-START)*.02);
+ let fcS=clamp(S+gauss()*11*err,2,100),fcPeak=peak,fcType=type;
+ if(rnd()<.3*err)fcPeak=clamp(peak+(rnd()<.5?-1:1),0,3);
+ if(rnd()<.1*err)fcType=pick(['back','nw','sw'].filter(t=>t!==type));
+ const dest=pick(DEST),short=G.crew<30&&rnd()<.4,amb=rnd(),tr=[rr(2.2,3.6),rr(4.2,6),rr(.25,.5)*(rnd()<.5?-1:1)];
+ if(final){fcS=44;fcPeak=2;fcType='back';}
+ const legal=legalInches(y);
+ return{i,mon,day,hr,port,dest,final,short,amb,tr,storm:{S,type,peak,fcS,fcPeak,fcType},
+  route:G.lastRoute||'direct',inches:legal+clamp(G.lastRel||0,-24,6),clamps:fcS>=40||G.crew>=80,
+  leg:0,phi:0,water:0,hatch:G.ship.hatch,radar:up.radar2?[1,1]:[1],hours:0,delay:0,
+  estK:1+rr(-.18,.18),green:0,anch:0,ground:0,cited:false,iced:false,tons:0,lost:null,cast:false,searchAsked:false,searched:null,hull0:G.ship.hull};
+}
+function legCalc(T,order,det){
+ const sh=G.ship,up=sh.up,s0=seasAt(T,T.leg,T.phi),half=order!=='full';
+ const s=det?{I:s0.I,dir:s0.dir,kt:s0.kt,ft:s0.ft*T.estK}:s0;
+ const F=freeboard(T.inches)-T.water*K.FBW;
+ const thr=6.5+(F-11.5)*.9;
+ const Gw=Math.max(0,s.ft-thr)*(half?.7:1);
+ const hm=(T.clamps?.5:1)*(up.hatches?.6:1);
+ const r1=det?1:rr(.7,1.3),r2=det?1:rr(.8,1.2),r3=det?1:rr(.7,1.3);
+ const dH=Gw*K.HATCH*hm*r1,hatch=Math.max(0,T.hatch-dH);
+ const inflow=K.IN*Gw*Gw*(1+(100-hatch)/50)*(T.clamps?1:1.5)*r2,pump=up.pumps?11:6;
+ const lf=(1+Math.max(0,T.inches)/100)*(up.long?1.15:1);
+ const dHull=Math.max(0,s.ft-10)*K.HULL*(half?.55:1)*(1+sh.fatigue/100)*lf*r3;
+ return{s,F,thr,Gw,dH,hatch,inflow,pump,dHull,hm};
+}
+function resolveLeg(order){
+ const T=G.trip,sh=G.ship,up=sh.up,R=ROUTES[T.route],ev=[];
+ if(order==='lee'){
+  const s=seasAt(T,T.leg,T.phi);
+  T.hours+=WAIT;T.delay+=WAIT;T.anch++;
+  T.water=Math.max(0,T.water-(up.pumps?11:6)*2);
+  const heavy=s.ft>=15?true:s.ft<8?false:null;
+  if(heavy===true)G.crew=clamp(G.crew+3,0,100);else if(heavy===false)G.crew=clamp(G.crew-1,0,100);
+  ev.push({k:'lee',heavy,s});if(T.leg>0&&!T.clamps){T.clamps=true;ev.push({k:'clamp'});}T.phi++;T.estK=1+rr(-.18,.18);return ev;
+ }
+ const o=order==='wide'?'half':order,c=legCalc(T,o,false),s=c.s;
+ let dH=c.dH,inflow=c.inflow,dHull=c.dHull;
+ const rogue=s.ft>20&&((T.final&&T.leg===2&&s.ft>24)||rnd()<.12);
+ if(rogue){dH+=(12*c.hm+3)*(o==='full'?1:.75);inflow+=o==='full'?16:10;dHull+=5;ev.push({k:'rogue'});}
+ T.hatch=Math.max(0,T.hatch-dH);
+ T.water=Math.max(0,T.water+inflow-c.pump);
+ sh.hull-=dHull;G.season.stress+=dHull;
+ if(c.Gw>0)T.green+=c.Gw;
+ const sev=c.Gw<=0?(s.ft>8?1:0):c.Gw<6?2:c.Gw<14?3:4;
+ ev.unshift({k:'sea',sev,s,order});
+ if(dH>9)ev.push({k:'hatch',n:ri(1,18)});
+ if(s.ft>18){for(let j=0;j<T.radar.length;j++){if(T.radar[j]&&rnd()<(s.ft-18)*.022*(o==='full'?1:.7)){T.radar[j]=0;ev.push({k:'radar',n:j+1,all:!T.radar.some(x=>x)});}}}
+ const blind=!T.radar.some(x=>x);
+ if(R.haz[T.leg]&&blind&&order!=='wide'){let p=order==='full'?.18:.07;if(up.fatho)p*=.4;
+  if(rnd()<p){sh.hull-=22;T.water+=20;T.ground++;G.standing-=10;G.crew=clamp(G.crew-6,0,100);G.stats.ground++;ev.push({k:'ground',haz:R.haz[T.leg]});}}
+ if(order==='full'&&c.Gw>8)G.crew=clamp(G.crew-4,0,100);else if(c.Gw>15)G.crew=clamp(G.crew-1,0,100);
+ const half=up.oil?3:4;let add=LEGH[T.leg]+R.extra[T.leg],dl=R.extra[T.leg];
+ if(order==='half'){add+=half;dl+=half;}if(order==='wide'){add+=half+2;dl+=half+2;}
+ T.hours+=add;T.delay+=dl;T.phi++;T.leg++;T.estK=1+rr(-.18,.18);
+ if(T.water>=100)T.lost='foundered';else if(sh.hull<=0)T.lost='broke';
+ if(!T.lost&&T.water>45)ev.push({k:'list',deg:Math.round(T.water*.12)});
+ return ev;
+}
+function resolveSearch(){
+ const T=G.trip;T.leg=2;T.phi++;const d0=T.delay;
+ const ev=resolveLeg('half');
+ T.delay=d0;T.searched=true;G.searched=true;G.crew=clamp(G.crew+5,0,100);
+ return ev;
+}
+function simRivals(S,i){
+ G.rivals.forEach(r=>{const P=RIVALS[r.id];
+  if(r.out){r.trips.push(0);return;}
+  const long=G.year>=P.longYear;let tons=capTons(legalInches(G.year)+P.inch+ri(-2,2),long);
+  if(i===2&&(S>P.skipLast||r.delay>SLACK)){r.trips.push(0);r.note='laid up early';return;}
+  if(S>P.delayAt)r.delay+=(S-P.delayAt)*.6+rr(0,6);
+  if(rnd()<clamp((S-P.mishapAt)*P.mishapK,0,.35)){r.out=true;tons=Math.round(tons*.5/10)*10;r.note=pick(MISHAP);}
+  r.tons+=tons;r.trips.push(tons);
+ });
+}
+function finishTrip(){
+ const T=G.trip,sh=G.ship,up=sh.up,legal=legalInches(G.year),rel=T.inches-legal;
+ let dl=T.delay+(T.clamps&&G.crew<80?1:0)-(up.thruster?1:0)+(T.short?3:0);dl=Math.max(0,dl);T.delay=dl;
+ let tons=capTons(T.inches,up.long);
+ if(rel>0&&rnd()<rel*.1){T.cited=true;tons=capTons(legal,up.long)-1000;G.standing-=12;G.crew=clamp(G.crew-2,0,100);G.stats.cited++;}
+ if(T.final){T.waived=dl;dl=0;T.delay=0;}
+ if(T.i===2&&dl>LOCK){T.iced=true;tons=0;G.standing-=5;}
+ T.tons=tons;
+ if(dl<=3)G.standing+=1;else G.standing-=dl/4;
+ if(T.green<=0)G.crew=clamp(G.crew+1,0,100);
+ G.standing=clamp(G.standing,-20,100);
+ G.season.tons+=tons;if(T.i<2)G.season.delay+=dl;
+ G.season.trips.push({tons,delay:dl,cited:T.cited,iced:T.iced,ground:T.ground});
+ if(tons>G.bestCargo){G.bestCargo=tons;G.bestYear=G.year;}
+ const hmax=100-sh.fatigue;T.hullLost=Math.max(0,T.hull0-sh.hull);T.hatchEnd=T.hatch;
+ sh.hull=sh.hull+(hmax-sh.hull)*.35;sh.hatch=T.hatch+(100-T.hatch)*.6;
+ simRivals(T.storm.S,T.i);
+ G.lastRel=clamp(rel,-24,6);G.lastRoute=T.route;
+}
+function cancelLastTrip(){
+ const T=mkTrip();G.season.cancelled=true;G.season.trips.push({tons:0,cancelled:true,delay:0});G.standing-=5;
+ simRivals(T.storm.S,2);
+}
+function closeSeason(){
+ const se=G.season;
+ const rows=[{me:true,tons:se.tons,trips:se.trips.map(t=>t.tons)},...G.rivals.map(r=>({id:r.id,tons:r.tons,trips:r.trips.slice(),note:r.note}))].sort((a,b)=>b.tons-a.tons);
+ const rank=rows.findIndex(x=>x.me)+1,st0=G.standing,cr0=G.crew;
+ G.standing+=(50-G.standing)*.15+[8,2,-3,-8][rank-1];
+ if(rank===1)G.pennants++;else G.rivals[rows[0].id].pennants++;
+ G.rivals.forEach(r=>{r.career+=r.tons;});
+ G.careerTons+=se.tons;
+ const f0=G.ship.fatigue;G.ship.fatigue=clamp(f0+4+se.stress/8,0,95);
+ G.standing=clamp(G.standing,-20,100);
+ const got=1+(rank<=2?1:0)+(G.standing>=70?1:0);
+ G.orders=Math.min(6,G.orders+got);
+ G.seasons.push({y:G.year,tons:se.tons,rank,trips:se.trips.map(t=>t.tons),cancelled:se.cancelled,
+  cited:se.trips.filter(t=>t.cited).length,ground:se.trips.reduce((a,t)=>a+(t.ground||0),0),iced:se.trips.some(t=>t.iced)});
+ G.board={rank,rows,st0,cr0,st1:G.standing,cr1:G.crew,f0,f1:G.ship.fatigue,got};
+ return G.board;
+}
+function canBuy(u){const up=G.ship.up;if(u.from&&G.year+1<u.from)return'year';if(!u.rep&&up[u.id])return'have';if(u.id==='steel'&&G.ship.fatigue<5)return'no need';if(G.orders<u.cost)return'cost';return'';}
+function buy(id){const u=UPG.find(x=>x.id===id);if(!u||canBuy(u))return false;G.orders-=u.cost;
+ if(id==='steel')G.ship.fatigue=Math.max(0,G.ship.fatigue-25);
+ else if(id==='galley')G.crew=clamp(G.crew+8,0,100);
+ else{G.ship.up[id]=true;if(id==='gear'){G.crew=clamp(G.crew+8,0,100);G.gearYear=G.year;}}
+ return true;}
+function hoursInHand(){const T=G.trip;if(!T)return SLACK-G.season.delay;return T.i===2?LOCK-T.delay:SLACK-G.season.delay-T.delay;}
+function letter(x){return x>=95?'A+':x>=88?'A':x>=80?'A−':x>=73?'B+':x>=66?'B':x>=59?'B−':x>=52?'C+':x>=45?'C':x>=38?'C−':x>=30?'D':'F';}
+function grades(){const n=Math.max(1,G.seasons.length),avg=G.seasons.reduce((a,s)=>a+s.rank,0)/n;
+ const o=G.pennants*5*(18/Math.max(n,18))+(4-avg)*18+Math.max(0,G.standing)*.15-(G.end==='relieved'?15:0);
+ const c=G.crew*.7+(G.ship.up.gear&&(G.gearYear||9999)<=FITZ?6:0)+(G.searched?8:0)-G.stats.ground*5-G.stats.cited*2+(G.end==='retired'?4:0)-(G.end==='lost'?45:0);
+ return{office:letter(o),crew:letter(c),avg};}
+function legacy(){const it=[];
+ it.push(['Career cargo: '+Math.round(G.careerTons).toLocaleString('en-US')+' tons',Math.round(G.careerTons/20000)]);
+ it.push([G.pennants+' fleet pennant'+(G.pennants===1?'':'s'),G.pennants*12]);
+ it.push(['Standing with the office',Math.round(Math.max(0,G.standing)/5)]);
+ it.push(['Trust of the crew',Math.round(G.crew/2.5)]);
+ if(G.end==='retired')it.push(['Every man home, every season',30]);
+ if(G.searched===true)it.push(['Went back out on November 10, 1975',25]);
+ if(G.ship.up.gear&&(G.gearYear||9999)<=FITZ)it.push(['Carried survival gear before it was the law',10]);
+ if(!G.stats.ground&&!G.stats.cited&&G.seasons.length>=10)it.push(['Clean record: never aground, never cited',10]);
+ const total=it.reduce((a,x)=>a+x[1],0);
+ const tier=total>=235?'Commodore of the Fleet':total>=195?'Fleet Captain':total>=155?'Senior Master':total>=115?'Master':'Relief Master';
+ return{it,total,tier};}
+
+if(typeof module!=='undefined'&&module.exports){module.exports={START,FITZ,END,SLACK,LOCK,K,RIVALS,UPG,ROUTES,newGame,startSeason,mkTrip,legCalc,resolveLeg,resolveSearch,finishTrip,cancelLastTrip,closeSeason,canBuy,buy,seasAt,intensity,baro,legalInches,capTons,freeboard,hoursInHand,grades,legacy,get G(){return G;},set G(v){G=v;}};}
+
+'use strict';
+/* ===== LAST TRIP OF THE SEASON : interface ===== */
+/* Flip these on when you are ready to use them. */
+const CONFIG={subscribeUrl:'',subscribeLabel:'Get the next game',packs:{enabled:false,url:''}};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const FAST=()=>!!window.__FAST;
+const SAVE='lts_save_v1',RUNS='lts_runs_v1',SND='lts_sound_v1';
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function fetchK(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch(e){return null;}}
+function drop(k){try{localStorage.removeItem(k);}catch(e){}}
+function save(){if(G)store(SAVE,G);}
+
+/* ---------- geography ---------- */
+const PX=l=>(l+88)*47.2,PY=a=>-(a-47.5)*69.1,P=p=>[PX(p[0]),PY(p[1])];
+const LAKE=[[-92.10,46.77],[-91.67,47.02],[-91.26,47.29],[-90.87,47.55],[-90.33,47.75],[-89.68,47.96],[-89.55,48.02],[-89.33,48.10],[-89.22,48.38],[-89.05,48.48],[-88.83,48.32],[-88.75,48.45],[-88.55,48.62],[-88.25,48.95],[-87.75,48.88],[-87.52,48.83],[-87.10,48.77],[-86.55,48.75],[-86.30,48.60],[-86.28,48.25],[-86.05,47.97],[-85.75,47.93],[-85.20,47.95],[-84.90,47.95],[-84.85,47.75],[-85.02,47.57],[-84.75,47.35],[-84.63,47.22],[-84.79,46.98],[-84.55,46.92],[-84.45,46.85],[-84.60,46.72],[-84.42,46.68],[-84.58,46.55],[-84.40,46.51],[-84.62,46.47],[-84.95,46.48],[-85.03,46.62],[-84.96,46.77],[-85.26,46.75],[-85.60,46.68],[-85.98,46.67],[-86.14,46.67],[-86.45,46.56],[-86.65,46.42],[-86.95,46.48],[-87.38,46.55],[-87.58,46.78],[-87.75,46.86],[-88.10,46.92],[-88.20,46.85],[-88.45,46.76],[-88.40,46.98],[-88.20,47.20],[-87.95,47.38],[-87.72,47.42],[-87.88,47.48],[-88.16,47.47],[-88.40,47.38],[-88.63,47.23],[-88.95,47.02],[-89.32,46.88],[-89.75,46.83],[-90.10,46.68],[-90.42,46.57],[-90.75,46.66],[-90.90,46.60],[-90.85,46.80],[-90.70,46.92],[-90.95,46.95],[-91.20,46.86],[-91.60,46.76],[-92.02,46.70]];
+const ISLES=[[[-89.22,47.84],[-88.95,47.90],[-88.55,48.10],[-88.42,48.19],[-88.60,48.17],[-88.95,48.02],[-89.20,47.92]],
+ [[-86.02,47.70],[-85.80,47.69],[-85.60,47.73],[-85.75,47.80],[-85.98,47.77]],
+ [[-85.85,47.33],[-85.78,47.35],[-85.80,47.42],[-85.87,47.39]],
+ [[-90.65,46.98],[-90.50,46.95],[-90.45,47.05],[-90.62,47.07]],
+ [[-87.06,48.61],[-86.95,48.62],[-86.97,48.68],[-87.06,48.67]]];
+const LABELS=[[-92.55,46.55,'DULUTH'],[-90.05,48.52,'THUNDER BAY'],[-89.2,47.72,'ISLE ROYALE'],[-88.75,46.6,'KEWEENAW'],[-87.7,46.36,'MARQUETTE'],[-86.15,47.62,'MICHIPICOTEN I'],[-86.42,47.3,'CARIBOU I'],[-85.5,46.52,'WHITEFISH PT'],[-84.36,46.38,'SOO'],[-87.6,49.0,'ONTARIO']];
+const WRECK=[-85.11,46.998];
+function dOf(pts,close){return'M'+pts.map(p=>PX(p[0]).toFixed(1)+' '+PY(p[1]).toFixed(1)).join('L')+(close?'Z':'');}
+function legPts(route,port,i){const R=ROUTES[route],a=i===0?PORTS[port].p:R.nodes[i];return[a,...R.via[i],R.nodes[i+1]].map(P);}
+function along(pts,t){const seg=[];let L=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);L+=d;}
+ let d=clamp(t,0,1)*L;for(let i=0;i<seg.length;i++){if(d<=seg[i]||i===seg.length-1){const f=seg[i]?Math.min(1,d/seg[i]):0,a=pts[i],b=pts[i+1];
+  return{x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,ang:Math.atan2(b[0]-a[0],-(b[1]-a[1]))*180/Math.PI};}d-=seg[i];}
+ return{x:pts[0][0],y:pts[0][1],ang:0};}
+function routePos(route,port,u){u=clamp(u,0,3.9999);const i=Math.floor(u);return along(legPts(route,port,i),u-i);}
+function routeD(route,port){let d='';for(let i=0;i<4;i++){const pts=legPts(route,port,i);d+=(i?'L':'M')+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L');}return d;}
+function shipPos(T){if(T.leg>=4)return along(legPts(T.route,T.port,3),1);return along(legPts(T.route,T.port,T.leg),0);}
+
+/* ---------- sound ---------- */
+const A={ctx:null,on:true,wind:null,
+ init(){if(this.ctx||!this.on)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;this.ctx=new C();
+  const n=this.ctx.sampleRate*2,b=this.ctx.createBuffer(1,n,this.ctx.sampleRate),d=b.getChannelData(0);let last=0;
+  for(let i=0;i<n;i++){const w=Math.random()*2-1;last=(last+.03*w)/1.03;d[i]=last*3.2+w*.15;}
+  const src=this.ctx.createBufferSource();src.buffer=b;src.loop=true;
+  const f=this.ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=380;f.Q.value=.5;
+  const g=this.ctx.createGain();g.gain.value=0;src.connect(f);f.connect(g);g.connect(this.ctx.destination);src.start();this.wind={f,g};}catch(e){this.ctx=null;}},
+ setWind(ft){if(!this.wind)return;const t=this.ctx.currentTime,v=this.on?clamp((ft-2)/70,0,.42):0;this.wind.g.gain.setTargetAtTime(v,t,.8);this.wind.f.frequency.setTargetAtTime(300+ft*24,t,.8);},
+ tone(freq,dur,type,vol,when,lp){if(!this.ctx||!this.on)return;try{const t=this.ctx.currentTime+(when||0),o=this.ctx.createOscillator(),g=this.ctx.createGain();
+  o.type=type||'sine';o.frequency.value=freq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+(lp?.12:.008));
+  if(lp){g.gain.setValueAtTime(vol,t+dur-.25);g.gain.linearRampToValueAtTime(0,t+dur);}else g.gain.exponentialRampToValueAtTime(.0005,t+dur);
+  let node=o;if(lp){const f=this.ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=520;o.connect(f);node=f;}
+  node.connect(g);g.connect(this.ctx.destination);o.start(t);o.stop(t+dur+.05);}catch(e){}},
+ bell(){this.tone(1568,.5,'sine',.1,0);this.tone(2349,.3,'sine',.03,0);this.tone(1568,.7,'sine',.1,.17);this.tone(2349,.3,'sine',.03,.17);},
+ toll(when){const w=when||0;this.tone(349,3.6,'sine',.16,w);this.tone(523.5,3,'sine',.08,w);this.tone(880,2,'sine',.05,w);this.tone(1175,1.2,'sine',.025,w);},
+ horn(when,dur){const w=when||0,d=dur||1.6;this.tone(98,d,'sawtooth',.09,w,true);this.tone(123.5,d,'sawtooth',.06,w,true);this.tone(147,d,'sawtooth',.03,w,true);},
+ salute(){[0,2.1,4.2].forEach(t=>this.horn(t,1.7));[6.3,7.2].forEach(t=>this.horn(t,.55));},
+ tick(){this.tone(700,.04,'square',.015,0);}
+};
+let tollTimer=null;
+function stopToll(){if(tollTimer){clearInterval(tollTimer);tollTimer=null;}}
+function toll29(){stopToll();if(FAST())return;let n=0;A.toll();n++;tollTimer=setInterval(()=>{if(n>=29){stopToll();return;}A.toll();n++;},2400);}
+
+/* ---------- history ---------- */
+const CARDS=[
+{id:'launch',y:1958,slot:'pre',title:'The launch',date:'River Rouge, Michigan. June 7, 1958.',
+ q:'More than fifteen thousand people have come to watch the biggest ship ever built on the Great Lakes slide sideways into the water. She is 729 feet long. Who paid for her?',
+ opts:['A steel company','A life insurance company','The United States government'],a:1,
+ reveal:'Northwestern Mutual Life of Milwaukee built her as an investment, the first of its kind by an American life insurer, and signed a 25-year contract with Oglebay Norton to run her. The board named her for its chairman, Edmund Fitzgerald, over his objection. The launch went badly. The bottle took three swings to break. The hull threw a wave over the crowd and crashed into the pier. A man from Toledo had a heart attack watching and died. Sailors remember that kind of thing.'},
+{id:'bradley',y:1958,slot:'aftNov',title:'The Carl D. Bradley',date:'Lake Michigan. November 18, 1958.',
+ q:'While you were bringing your boat down Superior, the 639-foot limestone carrier Carl D. Bradley was out in the same weather on Lake Michigan. What happened to her?',
+ opts:['She anchored and rode it out','She went aground','She broke in two'],a:2,
+ reveal:'She broke in two and was gone in minutes. Thirty-three of her 35 men died. Two were pulled off a raft the next morning after about fifteen hours on it. Most of the crew came from one small town, Rogers City, Michigan.'},
+{id:'taconite',y:1962,slot:'pre',title:'Pellets',date:'Silver Bay, Minnesota. 1962.',
+ q:'The rich red ore of the Mesabi Range is running out. What keeps the boats loaded?',
+ opts:['Ore brought in from Labrador','Taconite, a hard low-grade rock','Scrap steel'],a:1,
+ reveal:'Taconite. Crush it to powder, pull the iron out with magnets, and bake it into pellets the size of marbles, about two-thirds iron. Pellets pour like water, so a boat loads in a few hours. Water that gets into a hold full of them sinks down through the cargo where nobody can see it or pump it. The Fitzgerald’s last cargo was 26,116 tons of taconite.'},
+{id:'morrell',y:1966,slot:'aftNov',title:'The Daniel J. Morrell',date:'Lake Huron. November 29, 1966.',
+ q:'The Daniel J. Morrell, sixty years old and running empty up Lake Huron for one last cargo, broke in two off the tip of Michigan’s Thumb. Nobody ashore knew for more than a day. Of the 29 men aboard, how many lived?',
+ opts:['None','One','Twelve'],a:1,
+ reveal:'One. Dennis Hale, a 26-year-old watchman, went onto the raft in a peacoat, a life jacket and his shorts, and lasted about 38 hours beside three shipmates who did not. No distress call got out. Her sister ship, the Edward Y. Townsend, cracked her deck in the same storm and never carried another cargo.'},
+{id:'pulcer',y:1968,slot:'pre',title:'The DJ captain',date:'The St. Clair River. Summer 1968.',
+ q:'The Fitzgerald is the boat people come down to the river to watch. Her captain, Peter Pulcer, gives them something extra. What?',
+ opts:['Music over the ship’s loudspeakers','A race with any boat in sight','Free rides to Detroit'],a:0,
+ reveal:'Pulcer piped music over the intercom, day or night, all the way down the St. Clair and Detroit Rivers, and at the Soo Locks he came out of the pilothouse with a bullhorn and told the tourists about his ship. She set the season haul record six times. A round trip took her five days, and she made about 47 of them a year.'},
+{id:'loadline',y:1969,slot:'pre',title:'The load line',date:'Cleveland. Spring 1969.',
+ q:'The Coast Guard is rewriting the winter load line, the mark on the hull that says how deep a boat may sit in November. Which way does it move?',
+ opts:['Deeper. Boats may load more.','Shallower. More freeboard.','It stays where it is.'],a:0,
+ reveal:'Deeper, and it happens three times: 1969, 1971, 1973. By the end the Fitzgerald could sit three feet three inches lower in winter than her builders drew her, with her deck eleven and a half feet off the water. That was about 4,000 more tons a trip. Your own winter mark has just moved 13 inches down. So has everyone else’s.'},
+{id:'mcsorley',y:1972,slot:'pre',title:'A new master',date:'Spring 1972.',
+ q:'The Fitzgerald comes out of winter layup burning oil instead of coal, with a new captain: Ernest McSorley, on the boats since he was a teenager. What is he known for?',
+ opts:['Anchoring at the first sign of weather','Keeping the boat moving through heavy weather','Never leaving the dock on a Friday'],a:1,
+ reveal:'McSorley was called a heavy-weather captain. A steward who sailed with him said he very seldom hauled up for weather. He was quiet, his crews respected him, and the boat kept setting records. He let it be known that 1975 would be his last season.'},
+{id:'cort',y:1973,slot:'pre',title:'A thousand feet',date:'The Soo. 1973.',
+ q:'A new kind of boat has been coming up through the rebuilt Poe Lock since last year. How long is she?',
+ opts:['800 feet','900 feet','1,000 feet'],a:2,
+ reveal:'The Stewart J. Cort is a thousand feet long and carries more than twice what you can. The boats of 1958, yours and the Fitzgerald among them, are now the middle of the trade. The way to keep up is to load deep and keep moving. The Fitzgerald is due to be lengthened herself, so some hull repairs have been put off until then.'},
+{id:'memorial',y:1975,slot:'aftNov',title:'November 10, 1975',date:'Lake Superior. November 10, 1975.',memorial:true,
+ reveal:'The Edmund Fitzgerald went down about seventeen miles short of Whitefish Bay, in 530 feet of water on the Canadian side of the line. There were twenty-nine men aboard. None was ever recovered. Captain Ernest McSorley was 63 and had planned to retire when the season ended.</p><p>The Wilfred Sykes, which loaded across the slip from her in Superior, hugged the north shore from the start and rode out the worst of it in Thunder Bay.</p><p>A Navy aircraft built to hunt submarines found the wreck four days later, lying in two pieces.</p><p>The next day, at Mariners’ Church in Detroit, the bell was rung twenty-nine times.'},
+{id:'inquiry',y:1975,slot:'aftSeason',title:'The inquiry',date:'Washington. July 1977.',
+ q:'The Coast Guard’s Marine Board spends twenty months on the wreck. What does it name as the most probable cause?',
+ opts:['Metal fatigue broke her up on the surface','Water got into the hold past hatch covers that were not sealed','She tore her bottom open on a shoal'],a:1,
+ reveal:'The Coast Guard said the hatches: boarding seas leaking past covers and clamps all day until she lost her buoyancy and dove. The Lake Carriers’ Association rejected that and blamed the shoal north of Caribou Island. The NTSB thought a hatch cover collapsed under the weight of the seas. Others point to the load line, to welds, to a hull that was due for work. There were no survivors and no witnesses. Nobody knows.'},
+{id:'lightfoot',y:1976,slot:'pre',title:'The song',date:'Toronto. 1976.',
+ q:'A songwriter reads a short Newsweek piece about the wreck and writes a ballad more than six minutes long. How far up the American charts does a song about an ore boat go?',
+ opts:['It never charts','The top 40','Number 2'],a:2,
+ reveal:'Gordon Lightfoot’s “The Wreck of the Edmund Fitzgerald” reached number 2 in the United States and number 1 in Canada. It is why most people have ever heard of a Great Lakes freighter.</p><p>The rules change too. The Coast Guard takes back the 1973 load line, so your winter mark comes up 13 inches this year. Depth finders become mandatory in 1977 and a survival suit for every man in 1980. Inspectors now come aboard every fall to look at hatches and vents.'}
+];
+const FINAL_DOCK=[
+ 'NOV 9, 1900. Weather Service posts gale warnings for all of Lake Superior. The forecast has the low passing just south of the lake by morning.',
+ 'The Edmund Fitzgerald cleared Superior at 1415 with 26,116 tons of taconite for Detroit. The Arthur M. Anderson came out of Two Harbors behind her. They are running together.',
+ 'The Wilfred Sykes loaded across the slip from the Fitzgerald. Her captain has been plotting this low himself for two days and does not believe the forecast. He is taking the north shore.'];
+const FINAL={
+ 0:['NOV 10, 0100. FITZGERALD weather report: wind 52 knots, seas 10 feet.',
+    '0200. Weather Service upgrades the gale warning to a storm warning. Fitzgerald and Anderson have hauled north for the lee of the Canadian shore.'],
+ 1:['1445. Snow. The Anderson loses sight of the Fitzgerald, sixteen miles ahead, and follows her on radar past the shoal water north of Caribou Island.',
+    '1530. FITZGERALD to ANDERSON: a fence rail down, two vents lost, taking water, a list. Pumps going. McSorley will check down so the Anderson can close up.',
+    '1535. COAST GUARD to all ships: the Soo Locks are closed. Seek safe anchorage.',
+    '1610. FITZGERALD: radar is out. She asks the Anderson to keep track of her and help her navigate.',
+    '1639. Coast Guard Grand Marais tells McSorley the Whitefish Point light and radio beacon both show dead.'],
+ 2:['About 1730. McSorley to a saltwater ship in the bay: a bad list, both radars gone, heavy seas over the deck. One of the worst seas he has ever been in.',
+    '1830. Two seas of 30 to 35 feet bury the Anderson from astern and run on down the lake toward the Fitzgerald.',
+    '1910. The ANDERSON warns of an upbound ship ahead and asks how the Fitzgerald is making out.  McSORLEY: “We are holding our own.”',
+    '1920. The Anderson cannot raise her on the radio. She is not on the scope.',
+    '2103. Captain Cooper of the Anderson reports the Edmund Fitzgerald missing. No distress call was ever heard.']
+};
+function fitzAlive(T){return G.year<FITZ||(G.year===FITZ&&T.i===0);}
+function ambientFitz(T){const y=G.year;if(T.amb>.6)return'';
+ if(y===1958)return'A new boat locks through upbound while you load: the Edmund Fitzgerald, 729 feet, in her first season. The biggest thing on the lakes.';
+ if(y<1966)return T.amb<.3?'The Fitzgerald passes downbound, loaded to her marks. Another record cargo, the wheelsman says.':'Fitzgerald on the radio, calling the Soo. Everybody slows down to look at her.';
+ if(y<1972)return T.amb<.3?'The Fitzgerald is ahead of you in the river. Captain Pulcer has music going on the deck speakers.':'Fitzgerald clears the dock as you come in. Record season for her again, they say.';
+ if(fitzAlive(T))return T.amb<.3?'Fitzgerald calls in ahead of you. McSorley, short and to the point.':'The Fitzgerald loads at the next dock. Seventeen years old and still the boat this fleet measures itself against.';
+ if(y===FITZ)return'Nobody on the radio has much to say this trip.';
+ return T.amb<.3?'Upbound past Whitefish Point last trip, the wheelsman took his cap off.':'Somebody has the song on in the galley. Nobody says anything.';}
+const CHATTER=['Soo Control working traffic. Three boats downbound ahead of you.','The cook sends up coffee.','An upbound saltie passes a mile off, lit like a town.','Wheelsman: “Steady on the course, Cap.”','Engine room reports all normal.','Northern lights off the port bow for an hour.'];
+const CHATTER_BAD=['You can watch the deck bend from the pilothouse window.','Snow. The bow light is gone from view.','The coffee pot leaves the stove.','Nobody is going out on that deck tonight.','The wheelsman has both hands on it and is not talking.'];
+
+/* ---------- state & helpers ---------- */
+let cur={x:0,y:0,ang:0},busy=false,sheetCb=null,clockH=0,sqSeed=0,lastDyn=0;
+const pickR=a=>a[Math.floor(Math.random()*a.length)];
+function later(ms,fn){if(FAST())fn();else setTimeout(fn,ms);}
+function anim(ms,step,done){if(FAST()){step(1);done();return;}const t0=performance.now();(function f(){const k=Math.min(1,(performance.now()-t0)/ms);step(k);if(k<1)requestAnimationFrame(f);else done();})();}
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function clockDate(T,h){return new Date(G.year,T.mon,T.day,0,Math.round((T.hr+h)*60));}
+function fmtDate(d){return DOW[d.getDay()]+' '+MONTHS[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear();}
+function fmtTime(d){return String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0');}
+function setClock(h){const T=G&&G.trip;clockH=h;if(!T){$('clock').textContent='';return;}const d=clockDate(T,h);$('clock').textContent=fmtDate(d)+'  '+fmtTime(d);}
+function log(text,cls){const p=document.createElement('p');if(cls)p.className=cls;const T=G&&G.trip;
+ if(cls!=='ch16'&&cls!=='hd'&&T){const t=document.createElement('time');t.textContent=fmtTime(clockDate(T,clockH));p.appendChild(t);}
+ p.appendChild(document.createTextNode(text));const L=$('log');L.appendChild(p);L.scrollTop=L.scrollHeight;if(cls==='ch16')A.tick();}
+function nudge(){if(FAST()||window.innerWidth>860)return;try{$('panel').scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}}
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200);}
+function setRoll(ft){const b=$('bridge');b.style.setProperty('--roll',(clamp((ft-7)/24,0,1)*1.6).toFixed(2)+'deg');b.classList.toggle('rolling',ft>7);}
+
+/* ---------- static builds ---------- */
+function buildScope(){
+ const lake=dOf(LAKE,true),isl=ISLES.map(p=>dOf(p,true)).join('');
+ const lab=LABELS.map(l=>`<text x="${PX(l[0]).toFixed(1)}" y="${PY(l[1]).toFixed(1)}">${l[2]}</text>`).join('');
+ let tk='';for(let d=0;d<360;d+=10){const a=d*Math.PI/180,r=d%30?94.5:97.5;tk+=`<line x1="${(Math.sin(a)*91.5).toFixed(2)}" y1="${(-Math.cos(a)*91.5).toFixed(2)}" x2="${(Math.sin(a)*r).toFixed(2)}" y2="${(-Math.cos(a)*r).toFixed(2)}"/>`;}
+ $('scope').innerHTML=`<defs><clipPath id="sclip"><circle r="90"/></clipPath></defs><g clip-path="url(#sclip)"><g id="world"><path class="land" fill-rule="evenodd" d="M-900 -900H900V900H-900Z ${lake}"/><path class="isl" d="${isl}"/><path class="coast2" d="${lake}${isl}"/><path class="coast" d="${lake}${isl}"/><path id="strack" class="strack" d=""/><g class="slab">${lab}</g></g><g class="rings"><circle r="30"/><circle r="60"/><circle r="89.7"/><line x1="-90" x2="90"/><line y1="-90" y2="90"/></g><g id="dyn"></g><g id="shipmark"><path d="M0 -3.6L1.7 2.4H-1.7Z"/><line y1="-4.2" y2="-12"/></g></g><g class="ticks">${tk}</g>`;
+}
+function drawScope(pos,o){o=o||{};const k=1.2;
+ $('world').setAttribute('transform',`scale(${k}) translate(${(-pos.x).toFixed(2)} ${(-pos.y).toFixed(2)})`);
+ $('shipmark').setAttribute('transform',`rotate(${pos.ang.toFixed(1)})`);
+ $('scopeIn').classList.toggle('inop',!!o.inop);$('smsg').textContent=o.inop?'RADAR OUT':(o.msg||'');
+ const now=Date.now();if(!o.force&&now-lastDyn<110&&!FAST())return;lastDyn=now;
+ let h='';const ft=o.ft||0;
+ if(ft>13){const n=Math.min(5,Math.floor((ft-9)/4));for(let i=0;i<n;i++){const a=sqSeed*1.7+i*2.1,r=24+((i*37+sqSeed*13)%52),z=13+((i*11+sqSeed*7)%15);h+=`<circle class="squall" cx="${(Math.cos(a)*r).toFixed(1)}" cy="${(Math.sin(a)*r).toFixed(1)}" r="${z}"/>`;}}
+ const n=Math.round(clamp(ft,0,40)*2.4);for(let i=0;i<n;i++){const r=Math.sqrt(Math.random())*(6+ft*1.5),a=Math.random()*6.2832;h+=`<circle class="clut" cx="${(Math.cos(a)*r).toFixed(1)}" cy="${(Math.sin(a)*r).toFixed(1)}" r=".55"/>`;}
+ (o.blips||[]).forEach(b=>{const dx=(b.x-pos.x)*k,dy=(b.y-pos.y)*k;if(dx*dx+dy*dy<86*86)h+=`<g class="blip" opacity="${b.o===undefined?1:b.o.toFixed(2)}"><circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="1.5"/>${b.label?`<text x="${(dx+3).toFixed(1)}" y="${(dy-2.5).toFixed(1)}">${b.label}</text>`:''}</g>`;});
+ $('dyn').innerHTML=h;
+}
+function blipsFor(T,pp,up){const out=[];
+ if(T.final){const uf=pp+.6;if(uf<2.862){const q=routePos('north',0,uf);out.push({x:q.x,y:q.y,label:'FITZGERALD',o:clamp((2.862-uf)/.07,0,1)});}
+  let ua=Math.min(pp+.45,3);if(pp>3.2)ua=3-Math.min(.55,(pp-3.2)*.5);const a=routePos('north',2,ua);out.push({x:a.x,y:a.y,label:'ANDERSON'});return out;}
+ const tr=T.tr,fz=T.amb<=.6&&fitzAlive(T);
+ [['north',tr[0]],['direct',tr[1]]].forEach((e,i)=>{const u=e[1]-pp;if(u>0&&u<4){const q=routePos(e[0],0,u);out.push({x:q.x,y:q.y,label:i===0&&fz?'FITZGERALD':''});}});
+ const ur=up+tr[2];if(T.cast&&ur>0&&ur<4){const q=routePos(T.route,T.port,ur);out.push({x:q.x,y:q.y,label:RIVALS[(G.year+T.i)%3].boat.toUpperCase()});}
+ return out;}
+function buildChart(){
+ const lake=dOf(LAKE,true),isl=ISLES.map(p=>dOf(p,true)).join('');
+ const lab=[[-92.3,46.5,'Duluth'],[-90.25,48.62,'Thunder Bay'],[-89.15,46.66,'Keweenaw'],[-87.8,46.3,'Marquette'],[-84.72,46.3,'Soo'],[-86.05,46.5,'Whitefish Pt.']].map(l=>`<text x="${PX(l[0]).toFixed(1)}" y="${PY(l[1]).toFixed(1)}">${l[2]}</text>`).join('');
+ const sh=[[-85.7,47.47],[-87.22,47.18],[-89.32,47.78]].map(p=>{const q=P(p);return`<path class="shoal" d="M${(q[0]-2.5).toFixed(1)} ${q[1].toFixed(1)}h5M${q[0].toFixed(1)} ${(q[1]-2.5).toFixed(1)}v5"/>`;}).join('');
+ $('chart').setAttribute('viewBox','-210 -113 392 201');
+ $('chart').innerHTML=`<path class="cwater" d="${lake}"/><path class="cisl" d="${isl}"/>${sh}<g>${lab}</g><g id="croutes"></g><g id="cnodes"></g><g id="cwreck"></g><path id="cship" d="M0 -6L4 5H-4Z"/>`;
+}
+function moveChartShip(p){$('cship').setAttribute('transform',`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${p.ang.toFixed(0)})`);}
+function drawChart(){const T=G&&G.trip;if(!T){$('croutes').innerHTML='';$('cnodes').innerHTML='';return;}
+ $('croutes').innerHTML=['north','direct'].map(r=>`<path class="rte${T.route===r?' on':''}" d="${routeD(r,T.port)}"/>`).join('');
+ const R=ROUTES[T.route];let h='';
+ for(let i=1;i<=4;i++){const p=P(R.nodes[i]);h+=`<circle class="nd${T.leg>=i?' done':''}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3"/>`;if(i<3&&R.lee[i])h+=`<text class="lee" x="${(p[0]+4).toFixed(1)}" y="${(p[1]-4).toFixed(1)}">⚓</text>`;}
+ $('cnodes').innerHTML=h;
+ const w=P(WRECK),showW=G.year>FITZ||(G.year===FITZ&&(T.i>1||(T.i===1&&T.phi>=3)));
+ $('cwreck').innerHTML=showW?`<text class="wreck" x="${(w[0]-2.5).toFixed(1)}" y="${(w[1]+2.5).toFixed(1)}">✝</text>`:'';
+ $('strack').setAttribute('d',routeD(T.route,T.port));moveChartShip(cur);}
+function buildGauges(){
+ let tk='';for(let i=0;i<=30;i++){const a=(-135+i*9)*Math.PI/180,r1=i%10===0?33:i%5===0?36:38.5;tk+=`<line x1="${(Math.sin(a)*r1).toFixed(1)}" y1="${(-Math.cos(a)*r1).toFixed(1)}" x2="${(Math.sin(a)*41.5).toFixed(1)}" y2="${(-Math.cos(a)*41.5).toFixed(1)}"/>`;}
+ let nm='';[28,29,30,31].forEach((v,j)=>{const a=(-135+j*90)*Math.PI/180;nm+=`<text x="${(Math.sin(a)*25).toFixed(1)}" y="${(-Math.cos(a)*25+2.5).toFixed(1)}">${v}</text>`;});
+ $('gauges').innerHTML=`<div class="baro"><svg viewBox="-50 -50 100 100" role="img" aria-label="Barometer"><defs><linearGradient id="brassg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e4c891"/><stop offset=".5" stop-color="#6b532d"/><stop offset="1" stop-color="#d6b77c"/></linearGradient></defs><circle class="face" r="45"/><circle class="ring" r="46.5"/><g class="tk">${tk}${nm}</g><text class="wd" y="21">BAROMETER</text><g id="needle"><line y1="8" y2="-37"/></g><circle r="3.2" fill="#b6925a"/></svg><div class="trend" id="gTrend"></div></div>
+ <div class="plc"><span class="pl">Wind</span><b id="gWind"></b></div><div class="plc"><span class="pl">Seas</span><b id="gSeas"></b></div><div class="plc"><span class="pl">Freeboard</span><b id="gFb"></b></div>
+ <div class="plc"><span class="pl">Water in hold</span><div class="br w"><i id="gWat"></i></div><em id="gList"></em></div><div class="plc"><span class="pl">Hull</span><div class="br"><i id="gHull"></i></div><em id="gHullT"></em></div><div class="plc"><span class="pl">Hatches</span><div class="br"><i id="gHat"></i></div><em id="gHatT"></em></div>
+ <div class="plc lamps"><span class="pl">Radar</span><span id="gRad"></span><span class="pl">Pumps</span><span id="gPump"></span><span class="pl">Fitted</span><em id="gFit">nothing yet</em></div>`;
+}
+function bar(id,val,bad){const e=$(id);e.style.width=clamp(val,0,100)+'%';e.parentNode.classList.toggle('bad',!!bad);}
+function setGauges(v){
+ $('needle').style.transform=`rotate(${(-135+clamp((v.p-28)/3,0,1)*270).toFixed(1)}deg)`;
+ $('gTrend').textContent=v.p.toFixed(2)+' in. '+v.trend;
+ $('gWind').innerHTML=`${v.dir} ${Math.round(v.kt)}<small> kt</small>`;$('gSeas').innerHTML=`${Math.round(v.ft)}<small> ft</small>`;
+ const tot=Math.round(Math.max(0,v.fb)*12);$('gFb').textContent=Math.floor(tot/12)+'′ '+(tot%12)+'″';
+ bar('gWat',v.water,v.water>55);$('gList').textContent=v.water<3?'Dry':'List '+Math.round(v.water*.12)+'°';
+ bar('gHull',v.hull,v.hull<35);$('gHullT').textContent=Math.round(Math.max(0,v.hull))+'%';
+ bar('gHat',v.hatch,v.hatch<45);$('gHatT').textContent=Math.round(v.hatch)+'%';
+ $('gRad').innerHTML=v.radar.map(r=>`<i class="lmp ${r?'on':'dead'}"></i>`).join('')+`<em>${v.radar.some(x=>x)?(v.radar.every(x=>x)?'':'one set out'):'blind'}</em>`;
+ $('gPump').innerHTML=`<i class="lmp ${v.water>1?'on':''}"></i><em>${v.water>1?'running':'idle'}</em>`;
+}
+function viewNow(sea,pre){const T=G.trip,b=baro(T),s=sea||seasAt(T,Math.min(T.leg,3),T.phi),w=pre?pre.w:T.water;
+ return{ft:s.ft,kt:s.kt,dir:s.dir,p:b.p,trend:b.trend,fb:freeboard(T.inches)-w*K.FBW,water:w,hull:pre?pre.hull:G.ship.hull,hatch:pre?pre.hat:T.hatch,radar:T.radar};}
+function hhLabel(){const T=G.trip,h=Math.round(hoursInHand());if(G.season.cancelled)return'Last trip cancelled';if(G.tripIdx>2)return'Season complete';
+ if(T&&T.i===2)return h>=0?`<b>${h} h</b> in hand before the locks close`:`<b>${-h} h too late:</b> the locks will be closed`;
+ return h>=0?`<b>${h} h</b> in hand to keep your last trip`:`<b>${-h} h over:</b> the last trip will be cancelled`;}
+function drawFleet(){if(!G||!G.season)return;
+ const rows=[{me:1,cap:G.name,boat:G.boat,tons:G.season.tons,trips:G.season.trips.map(t=>t.tons)},...G.rivals.map(r=>({cap:RIVALS[r.id].cap,boat:RIVALS[r.id].boat,tons:r.tons,trips:r.trips}))].sort((a,b)=>b.tons-a.tons||(b.me?1:0)-(a.me?1:0));
+ $('fleet').innerHTML=rows.map((r,i)=>`<div class="fc${r.me?' me':''}"><span class="rk">${i+1}</span><div class="who"><b>${esc(r.cap)}</b><i>${esc(r.boat)}</i></div><div class="tn">${fmt(r.tons)}<small>${[0,1,2].map(j=>`<u class="${r.trips[j]===undefined?'':r.trips[j]>0?'ok':'no'}"></u>`).join('')}</small></div></div>`).join('');
+ const hh=hoursInHand();
+ $('meters').innerHTML=`<span>Office <span class="mb${G.standing<25?' low':''}"><i style="width:${clamp(G.standing,0,100)}%"></i></span><b>${Math.round(G.standing)}</b></span><span>Crew <span class="mb${G.crew<30?' low':''}"><i style="width:${clamp(G.crew,0,100)}%"></i></span><b>${Math.round(G.crew)}</b></span><span class="hh${hh<0||G.season.cancelled?' bad':''}">${hhLabel()}</span><span>Fall tonnage, ${G.year}</span>`;
+ $('boat').textContent='Str. '+G.boat+(G.name==='You'?'':', Capt. '+G.name);
+ const up=G.ship.up,f=[];if(up.radar2)f.push('2nd radar');if(up.fatho)f.push('fathometer');if(up.pumps)f.push('big pumps');if(up.hatches)f.push('new hatches');if(up.fax)f.push('weather fax');if(up.thruster)f.push('thruster');if(up.oil)f.push('oil-fired');if(up.gear)f.push('survival gear');if(up.long)f.push('lengthened');
+ $('gFit').textContent=f.length?f.join(', '):'nothing yet';
+}
+function refreshAll(){drawFleet();const T=G.trip;if(!T){drawChart();setClock(0);return;}
+ if(!busy)cur=shipPos(T);setClock(clockH);const s=seasAt(T,Math.min(T.leg,3),T.phi),quiet=!T.cast||T.leg>=4;
+ setGauges(viewNow());drawChart();
+ drawScope(cur,{ft:quiet?s.ft*.2:s.ft,blips:blipsFor(T,T.phi,T.leg),inop:!T.radar.some(x=>x),msg:!T.cast?'AT THE DOCK':'',force:true});
+ A.setWind(T.leg>=4?0:quiet?s.ft*.3:s.ft);setRoll(quiet?0:s.ft);}
+
+/* ---------- sheets ---------- */
+function sheet(html,cls,keep){const o=$('overlay'),y=o.scrollTop;$('sheet').className='sheet'+(cls?' '+cls:'');$('sheet').innerHTML=html;$('sheet').querySelectorAll('table').forEach(t=>{const w=document.createElement('div');w.className='tw';t.parentNode.insertBefore(w,t);w.appendChild(t);});o.classList.add('on');o.scrollTop=keep?y:0;
+ const b=$('sheet').querySelector('[data-focus]');if(b&&!keep&&!FAST()){try{b.focus({preventScroll:true});}catch(e){}}}
+function closeSheet(){$('overlay').classList.remove('on');stopToll();}
+const LAKER=`<svg class="laker" viewBox="0 0 600 64" aria-hidden="true"><g fill="#262019"><path d="M6 40H594L578 56H22Z"/><rect x="22" y="26" width="74" height="14"/><rect x="30" y="18" width="40" height="8"/><rect x="50" y="2" width="15" height="16"/><rect x="522" y="22" width="48" height="18"/><rect x="530" y="11" width="30" height="11"/><rect x="543" y="1" width="2" height="10"/>${Array.from({length:21},(_,i)=>`<rect x="${(110+i*19.4).toFixed(1)}" y="37" width="13" height="3"/>`).join('')}</g><path d="M0 61${'q10 -4 20 0t20 0'.repeat(15)}" fill="none" stroke="#2c4a6e" stroke-width="1.4"/></svg>`;
+const ENDWORD={retired:'Retired',lost:'Lost with the boat',relieved:'Relieved of command'};
+function sheetTitle(){const s=fetchK(SAVE),runs=fetchK(RUNS)||[],cont=s&&s.v===1&&s.phase!=='end';
+ const packs=[['1913','The White Hurricane'],['1958','The Carl D. Bradley'],['1966','The Daniel J. Morrell']];
+ sheet(`${LAKER}<h1>Last Trip of the Season</h1>
+ <p class="lede">Lake Superior, 1958. You are master of a 647-foot ore boat. Every fall you make three runs down the lake: October, November, and the last trip before the locks close.</p>
+ <ul><li><b>The job.</b> Deliver more tons than the three other captains in your fleet. The office keeps a board, and it is always on your screen.</li>
+ <li><b>The lake.</b> Load deep and hold your speed and you win pennants. Load light, check down and run for a lee, and you bring the boat home.</li>
+ <li><b>The clock.</b> Fall more than ${SLACK} hours behind across October and November and the office cancels your last trip. On the last trip, arrive more than ${LOCK} hours late and the locks have closed.</li></ul>
+ <p>The Edmund Fitzgerald works these same waters. On November 10, 1975, you will be out there too.</p>
+ <div class="frm"><label>Your name<input id="fName" maxlength="22" placeholder="Captain" autocomplete="off"></label><label>Your boat<input id="fBoat" maxlength="26" value="Henry C. Aldous" autocomplete="off"></label></div>
+ <div class="row"><button class="stampb" data-act="newgame" data-focus>Sign the articles</button>${cont?`<button class="inkb" data-act="resume">Continue: ${esc(s.boat)}, ${s.year}</button>`:''}</div>
+ ${runs.length?`<h3>Captains before you</h3><table><tr><th>Master</th><th class="l">Boat</th><th>Seasons</th><th>Tons</th><th>Pennants</th><th>Legacy</th><th class="l">Ended</th></tr>${runs.slice(-6).reverse().map(r=>`<tr><td>${esc(r.n)}</td><td class="l">${esc(r.b)}</td><td>${r.y0}–${String(r.y1).slice(2)}</td><td>${fmt(r.t)}</td><td>${r.p}</td><td>${r.s}</td><td class="l">${ENDWORD[r.e]||''}</td></tr>`).join('')}</table>`:''}
+ <h3>More storms</h3><div class="packs">${packs.map(p=>`<div><b>${p[0]}</b>${p[1]}<br>${CONFIG.packs.enabled&&CONFIG.packs.url?`<a href="${CONFIG.packs.url}" target="_blank" rel="noopener">Get the scenario</a>`:'In the yard'}</div>`).join('')}</div>
+ <p class="muted" style="margin-top:14px;font-size:13px">Your career saves on this device after every leg. Sound is on; the button is at the top right. The history in this game is real. Your boat, your fleet and its captains are not.</p>`,'wide');}
+function showCards(slot,cb){const list=slot?CARDS.filter(c=>c.y===G.year&&c.slot===slot&&!G.cards.includes(c.id)):[];
+ (function next(){const c=list.shift();if(!c)return cb();sheetCard(c,next);})();}
+function sheetCard(c,next){sheetCb=next;
+ if(c.memorial){G.cards.push(c.id);save();toll29();return sheet(`<p class="dl">${c.date}</p><h1>Twenty-nine men</h1><p>${c.reveal}</p><div class="row"><button class="inkb" data-act="cardnext" data-focus>Carry on</button></div>`,'dark');}
+ sheet(`<p class="dl">${c.date}</p><h2>${c.title}</h2><p class="lede">${c.q}</p><div class="opts">${c.opts.map((o,i)=>`<button class="opt" data-act="answer" data-i="${i}" data-c="${c.id}">${o}</button>`).join('')}</div><div id="rev"></div>`);}
+function sheetBoard(){const b=G.board,se=G.seasons[G.seasons.length-1],r=x=>Math.round(x),win=b.rows[0];
+ const nm=x=>x.me?`${esc(G.name)}, <i>${esc(G.boat)}</i>`:`${RIVALS[x.id].cap}, <i>${RIVALS[x.id].boat}</i>`;
+ const cell=t=>t===undefined?'':t>0?fmt(t):'<span class="x">none</span>';
+ const notes=[];b.rows.forEach(x=>{if(!x.me&&x.note)notes.push(`The ${RIVALS[x.id].boat} ${x.note}.`);});
+ if(se.cancelled)notes.push('The office cancelled your last trip. You were too far behind.');
+ if(se.iced)notes.push('The locks closed before you reached the Soo. Your last cargo wintered in the hold and does not count.');
+ if(se.cited)notes.push(`Coast Guard citations for loading over your marks: ${se.cited}.`);
+ if(se.ground)notes.push('You touched bottom this fall. The office has the surveyor’s bill.');
+ sheet(`<p class="dl">Fleet office, Cleveland. December ${G.year}.</p><h2>Fall run of ${G.year}</h2>
+ <table><tr><th>Master and boat</th><th>October</th><th>November</th><th>Last trip</th><th>Fall tons</th></tr>${b.rows.map((x,i)=>`<tr class="${x.me?'me':''}"><td>${i+1}. ${nm(x)}</td><td>${cell(x.trips[0])}</td><td>${cell(x.trips[1])}</td><td>${cell(x.trips[2])}</td><td>${fmt(x.tons)}</td></tr>`).join('')}</table>
+ <p>${b.rank===1?`<b>The pennant is yours.</b> It flies from the ${esc(G.boat)} all next season.`:`The pennant goes to ${RIVALS[win.id].first} ${RIVALS[win.id].cap} and the ${RIVALS[win.id].boat}. You finished ${['first','second','third','last'][b.rank-1]}, ${fmt(win.tons-se.tons)} tons back.`}</p>
+ ${notes.length?`<ul>${notes.map(n=>`<li>${n}</li>`).join('')}</ul>`:''}
+ <table><tr><th>Where you stand</th><th>In October</th><th>Now</th></tr><tr><td>Standing with the office</td><td>${r(G.season.st0)}</td><td>${r(G.standing)}</td></tr><tr><td>Trust of the crew</td><td>${r(G.season.cr0)}</td><td>${r(G.crew)}</td></tr><tr><td>Hull fatigue</td><td>${r(b.f0)}%</td><td>${r(b.f1)}%</td></tr><tr><td>Career cargo</td><td></td><td>${fmt(G.careerTons)} tons</td></tr><tr><td>Pennants</td><td></td><td>${G.pennants}</td></tr></table>
+ ${G.standing<20&&G.standing>0?'<p class="x">The office is talking about giving your boat to a younger man.</p>':''}
+ <div class="row"><button class="stampb" data-act="toWinter" data-focus>${G.standing<=0?'Report to the office':'Lay her up for the winter'}</button></div>`,'wide');}
+function woList(){return UPG.map(u=>{const c=canBuy(u),have=c==='have';return`<div class="wo${have?' have':''}"><b>${u.name}</b><span>${u.desc}${c==='year'?` Available from ${u.from}.`:''}</span>${have?'':`<button class="inkb" data-act="buy" data-id="${u.id}" ${c?'disabled':''}>${u.cost} order${u.cost>1?'s':''}</button>`}</div>`;}).join('');}
+function sheetWinter(keep){G.phase='winter';save();const f=G.ship.fatigue;
+ sheet(`<p class="dl">Fraser Shipyards, Superior. Winter of ${G.year}–${String(G.year+1).slice(2)}.</p><h2>Winter work</h2>
+ <p>The office has approved <b>${G.orders} work order${G.orders===1?'':'s'}</b>. You earn one every winter, a second for finishing in the top two, and a third when your standing is 70 or better. Unspent orders carry over, up to six.</p>
+ <p>Hull fatigue stands at <b>${Math.round(f)}%</b>${f>=40?'. She is tired, and a tired hull breaks.':f>=20?'. Worth watching.':'.'}</p>
+ <div>${woList()}</div><div class="row"><button class="stampb" data-act="fitout" data-focus>Fit out for ${G.year+1}</button></div>`,'wide',keep);}
+function sheetChoice(){G.phase='choice';save();const first=G.year===FITZ;
+ sheet(`<p class="dl">Fleet office, Cleveland. January ${G.year+1}.</p><h2>${first?'Eighteen seasons':'Another contract'}</h2><p class="lede">${first?`You have had the ${esc(G.boat)} since 1958. The office will renew your contract if you want it. The lake will be different now. New rules are coming, and every captain on it remembers last November.`:`The office offers you the ${esc(G.boat)} for ${G.year+1}. Retirement is mandatory after the ${END} season.`}</p><div class="row"><button class="stampb" data-act="retire">Retire</button><button class="inkb" data-act="sailon" data-focus>Sail another season</button></div>`);}
+function sheetCancel(){sheet(`<p class="dl">Radiotelephone from the fleet office.</p><h2>No last trip</h2><p class="lede">You are ${Math.round(G.season.delay)} hours behind the fleet schedule, and the office carries ${SLACK}. They have given your December cargo to another boat.</p><div class="row"><button class="stampb" data-act="toBoard" data-focus>Lay her up</button></div>`);}
+function sheetSearch(){const T=G.trip;T.leg=2;T.phi++;const tg=tagFor('half'),ft=Math.round(seasAt(T,2,T.phi).ft*T.estK);T.phi--;T.leg=3;
+ sheet(`<p class="dl">Whitefish Point. November 11, 1975. 0110.</p><h2>The Coast Guard is asking</h2>
+ <p class="lede">Since 2230 the Coast Guard has asked every vessel in or near Whitefish Bay to go back out and look for survivors. Its nearest cutter fit for this weather is a day away in Duluth. The Arthur M. Anderson had only just reached shelter. She turned around at 2100.</p>
+ <p>Your boat: water in the hold ${Math.round(T.water)}%, hull ${Math.round(Math.max(0,G.ship.hull))}%, hatches ${Math.round(T.hatch)}%. Outside the point the seas are still about ${ft} feet. The mate’s read on taking her back out at half speed: <b>${tg[0].toLowerCase()}</b>.</p>
+ <p>Nobody at the office will count the hours, whichever you choose.</p>
+ <div class="row"><button class="inkb" data-act="search" data-go="1">Turn back out and search</button><button class="inkb" data-act="search" data-go="0">Stay in the bay</button></div>`,'dark');}
+function register(){return`<table><tr><th>Year</th><th>October</th><th>November</th><th>Last trip</th><th>Fall tons</th><th>Finish</th></tr>${G.seasons.map(s=>`<tr><td>${s.y}</td>${[0,1,2].map(j=>`<td>${s.trips[j]>0?fmt(s.trips[j]):'<span class="x">none</span>'}</td>`).join('')}<td>${fmt(s.tons)}</td><td>${s.rank===1?'<b>Pennant</b>':['','2nd','3rd','4th'][s.rank-1]}</td></tr>`).join('')}</table>`;}
+function shareText(){const g=grades(),L=legacy(),y1=G.seasons.length?G.seasons[G.seasons.length-1].y:G.year;
+ return`Last Trip of the Season\nStr. ${G.boat}${G.name==='You'?'':', Capt. '+G.name}, ${START}–${G.end==='lost'?G.year:y1}\n${fmt(G.careerTons)} tons, ${G.pennants} pennant${G.pennants===1?'':'s'}\nOffice ${g.office} / Crew ${g.crew}\nLegacy ${L.total}: ${G.end==='lost'?'lost with the boat':L.tier}`;}
+function sheetEnd(){const g=grades(),L=legacy(),n=G.seasons.length,boat=esc(G.boat);let head='',cls='wide';
+ if(G.end==='lost'){cls='wide dark';const X=G.lost,where=['off the west end','in mid-lake','in the east end of the lake, short of Whitefish Point','in Whitefish Bay'][X.leg];
+  head=`<p class="dl">${X.when}</p><h1>${boat}</h1><p class="lede">The steamer ${boat} ${X.how==='broke'?'broke in two':'took on more water than she could carry and went down'} ${where}${X.searching?', searching for the men of the Edmund Fitzgerald':''}. ${X.surv>0?`${X.surv} of her 29 men were taken alive from a raft the next day.`:G.ship.up.gear?'The rafts were found empty. All 29 men were lost.':'All 29 men were lost with her.'}</p>${X.final?'<p>Two boats were lost on Lake Superior that night.</p>':''}<p>You had ${n} full season${n===1?'':'s'} behind you and ${fmt(G.careerTons)} tons delivered.</p>`;}
+ else if(G.end==='relieved'){head=`<p class="dl">Fleet office, Cleveland. January ${G.year+1}.</p><h1>Relieved of command</h1><p class="lede">The office gave the ${boat} to a younger man in the spring of ${G.year+1}. You were thanked for ${n} season${n===1?'':'s'} of service.</p>`;}
+ else{const q=[];
+  q.push(G.pennants>=5?'“He beat me fair, more than once.” Dutch Vandermeer, Calumet Pride':'“Good sailor. Never could load a boat.” Dutch Vandermeer, Calumet Pride');
+  q.push(G.crew>=75?'“His crews would have gone anywhere with him.” Einar Lindqvist, Northern Light':'“He got them home. That is the job.” Einar Lindqvist, Northern Light');
+  q.push(G.searched===true?'“He went back out that night. I was aboard. Put that down.” A wheelsman, 22 seasons':G.standing>=70?'“The best master this fleet had.” The fleet office':'“A dependable master.” The fleet office');
+  head=`<p class="dl">Superior, Wisconsin. December ${G.year}.</p><h1>Finished with engines</h1><p class="lede">You rang down the ${boat} for the last time after ${n} seasons. Every man who sailed with you came home. Every boat in the harbor blew you a master salute: three long and two short.</p><ul>${q.map(x=>`<li>${x}</li>`).join('')}</ul>`;}
+ sheet(`${head}
+ <div class="grades"><div><span>The office</span><b class="big">${g.office}</b></div><div><span>The crew</span><b class="big">${g.crew}</b></div><div><span>Legacy</span><b class="big">${L.total}</b></div><div><span>Rank</span><b class="big" style="font-size:30px;align-self:end">${G.end==='lost'?'Lost':L.tier}</b></div></div>
+ <table>${L.it.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('')}<tr class="me"><td>Legacy</td><td>${L.total}</td></tr></table>
+ <p class="muted">Master 115. Senior Master 155. Fleet Captain 195. Commodore of the Fleet 235. History questions answered right: ${G.quiz[0]} of ${G.quiz[1]}.</p>
+ ${n?`<h3>Career register</h3>${register()}`:''}
+ ${G.year>=FITZ&&G.end!=='lost'?'<h3>Afterward</h3><p>On July 4, 1995, divers raised the Edmund Fitzgerald’s bell and left in its place a new one engraved with twenty-nine names. The old bell hangs at the Great Lakes Shipwreck Museum at Whitefish Point. The wreck is a grave, and it is protected by law.</p>':''}
+ <div class="row"><button class="${G.end==='lost'?'inkb':'stampb'}" data-act="share">Copy my result</button>${CONFIG.subscribeUrl?`<a class="inkb" style="text-decoration:none" href="${CONFIG.subscribeUrl}" target="_blank" rel="noopener">${CONFIG.subscribeLabel}</a>`:''}<button class="inkb" data-act="fresh">New captain</button></div>`,cls);}
+function sheetBook(){const seen=CARDS.filter(c=>G.cards.includes(c.id));
+ sheet(`<h2>Log book</h2><p class="dl">Str. ${esc(G.boat)}. Season of ${G.year}.</p>
+ <h3>The job</h3><ul><li>Three runs each fall. Most fall tons in the fleet takes the pennant.</li><li>Every inch of draft is about 105 tons and one inch less freeboard. Less freeboard means more water over the deck in any sea.</li><li>Half ahead costs hours and roughly halves the punishment. Anchoring in a lee costs ${WAIT} hours and lets the storm pass over.</li><li>The barometer does not lie. A falling glass means the next leg is worse than this one.</li><li>More than ${SLACK} hours late across October and November: no last trip. More than ${LOCK} hours late on the last trip: the locks are closed.</li><li>Standing with the office at zero ends your command. Fatigue you do not repair in winter comes back as a weaker hull.</li></ul>
+ <h3>The fleet</h3><ul>${RIVALS.map((r,i)=>`<li><b>${r.first} ${r.cap}, ${r.boat}.</b> ${r.blurb} Pennants: ${G.rivals[i].pennants}.</li>`).join('')}</ul>
+ <h3>Your record</h3><p>${fmt(G.careerTons)} tons delivered. ${G.pennants} pennant${G.pennants===1?'':'s'}. Best single cargo: ${G.bestCargo?fmt(G.bestCargo)+' tons in '+G.bestYear:'none yet'}.</p>${G.seasons.length?register():''}
+ <h3>What really happened</h3>${seen.length?seen.map(c=>`<p><b>${c.title}.</b> <span class="muted">${c.date}</span><br>${c.reveal}</p>`).join(''):'<p class="muted">Nothing yet. History arrives as the years go by.</p>'}
+ <div class="row"><button class="stampb" data-act="closebook" data-focus>Back to the bridge</button><button class="inkb" data-act="abandon">Abandon this career</button></div>`,'wide');}
+
+/* ---------- panels ---------- */
+function forecast(T){const st=T.storm,S=st.fcS,rem=st.fcPeak-T.phi;
+ const lvl=S<24?'NO WARNINGS':S<46?'GALE WARNING':'STORM WARNING',kt=10+S*.6,lo=Math.max(5,Math.round((kt-7)/5)*5),hi=Math.round((kt+5)/5)*5;
+ const w1=Math.max(1,Math.round(S*WAVE_K*.7)),w2=Math.max(3,Math.round(S*WAVE_K*1.1));
+ const when=rem<=0?'NOW':rem===1?'WITHIN 10 HOURS':rem===2?'IN ABOUT 20 HOURS':'IN ABOUT 30 HOURS';
+ const wind=st.fcType==='sw'?'SOUTHWEST':st.fcType==='nw'?'NORTHWEST':(rem<=0?'NORTHWEST':'NORTHEAST, BACKING NORTHWEST');
+ const tele=`MARINE FORECAST, LAKE SUPERIOR\n${lvl}\nWIND ${wind} ${lo} TO ${hi} KT\nWAVES ${w1} TO ${w2} FT\n`+(S>=24?`STRONGEST ${when}`:'LITTLE CHANGE');
+ let mate;if(S<24)mate='Mate: “Nothing in it. Direct track.”';
+ else{const where=rem<=0?'right here at the west end':rem===1?'about the middle of the lake':rem===2?'on the run down the east end':'after we are through the locks, if we keep moving';
+  const rec=st.fcType==='sw'?'It is a sou’wester, so the direct track keeps us under the land.':S<40?'Not much of a blow. I would go direct.':'I would take the north shore.';
+  mate=`Mate: “If the forecast holds, we meet the worst of it ${where}. ${rec}”`;}
+ return{tele,mate};}
+function ldRead(){const T=G.trip,legal=legalInches(G.year),rel=T.inches-legal,up=G.ship.up,tons=capTons(T.inches,up.long),full=capTons(legal,up.long);
+ $('ldTons').textContent=fmt(tons)+' long tons';const n=$('ldNote');
+ n.className='ldnote'+(rel>0?' over':'');
+ n.textContent=rel>0?`${rel} in. over the mark. About ${rel*10}% chance the Coast Guard reads your marks at the Soo, cites you and strikes a thousand tons.`:rel===0?'Loaded to the winter mark.':`${-rel} in. light. ${fmt(full-tons)} tons stay on the dock and you gain ${-rel} in. of freeboard.`;}
+function panelDock(){const T=G.trip,legal=legalInches(G.year),rel=T.inches-legal,fc=forecast(T);
+ $('panel').innerHTML=`<div class="phd"><h2>${esc(PORTS[T.port].n)}</h2><p>${TRIPNAME[T.i]}, ${G.year}. Loading for ${T.dest}.</p></div>
+ <pre class="tele">${fc.tele}</pre><p class="mate">${fc.mate}</p>
+ <div class="fld"><div class="fl"><span>Load</span><b id="ldTons"></b></div><input type="range" id="ld" min="-24" max="6" step="1" value="${rel}" aria-label="Draft in inches relative to the winter load line">
+ <div class="ldscale"><span class="a">2 ft light</span><span class="m">Winter mark</span><span class="z">Over</span></div><p class="ldnote" id="ldNote"></p></div>
+ <div class="rts">${['north','direct'].map(r=>`<button class="rt${T.route===r?' on':''}" data-act="route" data-r="${r}" aria-pressed="${T.route===r}"><b>${ROUTES[r].name}</b><span>${r==='north'?'3 hours longer. Lee from northerly gales. Anchorages at Thunder Bay and Michipicoten.':'Fastest. Lee from sou’westers under the Keweenaw. No shelter in mid-lake.'}</span></button>`).join('')}</div>
+ <label class="chk"><input type="checkbox" id="clamps" ${T.clamps?'checked':''}><span>Dog down every hatch clamp<i>${G.crew>=80?'the crew does it unasked':'1 hour'}</i></span></label>
+ <div class="acts"><button class="ord" data-act="cast"><b>Cast off</b><span>${G.ship.up.long?'743':'647'} feet of boat, 29 men</span></button><button class="ord" data-act="waitdock"><b>Wait for weather</b><span>${WAIT} hours at the dock</span></button></div>
+ <p class="hh${hoursInHand()<0?' bad':''}">${hhLabel().replace(/<\/?b>/g,'')}.</p>`;
+ ldRead();
+ $('ld').addEventListener('input',e=>{T.inches=legal+(+e.target.value);ldRead();setGauges(viewNow());});
+ $('clamps').addEventListener('change',e=>{T.clamps=e.target.checked;});}
+function tagFor(order){const T=G.trip,c=legCalc(T,order==='wide'?'half':order,true),w=Math.max(0,c.inflow-c.pump),sev=w+c.dHull*1.2;
+ if(T.water+w>=80||G.ship.hull-c.dHull<12)return['Grave','t4'];
+ return sev<1.5?['Dry decks','t0']:sev<9?['Wet','t1']:sev<22?['Green water','t2']:['Heavy damage','t3'];}
+function panelDecide(){const T=G.trip,R=ROUTES[T.route],leg=T.leg,s=seasAt(T,leg,T.phi),est=s.ft*T.estK,b=baro(T);
+ const lo=Math.max(1,Math.round(est*.9)),hi=Math.max(lo+1,Math.round(est*1.1)),blind=!T.radar.some(x=>x),haz=R.haz[leg],lee=R.lee[leg];
+ const tf=tagFor('full'),th=tagFor('half'),half=G.ship.up.oil?3:4,where=leg===0?PORTS[T.port].s+' breakwall':R.at[leg];
+ const read=b.d>12?'It is still making up.':b.d>3?'Getting worse, slowly.':b.d<-12?'It is blowing itself out.':b.d<-3?'Easing.':'Holding steady.';
+ const wet=T.water>3?` Water in the hold: ${Math.round(T.water)}%.`:'';
+ $('panel').innerHTML=`<div class="phd"><h2>${where}</h2><p>Next: ${R.legName[leg]}.</p></div>
+ <p class="cond"><b>${s.dir} ${Math.round(s.kt/5)*5} knots. Seas ${lo} to ${hi} feet ahead.</b> Glass ${b.trend.toLowerCase()}. Mate: “${read}”${wet}</p>
+ ${blind&&haz?`<p class="warn">You have no radar, and this leg passes ${haz}.</p>`:''}
+ <div class="ords"><button class="ord" data-act="order" data-o="full"><b>Full ahead</b><span>On schedule</span><em class="${tf[1]}">${tf[0]}</em></button>
+ <button class="ord" data-act="order" data-o="half"><b>Half ahead</b><span>${half} hours late</span><em class="${th[1]}">${th[0]}</em></button>
+ ${blind&&haz?`<button class="ord" data-act="order" data-o="wide"><b>Half ahead, wide berth</b><span>${half+2} hours late, well clear of the shoal</span><em class="${th[1]}">${th[0]}</em></button>`:''}
+ ${lee?`<button class="ord" data-act="order" data-o="lee"><b>${leg===0?'Put back to the dock':'Anchor in the lee'}</b><span>${leg===0?'':lee+'. '}${WAIT} hours late</span><em class="t0">Safe</em></button>`:'<div class="ord off"><b>No lee here</b><span>Open lake on every side</span></div>'}</div>
+ <p class="hh${hoursInHand()<0?' bad':''}">${hhLabel().replace(/<\/?b>/g,'')}.</p>`;nudge();}
+function panelRun(order,leg){const T=G.trip,R=ROUTES[T.route];
+ const h=order==='full'?'Full ahead':order==='half'?'Half ahead':order==='wide'?'Half ahead, standing off':(leg===0?'At the dock':'At anchor');
+ $('panel').innerHTML=`<div class="phd"><h2>${h}</h2><p>${order==='lee'?(leg===0?'Waiting on the weather.':R.lee[leg]+'.'):R.legName[leg].charAt(0).toUpperCase()+R.legName[leg].slice(1)+'.'}</p></div><div class="runbar"><i id="runI"></i></div>`;}
+function panelArrive(){const T=G.trip,rows=[{me:1,tons:G.season.tons},...G.rivals.map(r=>({id:r.id,tons:r.tons}))].sort((a,b)=>b.tons-a.tons),rk=rows.findIndex(x=>x.me),lead=rows[0];
+ const stand=rk===0?`You lead the fleet by ${fmt(rows[0].tons-rows[1].tons)} tons.`:`You stand ${['','second','third','last'][rk]}, ${fmt(lead.tons-G.season.tons)} tons behind ${RIVALS[lead.id].cap}.`;
+ $('panel').innerHTML=`<div class="phd"><h2>${T.final?'At anchor above the Soo':'Locked down at the Soo'}</h2><p>${fmtDate(clockDate(T,T.hours))}. Cargo for ${T.dest}.</p></div>
+ <table class="arr"><tr class="${T.tons?'':'bad'}"><td>Cargo delivered</td><td>${T.tons?fmt(T.tons)+' tons':'none'}</td></tr>
+ <tr class="${T.delay>3?'bad':''}"><td>Schedule</td><td>${T.final?'Nobody at the office asks':T.delay<=0?'On time':Math.round(T.delay)+' hours late'}</td></tr>
+ <tr class="${T.hullLost>15?'bad':''}"><td>Hull</td><td>${T.hullLost<1?'No damage':'Strained: '+Math.round(T.hullLost)+' points'}</td></tr>
+ <tr class="${T.hatchEnd<60?'bad':''}"><td>Hatches</td><td>${T.hatchEnd>97?'Tight':Math.round(T.hatchEnd)+'%, the yard gang will patch them'}</td></tr>
+ ${T.cited?'<tr class="bad"><td>Coast Guard</td><td>Cited for overloading</td></tr>':''}${T.ground?'<tr class="bad"><td>Grounding</td><td>Touched bottom</td></tr>':''}</table>
+ <p class="mate">${stand}</p>
+ <div class="acts" style="grid-template-columns:1fr"><button class="ord" data-act="next"><b>${T.i<2?'Back up the lake for the next cargo':'Lay her up for the winter'}</b></button></div>`;nudge();}
+
+/* ---------- trip flow ---------- */
+function evLines(ev,T,order,leg){const R=ROUTES[T.route],out=[];
+ ev.forEach(e=>{
+  if(e.k==='lee'){if(leg===0)out.push([e.heavy?'Lines stay on. It blows hard across the breakwall and you are glad of the dock.':'Lines stay on. You wait at the dock.','']);
+   else out.push(['Hook down in the lee: '+R.lee[leg]+'. '+(e.heavy===true?'It howls overhead and the water around you stays flat. The men sleep.':e.heavy===false?'There is not much out there. The men wonder what you are waiting for.':'You wait it out.'),'']);}
+  else if(e.k==='sea'){const f=Math.round(e.s.ft),d=e.s.dir,sp=order==='full'?'':'Checked down. ';
+   out.push([sp+['Fair run '+R.legName[leg]+'. Seas '+f+' feet.',d+' wind, seas '+f+' feet. Spray over the bow, decks dry.',d+' gale, seas '+f+' feet. She takes green water over the bow now and then.','Seas '+f+' feet. Green water the length of the deck.','Seas '+f+' feet. She buries herself to the pilothouse windows and takes her time coming back.'][e.sev],e.sev>=3?'dmg':'']);}
+  else if(e.k==='clamp')out.push(['With the boat lying quiet, the deck gang dogs down every hatch clamp.','']);
+  else if(e.k==='rogue')out.push(['Three big ones in a row, right up the stern. The whole deck goes under and stays under.','dmg']);
+  else if(e.k==='hatch')out.push(['No. '+e.n+' hatch cover has sprung. Water is getting below.','dmg']);
+  else if(e.k==='radar')out.push([e.all?'The radar is gone. You are running on the compass and the clock.':'Radar set No. '+e.n+' is out. One left.','dmg']);
+  else if(e.k==='ground')out.push(['She touches. A long shudder runs the length of the hull: '+e.haz+'.','dmg']);
+  else if(e.k==='list')out.push(['She is carrying a list of '+e.deg+' degrees. The pumps are not keeping up.','dmg']);
+ });return out;}
+function startPre(){G.phase='pre';save();drawFleet();showCards('pre',()=>{G.trip=mkTrip();enterDock();});}
+function enterDock(){const T=G.trip;G.phase='dock';closeSheet();clockH=T.hours;cur=shipPos(T);
+ if(!T.docked){T.docked=true;$('log').innerHTML='';log(PORTS[T.port].n+'. '+TRIPNAME[T.i]+', '+G.year+'.','hd');
+  if(T.i===0&&(G.year===1969||G.year===1971||G.year===1973))log('Coast Guard amendment in force: your winter load line is 13 inches deeper this year.','');
+  if(T.i===0&&G.year===1976)log('The 1973 load line amendment is rescinded. Your winter mark comes up 13 inches.','');
+  if(T.i===0&&G.year===1977)log('Depth finders are now required. The yard has fitted yours.','');
+  if(T.i===0&&G.year===1980)log('A survival suit for every man is now required. They came aboard this morning.','');
+  if(T.short)log('Three deckhands paid off at the Soo and the hall has nobody to send. Sailing short-handed costs you 3 hours.','dmg');
+  if(T.final)FINAL_DOCK.forEach(l=>log(l,'ch16'));else{const a=ambientFitz(T);if(a)log(a,'');}
+  if(T.i===2)log('Last trip. The locks close behind the last boat through.','');}
+ save();refreshAll();panelDock();}
+function promptLeg(){const T=G.trip;if(T.leg>=4)return arrive();
+ const blind=!T.radar.some(x=>x),haz=ROUTES[T.route].haz[T.leg];
+ if(tagFor('full')[1]==='t0'&&T.water<8&&!(blind&&haz))return runLeg('full');
+ panelDecide();}
+function runLeg(order){if(busy)return;const T=G.trip;if(!T||T.lost)return;busy=true;A.init();
+ const leg0=T.leg,phi0=T.phi,h0=T.hours,moving=order!=='lee',s0=seasAt(T,leg0,phi0),start=shipPos(T),pts=moving?legPts(T.route,T.port,leg0):null;
+ const radar0=T.radar.some(x=>x),pre={w:T.water,hull:G.ship.hull,hat:T.hatch},ft=moving?s0.ft:s0.ft*.2;
+ const ev=resolveLeg(order),radar1=T.radar.some(x=>x);
+ const lines=[...(T.final?(FINAL[phi0]||[]).map(t=>[t,'ch16']):[]),...evLines(ev,T,order,leg0)];
+ if(!T.final&&moving&&Math.random()<.4)lines.unshift([pickR(s0.ft>14?CHATTER_BAD:CHATTER),'']);
+ A.setWind(ft);if(moving)A.bell();setRoll(ft);sqSeed=phi0*3+leg0+G.year;
+ panelRun(order,leg0);setGauges(viewNow({ft:ft,kt:s0.kt,dir:s0.dir},pre));
+ const stopAt=T.lost?.72:1,dur=((moving?(s0.ft<9?1300:2600):1500)+lines.length*(T.final?1500:650))*stopAt;
+ const nL=lines.length;let shown=0;
+ anim(dur,k=>{const kk=k*stopAt;cur=moving?along(pts,kk):start;clockH=h0+(T.hours-h0)*kk;setClock(clockH);
+  const due=Math.min(nL,Math.floor(k*(nL+1)));while(shown<due){const l=lines[shown++];log(l[0],l[1]);}
+  drawScope(cur,{ft,blips:blipsFor(T,phi0+kk,leg0+(moving?kk:0)),inop:!(kk<.5?radar0:radar1),msg:moving?'':(leg0===0?'AT THE DOCK':'AT ANCHOR')});
+  moveChartShip(cur);const rb=$('runI');if(rb)rb.style.width=(kk*100).toFixed(0)+'%';
+ },()=>{while(shown<nL){const l=lines[shown++];log(l[0],l[1]);}busy=false;clockH=T.hours;afterPhase();});}
+function afterPhase(){const T=G.trip;refreshAll();
+ if(T.lost){save();return lostSeq();}
+ save();if(!T.cast)return panelDock();
+ if(T.final&&T.leg===3&&!T.searchAsked){T.searchAsked=true;if(T.phi===3){save();return sheetSearch();}
+  log('The Anderson and the William Clay Ford are out in the east end with their searchlights on. They have found lifeboats and rafts. No one.','ch16');}
+ promptLeg();}
+function arrive(){const T=G.trip;finishTrip();G.phase='arrived';clockH=T.hours;
+ log(T.final?'The locks are still closed. You anchor above the Soo among a dozen other boats and wait.':'Locked down through the Soo.','');
+ if(T.cited)log('Coast Guard boarding party reads your marks: '+(T.inches-legalInches(G.year))+' inches over. Cited. The office strikes the overage and a thousand tons with it.','dmg');
+ if(T.iced)log('The locks closed for the winter before you got here. This cargo stays in the hold until spring.','dmg');
+ save();refreshAll();panelArrive();}
+function afterTrip(){const T=G.trip;if(!T)return seasonBoard();
+ showCards(T.i===1?'aftNov':null,()=>{G.tripIdx=T.i+1;
+  if(G.tripIdx>2)return seasonBoard();
+  if(G.tripIdx===2&&G.season.delay>SLACK){cancelLastTrip();G.trip=null;G.tripIdx=3;G.phase='board';save();drawFleet();return sheetCancel();}
+  G.trip=mkTrip();enterDock();});}
+function seasonBoard(){if(!G.board)closeSeason();G.trip=null;G.tripIdx=3;G.phase='board';save();A.setWind(0);setRoll(0);refreshAll();sheetBoard();}
+function archive(){const runs=fetchK(RUNS)||[],L=legacy();runs.push({n:G.name,b:G.boat,y0:START,y1:G.year,t:Math.round(G.careerTons),p:G.pennants,e:G.end,s:L.total});store(RUNS,runs.slice(-20));}
+function finish(end){G.end=end;G.phase='end';archive();save();if(end==='retired')A.salute();sheetEnd();}
+function lostSeq(){const T=G.trip;
+ if(G.end!=='lost'){G.end='lost';G.phase='end';G.lost={when:fmtDate(clockDate(T,T.hours)),how:T.lost,leg:clamp(T.leg-1,0,3),final:!!T.final,searching:!!T.searched,surv:G.ship.up.gear?Math.floor(Math.random()*5):0};
+  G.careerTons+=G.season.tons;archive();save();
+  log(T.lost==='broke'?'The deck opens up amidships. The bow light swings where it should not be.':'She puts her bow down into a sea and does not come back up.','dmg');A.toll();}
+ setRoll(0);A.setWind(0);$('scopeIn').classList.add('inop');$('smsg').textContent='';$('panel').innerHTML='';
+ later(2800,sheetEnd);}
+function resumeGame(){closeSheet();const T=G.trip;$('log').innerHTML='';
+ switch(G.phase){
+  case'dock':if(T){T.docked=false;return enterDock();}return startPre();
+  case'sea':clockH=T.hours;cur=shipPos(T);log('You pick the log up where you left it.','hd');return afterPhase();
+  case'arrived':clockH=T.hours;cur=shipPos(T);refreshAll();return panelArrive();
+  case'board':return seasonBoard();
+  case'winter':refreshAll();return sheetWinter();
+  case'choice':refreshAll();return sheetChoice();
+  case'end':refreshAll();return sheetEnd();
+  default:return startPre();}}
+
+/* ---------- actions ---------- */
+const ACT={
+ newgame(){const n=($('fName').value||'').trim()||'You',b=($('fBoat').value||'').trim()||'Henry C. Aldous';newGame(n,b);$('log').innerHTML='';closeSheet();startPre();},
+ resume(){const s=fetchK(SAVE);if(!s)return;G=s;resumeGame();},
+ answer(b){const c=CARDS.find(x=>x.id===b.dataset.c),i=+b.dataset.i,ok=i===c.a;
+  document.querySelectorAll('#sheet .opt').forEach((o,j)=>{o.disabled=true;if(j===c.a)o.classList.add('right');else if(j===i)o.classList.add('wrong');});
+  if(!G.cards.includes(c.id)){G.cards.push(c.id);G.quiz[1]++;if(ok)G.quiz[0]++;save();}
+  $('rev').innerHTML=`<div class="verdict${ok?' ok':''}">${ok?'Right':'Not so'}</div><p>${c.reveal}</p><div class="row"><button class="stampb" data-act="cardnext">Carry on</button></div>`;},
+ cardnext(){const cb=sheetCb;sheetCb=null;closeSheet();if(cb)cb();},
+ route(b){const T=G.trip;T.route=b.dataset.r;const v=+$('ld').value;panelDock();$('ld').value=v;refreshAll();},
+ cast(){if(busy)return;const T=G.trip;T.cast=true;G.phase='sea';A.horn();log('Lines off. '+fmt(capTons(T.inches,G.ship.up.long))+' tons of '+(G.year<1964?'iron ore':'taconite pellets')+' for '+T.dest+'.'+(T.clamps?' Every clamp dogged down.':''),'');save();refreshAll();promptLeg();},
+ waitdock(){runLeg('lee');},
+ order(b){runLeg(b.dataset.o);},
+ next(){if(busy)return;afterTrip();},
+ toBoard(){closeSheet();seasonBoard();},
+ toWinter(){closeSheet();showCards('aftSeason',()=>{if(G.standing<=0)return finish('relieved');if(G.year>=END)return finish('retired');if(G.year>=FITZ)return sheetChoice();sheetWinter();});},
+ buy(b){if(buy(b.dataset.id)){save();drawFleet();sheetWinter(true);}},
+ fitout(){closeSheet();G.year++;startSeason();startPre();},
+ retire(){finish('retired');},
+ sailon(){sheetWinter();},
+ search(b){const go=b.dataset.go==='1',T=G.trip;closeSheet();
+  if(go){const ev=resolveSearch();clockH=T.hours;evLines(ev,T,'half',2).forEach(l=>log(l[0],l[1]));
+   if(T.lost){refreshAll();save();return lostSeq();}
+   log('You quarter the position until daylight with every light on the boat burning. Lifeboats, a raft, life jackets. No one.','ch16');}
+  else{G.searched=false;T.searched=false;log('You stay at anchor in the bay. Nobody aboard sleeps.','');}
+  refreshAll();save();
+  sheet(`<p class="dl">What really happened</p><h2>${go?'You went back out':'You stayed'}</h2><p class="lede">Captain Bernie Cooper had just brought the Anderson through it into the shelter of the bay. Asked to go back, he took her out. The William Clay Ford left a safe anchorage to go with him. A third ship tried and was beaten back by the weather. The rest stayed at anchor.</p><p>The searchers found lifeboats and rafts, empty, and nothing else.</p><div class="row"><button class="inkb" data-act="searchdone" data-focus>Carry on</button></div>`,'dark');},
+ searchdone(){closeSheet();promptLeg();},
+ share(){const t=shareText();const done=()=>toast('Copied. Paste it anywhere.');
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,()=>fallbackCopy(t,done));}else fallbackCopy(t,done);},
+ fresh(){drop(SAVE);G=null;$('log').innerHTML='';$('panel').innerHTML='';$('fleet').innerHTML='';$('meters').innerHTML='';$('boat').textContent='';$('scopeIn').classList.remove('inop');sheetTitle();},
+ book(){if(!G||busy)return;sheetBook();},
+ closebook(){closeSheet();},
+ abandon(b){if(b.dataset.sure){ACT.fresh();}else{b.dataset.sure='1';b.textContent='Really abandon? Click again';}},
+ snd(){A.on=!A.on;store(SND,A.on);$('sndb').textContent=A.on?'Sound on':'Sound off';if(A.on){A.init();if(G&&G.trip)refreshAll();}else if(A.wind)A.wind.g.gain.setTargetAtTime(0,A.ctx.currentTime,.1);}
+};
+function fallbackCopy(t,done){try{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();done();}catch(e){toast('Could not copy on this device.');}}
+function init(){buildScope();buildChart();buildGauges();
+ if(fetchK(SND)===false)A.on=false;$('sndb').textContent=A.on?'Sound on':'Sound off';
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act]');if(!b||b.disabled)return;const f=ACT[b.dataset.act];if(f){A.init();f(b);}});
+ document.addEventListener('keydown',e=>{if($('overlay').classList.contains('on')||busy||e.metaKey||e.ctrlKey||e.altKey)return;if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  const n='1234'.indexOf(e.key);if(n<0)return;const bs=$('panel').querySelectorAll('button.ord');if(bs[n]){e.preventDefault();bs[n].click();}});
+ cur=along([P(PORTS[0].p),P(ROUTES.direct.nodes[1])],0);drawScope(cur,{force:true});moveChartShip(cur);
+ setGauges({ft:2,kt:8,dir:'W',p:30.1,trend:'Steady',fb:BASE_FB,water:0,hull:100,hatch:100,radar:[1]});
+ sheetTitle();}
+init();
+
+</script>
+</body>
+</html>
