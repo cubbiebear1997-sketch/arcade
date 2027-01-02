@@ -229,7 +229,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--lamp)}
 <section class="list" id="list">
   <div class="wrap">
     <h2>One email when a new game goes live</h2>
-    <p>The list runs through Adam's Substack, Adaptive Asset Analytics. Free. You'll get the newsletter too, and you can turn that part off.</p>
+    <p>Free, and only about the games. The list runs on Substack and is separate from Adam's finance newsletter.</p>
     <a class="btn lit" id="sub" href="#" target="_blank" rel="noopener">Join the list on Substack</a>
     <p class="mono" id="sub-url" style="color:var(--chalk-dim);margin-top:12px"></p>
   </div>
@@ -337,7 +337,7 @@ body.joining #join{display:flex}
   <div class="card">
     <button class="x" id="join-x" type="button" aria-label="Close">&times;</button>
     <h2 id="join-h">One email when a new game goes live</h2>
-    <p>Free. The list runs through Adam's Substack, Adaptive Asset Analytics, so you'll get the newsletter too and can turn that part off.</p>
+    <p>Free, and only about the games. The list runs on Substack and is separate from Adam's finance newsletter.</p>
     <iframe id="join-frame" title="Email signup" loading="lazy"></iframe>
     <p class="alt mono">Form not loading? <a id="join-alt" href="#" target="_blank" rel="noopener">Sign up on Substack</a></p>
   </div>
@@ -352,7 +352,8 @@ body.joining #join{display:flex}
 /* ============ EDIT HERE ============ */
 const CONFIG = {
   substack: "https://adamniedbalski.substack.com/subscribe",
-  embed: "https://adamniedbalski.substack.com/embed",   // Substack's signup form, shown in the email pop-up
+  list: "https://cubbiebeararcade.substack.com/subscribe",   // the arcade's own email list: game news only, separate from the newsletter
+  embed: "https://cubbiebeararcade.substack.com/embed",   // that list's signup form, shown in the email pop-up
   startHere: [                                    // the "Start here" row on the Free Play shelf: game id and a one-line pitch. Empty list hides the row.
     ["conference-wars", "Run a conference through realignment. Sign the TV deal and poach the school next door."],
     ["american-real-estate-empire", "Start in Chicago with $50,000. Buy a duplex, refinance and expand across 18 cities."],
@@ -431,8 +432,8 @@ $("n-free").textContent = GAMES.filter(g => g.s==="f").length;
 $("n-orig").textContent = GAMES.filter(g => g.s==="o").length;
 $("n-mem").textContent = GAMES.filter(g => g.m).length;
 
-$("sub").href = CONFIG.substack;
-$("sub-url").textContent = CONFIG.substack.replace(/^https?:\/\//,"");
+$("sub").href = CONFIG.list;
+$("sub-url").textContent = CONFIG.list.replace(/^https?:\/\//,"");
 $("buy").href = CONFIG.codePost || CONFIG.substack;
 $("buy").textContent = "Become a member on Substack";
 if (FOUNDERS.length) $("board").textContent = FOUNDERS.join(" · ");
@@ -529,7 +530,7 @@ function countPlay(g){
 /* email capture: one pop-up with Substack's signup form, opened from the lineup strip, the player bar, the timed box and the list section */
 const JKEY = "cubbiebear.join";   // "1" once this browser opened the signup form, "0" after "No thanks"; either one stops the timed box
 let joinState = null; try { joinState = localStorage.getItem(JKEY); } catch(e){}
-$("join-alt").href = CONFIG.substack;
+$("join-alt").href = CONFIG.list;
 let nudgeTimer = 0, played = 0;
 function openJoin(from){
   if (!$("join-frame").getAttribute("src")) $("join-frame").setAttribute("src", CONFIG.embed);

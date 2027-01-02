@@ -21,7 +21,7 @@ The traffic page shows visits today, the last 7 and 14 days, first-time visitors
 
 ## Email signup
 
-Visitors can join the email list without leaving the arcade. A pop-up shows Substack's own signup form (`CONFIG.embed`). It opens from the "New games by email" strip above the lineup, the button in the game player bar, the list section at the bottom, and a "Liking this one?" box that appears once after `CONFIG.nudgeAfter` seconds of play (180 by default; 0 turns it off). The box never shows again in a browser that opened the form or clicked "No thanks". The traffic page counts how often the form was opened from each place.
+Visitors can join the email list without leaving the arcade. A pop-up shows Substack's own signup form (`CONFIG.embed`). The list is its own Substack publication, Cubbiebear Arcade (cubbiebeararcade.substack.com, `CONFIG.list`), so arcade signups get game news only and not the finance newsletter. Membership and the code stay on Adaptive Asset Analytics (`CONFIG.substack`, `CONFIG.codePost`). It opens from the "New games by email" strip above the lineup, the button in the game player bar, the list section at the bottom, and a "Liking this one?" box that appears once after `CONFIG.nudgeAfter` seconds of play (180 by default; 0 turns it off). The box never shows again in a browser that opened the form or clicked "No thanks". The traffic page counts how often the form was opened from each place.
 
 ## Start here row
 
