@@ -729,6 +729,7 @@ function finishRound() {
   if (D) {
     const old = store.get('wtg.daily', null), rec2 = old && old.key === D.key ? old : { key: D.key, best: null, tries: 0 };
     rec2.tries++; if (rec2.best === null || d < rec2.best) rec2.best = d; store.set('wtg.daily', rec2);
+    window.CBShare.daily.record('world-tour-golf', d, false, toPar(d));
     $('cHole').textContent = `Daily 3 · ${D.label} · ${th.name}`;
     $('cBadges').innerHTML = `<span class="badge">DAILY 3 · ${rec2.tries === 1 ? 'FIRST TRY' : 'TRY ' + rec2.tries + ' · BEST ' + toPar(rec2.best)}</span>`;
     $('againBtn').textContent = 'TRY AGAIN';
@@ -1049,7 +1050,8 @@ function renderMenu() {
     if (!D) box.classList.add('hide'); else {
       const dc = COURSES[D.ci], dr = store.get('wtg.daily', null), mine = dr && dr.key === D.key ? dr : null;
       $('dailyLine').innerHTML = `<b>${dc.name}</b> · holes ${D.list.map(h => h + 1).join(', ')} · par ${D.list.reduce((a, h) => a + dc.pars[h], 0)} · wind ${Math.round(D.mph)} mph`;
-      $('dailyMine').textContent = mine ? `Your best today: ${toPar(mine.best)} in ${mine.tries} ${mine.tries === 1 ? 'try' : 'tries'}` : 'Same holes, pins and wind for everyone today.';
+      const sl = window.CBShare.daily.line('world-tour-golf');
+      $('dailyMine').textContent = (mine ? `Your best today: ${toPar(mine.best)} in ${mine.tries} ${mine.tries === 1 ? 'try' : 'tries'}` : 'Same holes, pins and wind for everyone today.') + (sl ? ' · ' + sl : '');
       $('dailyDate').textContent = D.label; box.classList.remove('hide'); } }
   $('wallet').textContent = pro ? money(pro.money) : ''; renderPro(); renderShop();
   $('skillBody').innerHTML = `<p class="howp">Short games on <b>${th.name}</b> (change it on the COURSES tab). Bests are kept per course${pro ? ', and each one played earns 25 XP' : ''}.</p>` + Object.entries(SKILLS).map(([k, sk]) => { const b = career.skills[k + '|' + th.key]; return `<div class="item"><b>${sk.name}</b><p>${sk.d}${b != null ? ` Best here: <b style="color:var(--acc)">${b} ${sk.unit}</b>.` : ''}</p><button class="buy" data-skill="${k}">PLAY</button></div>`; }).join('');

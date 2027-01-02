@@ -1802,7 +1802,9 @@ function playerDeal(st,len,mod,stab){
 }
 
 /* ---------- season flow ---------- */
+function dailySeed(){const m=/^(\d+)\/(\d+)\/(\d+)$/.exec(S&&S.daily||"");return m?(+m[3])*10000+(+m[1])*100+(+m[2]):0;}
 function advance(){
+  if(S&&S.daily){const ds=dailySeed();if(ds)rng=mulberry32(ds*13+S.year*7919);}   // a daily reseeds each season, so a reload can't change the timeline
   if(!S)return;
   if(S.over){endScreen();return;}
   saveUndo();sfxAdvance();
@@ -2603,6 +2605,7 @@ function showPick(){
   $("modal").querySelectorAll("[data-era]").forEach(elm=>{
     elm.addEventListener("click",()=>{pickEra=+elm.dataset.era;showPick();});
   });
+  if(window.CBShare){const di=CBShare.daily.info("conference-wars");if(di.today||di.streak>1)$("dailyBtn").insertAdjacentHTML("afterend",`<div style="text-align:center;font-size:12px;opacity:.75;margin-top:6px">${di.today?"Today's best: "+di.today.label+" in "+di.today.tries+(di.today.tries===1?" try":" tries"):"Not played today"}${di.streak>1?" · "+di.streak+"-day streak":""}</div>`);}
   $("dailyBtn").addEventListener("click",()=>{
     const td=window.CBShare?CBShare.today():null,d=new Date();
     const seed=td?td.seed:d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
@@ -2828,6 +2831,7 @@ function endScreen(){
     try{navigator.clipboard.writeText(share);toast("Copied — go start an argument.");}
     catch(e){toast(share);}
   };
+  if(S.daily&&!S.dailyRec&&window.CBShare){S.dailyRec=1;CBShare.daily.record("conference-wars",g.dead?0:g.score,true,g.dead?"league died":"Money "+g.grade);}
   const cardBtn=$("cardBtn");
   if(!window.CBShare)cardBtn.style.display="none";
   else cardBtn.onclick=()=>CBShare.open({

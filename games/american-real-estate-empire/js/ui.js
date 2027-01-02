@@ -185,7 +185,7 @@ function StartScreen({ onStart }) {
       ${td && html`<div className="card" style=${{ borderColor: 'var(--gold,#f5b942)' }}><h3>Daily deal <span className="pill gold" style=${{ marginLeft: 6 }}>${td.label}</span></h3>
         <p className="mute" style=${{ fontSize: 13.5, lineHeight: 1.5, margin: '2px 0 12px' }}>Five years, 1995 to 2000. Everyone gets the same Chicago and the same listings today. Highest net worth wins. Your saved empire isn't touched.</p>
         <button className="btn pri" onClick=${() => { if (live) { if (load(DAILY_KEY)) onStart(false); } else { let ok = false; try { localStorage.setItem('aree_daily_go', '1'); ok = true; } catch (e) {} if (ok) location.reload(); else { newGame('Daily Deal', td); CBShare.hit('daily-start'); onStart(true); } } }}>${live ? "Resume today's deal" : dBest ? "Play today's deal again" : "Play today's deal"}</button>
-        <p className="mute" style=${{ fontSize: 12, marginTop: 10 }}>${dBest ? `Your best today: ${fmt(dBest.nw)} in ${dBest.tries} ${dBest.tries === 1 ? 'try' : 'tries'}.` : 'About 10 minutes on fast speed.'}</p>
+        <p className="mute" style=${{ fontSize: 12, marginTop: 10 }}>${dBest ? `Your best today: ${fmt(dBest.nw)} in ${dBest.tries} ${dBest.tries === 1 ? 'try' : 'tries'}.` : 'About 10 minutes on fast speed.'}${CBShare.daily.line('american-real-estate-empire') ? ' ' + CBShare.daily.line('american-real-estate-empire') + '.' : ''}</p>
       </div>`}
       <div className="card"><h3>New empire</h3>
         <input placeholder="Company name (e.g. Lakeview Holdings)" value=${name} maxLength=${32} onInput=${e => setName(e.target.value)} />

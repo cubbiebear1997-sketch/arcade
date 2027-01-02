@@ -455,6 +455,7 @@ function dailyFinish() {
   computeStats(); const d = G.daily; d.done = true; d.nw = ST.nw[0];
   const old = dailyBest(d.key), b = old || { key: d.key, nw: null, tries: 0 }; b.tries++; if (b.nw === null || d.nw > b.nw) b.nw = d.nw; d.tries = b.tries; d.best = b.nw;
   try { localStorage.setItem(DAILY_BEST, JSON.stringify(b)); } catch (e) {}
+  if (window.CBShare) CBShare.daily.record('american-real-estate-empire', d.nw, true, fmt(d.nw));
   save(); BUS.emit({ type: 'daily' });
 }
 function getHall() { try { return JSON.parse(localStorage.getItem(HALL_KEY) || '[]'); } catch (e) { return []; } }

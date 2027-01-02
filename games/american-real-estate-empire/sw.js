@@ -1,5 +1,5 @@
 /* Offline cache: app shell is cache-first, revalidated in the background. Bump VERSION on each release. */
-const VERSION = 'aree-v17';
+const VERSION = 'aree-v18';
 const SHELL = ['./', './index.html', './css/style.css', './js/vendor/react.production.min.js', './js/vendor/react-dom.production.min.js', './js/vendor/htm.umd.js',
   './cbshare.js', './js/data.js', './js/engine.js', './js/venues.js', './js/venues-ui.js', './js/teams.js', './js/teams-ui.js', './js/render.js', './js/ui.js', './js/ios.js', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });

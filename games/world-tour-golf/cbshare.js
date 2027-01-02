@@ -28,6 +28,25 @@
     try { if (sessionStorage.getItem("ct-" + key)) return; sessionStorage.setItem("ct-" + key, "1"); } catch (e) {}
     try { fetch(COUNTER + key).catch(function () {}); } catch (e) {}
   }
+  /* daily history: best result per day and the current streak, kept per game in this browser */
+  function dnum(key) { return Math.round(Date.UTC(+key.slice(0, 4), +key.slice(5, 7) - 1, +key.slice(8, 10)) / 864e5); }
+  function dkey(n) { return new Date(n * 864e5).toISOString().slice(0, 10); }
+  var daily = {
+    get: function (id) { try { return JSON.parse(localStorage.getItem("cb-daily-" + id) || "{}") || {}; } catch (e) { return {}; } },
+    info: function (id) {
+      var d = daily.get(id).days || {}, t = dnum(today().key), n = d[dkey(t)] ? t : t - 1, s = 0;
+      while (d[dkey(n)]) { s++; n--; }
+      return { streak: s, played: Object.keys(d).length, today: d[today().key] || null };
+    },
+    record: function (id, score, higherWins, label) {
+      var k = today().key, all = daily.get(id), d = all.days || {}, e = d[k] || { tries: 0, best: null, label: "" };
+      e.tries++; if (e.best === null || (higherWins ? score > e.best : score < e.best)) { e.best = score; e.label = label == null ? String(score) : String(label); }
+      d[k] = e; var keys = Object.keys(d).sort(); while (keys.length > 90) delete d[keys.shift()];
+      all.days = d; try { localStorage.setItem("cb-daily-" + id, JSON.stringify(all)); } catch (x) {}
+      return daily.info(id);
+    },
+    line: function (id) { var i = daily.info(id); return i.streak > 1 ? i.streak + "-day streak" : ""; }
+  };
   function link(id) { return ARCADE + "?from=share" + (id ? "#play-" + id : ""); }
 
   /* ---------- drawing ---------- */
@@ -132,7 +151,9 @@
 
   function open(o) {
     close();
-    var id = o.id || "", url = link(id), text = (o.text || "").trim(), full = text ? text + " " + url : url;
+    var id = o.id || "", url = link(id), streak = o.daily && id ? daily.line(id) : "";
+    if (streak) o = Object.assign({}, o, { sub: (o.sub ? o.sub + " · " : "") + streak, text: (o.text || "").trim() + " " + streak.charAt(0).toUpperCase() + streak.slice(1) + "." });
+    var text = (o.text || "").trim(), full = text ? text + " " + url : url;
     var cv = draw(o), file = (id || "result") + (o.daily ? "-daily-" + today().key : "") + ".png";
     if (!document.getElementById("cbs-css")) { var st = document.createElement("style"); st.id = "cbs-css"; st.textContent = CSS; document.head.appendChild(st); }
     var veil = document.createElement("div"); veil.className = "cbs-veil"; veil.id = "cbs-veil"; veil.setAttribute("role", "dialog"); veil.setAttribute("aria-modal", "true"); veil.setAttribute("aria-label", "Share your result");
@@ -186,5 +207,5 @@
     try { if (v._back && v._back.focus) v._back.focus(); } catch (e) {}
   }
 
-  window.CBShare = { open: open, close: close, draw: draw, today: today, rng: rng, hit: hit, link: link };
+  window.CBShare = { open: open, close: close, draw: draw, today: today, rng: rng, hit: hit, link: link, daily: daily };
 })();
