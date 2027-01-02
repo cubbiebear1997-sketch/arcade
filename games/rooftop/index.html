@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rooftop</title>
+<meta name="claude:search" content="Rooftop is a single-player business game. You buy a three-flat across the street from a ballpark in 1990, build rooftop seating, set ticket prices, borrow against the buildings and fight the ball club over blocked views until it offers to buy you out. It looks like a zoning-hearing exhibit board with a plat map and a drawn view over the outfield wall. A tycoon and history sim with real-history reveal cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Courier+Prime:wght@400;700&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: exhibit sheets pinned to a hearing-room felt board. Plat left, roof exhibit center, books right. Single light theme by choice. */
+:root{--felt:#2c3834;--board:#f7f6f1;--ink:#14171b;--mute:#555b62;--rule:#cdcabf;--red:#c1272d;--ivy:#2e6b3f;--brick:#9a4b35;--hi:#ffe45c;--manila:#e8d29b;
+--disp:'Big Shoulders Display','Arial Narrow',Impact,sans-serif;--body:'Public Sans',system-ui,Arial,sans-serif;--mono:'Courier Prime','Courier New',monospace;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--felt);color:var(--ink);font:14px/1.4 var(--body)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:1400px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.sheet{background:var(--board);color:var(--ink);padding:14px;position:relative;box-shadow:0 1px 0 #0004,0 10px 22px #0006}
+.sheet::before{content:"";position:absolute;top:-6px;left:50%;width:13px;height:13px;border-radius:50%;background:var(--red);box-shadow:0 2px 2px #0007;transform:translateX(-50%)}
+.tag{font:700 12px var(--mono);background:var(--manila);padding:2px 8px;display:inline-block;letter-spacing:.08em;text-transform:uppercase}
+h1,h2,h3{font-family:var(--disp);margin:0;text-transform:uppercase;letter-spacing:.02em;line-height:1;text-wrap:balance}
+h1{font-size:46px;font-weight:900}h2{font-size:26px}h3{font-size:19px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.mute{color:var(--mute)}.small{font-size:12px}
+.btn{font:700 13px var(--body);border:2px solid var(--ink);background:#fff;color:var(--ink);padding:7px 10px;cursor:pointer;box-shadow:2px 2px 0 var(--ink);text-align:left}
+.btn:hover:not(:disabled){background:var(--hi)}
+.btn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.btn.pri{background:var(--hi);font-size:15px;padding:10px 14px}
+.btn.red{background:var(--red);color:#fff}
+.btn:disabled{opacity:.5;box-shadow:none;cursor:not-allowed}
+.btn kbd{font:700 11px var(--mono);border:1px solid var(--ink);padding:0 4px;margin-left:6px;background:#fff;color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stamp{font:900 22px var(--disp);color:var(--red);border:3px solid var(--red);padding:0 10px;transform:rotate(-5deg);display:inline-block;text-transform:uppercase;letter-spacing:.06em;opacity:.9}
+.stamp.ok{color:var(--ivy);border-color:var(--ivy)}
+</style>
+
+<style>
+#head{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center}
+#head .goal{font-size:12px;max-width:30ch}
+.chips{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.chip b{display:block;font:700 22px var(--disp);letter-spacing:.02em}
+.chip span{font:700 10px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+.meter{width:92px}.meter i{display:block;height:8px;background:#fff;border:1.5px solid var(--ink);position:relative}
+.meter i u{position:absolute;left:0;top:0;bottom:0;background:var(--ivy)}
+.meter.low i u{background:var(--red)}
+#grid{display:grid;grid-template-columns:minmax(330px,1fr) minmax(380px,1.25fr) minmax(320px,1fr);gap:14px;align-items:start}
+#tabs{display:none}
+svg{display:block;width:100%;height:auto}
+.stand{width:100%;border-collapse:collapse;margin-top:8px}
+.stand td{padding:4px 4px;border-bottom:1px dashed var(--rule);font-size:13px}
+.stand tr.me td{background:var(--hi)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;border:1.5px solid var(--ink);vertical-align:-1px;margin-right:5px}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.facts div{border:1.5px solid var(--ink);padding:5px 6px;background:#fff}
+.facts b{display:block;font:700 17px var(--disp)}
+.facts span{font:700 10px var(--mono);text-transform:uppercase;color:var(--mute)}
+.ctl{border-top:2px solid var(--ink);padding-top:8px;margin-top:8px;display:flex;flex-direction:column;gap:8px}
+.seg{display:flex}.seg .btn{box-shadow:none;border-right-width:0}.seg .btn:last-child{border-right-width:2px}.seg .btn.on{background:var(--ink);color:#fff}
+.price{font:700 26px var(--disp);min-width:74px;text-align:center}
+.offer{border:3px solid var(--red);padding:8px;background:#fff}
+table.led{width:100%;border-collapse:collapse;font:13px var(--mono);font-variant-numeric:tabular-nums}
+table.led td,table.led th{padding:3px 4px;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap}
+table.led td:first-child,table.led th:first-child{text-align:left}
+table.led th{font-size:10px;text-transform:uppercase;color:var(--mute)}
+table.led tr.tot td{border-top:2px solid var(--ink);font-weight:700;border-bottom:0}
+.scroll{overflow-x:auto}
+.log{font:12px/1.45 var(--mono);max-height:190px;overflow:auto;border:1.5px solid var(--ink);background:#fff;padding:6px}
+.log p{margin:0 0 4px}.log b{color:var(--red)}
+.foot{color:#d7ddd9;font-size:11px;text-align:center}
+.foot button{background:none;border:0;color:#fff;text-decoration:underline;cursor:pointer;font:inherit}
+body.ph #app{max-width:520px;padding:10px 10px 90px}
+body.ph #head{grid-template-columns:1fr}
+body.ph h1{font-size:34px}
+body.ph #grid{display:block}
+body.ph #tabs{display:flex;position:sticky;top:0;z-index:5}
+body.ph #tabs .btn{flex:1;text-align:center;box-shadow:none;padding:10px 4px}
+body.ph #tabs .btn.on{background:var(--ink);color:#fff}
+body.ph #grid>section{display:none;margin-top:12px}
+body.ph #grid>section.on{display:block}
+body.ph .facts{grid-template-columns:repeat(2,1fr)}
+body.ph #play{position:fixed;left:10px;right:10px;bottom:10px;z-index:6;text-align:center;font-size:17px;padding:14px}
+body.ph .btn{padding:10px 12px}
+body.ph .btn kbd{display:none}
+@media (max-width:1020px){body:not(.ph) #grid{grid-template-columns:1fr 1fr}body:not(.ph) #grid>section:last-child{grid-column:1/-1}}
+@media (max-width:700px){body:not(.ph) #grid{grid-template-columns:1fr}body:not(.ph) #head{grid-template-columns:1fr}}
+</style>
+<div id="app"></div>
+
+<style>
+#modal{position:fixed;inset:0;background:#101513cc;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px;z-index:20}
+#modal.on{display:flex}
+#modal .sheet{max-width:720px;width:100%;padding:20px}
+.opt{display:block;width:100%;margin-top:8px}
+.opt small{display:block;font-weight:400;color:var(--mute)}
+.real{border-left:6px solid var(--ivy);background:#fff;padding:10px 12px;margin-top:12px}
+.real .tag{background:var(--ivy);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+body.ph .cards{grid-template-columns:1fr}
+.tick{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:14px 0}
+.tick div{border:2px solid var(--ink);padding:6px;text-align:center;background:#fff;opacity:.25}
+.tick div.on{opacity:1;background:var(--hi)}
+.tick b{display:block;font:900 20px var(--disp)}
+.grade{font:900 120px/1 var(--disp);color:var(--red);border:8px solid var(--red);padding:0 24px;transform:rotate(-7deg);display:inline-block}
+.conf{position:fixed;top:-20px;width:9px;height:14px;z-index:30;animation:fall 3.2s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+<div id="modal"></div>
+
+<script id="game">
+'use strict';
+const MODE='desktop';
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const lerp=(t,y)=>{if(y<=t[0][0])return t[0][1];for(let i=1;i<t.length;i++){if(y<=t[i][0]){const a=t[i-1],b=t[i];return a[1]+(b[1]-a[1])*(y-a[0])/(b[0]-a[0])}}return t[t.length-1][1]};
+const cidx=y=>Math.pow(1.026,y-1990);
+const T={
+ I:[[1990,.5],[1995,.65],[1998,.85],[2001,.92],[2004,1],[2008,1.05],[2010,.9],[2013,.8],[2015,1],[2016,1.15],[2019,1],[2021,.8],[2024,.9]],
+ P:[[1990,35],[1995,55],[1998,80],[2002,110],[2004,125],[2008,150],[2012,135],[2016,175],[2024,185]],
+ RENT:[[1990,800],[2000,1250],[2008,1700],[2012,1600],[2016,2100],[2024,2600]],
+ APT:[[1990,250e3],[1995,320e3],[2000,520e3],[2006,950e3],[2010,760e3],[2016,1150e3],[2024,1500e3]],
+ RATE:[[1990,10.1],[1993,7.3],[1995,7.9],[2000,8.1],[2003,5.8],[2006,6.4],[2009,5],[2012,3.7],[2016,3.7],[2019,3.9],[2021,3],[2023,6.8],[2024,6.8]]
+};
+// [wins, losses, home dates, home playoff dates] — regular-season records are real; home dates are approximate in short seasons
+const SEAS={1990:[77,85],1991:[77,83],1992:[78,84],1993:[84,78],1994:[49,64,59],1995:[73,71,72],1996:[76,86],1997:[68,94],1998:[90,73,82,1],1999:[67,95],2000:[65,97],2001:[88,74],2002:[67,95],2003:[88,74,81,6],2004:[89,73],2005:[79,83],2006:[66,96],2007:[85,77,81,1],2008:[97,64,81,2],2009:[83,78],2010:[75,87],2011:[71,91],2012:[61,101],2013:[66,96],2014:[73,89],2015:[97,65,81,4],2016:[103,58,81,8],2017:[92,70,81,5],2018:[95,68,82,1],2019:[84,78],2020:[34,26,30,0],2021:[71,91],2022:[74,88],2023:[83,79],2024:[83,79]};
+const HL={1994:'The players strike on August 12. The season never resumes.',1998:'Sammy Sosa hits 66 home runs and the club takes the wild card in a tiebreaker game at the ballpark.',2003:'Division champions. Five outs from the World Series in Game 6 of the league championship, then it slips away.',2007:'Division title, then swept in the first round.',2008:'97 wins, the best record in the league, and swept in the first round again.',2012:'101 losses. The rebuild is under way.',2015:'97 wins and a run to the league championship series.',2016:'103 wins and a World Series title, the first since 1908. Games 3, 4 and 5 are played in front of your roof.',2017:'A third straight trip to the league championship series.',2020:'A 60-game season with no fans inside the ballpark.'};
+const STG=[{n:'Lawn chairs and a grill',s:'Lawn chairs',cap:25,cost:0,staff:0,f:.45},{n:'Roof deck',s:'Deck',cap:60,cost:40e3,staff:6e3,f:.7},{n:'Bleachers',s:'Bleachers',cap:110,cost:180e3,staff:55e3,f:1},{n:'Steel grandstand and club level',s:'Grandstand',cap:200,cost:650e3,staff:150e3,f:1.25}];
+const PKG=[{n:'Bring your own',f:.45,c:0,from:1990},{n:'Burgers and beer',f:.75,c:6,from:1990},{n:'All-inclusive',f:1,c:17,from:1996}];
+const REL=[0,.15,.45,.75];
+const LOTS=[['W1','1052 W. Waveland',.72,.9],['W2','1044 W. Waveland',.85,.95],['W3','1036 W. Waveland',.95,1.05],['W4','1028 W. Waveland',1,1.1],['W5','1020 W. Waveland',.9,1],['W6','1012 W. Waveland',.8,1.15],['S1','3649 N. Sheffield',.82,1.05],['S2','3641 N. Sheffield',.9,1],['S3','3633 N. Sheffield',1,1.1],['S4','3625 N. Sheffield',.95,1.05],['S5','3617 N. Sheffield',.85,.95],['S6','3609 N. Sheffield',.7,.9]];
+const RIV=[{id:'r0',name:'Dot Kowalczyk',blurb:'Has owned her Sheffield three-flat since 1971. Never borrows. Never sells.',color:'#1f5fa8',lev:0,aggr:.15,sell:0,sign:2004,lot:'S3'},{id:'r1',name:'Rick Vance',blurb:'Clark Street bar owner. Borrows to the hilt and buys everything.',color:'#d98a00',lev:.9,aggr:.8,sell:2015,sign:2004,lot:'W4'},{id:'r2',name:'Brannigan & Brannigan',blurb:'Two brothers, both lawyers. They fight everything.',color:'#6b3fa0',lev:.5,aggr:.45,sell:2017,sign:2007,lot:'S1'}];
+const COL={you:'#c1272d',r0:'#1f5fa8',r1:'#d98a00',r2:'#6b3fa0',club:'#14171b',priv:'#ffffff'};
+let G=null;
+function rnd(){let t=G.rs+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
+const mine=()=>G.lots.filter(l=>l.owner==='you');
+const own=id=>G.lots.filter(l=>l.owner===id);
+const riv=id=>G.rivals.find(r=>r.id===id);
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+function rateOf(o,y){if(o==='you')return G.signed;if(o==='priv'||o==='club')return y>=2004?.17:null;const r=riv(o);return r?r.rate:null}
+function screenOf(l,y){if(y<2002)return 0;if(y<2004)return .22*(l.scrM||1);const r=rateOf(l.owner,y);if(y<2024)return r!=null?0:.32;return r!=null?0:.5}
+function view(l,y){y=y||G.year;const r=REL[l.stage],b=l.blk;return clamp(l.base-screenOf(l,y)*(1-r)-b.bleach*(1-r)-b.sign*(1-r*.6)-b.board*(1-r*.35),.05,1)}
+function fairP(l,y,v){return Math.max(3,Math.round(lerp(T.P,y)*(.35+.65*v)*STG[l.stage].f*PKG[l.pkg].f))}
+function supply(){let t=0;for(const l of G.lots)t+=l.owner==='priv'?25:STG[l.stage].cap;return clamp(1.16-t/3300,.58,1.05)}
+function aptV(l,y){return lerp(T.APT,y)*l.f*(l.reno?1.12:1)*(l.stage===3?.8:1)}
+function landV(l,y){return aptV(l,y)*(1+.8*lerp(T.I,y)*view(l,y))}
+function value(l,y){y=y||G.year;const r=rateOf(l.owner,y);return landV(l,y)+3*Math.max(0,avg(l.n2))*(y>=2004&&r==null?.6:1)}
+function ask(l,y){y=y||G.year;const n=G.lots.filter(x=>x.owner==='priv').length;return landV(l,y)*1.05*(1+.09*Math.max(0,8-n))}
+function rentNOI(l,y){return (l.stage===3?2:3)*lerp(T.RENT,y)*12*.7*(l.reno?1.2:1)*l.f}
+const valSum=id=>own(id).reduce((s,l)=>s+value(l),0);
+function credit(){return .7*valSum('you')-G.debt}
+function loanRate(y){return lerp(T.RATE,y)+1-(G.flags.lock&&y<=G.flags.lock+5?1:0)}
+function netWorth(id){if(id==='you')return G.cash+valSum('you')-G.debt;const r=riv(id);return r.cash+valSum(id)-r.debt}
+function standings(){const a=[{id:'you',name:'You',nw:netWorth('you'),n:mine().length}];for(const r of G.rivals)a.push({id:r.id,name:r.name,nw:netWorth(r.id),n:own(r.id).length,out:r.out});return a.sort((x,y)=>y.nw-x.nw)}
+function log(s){G.log.unshift('<b>'+G.year+'</b> '+s);if(G.log.length>60)G.log.length=60}
+function adj(k,d){G.m[k]=clamp(Math.round(G.m[k]+d),0,100)}
+function ctxYou(y){return {you:1,rate:G.signed,lic:G.licensed,dm:G.dm[y]||1,capB:G.flags.capB?1.1:1,floor:G.flags.party?.65:0,covid:G.flags.covid}}
+function ctxOf(o,y){if(o==='you')return ctxYou(y);const r=riv(o);return {rate:r.rate,lic:true,dm:1,capB:1,floor:0,covid:'open'}}
+function simLot(l,y,c,neutral){
+ const s=SEAS[y],st=STG[l.stage],ci=cidx(y);
+ if(y===2020&&c.covid==='closed')return {id:l.id,heads:0,occ:0,price:0,gross:0,cost:0,roy:0,net:0,cap:0,fine:0};
+ const cap=Math.round(st.cap*c.capB*(y===2020?.25:1));
+ const v=Math.max(view(l,y),c.floor);
+ const fair=fairP(l,y,v),price=(l.auto||!c.you)?fair:l.price;
+ const wp=neutral?.5:s[0]/(s[0]+s[1]);
+ const team=clamp(.85+(wp-.5)*2.2,.55,1.3)+(y===1998&&!neutral?.1:0);
+ const D=lerp(T.I,y)*team*(.5+.5*v)*supply()*c.dm*(y>=2004&&c.rate!=null?1.05:1)*(y===2020?1.5:1);
+ const occ=price>0?Math.min(.92,D*Math.pow(fair/price,1.5)):0;
+ if(neutral)return {occ,fair,cap};
+ const games=s[2]||81,pg=s[3]||0,pm=y===2016?5:2.5;
+ let gross=games*cap*occ*price+pg*cap*.98*price*pm,heads=games*cap*occ+pg*cap*.98,fine=0;
+ if(y>=1998&&!c.lic&&l.stage>0&&rnd()<.4){gross*=.5;heads*=.5;fine=40e3*ci}
+ const cost=heads*PKG[l.pkg].c*ci+st.staff*ci+(l.stage>0?cap*45*ci:0)+(c.lic&&y>=1998?5e3*ci:0)+.03*gross+fine;
+ const roy=y>=2004?(c.rate||0)*gross:0;
+ return {id:l.id,heads:Math.round(heads),occ,price,gross,cost,roy,net:gross-cost-roy,cap,fine};
+}
+function mkLot(a,i){return {i,id:a[0],addr:a[1],base:a[2],f:a[3],owner:'priv',stage:0,pkg:0,price:8,auto:true,reno:false,blk:{bleach:0,sign:0,board:0},n2:[],last:null}}
+function newGame(lotId,seed){
+ G={v:1,year:1990,phase:'off',rs:seed||(Date.now()%2147483647),cash:140e3,debt:0,m:{club:40,ward:50,block:55},lots:LOTS.map(mkLot),rivals:RIV.map(r=>({id:r.id,name:r.name,blurb:r.blurb,color:r.color,lev:r.lev,aggr:r.aggr,sell:r.sell,sign:r.sign,cash:60e3,debt:0,rate:null,out:false})),signed:null,licensed:false,flags:{},dm:{},did:{},book:[],log:[],last:null,offers:{},ctr:{},evq:[],ev:null,ck:false,over:null,sel:0,tab:'plat',stats:{heads:0,roy:0,peak:1,years:0,fore:0}};
+ G.lf=2+(rnd()<.5?0:1);G.rf=2+(rnd()<.5?0:1);
+ RIV.forEach(r=>{const l=G.lots.find(x=>x.id===r.lot);l.owner=r.id;l.stage=1;l.pkg=1;if(r.lev>0)riv(r.id).debt=.5*aptV(l,1990)});
+ const l=G.lots.find(x=>x.id===lotId),p=ask(l,1990);l.owner='you';G.debt=.75*p;G.cash-=.25*p;G.sel=l.i;
+ log('You close on '+l.addr+' for '+$$(p)+'. The bank holds 75% of it.');
+ return G;
+}
+function timeline(y){
+ if(y===2002)log('Opening Day: the club hangs dark windscreens on the back of the bleachers. Every roof loses part of its view.');
+ if(y===2006)for(const l of G.lots)l.blk.bleach=.07;
+ if(y===2010)G.lots.forEach(l=>{if(l.id[0]==='W'){const d=Math.abs((l.i)-G.lf);l.blk.sign=d===0?.18:d===1?.06:0}});
+ if(y===2015){const sh=G.flags.shrink||1;G.lots.forEach(l=>{const w=l.id[0]==='W',d=Math.abs(w?l.i-G.lf:l.i-6-G.rf);let b=w?(d===0?.55:d===1?.3:d===2?.1:0):(d===0?.5:d===1?.28:d===2?.08:0);b*=sh;if(l.owner==='you'&&G.flags.mine)b*=.6;l.blk.board=b});log('The video boards are up in left and right field.')}
+}
+function pay(r,amt){const c=Math.min(r.cash,amt);r.cash-=c;r.debt+=amt-c}
+function rivalAct(r,y){
+ if(r.out)return;
+ if(r.sign===y){r.rate=.17}
+ const lots=own(r.id);
+ for(const l of lots){l.pkg=l.stage>0?(y>=1996?2:1):0;}
+ for(const l of lots){const ns=l.stage+1;if(ns>3)continue;if(ns===3&&y<1999)continue;if(ns===2&&y<1998&&rnd()>.4)continue;const cost=STG[ns].cost*cidx(y),room=Math.max(0,r.lev*(.7*valSum(r.id)-r.debt));if(r.cash+room>=cost*1.1){pay(r,cost);l.stage=ns;l.pkg=y>=1996?2:1;log(r.name+' builds '+STG[ns].s.toLowerCase()+' at '+l.addr+'.');break}}
+ if(y<2014&&rnd()<r.aggr*.6){const c=G.lots.filter(l=>l.owner==='priv').sort((a,b)=>view(b,y)-view(a,y))[0];if(c){const p=ask(c,y),down=.25*p,room=Math.max(0,r.lev*(.7*(valSum(r.id)+landV(c,y))-r.debt));if(r.cash>=down&&(r.cash+room>=p||r.lev>0&&room>=p-r.cash)){const cs=Math.min(r.cash,Math.max(down,p-room));r.cash-=cs;r.debt+=p-cs;c.owner=r.id;c.n2=[];c.stage=Math.max(c.stage,1);c.pkg=1;log(r.name+' buys '+c.addr+' for '+$$(p)+'.')}}}
+ if(r.sell&&y>=r.sell){let tot=0;for(const l of own(r.id)){tot+=clubOffer(l,y,50);l.owner='club';l.n2=[]}const p=Math.min(r.debt,tot);r.debt-=p;r.cash+=tot-p;r.out=true;log('<b>SOLD.</b> '+r.name+' sells every roof to the club for '+$$(tot)+'.')}
+}
+function clubOffer(l,y,club){return landV(l,y)*1.1+(4.5+club/25-(y>2017?1:0))*Math.max(0,avg(l.n2))}
+function clubBuys(y){if(y<2015||y>2017)return;const p=G.lots.filter(l=>l.owner==='priv').sort((a,b)=>view(a,y)-view(b,y)).slice(0,2);for(const l of p){l.owner='club';l.stage=Math.max(l.stage,2);log('The club\'s owners buy '+l.addr+'.')}}
+function startOff(y,silent){
+ G.did={};G.offers={};G.ctr={};timeline(y);
+ for(const r of G.rivals)rivalAct(r,y);
+ clubBuys(y);
+ if((y>=2015||(y===2014&&G.flags.talk))&&y<=2023)for(const l of mine()){G.offers[l.id]=clubOffer(l,y,G.m.club)}
+ for(const l of mine())if(l.auto)l.price=fairP(l,y,Math.max(view(l,y),G.flags.party?.65:0));
+ G.evq=silent?[]:EV.filter(e=>e.y===y).map(e=>e.id);
+ nextEv();
+}
+function nextEv(){if(G.evq.length){G.ev={id:G.evq.shift(),out:null};G.phase='event'}else{G.ev=null;G.phase='off'}}
+function runSeason(silent){
+ const y=G.year,s=SEAS[y],ci=cidx(y),rows=[];let roof=0,rent=0;
+ for(const l of mine()){const r=simLot(l,y,ctxYou(y));rows.push(r);roof+=r.net;rent+=rentNOI(l,y);l.n2.push(r.net);if(l.n2.length>2)l.n2.shift();l.last=r;G.stats.heads+=r.heads;G.stats.roy+=r.roy}
+ for(const r of G.rivals){if(r.out)continue;let p=0;for(const l of own(r.id)){const x=simLot(l,y,ctxOf(r.id,y));p+=x.net+rentNOI(l,y);l.n2.push(x.net);if(l.n2.length>2)l.n2.shift();l.last=x}
+  p-=r.debt*(lerp(T.RATE,y)+1)/100;if(r.rate==null&&y>=2004)p-=60e3*ci;r.cash+=p>0?p*.7:p;
+  if(r.cash<0){r.debt-=r.cash;r.cash=0}
+  let g=0;while(r.debt>.9*valSum(r.id)&&own(r.id).length>1&&g++<6){const l=own(r.id).sort((a,b)=>value(a)-value(b))[0],px=.85*value(l);l.owner=y>=2009?'club':'priv';l.n2=[];r.debt=Math.max(0,r.debt-px);log('<b>FORECLOSURE.</b> The bank takes '+l.addr+' from '+r.name+'.')}}
+ const job=mine().length&&!mine().some(l=>l.stage>=2)?14e3*ci:0;
+ const int=G.debt*loanRate(y)/100;
+ const legal=(y>=2004&&y<2024&&G.signed==null&&mine().some(l=>l.stage>0))?60e3*ci:0;
+ const pre=roof+rent+job-int-legal,tax=Math.max(0,pre)*.3,total=pre-tax;
+ G.cash+=total;G.stats.years++;
+ // goodwill drift
+ let bd=(50-G.m.block)*.15;for(const l of mine()){if(l.stage>=2)bd-=2;if(l.pkg===2)bd-=1}adj('block',bd);
+ adj('club',-1-(y>=2010&&y<=2014?2:0));adj('ward',-2+(G.m.block>70?2:0));
+ let note='';
+ if(G.m.block<30&&rnd()<.5){adj('ward',-8);G.cash-=10e3*ci;note='Noise complaints reach the ward office. You pay a '+$$(10e3*ci)+' fine.';log(note)}
+ if(rows.some(r=>r.fine>0)){note='City inspectors shut an unlicensed roof for half the season.';log(note)}
+ settle();
+ const st=standings();
+ G.last={y,w:s[0],l:s[1],hl:HL[y]||'',rows,rent,job,int,legal,tax,total,note,nw:netWorth('you'),rank:st.findIndex(x=>x.id==='you')+1};
+ G.stats.peak=Math.max(G.stats.peak,mine().length);
+ if(!silent)log('Season ends '+s[0]+'-'+s[1]+'. You clear '+$$(total)+'.');
+ G.phase='result';
+}
+function settle(){
+ if(G.cash<0){const d=Math.min(Math.max(0,credit()),-G.cash);G.debt+=d;G.cash+=d;if(d>0)log('The bank covers a '+$$(d)+' shortfall on your credit line.')}
+ let g=0;
+ while((G.cash<-1||G.debt>.9*valSum('you')+1)&&mine().length&&g++<14){
+  if(G.cash>0){const p=Math.min(G.cash,G.debt-.8*valSum('you'));if(p>0){G.debt-=p;G.cash-=p}if(G.debt<=.9*valSum('you')+1)break}
+  const l=mine().sort((a,b)=>value(a)-value(b))[0],px=.8*value(l);l.owner=G.year>=2009?'club':'priv';l.n2=[];l.last=null;
+  const p=Math.min(G.debt,px);G.debt-=p;G.cash+=px-p;G.stats.fore++;log('<b>FORECLOSURE.</b> The bank sells '+l.addr+' out from under you for '+$$(px)+'.');
+  if(G.cash<0){const d=Math.min(G.debt>0?0:1e12,0);void d}
+ }
+ if(!mine().length&&G.stats.fore>0&&!G.over){if(G.cash<0)G.cash=0;G.debt=0;G.over='fore'}
+}
+// ---------- player actions ----------
+function upInfo(l){const ns=l.stage+1,y=G.year;if(ns>3)return null;let cost=STG[ns].cost*cidx(y)*(G.flags.cheap===y?.8:1),why='';
+ if(ns===2){if(y<1998){if(G.m.ward<45)why='Permit denied. The ward office wants goodwill of 45 or more.'}else if(!G.licensed)why='You need a city license first.'}
+ if(ns===3){if(y<1998)why='No permit exists for this until the city licenses rooftops.';else if(!G.licensed)why='You need a city license first.';else if(G.m.ward<40)why='Permit denied. The ward office wants goodwill of 40 or more.'}
+ if(!why&&G.cash<cost)why='You need '+$$(cost)+' in cash. Borrow against your buildings or wait a season.';
+ return {ns,cost,why}}
+function buyInfo(l){const p=ask(l),room=Math.max(0,.7*(valSum('you')+landV(l))-G.debt),loan=Math.min(.8*p,room),need=p-loan;return {p,loan,need,ok:G.cash>=need}}
+const meterCost=k=>{const n=Math.max(1,mine().length),c=cidx(G.year);return k==='ward'?8e3*c*(1+.5*(n-1)):k==='block'?4e3*c*n:12e3*c*n};
+function sellLot(l){const o=G.offers[l.id];if(!o)return;l.owner='club';l.n2=[];l.last=null;delete G.offers[l.id];G.cash+=o;const over=G.debt-.7*valSum('you');if(over>0){const p=Math.min(G.cash,over);G.cash-=p;G.debt-=p}
+ log('<b>SOLD.</b> You sell '+l.addr+' to the club for '+$$(o)+'.');
+ if(!mine().length){const p=Math.min(G.cash,G.debt);G.cash-=p;G.debt-=p;retire()}}
+function retire(){
+ if(G.year<=2016&&!G.ck){while(G.year<=2016){runSeason(true);G.year++;if(G.year<=2016)startOff(G.year,true)}G.year=2016}
+ G.over='sold';G.phase='end';
+}
+function act(a,x){
+ const y=G?G.year:0,l=G?G.lots[G.sel]:null;
+ switch(a){
+ case 'start':newGame(x);G.phase='off';break;
+ case 'new':G=null;try{localStorage.removeItem('rooftop_v1')}catch(e){}break;
+ case 'sel':G.sel=+x;if(MODE==='phone')G.tab='roof';break;
+ case 'tab':G.tab=x;break;
+ case 'up':{const u=upInfo(l);if(l.owner==='you'&&u&&!u.why){G.cash-=u.cost;l.stage=u.ns;if(l.pkg===0&&u.ns>=1)l.pkg=1;if(l.auto)l.price=fairP(l,y,view(l,y));log('You build '+STG[u.ns].n.toLowerCase()+' at '+l.addr+' for '+$$(u.cost)+'.')}break}
+ case 'reno':{const c=45e3*cidx(y);if(l.owner==='you'&&!l.reno&&G.cash>=c){G.cash-=c;l.reno=true;log('You renovate the flats at '+l.addr+'. Rents rise 20%.')}break}
+ case 'pkg':if(l.owner==='you'&&PKG[+x].from<=y){l.pkg=+x;if(l.auto)l.price=fairP(l,y,view(l,y))}break;
+ case 'price':if(l.owner==='you'){l.auto=false;const st=l.price<20?1:l.price<100?5:10;l.price=Math.max(1,l.price+(+x)*st)}break;
+ case 'auto':if(l.owner==='you'){l.auto=!l.auto;if(l.auto)l.price=fairP(l,y,view(l,y))}break;
+ case 'market':for(const m of mine()){m.auto=true;m.price=fairP(m,y,view(m,y))}break;
+ case 'buy':{if(l.owner==='priv'){const b=buyInfo(l);if(b.ok){G.cash-=b.need;G.debt+=b.loan;l.owner='you';l.n2=[];l.auto=true;l.price=fairP(l,y,view(l,y));if(y>=2015&&y<=2023)G.offers[l.id]=clubOffer(l,y,G.m.club);log('You buy '+l.addr+' for '+$$(b.p)+' with '+$$(b.loan)+' from the bank.')}}break}
+ case 'sell':if(l.owner==='you')sellLot(l);break;
+ case 'counter':if(l.owner==='you'&&G.offers[l.id]&&!G.ctr[l.id]){G.ctr[l.id]=1;if(rnd()<.25+G.m.club/200+(view(l)>=.8?.2:0)){G.offers[l.id]*=1.12;log('The club raises its offer on '+l.addr+' to '+$$(G.offers[l.id])+'.')}else{delete G.offers[l.id];adj('club',-3);log('The club pulls its offer on '+l.addr+' until next winter.')}}break;
+ case 'refi':{const c=credit();if(c>1e3){G.debt+=c;G.cash+=c;log('You borrow '+$$(c)+' against your buildings.')}break}
+ case 'pay':{const p=Math.min(G.cash,G.debt,x==='all'?1e12:50e3);if(p>0){G.cash-=p;G.debt-=p}break}
+ case 'meter':{const c=meterCost(x);if(!G.did[x]&&G.cash>=c){G.cash-=c;G.did[x]=1;adj(x,9);log(x==='ward'?'You host a fundraiser for the ward office.':x==='block'?'You throw a free roof day for the block.':'You buy a sponsorship package from the club.')}break}
+ case 'license':{const c=30e3*cidx(y)*Math.max(1,mine().length);if(!G.licensed&&y>=1998&&G.cash>=c){G.cash-=c;G.licensed=true;log('You bring every roof up to code and get licensed.')}break}
+ case 'latesign':if(G.signed==null&&y>2004&&y<2024){G.signed=.2;adj('club',8);log('You sign the club\'s agreement at 20% of gross. The screens come down.')}break;
+ case 'opt':{const e=EV.find(q=>q.id===G.ev.id),o=e.o[+x];if(G.ev.out==null&&o&&!(o.need&&o.need())){G.ev.pick=+x;G.ev.out=o.f();if(!G.book.includes(e.id))G.book.push(e.id);log(e.t+': '+o.t+'.');if(G.phase==='end')break}break}
+ case 'evok':if(G.phase==='event'){nextEv()}break;
+ case 'play':if(G.phase==='off'){runSeason();G.phase='ticker';save();render();ticker();return}break;
+ case 'skip':if(G.phase==='ticker'){G.phase='result'}break;
+ case 'cont':if(G.phase==='result'){
+   if(G.over==='fore'){G.phase='end';break}
+   if(y===2016&&!G.ck){G.ck=true;G.over='ck';G.phase='end';break}
+   if(y>=2024){G.over='final';G.phase='end';break}
+   G.year++;startOff(G.year)}break;
+ case 'keep':if(G.over==='ck'){G.over=null;G.year++;startOff(G.year)}break;
+ case 'book':G.pop='book';break;case 'data':G.pop='data';break;case 'help':G.pop='help';break;case 'close':G.pop=null;break;
+ case 'copy':{const t=shareText();try{navigator.clipboard.writeText(t).then(()=>{G.copied=1;render()},()=>{})}catch(e){}return}
+ }
+ save();render();
+}
+// ---------- events ----------
+const nL=()=>Math.max(1,mine().length);
+const EV=[
+{y:1992,id:'night',t:'Night games',b:'The ballpark has had lights for four seasons and the club wants more dates under them. Your neighbors want fewer. Both sides expect the rooftop owners to pick one.',
+ o:[{t:'Stand with the block',d:'Block +12, Club −8',f(){adj('block',12);adj('club',-8);return 'You sign the petition and speak at the community meeting. The neighbors remember it.'}},
+ {t:'Throw night-game parties',d:'+8% demand this season, Block −10, Club +4',f(){G.dm[1992]=(G.dm[1992]||1)*1.08;adj('block',-10);adj('club',4);return 'String lights, a rented cooler, and a line down the gangway on Friday nights.'}},
+ {t:'Stay out of it',d:'No change',f(){return 'You keep the grill going and your name off every list.'}}],
+ r:'Wrigley Field was the last park in the majors without lights. The first night game was scheduled for August 8, 1988 and was rained out; the first official one was played the next night. A city ordinance capped night games at 18 a season, and later agreements with the neighborhood raised the cap.'},
+{y:1995,id:'strike',t:'After the strike',b:'Last August the players walked out and the season just stopped. You are holding deposits for games that were never played, and nobody knows how many fans are coming back.',
+ o:[{t:'Refund every deposit and apologize',d:'Costs 15% of last year\'s roof sales. +10% demand this year, +5% next. Block +5',f(){const c=.15*(G.last?G.last.rows.reduce((s,r)=>s+r.gross,0):0);G.cash-=c;G.dm[1995]=1.1;G.dm[1996]=1.05;adj('block',5);return 'You mail '+$$(c)+' in checks with a handwritten note. Most of those groups rebook.'}},
+ {t:'Keep the deposits as credit',d:'−8% demand this year, Block −6',f(){G.dm[1995]=.92;adj('block',-6);return 'Legal, and remembered.'}},
+ {t:'Use the quiet to build',d:'Construction costs 20% less this winter',f(){G.flags.cheap=1995;return 'Every contractor in Lakeview is hungry. You get a good price on steel.'}}],
+ r:'The players went on strike on August 12, 1994. The rest of the season and the World Series were cancelled, and the 1995 season opened late with a 144-game schedule.'},
+{y:1998,id:'ordinance',t:'The rooftop ordinance',b:'City Hall has noticed that a row of apartment roofs is now a row of businesses. An ordinance is coming: rooftops can sell tickets, but only with a license and a building that meets code.',
+ o:[{t:'Comply in full',d:()=>'Costs '+$$(30e3*cidx(1998)*nL())+'. You are licensed',f(){G.cash-=30e3*cidx(1998)*nL();G.licensed=true;return 'Engineers, exits, railings, a stamped drawing. You hang the license by the stairs.'}},
+ {t:'Lobby for a friendlier code',d:()=>'Needs Ward 60+. Costs '+$$(15e3*cidx(1998)*nL())+'. Licensed, and your capacity rises 10%',need:()=>G.m.ward<60,f(){G.cash-=15e3*cidx(1998)*nL();G.licensed=true;G.flags.capB=1;return 'The ward office remembers who showed up at the fundraisers. Your occupancy numbers come back generous.'}},
+ {t:'Stay under the radar',d:'No cost now. Each season there is a 40% chance inspectors close an unlicensed roof for half the year',f(){return 'You take the sign down and tell customers it is a private party.'}}],
+ r:'In 1998 the City Council passed an ordinance that officially allowed the owners of buildings around the ballpark to sell tickets to watch games from their roofs, and put them under city licensing. It was also the summer Sammy Sosa hit 66 home runs, and the roofs were full.'},
+{y:2002,id:'screens',t:'Windscreens',b:'On Opening Day there are dark screens hung along the back of the bleachers. From your roof, the warning track is gone. The club says you are selling its product without paying for it.',
+ o:[{t:'Build risers and get above them',d:()=>'Costs '+$$(35e3*cidx(2002)*nL())+'. Halves the screen damage on your roofs',f(){G.cash-=35e3*cidx(2002)*nL();for(const l of mine())l.scrM=.5;return 'Two more rows of scaffolding planks and the left fielder is back.'}},
+ {t:'Go to the press',d:'+5% demand this season, Block +8, Club −10',f(){G.dm[2002]=1.05;adj('block',8);adj('club',-10);return 'The photo of the screens runs on the front of the sports section. Bookings tick up.'}},
+ {t:'Quietly offer the club a cut',d:'Club +15. You will be offered 15% instead of 17% when a deal comes',f(){adj('club',15);G.flags.early=1;return 'A lunch on Clark Street. Nothing is signed, but they take your call now.'}}],
+ r:'Before the 2002 season the club hung windscreens on the back of the bleachers that partly blocked the rooftops. That December it sued the rooftop businesses, arguing they were taking the club\'s product without paying for it.'},
+{y:2003,id:'suit',t:'The lawsuit',b:'The club filed in December. You have been served. The other owners are meeting in a back room on Sheffield to decide whether to stand together.',
+ o:[{t:'Join the joint defense',d:()=>'Costs '+$$(80e3*cidx(2003))+'. Club −5',f(){G.cash-=80e3*cidx(2003);adj('club',-5);return 'One law firm, one voice. It costs what it costs.'}},
+ {t:'Open your own talks',d:'Club +10',f(){adj('club',10);return 'You let the club know you would rather be a partner than a defendant.'}},
+ {t:'Countersue',d:()=>'Costs '+$$(200e3*cidx(2003))+'. Needs Ward 60+ to have a chance. Win and your cut drops to 12%; lose and Club −20',f(){G.cash-=200e3*cidx(2003);if(G.m.ward>=60&&rnd()<.35){G.flags.won=1;return 'Your lawyers find a judge who likes property rights. The club comes back with a much better number.'}adj('club',-20);return 'The motion is denied. The club\'s lawyers now know your name.'}}],
+ r:'The case never went to trial. The two sides negotiated through 2003 with the club\'s plan to expand the bleachers in the background.'},
+{y:2004,id:'deal',t:'The twenty-year deal',b:'The club puts a contract on the table: a share of your gross every year through 2023. In return you are an official rooftop, the screens come down, and the club promises not to block your view.',
+ o:[{t:()=>'Sign at '+Math.round(dealRate()*100)+'%',d:'Screens come down, +5% demand as an official rooftop, Club +10',f(){G.signed=dealRate();adj('club',10);return 'You sign. Read the fine print once more: any expansion of the ballpark approved by the government does not count as blocking you.'}},
+ {t:'Hold out',d:()=>'No cut to the club. The screens stay and get thicker, lawyers cost '+$$(60e3*cidx(2004))+' a year, banks value your roofs 40% lower. You can sign later at 20%',f(){adj('club',-15);return 'You keep every dollar you take in, and you look at the back of a screen.'}}],
+ r:'In January 2004, 11 of the 13 rooftop businesses settled. They agreed to pay the club 17% of gross revenue for 20 years, through 2023, in exchange for official recognition and a promise not to block their views. One sentence mattered later: any expansion of the ballpark approved by governmental authorities would not violate the agreement. In this game you can do better or worse than 17%. The real owners all got the same number.'},
+{y:2006,id:'bleachers',t:'The bleachers grow',b:'The expanded bleachers open this spring. The back row is higher than it was, and your front row is lower than it needs to be.',
+ o:[{t:'Raise your top rows',d:()=>'Costs '+$$(40e3*cidx(2006)*nL())+'. Your roofs lose nothing',f(){G.cash-=40e3*cidx(2006)*nL();for(const l of mine())l.blk.bleach=0;return 'Another course of steel. You can see the ivy again.'}},
+ {t:'Leave it',d:'Every roof loses a sliver of view',f(){return 'It is a sliver. You let it go.'}}],
+ r:'The expanded bleachers opened for the 2006 season with about 1,800 more seats. The 2004 agreement came out of the fight over that expansion.'},
+{y:2010,id:'owners',t:'New owners',b:'The media company that owned the team is in bankruptcy and has sold it. A family now owns the club and the ballpark, and your contract came with the sale.',
+ o:[{t:'Invite them up for a game',d:'Club +10',f(){adj('club',10);return 'They are polite. They ask a lot of questions about your margins.'}},
+ {t:'Lock in a low rate and sit tight',d:'Your loan rate is one point lower for five years',f(){G.flags.lock=2010;return 'Your banker has never seen numbers like a rooftop\'s. You get the rate.'}},
+ {t:'Pay a lawyer to read the 2004 contract again',d:()=>'Costs '+$$(40e3*cidx(2010))+'. The plat will show which roofs are exposed',f(){G.cash-=40e3*cidx(2010);G.flags.know=1;return 'The memo is four pages. Page three is about the phrase "approved by governmental authorities" and it marks the roofs that would sit behind anything tall in left or right field.'}}],
+ r:'The Tribune Company, in bankruptcy, sold the team and the ballpark to the Ricketts family in October 2009 for a reported $845 million. The 2004 rooftop contract transferred to the new owners.'},
+{y:2010,id:'sign',t:'The left-field sign',b:'The club wants an illuminated sponsor sign above the left-field bleachers. It goes to the landmarks commission this month.',
+ o:[{t:'Fight it at Landmarks',d:'Needs Ward 60+. The sign shrinks by half for everyone. Ward −10',need:()=>G.m.ward<60,f(){for(const l of G.lots)l.blk.sign*=.5;adj('ward',-10);return 'You call in every favor. The commission approves a smaller sign.'}},
+ {t:'Ask the club to angle it away',d:'Needs Club 60+. Your roofs lose nothing',need:()=>G.m.club<60,f(){for(const l of mine())l.blk.sign=0;return 'The sign goes up a few feet to the side of where it was drawn.'}},
+ {t:'Let it go',d:'The roofs behind it lose some view',f(){return 'It is one sign. You tell yourself it is one sign.'}}],
+ r:'In 2010 the city approved an illuminated sponsor sign above the left-field bleachers. Rooftop owners objected that it blocked views. It went up.'},
+{y:2013,id:'plan',t:'The renovation plan',b:'The club announces a renovation of the whole ballpark, paid for with new advertising: a video board in left field and a large sign in right. The drawings do not show what is behind them.',
+ o:[{t:'Threaten to sue',d:()=>'Costs '+$$(100e3*cidx(2013))+'. Club −15. With Ward 70+ the boards shrink 30% for everyone',f(){G.cash-=100e3*cidx(2013);adj('club',-15);if(G.m.ward>=70){G.flags.shrink=.7;return 'With the ward office beside you, the boards in the final drawings are smaller.'}return 'The letter goes out. Nothing in the drawings changes.'}},
+ {t:'Offer to hang the signs on your own roofs',d:'Needs Club 55+. The boards block your roofs 40% less',need:()=>G.m.club<55,f(){G.flags.mine=1;return 'The club will not move the boards across the street, but it shifts them off your sightlines.'}},
+ {t:'Ask what the club would pay for your buildings',d:'The club will make offers a year early, in 2014',f(){G.flags.talk=1;return 'A man in a quarter-zip says he will be in touch this winter.'}}],
+ r:'In 2013 the club announced a privately financed renovation of about $500 million that included a video board in left field and a sign in right. The rooftop owners threatened to sue, and at one point offered to put the signs on their own buildings and hand the revenue to the club. The city approved the plan. In 2014 the landmarks commission approved more signs and the rooftop owners sued the city.'},
+{y:2015,id:'boards',t:'The boards go up',b:'The steel is up. From some roofs you now watch the back of a video board. The club\'s owners have started buying buildings on both streets.',
+ o:[{t:'Sue in federal court',d:()=>'Costs '+$$(300e3*cidx(2015))+'. Club −20',f(){G.cash-=300e3*cidx(2015);adj('club',-20);return 'The judge reads the 2004 contract. The boards are an expansion, the government approved them, and your case is dismissed.'}},
+ {t:'Sell the party, not the view',d:'Your blocked roofs fill as if they had a 65% view',f(){G.flags.party=1;return 'Skyline, open bar, a TV feed of the game on the back wall. It is a different product and it sells.'}},
+ {t:'Get close to the buyers',d:'Club +12. Better offers',f(){adj('club',12);for(const l of mine())G.offers[l.id]=clubOffer(l,2015,G.m.club);return 'You stop talking to reporters and start returning calls.'}}],
+ r:'The video boards went up for the 2015 season. Two Sheffield rooftops sued in federal court. The judge refused to halt construction in April and dismissed the case that fall, ruling that the boards were an expansion approved by the government, which the 2004 contract allowed. That spring three rooftops carrying more than $18 million in mortgage debt changed hands after a foreclosure fight, and the Ricketts family bought them. The family bought six rooftops in 2015 and held nine of the 16 by early 2016.'},
+{y:2020,id:'covid',t:'An empty ballpark',b:'There will be a 60-game season and nobody will be let inside. The city says rooftops can open at a fraction of capacity.',
+ o:[{t:'Open at reduced capacity',d:'A quarter of your seats, strong demand',f(){G.flags.covid='open';return 'For one summer yours are the only seats with a live view of the game.'}},
+ {t:'Stay dark',d:'No roof sales and no roof costs this year',f(){G.flags.covid='closed';return 'You stack the chairs and wait.'}}],
+ r:'The 2020 season was 60 games with no fans in the ballpark. The city let the rooftops open at reduced capacity, which for a while made them the only seats with a live view of the team.'},
+{y:2024,id:'expiry',t:'The contract runs out',b:'The 2004 agreement expired on December 31. The club has sent a new one with a much larger number in it.',
+ o:[{t:'Sign the new deal at 30%',d:'You stay an official rooftop',f(){G.signed=.3;return 'You sign. The margin is thinner and the view is still there.'}},
+ {t:'Keep selling without a license from the club',d:()=>'No cut. Mesh screens go up in front of you and lawyers cost '+$$(250e3)+' this year',f(){G.signed=null;G.cash-=250e3;adj('club',-25);return 'The screens are up by Opening Day and the complaint is filed by June.'}},
+ {t:'Sell everything to the club now',d:'Take the club\'s price for every roof and walk away',f(){for(const l of mine()){G.offers[l.id]=clubOffer(l,2024,G.m.club)}for(const l of mine())sellLot(l);return 'Thirty-four years. You hand over the keys.'}}],
+ r:'The 2004 agreement expired on December 31, 2023. The club offered new deals at a higher rate and most rooftops signed. One declined and kept selling tickets. The club put up mesh screens in front of it and sued in June 2024, and a federal judge later ruled for the club. That owner has said the club asked for 30% of regular-season revenue and 40% in the postseason.'}
+];
+function dealRate(){return G.flags.won?.12:G.flags.early?.15:.17}
+const GR=[[70e6,'S','Mayor of Waveland'],[45e6,'A','Rooftop baron'],[25e6,'B','Good seat, good life'],[10e6,'C','Landlord with a view'],[3e6,'D','Still standing'],[-1e12,'F','Back to the bar']];
+function grade(nw){return GR.find(g=>nw>=g[0])}
+function shareText(){const g=grade(netWorth('you'),G.over==='final'),st=standings();return 'ROOFTOP — '+G.year+' — Grade '+g[1]+' ('+g[2]+'). Net worth '+$$(netWorth('you'))+', #'+(st.findIndex(x=>x.id==='you')+1)+' of 4 on the block. '+Math.round(G.stats.heads).toLocaleString()+' fans hosted.'}
+// ---------- formatting ----------
+function $$(n){const a=Math.abs(n),s=n<0?'−':'';return a>=1e6?s+'$'+(a/1e6).toFixed(a>=1e7?1:2)+'M':a>=1e3?s+'$'+Math.round(a/1e3)+'K':s+'$'+Math.round(a)}
+const pct=x=>Math.round(x*100)+'%';
+const ownerName=o=>o==='you'?'You':o==='priv'?'Private owner':o==='club'?'The club':riv(o).name;
+// ---------- drawing ----------
+function platSVG(){
+ const y=G.year;let s='<svg viewBox="0 0 560 402" role="img" aria-label="Plat of the blocks around the ballpark"><rect width="560" height="402" fill="#fff" stroke="#14171b" stroke-width="2"/>';
+ s+='<defs><pattern id="hx" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#14171b" stroke-width="1.4"/></pattern></defs>';
+ s+='<rect x="30" y="92" width="450" height="20" fill="#e9e7df"/><rect x="460" y="92" width="20" height="296" fill="#e9e7df"/><rect x="30" y="372" width="450" height="16" fill="#e9e7df"/>';
+ s+='<text x="240" y="106" font-family="Courier New,monospace" font-size="10" font-weight="700" text-anchor="middle">W. WAVELAND AVE.</text><text x="470" y="250" font-family="Courier New,monospace" font-size="10" font-weight="700" text-anchor="middle" transform="rotate(90 470 250)">N. SHEFFIELD AVE.</text><text x="240" y="384" font-family="Courier New,monospace" font-size="10" font-weight="700" text-anchor="middle">W. ADDISON ST.</text>';
+ s+='<line x1="554" y1="96" x2="554" y2="392" stroke="#14171b" stroke-width="3" stroke-dasharray="2 5"/><text x="552" y="88" font-family="Courier New,monospace" font-size="9" font-weight="700" text-anchor="end">L TRACKS</text>';
+ // park
+ s+='<path d="M40 118 H456 V368 H40 Z" fill="#f1efe8" stroke="#14171b" stroke-width="1.5"/>';
+ s+='<path d="M96 346 L96 132 C 300 112, 448 160, 444 346 Z" fill="#cfe3cf" stroke="#2e6b3f" stroke-width="3"/>';
+ s+='<path d="M100 342 L100 288 L154 288 L154 342 Z" fill="#e6d3ac" stroke="#14171b" stroke-width="1"/>';
+ s+='<path d="M50 128 H86 V356 H300 V366 H50 Z" fill="url(#hx)" opacity=".35"/><text x="270" y="250" font-family="Arial Narrow,Impact,sans-serif" font-size="22" font-weight="900" fill="#2e6b3f" text-anchor="middle" opacity=".8">THE BALLPARK</text>';
+ if(y>=2002&&y<2004)s+='<path d="M96 126 C 300 106, 454 158, 450 346" fill="none" stroke="#14171b" stroke-width="4" stroke-dasharray="3 3"/>';
+ const wx=i=>44+i*70,sy=i=>118+i*44;
+ if(y>=2010){const cx=wx(G.lf)+32;s+='<rect x="'+(cx-14)+'" y="121" width="28" height="7" fill="#c1272d"/>'}
+ if(y>=2015||G.flags.know){const o=y>=2015?1:.45,cx=wx(G.lf)+32,cy=sy(G.rf)+20;s+='<g opacity="'+o+'"><rect x="'+(cx-40)+'" y="116" width="80" height="12" fill="#14171b"/><rect x="442" y="'+(cy-34)+'" width="12" height="68" fill="#14171b"/></g>';if(y<2015)s+='<text x="'+cx+'" y="144" font-family="Courier New,monospace" font-size="9" font-weight="700" fill="#c1272d" text-anchor="middle">EXPOSED</text>'}
+ for(const l of G.lots){const w=l.id[0]==='W',i=w?l.i:l.i-6,x=w?wx(i):484,yy=w?24:sy(i),W=64,H=w?64:40,sel=l.i===G.sel,v=view(l,y);
+  const fill=l.owner==='priv'?'#fff':l.owner==='club'?'#3a3f45':COL[l.owner]+'33';
+  s+='<g data-a="sel" data-x="'+l.i+'" style="cursor:pointer" tabindex="0" role="button" aria-label="'+l.addr+'"><rect x="'+x+'" y="'+yy+'" width="'+W+'" height="'+H+'" fill="'+fill+'" stroke="#14171b" stroke-width="'+(sel?4:1.5)+'"/>';
+  if(v<.6&&l.owner!=='club')s+='<rect x="'+x+'" y="'+yy+'" width="'+W+'" height="'+H+'" fill="url(#hx)" opacity=".3"/>';
+  s+='<circle cx="'+(x+12)+'" cy="'+(yy+12)+'" r="7" fill="'+COL[l.owner]+'" stroke="#14171b" stroke-width="1.5"/>';
+  s+='<text x="'+(x+W-5)+'" y="'+(yy+16)+'" font-family="Courier New,monospace" font-size="15" font-weight="700" text-anchor="end" fill="'+(l.owner==='club'?'#fff':'#14171b')+'">'+l.id+'</text>';
+  for(let k=0;k<l.stage;k++)s+='<rect x="'+(x+5+k*10)+'" y="'+(yy+H-13)+'" width="8" height="'+(8)+'" fill="'+(l.owner==='club'?'#fff':'#14171b')+'"/>';
+  s+='<text x="'+(x+W-5)+'" y="'+(yy+H-5)+'" font-family="Courier New,monospace" font-size="12" font-weight="700" text-anchor="end" fill="'+(l.owner==='club'?'#fff':'#14171b')+'">'+pct(v)+'</text></g>';
+  if(sel)s+='<line x1="'+(x+W/2)+'" y1="'+(yy+H/2)+'" x2="100" y2="342" stroke="#c1272d" stroke-width="1.5" stroke-dasharray="5 4"/>';
+ }
+ s+='<path d="M100 342 l-7 -7 l7 -7 l7 7 z" fill="#fff" stroke="#14171b"/>';
+ s+='<text x="40" y="397" font-family="Courier New,monospace" font-size="9">N ↑  NOT TO SCALE. LOTS ARE COMPOSITES.</text></svg>';
+ return s;
+}
+function roofSVG(l){
+ const y=G.year,r=REL[l.stage],v=view(l,y),b=l.blk,sc=screenOf(l,y)*(1-r),bl=b.bleach*(1-r),sg=b.sign*(1-r*.6),bd=b.board*(1-r*.35),occ=l.last?l.last.occ:.35,rf=l.id[0]==='S';
+ let s='<svg viewBox="0 0 520 250" role="img" aria-label="View from the roof over the outfield wall"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9d3e6"/><stop offset="1" stop-color="#eef3ee"/></linearGradient><pattern id="mesh" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#173d25"/><rect width="2" height="2" fill="#24573a"/></pattern></defs>';
+ s+='<rect width="520" height="250" fill="url(#sky)"/>';
+ for(const x of [60,160,360,460])s+='<rect x="'+x+'" y="14" width="3" height="40" fill="#5b6168"/><rect x="'+(x-9)+'" y="10" width="21" height="8" fill="#5b6168"/>';
+ s+='<rect x="0" y="46" width="520" height="8" fill="#3a3f45"/><rect x="0" y="54" width="520" height="40" fill="#7d858d"/>';
+ for(let i=0;i<86;i++)s+='<circle cx="'+(4+i*6)+'" cy="'+(62+(i*7)%26)+'" r="1.6" fill="'+['#c1272d','#fff','#1f5fa8','#e8d29b'][i%4]+'"/>';
+ s+='<path d="M14 94 H506 L520 170 H0 Z" fill="#3f8a4c"/>';
+ for(let i=0;i<7;i++)s+='<path d="M'+(14+i*70)+' 94 h35 l'+(2+i*.4-1.4)+' 76 h-37 z" fill="#47964f" opacity=".6"/>';
+ const ix=rf?170:350;s+='<ellipse cx="'+ix+'" cy="108" rx="78" ry="9" fill="#c9a777"/><ellipse cx="'+ix+'" cy="108" rx="44" ry="5" fill="#3f8a4c"/><circle cx="'+ix+'" cy="108" r="2" fill="#fff"/>';
+ const bt=176-(bl>0?9:0);
+ s+='<rect x="0" y="162" width="520" height="16" fill="#27552f"/><rect x="0" y="'+bt+'" width="520" height="'+(206-bt)+'" fill="#8a9098"/>';
+ for(let i=0;i<120;i++)s+='<circle cx="'+(3+i*4.35)+'" cy="'+(bt+5+(i*5)%(200-bt))+'" r="1.7" fill="'+['#1f5fa8','#fff','#c1272d','#14171b'][i%4]+'"/>';
+ if(sg>0){s+='<rect x="'+(260-50)+'" y="'+(bt-26-sg*120)+'" width="100" height="'+(26+sg*120)+'" fill="#c1272d" stroke="#14171b" stroke-width="2"/><text x="260" y="'+(bt-8)+'" font-family="Arial Narrow,Impact,sans-serif" font-size="14" font-weight="900" fill="#fff" text-anchor="middle">SPONSOR</text>'}
+ if(bd>0){const w=Math.min(500,520*bd*1.45),h=36+bd*120;s+='<rect x="'+(260-w/2)+'" y="'+(bt-h)+'" width="'+w+'" height="'+h+'" fill="#14171b" stroke="#000" stroke-width="2"/><rect x="'+(260-w/2+5)+'" y="'+(bt-h+5)+'" width="'+Math.max(0,w-10)+'" height="'+(h-10)+'" fill="none" stroke="#5b6168"/><text x="260" y="'+(bt-h/2+5)+'" font-family="Courier New,monospace" font-size="11" font-weight="700" fill="#8a9098" text-anchor="middle">BACK OF VIDEO BOARD</text>'}
+ if(sc>0){const h=sc*260;s+='<rect x="0" y="'+(bt-h)+'" width="520" height="'+h+'" fill="url(#mesh)" opacity=".93"/>'}
+ // your roof
+ s+='<rect x="0" y="206" width="520" height="44" fill="#9a4b35"/><rect x="0" y="204" width="520" height="6" fill="#d9d4c6" stroke="#14171b" stroke-width="1"/>';
+ for(let i=0;i<13;i++)s+='<line x1="'+(i*42)+'" y1="218" x2="'+(i*42+20)+'" y2="218" stroke="#7b3a29" stroke-width="2"/><line x1="'+(i*42+20)+'" y1="232" x2="'+(i*42+42)+'" y2="232" stroke="#7b3a29" stroke-width="2"/>';
+ const rows=[1,1,3,5][l.stage],n=[5,16,28,40][l.stage];
+ if(l.stage===0){s+='<rect x="60" y="188" width="16" height="16" fill="#14171b"/><path d="M52 188 h32" stroke="#14171b" stroke-width="3"/><path d="M120 204 l6 -18 h14 l6 18 M300 204 l6 -18 h14 l6 18" fill="none" stroke="#1f5fa8" stroke-width="3"/>'}
+ else{if(l.stage===3)s+='<rect x="20" y="214" width="480" height="30" fill="#2b3036"/><g fill="#ffe45c">'+[40,120,200,280,360,440].map(x=>'<rect x="'+x+'" y="220" width="44" height="16"/>').join('')+'</g>';
+  for(let k=0;k<rows;k++){const yy=200-k*9;s+='<rect x="'+(30+k*6)+'" y="'+yy+'" width="'+(460-k*12)+'" height="4" fill="#5b6168" stroke="#14171b" stroke-width=".6"/>';for(let i=0;i<n;i++){if((i*7+k*3)%10<occ*10+.5)s+='<circle cx="'+(40+k*6+i*(440-k*12)/n)+'" cy="'+(yy-4)+'" r="3.4" fill="'+['#c1272d','#1f5fa8','#fff','#ffe45c'][(i+k)%4]+'" stroke="#14171b" stroke-width=".6"/>'}}
+  s+='<line x1="10" y1="196" x2="510" y2="196" stroke="#14171b" stroke-width="1.5"/>'}
+ s+='<g transform="translate(428 34) rotate(-6)"><rect x="-70" y="-20" width="140" height="34" fill="#f7f6f1" stroke="'+(v>=.75?'#2e6b3f':v>=.5?'#b07a00':'#c1272d')+'" stroke-width="3"/><text x="0" y="6" font-family="Arial Narrow,Impact,sans-serif" font-size="24" font-weight="900" text-anchor="middle" fill="'+(v>=.75?'#2e6b3f':v>=.5?'#b07a00':'#c1272d')+'">VIEW '+pct(v)+'</text></g></svg>';
+ return s;
+}
+// ---------- screens ----------
+function meterH(k,n){const v=G.m[k];return '<div class="meter'+(v<35?' low':'')+'"><span class="small mono">'+n+' '+v+'</span><i><u style="width:'+v+'%"></u></i></div>'}
+function headH(){const y=G.year,st=standings(),rank=st.findIndex(x=>x.id==='you')+1;
+ return '<header class="sheet" id="head"><div><span class="tag">Exhibit binder · '+y+' season</span><h1>Rooftop</h1><div class="goal mute">Goal: the highest net worth on the block when the club comes buying in 2016.</div></div>'+
+ '<div class="chips"><div class="chip"><span>Cash</span><b>'+$$(G.cash)+'</b></div><div class="chip"><span>Debt</span><b>'+$$(G.debt)+'</b></div><div class="chip"><span>Net worth</span><b>'+$$(netWorth('you'))+'</b></div><div class="chip"><span>On the block</span><b>#'+rank+' of 4</b></div>'+meterH('club','Club')+meterH('ward','Ward')+meterH('block','Block')+'</div>'+
+ '<button class="btn pri" id="play" data-a="play"'+(G.phase!=='off'?' disabled':'')+'>Play the '+y+' season ▸<kbd>Space</kbd></button></header>'}
+function standH(){const st=standings(),club=G.lots.filter(l=>l.owner==='club').length;let h='<table class="stand"><tbody>';
+ st.forEach((r,i)=>{h+='<tr class="'+(r.id==='you'?'me':'')+'"><td class="mono">'+(i+1)+'</td><td><span class="dot" style="background:'+COL[r.id]+'"></span>'+r.name+(r.out?' <span class="small mute">(sold out)</span>':'')+'</td><td class="mono">'+r.n+' roof'+(r.n===1?'':'s')+'</td><td class="mono" style="text-align:right"><b>'+$$(r.nw)+'</b></td></tr>'});
+ h+='<tr><td></td><td><span class="dot" style="background:#14171b"></span>The club</td><td class="mono">'+club+' roof'+(club===1?'':'s')+'</td><td class="small mute" style="text-align:right">'+(G.year<2015?'not buying yet':'buying')+'</td></tr></tbody></table>';return h}
+function platH(){return '<section class="sheet'+(G.tab==='plat'?' on':'')+'"><span class="tag">Exhibit A · Plat of survey</span>'+platSVG()+'<div class="small mute" style="margin-top:6px">Tap a lot to inspect it. Bars show seating built. Percent is the view. Hatched lots are mostly blocked.</div><h3 style="margin-top:12px">Standings</h3>'+standH()+'<div class="small mute" style="margin-top:8px">'+G.rivals.map(r=>'<span class="dot" style="background:'+r.color+'"></span><b>'+r.name+'.</b> '+r.blurb).join('<br>')+'</div></section>'}
+function lotH(){const l=G.lots[G.sel],y=G.year,v=view(l,y),me=l.owner==='you';
+ let h='<section class="sheet'+(G.tab==='roof'?' on':'')+'"><div class="row" style="justify-content:space-between"><span class="tag">Exhibit B · '+l.addr+' ('+l.id+')</span><span class="small"><span class="dot" style="background:'+COL[l.owner]+'"></span><b>'+ownerName(l.owner)+'</b></span></div><div style="margin-top:8px;border:2px solid var(--ink)">'+roofSVG(l)+'</div>';
+ const cap=Math.round(STG[l.stage].cap*(me&&G.flags.capB?1.1:1));
+ h+='<div class="facts"><div><span>Seating</span><b>'+STG[l.stage].s+'</b></div><div><span>Capacity</span><b>'+cap+'</b></div><div><span>Flats rent / yr</span><b>'+$$(rentNOI(l,y))+'</b></div><div><span>'+(l.owner==='priv'?'Asking':'Appraised')+'</span><b>'+$$(l.owner==='priv'?ask(l):value(l))+'</b></div></div>';
+ if(l.last&&l.owner!=='priv'&&l.owner!=='club')h+='<div class="small mono">Last season: '+l.last.heads.toLocaleString()+' guests · '+pct(l.last.occ)+' full at $'+l.last.price+' · roof cleared '+$$(l.last.net)+'</div>';
+ if(me){
+  const u=upInfo(l),f=simLot(l,y,ctxYou(y),true);
+  h+='<div class="ctl">';
+  if(G.offers[l.id])h+='<div class="offer"><span class="stamp">Offer</span> <b style="font-size:16px">The club will pay '+$$(G.offers[l.id])+' for this building.</b><div class="row" style="margin-top:6px"><button class="btn red" data-a="sell">Sell it</button>'+(G.ctr[l.id]?'':'<button class="btn" data-a="counter">Counter at 12% more</button>')+'<span class="small mute">A counter can get the offer pulled until next winter.</span></div></div>';
+  if(u)h+='<div><button class="btn" data-a="up"'+(u.why?' disabled':'')+'>Build '+STG[u.ns].n.toLowerCase()+' · '+$$(u.cost)+' · seats '+STG[u.ns].cap+(u.ns===3?' · uses the top flat':'')+'</button>'+(u.why?'<div class="small" style="color:var(--red);margin-top:3px">'+u.why+'</div>':'')+'</div>';
+  h+='<div><div class="small mono mute">PACKAGE</div><div class="seg">'+PKG.map((p,i)=>'<button class="btn'+(l.pkg===i?' on':'')+'" data-a="pkg" data-x="'+i+'"'+(p.from>y?' disabled':'')+'>'+p.n+(p.from>y?' ('+p.from+')':'')+'</button>').join('')+'</div></div>';
+  h+='<div class="row"><div><div class="small mono mute">TICKET</div><div class="row"><button class="btn" data-a="price" data-x="-1" aria-label="Lower price">−</button><div class="price">$'+l.price+'</div><button class="btn" data-a="price" data-x="1" aria-label="Raise price">+</button></div></div><div class="small" style="flex:1;min-width:150px">Market is about <b>$'+f.fair+'</b>. With a .500 team you fill about <b>'+pct(f.occ)+'</b> of '+f.cap+' seats.<br><label><input type="checkbox" id="auto" data-a="auto"'+(l.auto?' checked':'')+'> Keep this roof at the market price</label></div></div>';
+  h+='<div class="row">'+(l.reno?'<span class="small mute">Flats renovated.</span>':'<button class="btn" data-a="reno"'+(G.cash<45e3*cidx(y)?' disabled':'')+'>Renovate the flats · '+$$(45e3*cidx(y))+' · rents +20%</button>')+'</div></div>';
+ }else if(l.owner==='priv'){const b=buyInfo(l);h+='<div class="ctl"><button class="btn pri" data-a="buy"'+(b.ok?'':' disabled')+'>Buy for '+$$(b.p)+'</button><div class="small">You bring <b>'+$$(b.need)+'</b> in cash. The bank lends <b>'+$$(b.loan)+'</b>.'+(b.ok?'':' <span style="color:var(--red)">You are '+$$(b.need-G.cash)+' short.</span>')+'</div></div>'}
+ else if(l.owner==='club')h+='<div class="ctl small mute">The club\'s owners hold this building. It is not for sale.</div>';
+ else h+='<div class="ctl small mute">'+riv(l.owner).blurb+'</div>';
+ return h+'</section>'}
+function ledgerH(L){if(!L)return '<p class="small mute">No season on the books yet. Set your prices and play 1990.</p>';
+ let h='<div class="scroll"><table class="led"><thead><tr><th>'+L.y+' · '+L.w+'–'+L.l+'</th><th>Guests</th><th>Full</th><th>Sales</th><th>Costs</th><th>Club cut</th><th>Net</th></tr></thead><tbody>';
+ for(const r of L.rows)h+='<tr><td>'+r.id+' $'+r.price+'</td><td>'+r.heads.toLocaleString()+'</td><td>'+pct(r.occ)+'</td><td>'+$$(r.gross)+'</td><td>'+$$(-r.cost)+'</td><td>'+(r.roy?$$(-r.roy):'—')+'</td><td>'+$$(r.net)+'</td></tr>';
+ const line=(n,v)=>v?'<tr><td colspan="6">'+n+'</td><td>'+$$(v)+'</td></tr>':'';
+ h+=line('Rent from the flats',L.rent)+line('Your bartending job',L.job)+line('Loan interest',-L.int)+line('Lawyers on retainer',-L.legal)+line('Taxes',-L.tax)+'<tr class="tot"><td colspan="6">Cash from the season</td><td>'+$$(L.total)+'</td></tr></tbody></table></div>';
+ return h}
+function booksH(){const y=G.year,cr=Math.max(0,credit());
+ let h='<section class="sheet'+(G.tab==='books'?' on':'')+'"><span class="tag">Exhibit C · The books</span><h3 style="margin:8px 0 4px">Last season</h3>'+ledgerH(G.last);
+ h+='<h3 style="margin:12px 0 4px">The bank</h3><div class="small">You owe <b>'+$$(G.debt)+'</b> at <b>'+loanRate(y).toFixed(1)+'%</b>. The bank lends up to 70% of appraised value, and forecloses above 90%.</div><div class="row" style="margin-top:6px"><button class="btn" data-a="refi"'+(cr<1e3?' disabled':'')+'>Borrow the maximum · '+$$(cr)+'<kbd>R</kbd></button><button class="btn" data-a="pay" data-x="50"'+(G.debt<1||G.cash<1?' disabled':'')+'>Pay down $50K</button><button class="btn" data-a="pay" data-x="all"'+(G.debt<1||G.cash<1?' disabled':'')+'>Pay all I can</button></div>';
+ h+='<h3 style="margin:12px 0 4px">Goodwill</h3><div class="small mute">Once each winter. Ward approves permits. Block keeps complaints away. Club sets your deal and your buyout price.</div><div class="row" style="margin-top:6px">'+[['ward','Ward fundraiser'],['block','Free roof day for the block'],['club','Sponsor the club']].map(m=>'<button class="btn" data-a="meter" data-x="'+m[0]+'"'+(G.did[m[0]]||G.cash<meterCost(m[0])?' disabled':'')+'>'+m[1]+' · '+$$(meterCost(m[0]))+' · +9</button>').join('')+'</div>';
+ let ex='';
+ if(y>=1998&&!G.licensed)ex+='<button class="btn" data-a="license"'+(G.cash<30e3*cidx(y)*nL()?' disabled':'')+'>Get licensed by the city · '+$$(30e3*cidx(y)*nL())+'</button>';
+ if(y>2004&&y<2024&&G.signed==null)ex+='<button class="btn" data-a="latesign">Sign the club\'s agreement at 20%</button>';
+ if(mine().some(l=>!l.auto))ex+='<button class="btn" data-a="market">Set every roof to market<kbd>M</kbd></button>';
+ if(ex)h+='<div class="row" style="margin-top:10px">'+ex+'</div>';
+ h+='<div class="small mono" style="margin-top:8px">'+(G.signed!=null&&y>=2004?'Club\'s cut: '+pct(G.signed)+' of gross.':y>=2004?'No agreement with the club.':'')+' '+(y>=1998?(G.licensed?'City license: current.':'<span style="color:var(--red)">No city license.</span>'):'')+'</div>';
+ h+='<h3 style="margin:12px 0 4px">Docket</h3><div class="log">'+G.log.slice(0,14).map(x=>'<p>'+x+'</p>').join('')+'</div><div class="row" style="margin-top:8px"><button class="btn" data-a="book">History book · '+G.book.length+' of '+EV.length+'</button></div></section>';
+ return h}
+function render(){
+ const app=document.getElementById('app');
+ if(!G){app.innerHTML='';modal(startH());return}
+ app.innerHTML=headH()+'<nav id="tabs">'+[['plat','Plat'],['roof','Roof'],['books','Books']].map(t=>'<button class="btn'+(G.tab===t[0]?' on':'')+'" data-a="tab" data-x="'+t[0]+'">'+t[1]+'</button>').join('')+'</nav><div id="grid">'+platH()+lotH()+booksH()+'</div><div class="foot">Unofficial. Not affiliated with any team or league. Lots, owners and money are fictional; history cards describe real events. <button data-a="data">What is real here</button> · <button data-a="help">How to play</button> · <button data-a="new">New game</button></div>';
+ let m='';
+ if(G.pop==='book')m=bookH();else if(G.pop==='data')m=dataH();else if(G.pop==='help')m=helpH();
+ else if(G.phase==='event')m=eventH();else if(G.phase==='ticker')m=tickerH(0);else if(G.phase==='result')m=resultH();else if(G.phase==='end')m=endH();
+ modal(m);
+}
+function modal(h){const m=document.getElementById('modal');m.innerHTML=h;m.className=h?'on':'';if(h)m.scrollTop=0}
+function startH(){
+ const tmp={year:1990,lots:LOTS.map(mkLot),rivals:[],signed:null,flags:{}};const keep=G;G=tmp;
+ const picks=['W2','S5','W6'].map((id,i)=>{const l=G.lots.find(x=>x.id===id),p=ask(l,1990);return '<button class="btn opt" data-a="start" data-x="'+id+'"><b>'+l.addr+'</b><kbd>'+(i+1)+'</kbd><small>'+['Cheap, with a good look at left field.','Cheap, down the right-field line.','The corner lot. Costs more, and sits away from the middle of either street.'][i]+'</small><span class="mono">'+$$(p)+' · view '+pct(l.base)+' · '+$$(.25*p)+' down</span></button>'}).join('');
+ G=keep;
+ return '<div class="sheet"><span class="tag">Notice of hearing · 1990</span><h1 style="margin-top:6px">Rooftop</h1><p style="max-width:60ch">It is 1990. You tend bar on Clark Street and you have $140,000. Across the street from the ballpark, three-flats are for sale, and from the roof you can see the whole field.</p><p style="max-width:60ch"><b>Each winter</b> you build seating, set your price, buy another building, and borrow against what you own. <b>Each summer</b> the season plays and the roof pays. The club will fight you over that view for twenty-five years. Three neighbors are playing the same game.</p><p><span class="stamp">Goal</span> &nbsp;Have the highest net worth on the block after the 2016 season, when the club comes buying.</p><h3>Pick your first building</h3><div class="cards">'+picks+'</div><p class="small mute" style="margin-top:12px">Unofficial. Not affiliated with any team or league. History cards describe real events; lots, owners and money are fictional.</p></div>'}
+function eventH(){const e=EV.find(q=>q.id===G.ev.id),tx=v=>typeof v==='function'?v():v;
+ let h='<div class="sheet"><span class="tag">Notice · winter before '+G.year+'</span><h2 style="margin:6px 0">'+e.t+'</h2><p style="max-width:62ch">'+e.b+'</p>';
+ if(G.ev.out==null){h+=e.o.map((o,i)=>{const no=o.need&&o.need();return '<button class="btn opt" data-a="opt" data-x="'+i+'"'+(no?' disabled':'')+'><b>'+tx(o.t)+'</b><kbd>'+(i+1)+'</kbd><small>'+tx(o.d)+'</small></button>'}).join('')+'<div class="small mono mute" style="margin-top:10px">Cash '+$$(G.cash)+' · Club '+G.m.club+' · Ward '+G.m.ward+' · Block '+G.m.block+'</div>'}
+ else h+='<p><span class="stamp ok">Filed</span> &nbsp;<b>'+tx(e.o[G.ev.pick].t)+'.</b> '+G.ev.out+'</p><div class="real"><span class="tag">What really happened</span><p style="margin:6px 0 0">'+e.r+'</p></div><button class="btn pri" style="margin-top:12px" data-a="evok">Continue ▸<kbd>Space</kbd></button>';
+ return h+'</div>'}
+const MO=['APR','MAY','JUN','JUL','AUG','SEP'];
+function tickerH(k){const L=G.last,tot=L.rows.reduce((s,r)=>s+r.heads,0);
+ return '<div class="sheet"><span class="tag">'+L.y+' season in progress</span><h2 style="margin:6px 0">From the roof</h2><div class="tick">'+MO.map((m,i)=>'<div class="'+(i<k?'on':'')+'"><span class="small mono">'+m+'</span><b>'+(i<k?Math.round(tot*(i+1)/6).toLocaleString():'·')+'</b><span class="small">guests</span></div>').join('')+'</div><button class="btn" data-a="skip">Skip to the ledger ▸<kbd>Space</kbd></button></div>'}
+let tk=null;
+function ticker(){let k=0;clearInterval(tk);tk=setInterval(()=>{if(!G||G.phase!=='ticker'){clearInterval(tk);return}k++;if(k>6){clearInterval(tk);G.phase='result';save();render();return}modal(tickerH(k))},300)}
+function resultH(){const L=G.last,st=standings();
+ let h='<div class="sheet"><span class="tag">Season ledger · '+L.y+'</span><h2 style="margin:6px 0">The club finishes '+L.w+'–'+L.l+'</h2>'+(L.hl?'<p><b>'+L.hl+'</b></p>':'')+(L.note?'<p style="color:var(--red)"><b>'+L.note+'</b></p>':'')+ledgerH(L);
+ h+='<p class="mono">Net worth <b>'+$$(L.nw)+'</b> · <b>#'+L.rank+' of 4</b> on the block'+(st[0].id!=='you'?' · '+st[0].name+' leads at '+$$(st[0].nw):'')+'</p>';
+ if(G.over==='fore')h+='<p><span class="stamp">Foreclosed</span> &nbsp;The bank has taken your last building.</p>';
+ return h+'<button class="btn pri" data-a="cont">'+(G.over==='fore'?'See how it ended':L.y===2016&&!G.ck?'The final count ▸':L.y>=2024?'Close the binder ▸':'On to the winter of '+(L.y+1)+' ▸')+'<kbd>Space</kbd></button></div>'}
+function endH(){const fin=G.over==='final',nw=netWorth('you'),g=G.over==='fore'?GR[GR.length-1]:grade(nw,fin),st=standings(),rank=st.findIndex(x=>x.id==='you')+1;
+ const ttl={ck:'2016: the final count',sold:'You sold to the club',fore:'The bank took the roof',final:'2024: the binder closes'}[G.over];
+ let h='<div class="sheet"><span class="tag">Findings of the hearing</span><h2 style="margin:6px 0">'+ttl+'</h2><div class="row" style="gap:24px;margin:14px 0"><div class="grade">'+g[1]+'</div><div><h3>'+g[2]+'</h3><p class="mono" style="margin:6px 0">Net worth <b>'+$$(nw)+'</b><br>#'+rank+' of 4 on the block<br>'+Math.round(G.stats.heads).toLocaleString()+' fans hosted<br>'+$$(G.stats.roy)+' paid to the club<br>Most roofs held: '+G.stats.peak+'<br>History cards: '+G.book.length+' of '+EV.length+'</p></div></div>'+standH();
+ h+='<p class="small mute">Grades: '+GR.slice(0,5).map(x=>x[1]+' '+$$(x[0])).join(' · ')+'</p><div class="row" style="margin-top:10px">'+(G.over==='ck'?'<button class="btn pri" data-a="keep">Keep playing to 2024 ▸</button>':'')+'<button class="btn" data-a="copy">'+(G.copied?'Copied':'Copy my result')+'</button><button class="btn" data-a="book">History book</button><button class="btn" data-a="new">New game</button></div></div>';
+ return h}
+function bookH(){return '<div class="sheet"><span class="tag">History book · '+G.book.length+' of '+EV.length+'</span><h2 style="margin:6px 0">What really happened</h2>'+EV.map(e=>G.book.includes(e.id)?'<div class="real"><b>'+e.y+' · '+e.t+'</b><p style="margin:4px 0 0">'+e.r+'</p></div>':'<div class="real" style="border-color:var(--rule)"><b class="mute">'+e.y+' · ? ? ?</b></div>').join('')+'<button class="btn pri" style="margin-top:12px" data-a="close">Close</button></div>'}
+function dataH(){return '<div class="sheet"><span class="tag">Data notes</span><h2 style="margin:6px 0">What is real here</h2><p><b>Real:</b> the team\'s regular-season records by year, the season highlights, and every "What really happened" card (the 1998 ordinance, the 2002 windscreens and lawsuit, the 2004 agreement and its 17% and 20-year terms, the 2009 sale, the signs and video boards, the 2015 federal case, the purchases by the team\'s owners, and the 2023 expiry).</p><p><b>Approximate:</b> the number of home dates in the strike seasons and home playoff dates.</p><p><b>Simulated:</b> the twelve lots and their addresses, all three rival owners, every price, rent, loan rate, ticket price, attendance figure and buyout offer, which lots the signs and boards block, and everything the ward office and the club do in response to you.</p><button class="btn pri" data-a="close">Close</button></div>'}
+function helpH(){return '<div class="sheet"><span class="tag">How to play</span><h2 style="margin:6px 0">The loop</h2><p><b>1. Build.</b> More seating means more guests and a higher fair price. Bleachers need the ward office on your side before 1998 and a city license after.</p><p><b>2. Price.</b> Leave a roof at market, or push the price and watch the fill rate. A winning team fills seats; a blocked view empties them.</p><p><b>3. Borrow.</b> The bank lends 70% of what your buildings appraise for, and a roof that earns appraises higher. Borrow to buy the next building. Above 90% the bank forecloses.</p><p><b>4. Fight.</b> The club will block views and offer deals. Goodwill with the ward, the block and the club changes what your options cost.</p><p><b>5. Sell or hold.</b> From 2015 the club offers to buy. The count is taken after 2016. You can keep playing to 2024.</p><p class="mono small">Keys: Space plays or continues · 1 2 3 pick an option · ← → move between your roofs · R borrow the maximum · M set every roof to market</p><button class="btn pri" data-a="close">Close</button></div>'}
+// ---------- plumbing ----------
+function save(){if(!G)return;try{localStorage.setItem('rooftop_v1',JSON.stringify(G))}catch(e){}}
+function confetti(){if(typeof document==='undefined')return;for(let i=0;i<60;i++){const d=document.createElement('i');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=['#c1272d','#1f5fa8','#ffe45c','#2e6b3f','#fff'][i%5];d.style.animationDelay=Math.random()*1.2+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),4800)}}
+function boot(d){
+ if(MODE==='phone')document.body.classList.add('ph');
+ try{if(d&&d.v===1)G=d;else{const s=localStorage.getItem('rooftop_v1');if(s){const o=JSON.parse(s);if(o&&o.v===1)G=o}}}catch(e){G=null}
+ if(G){G.pop=null;G.copied=0;if(G.phase==='ticker')G.phase='result'}
+ try{window.claude&&window.claude.hot&&window.claude.hot.snapshot(()=>G||{})}catch(e){}
+ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled)return;const was=G&&G.phase;act(t.dataset.a,t.dataset.x);if(G&&G.phase==='end'&&was!=='end'&&G.over!=='fore')confetti()});
+ document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.key!==' ')return;const k=e.key;
+  if(!G){if('123'.includes(k)){act('start',['W2','S5','W6'][+k-1])}return}
+  if(G.pop){if(k==='Escape'||k===' '||k==='Enter'){e.preventDefault();act('close')}return}
+  if(k===' '||k==='Enter'){if(e.target.tagName==='BUTTON'&&k==='Enter')return;e.preventDefault();const was=G.phase;if(G.phase==='off')act('play');else if(G.phase==='ticker')act('skip');else if(G.phase==='result')act('cont');else if(G.phase==='event'&&G.ev.out!=null)act('evok');if(G.phase==='end'&&was!=='end'&&G.over!=='fore')confetti();return}
+  if(G.phase==='event'&&G.ev.out==null&&'123'.includes(k)){act('opt',+k-1);return}
+  if(G.phase!=='off')return;
+  if(k==='r'||k==='R')act('refi');else if(k==='m'||k==='M')act('market');
+  else if(k==='ArrowRight'||k==='ArrowLeft'){const m=mine();if(m.length){const i=m.findIndex(l=>l.i===G.sel),n=m[(i+(k==='ArrowRight'?1:m.length-1)+m.length)%m.length];act('sel',n.i)}}
+ });
+ render();
+}
+if(typeof document!=='undefined'){const h=window.claude&&window.claude.hot;if(h&&h.ready)h.ready(boot);else boot(h&&h.data)}
+if(typeof module!=='undefined')module.exports={newGame,act,runSeason,startOff,standings,netWorth,mine,upInfo,buyInfo,credit,view,get G(){return G},set G(v){G=v},EV,render,grade,value,ask,simLot,ctxYou,headH,platH,lotH,booksH,startH,eventH,resultH,endH,bookH,dataH,helpH,tickerH};
+</script>
+</body>
+</html>
