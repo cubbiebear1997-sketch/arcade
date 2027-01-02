@@ -8,6 +8,7 @@ let ST = null;     // derived stats (recomputed)
 let R = Math.random;
 const TILES = {};  // cityId -> tiles (regenerated from seed, not saved)
 const SAVE_KEY = 'aree_save_v3', HALL_KEY = 'aree_hall_v1';
+const DAILY_KEY = 'aree_daily_v1', DAILY_BEST = 'aree_daily_best_v1', DAILY_MONTHS = 60;   // the daily deal: its own save slot, five game years
 const NOWNERS = RIVALS.length + 1;
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -361,9 +362,10 @@ function led(k, v) {
 /* ============================================================
    NEW GAME / SAVE / LOAD
    ============================================================ */
-function newGame(name) {
-  recordHall();
-  G = { ver: 3, name: name || 'Your Company', seed: (Math.random() * 1e9) | 0, day: 0, t: 0,
+function newGame(name, daily) {
+  if (daily) { if (G && !G.daily) save(); } else recordHall();   // a daily deal never touches the saved empire
+  R = daily ? mulberry32(daily.seed) : Math.random;
+  G = { ver: 3, name: name || 'Your Company', seed: daily ? daily.seed : (Math.random() * 1e9) | 0, day: 0, t: 0,
     cash: [50000, ...RIVALS.map(r => r.cash)], rate: RATES[1995], cpi: 1,
     ec: { price: 1, res: 1, office: 1, retail: 1, hotel: 1, ind: 1, park: 1 },
     ci: {}, hood: {}, props: [], hist: RIVALS.map(() => []).concat([[]]), fcf: [],
@@ -371,6 +373,7 @@ function newGame(name) {
     ach: {}, career: [], news: [], offers: [], rmoves: [], mh: [],
     st: { rentMonths: 0, renos: 0, classA: 0, refis: 0, bigCashout: 0, builds: 0, flips: 0, demos: 0, bargains: 0, rares: 0, fromRival: 0, declined: 0, survivor: false, owned2008: false, sales: 0 },
     rank: 0, peak: 50000, od: 0, over: false, fut: { rec: 0, boom: 0, rT: 6 }, struggle: {}, view: 'chi', started: Date.now() };
+  if (daily) G.daily = { key: daily.key, label: daily.label, seed: daily.seed, done: false, nw: 0 };
   for (const c of CITIES) { G.ci[c.id] = 1; G.hood[c.id] = Array(9).fill(0); TILES[c.id] = genTiles(c); }
   for (const c of CITIES) genCityProps(c);
   // rivals' starting portfolios
@@ -427,17 +430,17 @@ function save() {
   if (!G) return false;
   try {
     const out = Object.assign({}, G, { props: G.props.map(packProp) });
-    localStorage.setItem(SAVE_KEY, JSON.stringify(out, (k, v) => k[0] === '_' ? undefined : v)); G.lastSave = Date.now(); return true;
+    localStorage.setItem(G.daily ? DAILY_KEY : SAVE_KEY, JSON.stringify(out, (k, v) => k[0] === '_' ? undefined : v)); G.lastSave = Date.now(); return true;
   } catch (e) { return false; }
 }
 function hasSave() { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } }
-function load() {
+function load(key) {
   try {
-    const s = localStorage.getItem(SAVE_KEY); if (!s) return false;
+    const s = localStorage.getItem(key || SAVE_KEY); if (!s) return false;
     const g = JSON.parse(s); if (!g || g.ver !== 3) return false;
     g.props = g.props.map(unpackProp);
     for (const c of CITIES) { if (g.ci[c.id] == null) g.ci[c.id] = 1; if (!g.hood[c.id]) g.hood[c.id] = Array(9).fill(0); }
-    G = g;
+    G = g; R = Math.random;
     for (const c of CITIES) { TILES[c.id] = genTiles(c); }
     for (const p of G.props) { const t = TILES[p.c][p.y * N + p.x]; t.pid = p.id; if (t.k !== 'lot') { t.k = 'lot'; t.des = t.des || .45; } }
     G.projects = G.projects || []; migrateVenues(); if (!G.projects.some(pr => pr.venue)) placeVenues(); if (!G.teams && typeof initTeams === 'function') initTeams(); repairComplexes(); if (buyableCount() < 10) topUpMarket(14);
@@ -445,10 +448,18 @@ function load() {
     return true;
   } catch (e) { console.error(e); return false; }
 }
-function wipeSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+function wipeSave() { try { localStorage.removeItem(G && G.daily ? DAILY_KEY : SAVE_KEY); } catch (e) {} }
+function dailyInfo() { try { const s = localStorage.getItem(DAILY_KEY); if (!s) return null; const g = JSON.parse(s); return g && g.daily ? { key: g.daily.key, done: g.daily.done, t: g.t } : null; } catch (e) { return null; } }
+function dailyBest(key) { try { const b = JSON.parse(localStorage.getItem(DAILY_BEST) || 'null'); return b && b.key === key ? b : null; } catch (e) { return null; } }
+function dailyFinish() {
+  computeStats(); const d = G.daily; d.done = true; d.nw = ST.nw[0];
+  const old = dailyBest(d.key), b = old || { key: d.key, nw: null, tries: 0 }; b.tries++; if (b.nw === null || d.nw > b.nw) b.nw = d.nw; d.tries = b.tries; d.best = b.nw;
+  try { localStorage.setItem(DAILY_BEST, JSON.stringify(b)); } catch (e) {}
+  save(); BUS.emit({ type: 'daily' });
+}
 function getHall() { try { return JSON.parse(localStorage.getItem(HALL_KEY) || '[]'); } catch (e) { return []; } }
 function recordHall() {
-  if (!G || G.t < 6) return;
+  if (!G || G.daily || G.t < 6) return;
   const h = getHall();
   h.push({ name: G.name, years: +(G.t / 12).toFixed(1), end: curYear(), peak: G.peak, nw: ST ? ST.nw[0] : 0, rank: RANKS[G.rank].n, ach: Object.keys(G.ach).length, at: Date.now() });
   h.sort((a, b) => b.peak - a.peak);
@@ -1639,9 +1650,11 @@ function advanceDay() {
   if (!G || G.over) return;
   const m0 = curMonth();
   G.day++;
+  if (G.daily) R = mulberry32((G.daily.seed + G.day * 7919) | 0); else if (R !== Math.random) R = Math.random;   // a daily deal runs the same market for everyone
   if (curMonth() !== m0) monthly();
   dailyMarket();
   dailyEvents();
+  if (G.daily && !G.daily.done && G.t >= DAILY_MONTHS) dailyFinish();
 }
 function advanceDays(n) { for (let i = 0; i < n; i++) { advanceDay(); if (G.over) break; } computeStats(); BUS.emit({ type: 'change', map: true }); }
 function advanceToNextMonth() { const m0 = curMonth(); let guard = 0; while (curMonth() === m0 && guard++ < 40) advanceDay(); computeStats(); BUS.emit({ type: 'change', map: true }); }

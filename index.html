@@ -498,12 +498,13 @@ const CT = {
 };
 function mine(){ try { return localStorage.getItem("cb-owner") === "1"; } catch(e){ return false; } }
 const wait = ms => new Promise(r => setTimeout(r, ms));
-const SOURCES = {linkedin:"LinkedIn", substack:"Substack", x:"X / Twitter", facebook:"Facebook", reddit:"Reddit", search:"Search", direct:"Direct or unknown", other:"Other sites"};
+const SOURCES = {share:"Shared result cards", linkedin:"LinkedIn", substack:"Substack", x:"X / Twitter", facebook:"Facebook", reddit:"Reddit", search:"Search", direct:"Direct or unknown", other:"Other sites"};
 function dayKey(back){ const d = new Date(Date.now() - (back||0)*864e5); try { return d.toLocaleDateString("en-CA", {timeZone:"America/Chicago"}); } catch(e){ return d.toISOString().slice(0,10); } }
 function source(){
   let t = ""; try { t = (new URLSearchParams(location.search).get("from") || "").toLowerCase(); } catch(e){}
   let r = ""; try { r = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : ""; } catch(e){}
   const x = t || r; if (!x) return "direct";
+  if (t === "share") return "share";
   if (/linkedin|lnkd/.test(x) || x === "li") return "linkedin";
   if (/substack/.test(x)) return "substack";
   if (/twitter|^x$|(^|\.)x\.com|t\.co/.test(x)) return "x";
@@ -563,11 +564,12 @@ async function showStats(){
   if (!CONFIG.counter){ note("Counting is turned off in CONFIG."); return; }
   note("Loading\u2026");
   const visits = await get("visits"), fresh = await get("new"), players = await get("players"), subs = await get("click-subscribe"), mem = await get("click-member"), unlock = await get("unlock");
+  const cOpen = await get("card-open"), cShare = await get("card-share"), dStart = await get("daily-start");
   const jStrip = await get("join-strip"), jPlayer = await get("join-player"), jNudge = await get("join-nudge"), jList = await get("join-list"), nShown = await get("nudge-shown");
   if (run !== statsRun) return;
   $("st-visits").textContent = fmt(visits);
   $("st-new").textContent = pct(fresh, visits);
-  $("st-funnel").innerHTML = [["Visited the arcade", visits, ""], ["Opened at least one game", players, pct(players, visits) + " of visits"], ["Opened the email signup form", subs, pct(subs, visits) + " of visits"], ["\u2003from the strip above the lineup", jStrip, ""], ["\u2003from the button in the game player", jPlayer, ""], ["\u2003from the \u201cLiking this one?\u201d box", jNudge, pct(jNudge, nShown) + " of " + fmt(nShown) + " shown"], ["\u2003from the list section at the bottom", jList, ""], ["Clicked \u201cBecome a member\u201d", mem, pct(mem, visits) + " of visits"], ["Unlocked the members\u2019 room with the code", unlock, ""]]
+  $("st-funnel").innerHTML = [["Visited the arcade", visits, ""], ["Opened at least one game", players, pct(players, visits) + " of visits"], ["Opened the email signup form", subs, pct(subs, visits) + " of visits"], ["\u2003from the strip above the lineup", jStrip, ""], ["\u2003from the button in the game player", jPlayer, ""], ["\u2003from the \u201cLiking this one?\u201d box", jNudge, pct(jNudge, nShown) + " of " + fmt(nShown) + " shown"], ["\u2003from the list section at the bottom", jList, ""], ["Started a daily challenge", dStart, ""], ["Opened a result card", cOpen, ""], ["Saved, copied or posted a result card", cShare, pct(cShare, cOpen) + " of cards opened"], ["Clicked \u201cBecome a member\u201d", mem, pct(mem, visits) + " of visits"], ["Unlocked the members\u2019 room with the code", unlock, ""]]
     .map(r => `<tr><td>${r[0]}</td><td class="n">${fmt(r[1])}</td><td class="n" style="color:var(--chalk-dim)">${r[2]}</td></tr>`).join("");
   note("Loading the last 14 days\u2026");
   const days = [];

@@ -37,6 +37,7 @@ BUS.on(e => {
   if (e.type === 'celebrate') h.celebrate && h.celebrate({ kind: 'rank', title: e.title, text: e.text, rank: e.rank });
   if (e.type === 'ach') { if (e.big) h.celebrate && h.celebrate({ kind: 'ach', title: e.name, text: e.desc }); else h.toast && h.toast('🏆 Achievement unlocked: ' + e.name, 'ach', false); }
   if (e.type === 'over') rerender(true);
+  if (e.type === 'daily') { UI.speed = 0; rerender(true); h.burst && h.burst(); h.toast && h.toast(`🏁 Daily deal finished: ${fmt(G.daily.nw)} net worth. Keep building if you like.`, 'gold', true); shareEmpire(); }
   if (e.type === 'rentday' && G && ST.cnt[0] > 0 && UI.speed <= 1 && e.rev > 0) h.toast && h.toast(`💰 Rent day — collected ${fmt(e.rev)} · free cash flow ${e.fcf >= 0 ? '+' : ''}${fmt(e.fcf)}`, e.fcf >= 0 ? 'good' : 'bad', true);
   if (e.type === 'quest') { h.toast && h.toast(`🎯 Contract complete: ${e.q.t} — +${fmt(e.q.reward)}${e.q.rate ? ' & a lower loan rate' : ''}`, 'gold', true); h.burst && h.burst(); }
 });
@@ -170,14 +171,22 @@ function Skyline() {
 function StartScreen({ onStart }) {
   const [name, setName] = useState(''); const [arm, setArm] = useState(false);
   useEffect(() => { let auto = false; try { auto = localStorage.getItem('aree_autocontinue') === '1'; localStorage.removeItem('aree_autocontinue'); } catch (e) {}
-    if (auto && hasSave() && load()) { onStart(false); setTimeout(() => UI.h.toast && UI.h.toast('📂 Save file loaded. Welcome back.', 'good'), 300); } }, []);
+    if (auto && hasSave() && load()) { onStart(false); setTimeout(() => UI.h.toast && UI.h.toast('📂 Save file loaded. Welcome back.', 'good'), 300); }
+    let go = false; try { go = localStorage.getItem('aree_daily_go') === '1'; localStorage.removeItem('aree_daily_go'); } catch (e) {}
+    if (go && window.CBShare) { newGame('Daily Deal', CBShare.today()); CBShare.hit('daily-start'); onStart(true); } }, []);
   const can = hasSave(); const hall = getHall();
+  const td = window.CBShare ? CBShare.today() : null, di = td ? dailyInfo() : null, live = !!(di && di.key === td.key && !di.done), dBest = td ? dailyBest(td.key) : null;
   return html`<div className="start"><div className="wrap">
     <div className="row" style=${{ gap: 12 }}><div className="logo" style=${{ padding: 0 }}><div className="mark">${LogoMark()}</div></div><span className="pill gold">TYCOON SIM · 1995 → ∞</span></div>
     <div className="ttl">AMERICAN<br/><span>REAL ESTATE EMPIRE</span></div>
     <p className="mute" style=${{ fontSize: 16, maxWidth: 640, lineHeight: 1.5 }}>Chicago, January 1995. You have <b className="gold">$50,000</b>, no portfolio and no reputation. Buy a duplex. Fix it up. Collect rent. Refinance. Expand — across 18 American cities, against 5 rival dynasties, through every boom and bust — until you own a <b className="gold">$10 billion</b> empire.</p>
     <${Skyline} />
     <div className="grid" style=${{ gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', marginTop: 16 }}>
+      ${td && html`<div className="card" style=${{ borderColor: 'var(--gold,#f5b942)' }}><h3>Daily deal <span className="pill gold" style=${{ marginLeft: 6 }}>${td.label}</span></h3>
+        <p className="mute" style=${{ fontSize: 13.5, lineHeight: 1.5, margin: '2px 0 12px' }}>Five years, 1995 to 2000. Everyone gets the same Chicago and the same listings today. Highest net worth wins. Your saved empire isn't touched.</p>
+        <button className="btn pri" onClick=${() => { if (live) { if (load(DAILY_KEY)) onStart(false); } else { let ok = false; try { localStorage.setItem('aree_daily_go', '1'); ok = true; } catch (e) {} if (ok) location.reload(); else { newGame('Daily Deal', td); CBShare.hit('daily-start'); onStart(true); } } }}>${live ? "Resume today's deal" : dBest ? "Play today's deal again" : "Play today's deal"}</button>
+        <p className="mute" style=${{ fontSize: 12, marginTop: 10 }}>${dBest ? `Your best today: ${fmt(dBest.nw)} in ${dBest.tries} ${dBest.tries === 1 ? 'try' : 'tries'}.` : 'About 10 minutes on fast speed.'}</p>
+      </div>`}
       <div className="card"><h3>New empire</h3>
         <input placeholder="Company name (e.g. Lakeview Holdings)" value=${name} maxLength=${32} onInput=${e => setName(e.target.value)} />
         <div className="row" style=${{ marginTop: 12, gap: 8 }}>
@@ -283,6 +292,8 @@ function Sidebar({ page, setPage, onNew, onHelp }) {
       <button className="btn sm" onClick=${() => window.AREE_restore && AREE_restore()} title="Load a save file (replaces this game)">⬆ Import save</button>
       <button className="btn sm" style=${{ gridColumn: '1/3' }} onClick=${() => UI.h.keys()}>⌨ Hotkeys <span className="kbd">?</span></button>
       <a className="btn sm ghost" style=${{ gridColumn: '1/3', textAlign: 'center' }} href=${AREE_bugUrl()} target="_blank" rel="noopener">🐞 Report a bug</a>
+${window.CBShare && html`<button className="btn sm pri" style=${{ gridColumn: '1/3' }} onClick=${shareEmpire}>🖼 Share my empire</button>`}
+      ${G.daily && html`<button className="btn sm" style=${{ gridColumn: '1/3' }} onClick=${() => { save(); G = null; UI.speed = 0; rerender(true); }}>⏏ Leave daily deal (saved)</button>`}
       <button className="btn sm red" style=${{ gridColumn: '1/3' }} onClick=${onNew}>New game / Reset</button>
     </div>
   </aside>`;
@@ -294,7 +305,7 @@ function TopBar() {
   const prog = nxt ? clamp((Math.log10(Math.max(1, nw)) - Math.log10(Math.max(1, cur.nw || 1e4))) / (Math.log10(nxt.nw) - Math.log10(Math.max(1, cur.nw || 1e4))), 0, 1) : 1;
   const setSpeed = s => { UI.speed = s; rerender(true); };
   return html`<header className="top">
-    <div className="date">${dateStr(G.day)}<small>${G.econLabel || 'Steady'} market · 30-yr ${G.rate.toFixed(2)}%</small></div>
+    <div className="date">${dateStr(G.day)}<small>${G.daily ? (G.daily.done ? 'Daily deal finished · ' : 'Daily deal · ' + Math.max(0, DAILY_MONTHS - G.t) + ' mo left · ') : ''}${G.econLabel || 'Steady'} market · 30-yr ${G.rate.toFixed(2)}%</small></div>
     <div className="speed">${SPEED_NAMES.map((n, i) => html`<button key=${i} className=${UI.speed === i ? 'on' : ''} onClick=${() => setSpeed(i)} title=${n + ' (' + (i === 0 ? 'Space' : i) + ')'}>${['❚❚', '▶', '▶▶', '▶▶▶'][i]}<span className="hide-m lbl">${i ? ' ' + n : ''}</span></button>`)}</div>
     <div className="speed"><button title="+1 day (.)" onClick=${() => advanceDays(1)}><span className="full">+1 Day</span><span className="short">+1d</span></button><button title="+1 month (M)" onClick=${() => { advanceToNextMonth(); CityView.spawnFloats(); }}><span className="full">+1 Month</span><span className="short">+1mo</span></button></div>
     <button className="bell" title="Notifications (N)" onClick=${() => UI.h.inbox()}>🔔${unreadCount() > 0 && html`<span className="badge">${Math.min(99, unreadCount())}</span>`}</button>
@@ -1200,11 +1211,24 @@ function Celebrate({ c, close }) {
     <div style=${{ fontSize: 46 }}>${c.kind === 'rank' ? '🎖' : '🏆'}</div>
     <div className="mute" style=${{ letterSpacing: '.18em', fontSize: 11, fontWeight: 700 }}>${c.kind === 'rank' ? 'PROMOTION' : 'MILESTONE'}</div>
     <div className="big">${c.title}</div><p className="mute" style=${{ fontSize: 14, lineHeight: 1.5 }}>${c.text}</p>
-    <div className="foot" style=${{ justifyContent: 'center' }}><button className="btn pri" onClick=${close}>Keep building</button></div></div><//>`;
+    <div className="foot" style=${{ justifyContent: 'center' }}>${window.CBShare && html`<button className="btn" onClick=${shareEmpire}>🖼 Share card</button>`}<button className="btn pri" onClick=${close}>Keep building</button></div></div><//>`;
+}
+function shareEmpire() {
+  if (!window.CBShare || !G) return;
+  const d = G.daily, fin = d && d.done, nw = fin ? d.nw : ST.nw[0], fcf = monthlySummary().fcf;
+  CBShare.open({ id: 'american-real-estate-empire', game: 'Real Estate Empire', daily: d ? d.label : null,
+    headline: G.over ? `${G.name} went bankrupt in ${curYear()}` : d ? `${fmt(nw)} from $50K in ${fin ? 'five years' : (G.t / 12).toFixed(1) + ' years'}` : `${G.name}: ${fmt(nw)} from a $50K start`,
+    sub: d ? `Chicago, 1995 to 2000 · ${RANKS[G.rank].n}${fin && d.tries > 1 ? ' · try ' + d.tries : ''}` : `${RANKS[G.rank].n} · ${curYear()} · #${ST.place} of ${NOWNERS} dynasties`,
+    big: fmt(G.over ? G.peak : nw), bigLabel: G.over ? 'Peak net worth' : 'Net worth', bigNote: G.over ? 'before the bank took it' : d ? 'started with $50,000' : 'peak ' + fmt(G.peak),
+    bigColor: G.over ? '#f87171' : '#f5b942',
+    stats: [['Properties', ST.cnt[0]], ['Cities', ST.cities[0]], ['Monthly cash', (fcf >= 0 ? '+' : '') + fmt(fcf)], ['Debt', fmt(ST.debt[0])]],
+    dare: d ? 'Same Chicago for everyone today. Beat it.' : 'Start with $50K and a duplex.',
+    text: d ? `Real Estate Empire daily deal, ${d.label}: ${fmt(nw)} net worth from $50K${fin ? ' in five years' : ''}. Same Chicago and listings for everyone today.` : G.over ? `I built ${fmt(G.peak)} in American Real Estate Empire, then the bank took it all. Can you do better?` : `I turned $50K into ${fmt(nw)} in American Real Estate Empire. Can you beat it?`,
+    theme: { bg: '#080c11', bg2: '#17222f', ink: '#f2f5f9', dim: '#93a1b3', accent: '#f5b942' } });
 }
 function GameOver() {
   return html`<${Modal}><h2>Bankrupt.</h2><p className="sub">The bank took the last building. Every empire has its downturn — the Hall of Fame remembers your peak of ${fmt(G.peak)}.</p>
-    <div className="foot"><button className="btn pri" onClick=${() => { recordHall(); wipeSave(); location.reload(); }}>Start over</button></div><//>`;
+    <div className="foot">${window.CBShare && html`<button className="btn" onClick=${shareEmpire}>🖼 Share card</button>`}<button className="btn pri" onClick=${() => { recordHall(); wipeSave(); location.reload(); }}>Start over</button></div><//>`;
 }
 function HelpModal({ close }) {
   return html`<${Modal} close=${close} wide=${true}><h2>How to build an empire</h2><p className="sub">The loop: <b className="gold">Buy → Improve → Collect rent → Refinance → Expand.</b></p>

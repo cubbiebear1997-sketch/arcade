@@ -26,3 +26,11 @@ Visitors can join the email list without leaving the arcade. A pop-up shows Subs
 ## Start here row
 
 The Free Play shelf opens with a "Start here" row of three games for first-time visitors. Pick the games and their one-line pitches in `CONFIG.startHere` in `index.html`. The row hides while someone is searching or filtering.
+
+## Result cards and daily challenges
+
+`share/cbshare.js` draws the result card a player can save, copy or post, and gives every game the same daily seed (one day for everyone, Chicago time). Each game that uses it keeps its own copy at `games/<id>/cbshare.js`, loaded with a plain script tag before the game code, so a game folder still works when copied out of the arcade. After changing the master, copy it over each game's copy.
+
+A game opens a card with `CBShare.open({ id, game, headline, sub, big, bigLabel, stats, text, theme, daily })`. The card links to `?from=share#play-<id>`, so visits from shared cards show as their own source on the traffic page, which also counts daily challenges started, cards opened and cards saved or posted.
+
+Games with a card: Conference Wars (end screen; daily challenge), American Real Estate Empire (sidebar, promotions, bankruptcy; five-year daily deal in its own save slot), World Tour Golf (round scorecard; Daily 3).

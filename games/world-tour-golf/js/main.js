@@ -304,14 +304,22 @@ function newWind() {
   const c = CONDITIONS[RS.cond], k = WINDS[RS.wind].k * COURSES[R.ci].windK;
   R.windMph = (c.wind[0] + Math.random() * (c.wind[1] - c.wind[0])) * k; R.windDir = Math.random() * Math.PI * 2;
 }
-let cupCfg = null;
+let cupCfg = null, dailyCfg = null, shareCard = null;
+// ---- daily 3: the same three holes, pins and wind for everyone today
+function dailyOf() {
+  const td = window.CBShare ? window.CBShare.today() : null; if (!td) return null;
+  const r = window.CBShare.rng(td.seed * 31 + 7), ci = Math.floor(r() * Math.min(12, COURSES.length)), h0 = Math.floor(r() * 18), c = CONDITIONS.midday;
+  return { key: td.key, label: td.label, ci, list: [h0, (h0 + 1) % 18, (h0 + 2) % 18], pin: Math.floor(r() * 6), mph: (c.wind[0] + r() * (c.wind[1] - c.wind[0])) * COURSES[ci].windK, dir: r() * Math.PI * 2 };
+}
+function startDaily() { const D = dailyOf(); if (!D) return; sfx.init(); store.set('wtg.round', null); dailyCfg = D; window.CBShare.hit('daily-start'); withLoad("Walking to today's first tee…", () => beginRound()); }
 function beginRound(resume, event) {
-  if (resume) { Object.assign(RS, resume.rs || {}); Object.assign(R, resume, { res2: resume.res2 || [], np: resume.np || 1, event: resume.event || null }); delete R.rs; }
+  if (resume) { Object.assign(RS, resume.rs || {}); Object.assign(R, resume, { res2: resume.res2 || [], np: resume.np || 1, event: resume.event || null, daily: resume.daily || null }); delete R.rs; }
   else {
-    R.cup = cupCfg; cupCfg = null;
+    R.cup = cupCfg; cupCfg = null; R.daily = event || R.cup ? null : dailyCfg; dailyCfg = null;
     R.ch = null; R.practice = false; R.format = event ? 'stroke' : settings.format; R.event = event || null; R.np = event ? 1 : settings.players; R.ci = event ? event.course : settings.course; R.list = event ? event.list : roundList(); R.idx = 0; R.res = []; R.res2 = []; R.pinSet = event ? event.seed % 6 : settings.pinSet;
     Object.assign(RS, event ? { tee: event.tee, cond: event.cond, stimp: event.stimp, wind: 'normal' } : { tee: settings.tee, cond: settings.cond, stimp: settings.stimp, wind: settings.wind }); newWind();
     if (R.cup) { const K = CUPS[R.cup.type]; R.format = 'match'; R.np = 1; R.ci = K.course; R.list = Array.from({ length: 18 }, (_, i) => i); R.pinSet = R.cup.seed % 6; Object.assign(RS, { tee: K.tee, cond: 'midday', stimp: K.stimp, wind: 'normal' }); newWind(); }
+    if (R.daily) { const D = R.daily; R.format = 'stroke'; R.np = 1; R.ci = D.ci; R.list = D.list.slice(); R.pinSet = D.pin; Object.assign(RS, { tee: 1, cond: 'midday', stimp: 10, wind: 'normal' }); R.windMph = D.mph; R.windDir = D.dir; }
   }
   if (R.cup && !resume) { R.rival = simRival(COURSES[R.ci], R.list, CUPS[R.cup.type].per18, R.cup.seed); R.rival.name = R.cup.opp; }
   else R.rival = R.rival && resume ? R.rival : (R.format === 'match' && R.np === 1 ? simRival(COURSES[R.ci], R.list, { amateur: 10, pro: 3, tour: -3 }[settings.diff], (Math.random() * 1e6) | 0) : null);
@@ -335,7 +343,7 @@ const SKILLS = { ctp: { name: 'Closest to the Pin', n: 5, d: 'Five balls at a pa
 function startSkill(type) {
   const th = COURSES[settings.course], hi = type === 'ctp' ? th.pars.indexOf(3) : type === 'drive' ? (th.pars.indexOf(5) < 0 ? th.yardsList.indexOf(Math.max(...th.yardsList)) : th.pars.indexOf(5)) : th.sig;
   sfx.init(); withLoad(`${SKILLS[type].name}…`, () => {
-    Object.assign(R, { ch: { type, i: 0, res: [] }, practice: false, format: 'stroke', event: null, np: 1, ci: settings.course, list: [hi], idx: 0, res: [], res2: [], pinSet: settings.pinSet, rival: null, active: true, afterEvent: false });
+    Object.assign(R, { ch: { type, i: 0, res: [] }, daily: null, practice: false, format: 'stroke', event: null, np: 1, ci: settings.course, list: [hi], idx: 0, res: [], res2: [], pinSet: settings.pinSet, rival: null, active: true, afterEvent: false });
     Object.assign(RS, { tee: settings.tee, cond: settings.cond, stimp: settings.stimp, wind: settings.wind }); newWind(); playHole(); chPlace(); prepShot(true); endFlyover(); $('toast').style.opacity = 0;
   });
 }
@@ -408,7 +416,7 @@ function playHole() {
   ball.place(S.tee.x, S.tee.z); golfer.setEmote(null);
   for (const p of PL) { for (const k of PKEYS) p[k] = S[k]; p.shots = []; p.x = S.tee.x; p.z = S.tee.z; p.done = false; }
   cur = 0; golfer.setHand(handOf()); golfer.setOutfit(outfit(eqNow())); ballMesh.material.color.setHex(0xffffff); ball2Mesh.visible = false;
-  $('menu').classList.add('hide'); $('card').classList.add('hide'); $('pause').classList.add('hide'); $('hud').classList.remove('hide');
+  $('menu').classList.add('hide'); $('card').classList.add('hide'); $('shareBtn').classList.add('hide'); $('pause').classList.add('hide'); $('hud').classList.remove('hide');
   const H = C.HOLE, t = H.tees[RS.tee], yds = Math.round(H.yards - t.dist / YD);
   $('hNo').textContent = H.number; $('hName').textContent = `${H.name} · Par ${H.par}`; $('hMeta').textContent = `${yds} yds · ${th.name}`;
   $('hRound').textContent = roundChip(); $('pauseTitle').textContent = `No. ${H.number} · ${H.name}`;
@@ -566,7 +574,7 @@ function commitHole() {
   if (S.closest !== null && (career.closest === null || S.closest < career.closest)) career.closest = Math.round(S.closest * 10) / 10;
   store.set('wtg.career2', career);
 }
-function saveRound() { if (R.np === 2 || R.practice || R.ch) return; const key = R.event ? 'wtg.event' : 'wtg.round'; if (R.idx + 1 < R.list.length) store.set(key, { ci: R.ci, list: R.list, idx: R.idx + 1, res: R.res, pinSet: R.pinSet, windDir: R.windDir, windMph: R.windMph, rs: Object.assign({}, RS), event: R.event, format: R.format, rival: R.rival, cup: R.cup || null }); else store.set(key, null); }
+function saveRound() { if (R.np === 2 || R.practice || R.ch) return; const key = R.event ? 'wtg.event' : 'wtg.round'; if (R.idx + 1 < R.list.length) store.set(key, { ci: R.ci, list: R.list, idx: R.idx + 1, res: R.res, pinSet: R.pinSet, windDir: R.windDir, windMph: R.windMph, rs: Object.assign({}, RS), event: R.event, format: R.format, rival: R.rival, cup: R.cup || null, daily: R.daily || null }); else store.set(key, null); }
 function scoreTable() {
   const th = COURSES[R.ci], row = (lab, f, cls) => `<tr><th>${lab}</th>${R.list.map((h, i) => `<td class="${cls ? cls(i) : ''}">${f(h, i)}</td>`).join('')}<td class="t">${R.list.reduce((a, h, i) => a + (+f(h, i) || 0), 0)}</td></tr>`;
   if (R.list.length < 2) return '';
@@ -717,6 +725,24 @@ function finishRound() {
   $('cStats').style.display = ''; $('cStats').innerHTML = stat('Birdies', R.res.filter(x => x.s < x.par).length) + stat('Fairways', fwN ? `${R.res.filter(x => x.fw).length}/${fwN}` : '—') + stat('Greens', `${R.res.filter(x => x.gir).length}/${R.res.length}`) + stat('Putts', R.res.reduce((a, x) => a + x.putts, 0));
   $('cShots').parentElement.querySelector('.lab').style.display = 'none'; $('cShots').style.display = 'none'; $('cTable').innerHTML = scoreTable();
   $('againBtn').textContent = 'PLAY AGAIN'; $('newPinBtn').classList.add('hide'); $('menuBtn').textContent = 'Clubhouse';
+  const full = R.res.length === R.list.length, D = R.daily && full ? R.daily : null;
+  if (D) {
+    const old = store.get('wtg.daily', null), rec2 = old && old.key === D.key ? old : { key: D.key, best: null, tries: 0 };
+    rec2.tries++; if (rec2.best === null || d < rec2.best) rec2.best = d; store.set('wtg.daily', rec2);
+    $('cHole').textContent = `Daily 3 · ${D.label} · ${th.name}`;
+    $('cBadges').innerHTML = `<span class="badge">DAILY 3 · ${rec2.tries === 1 ? 'FIRST TRY' : 'TRY ' + rec2.tries + ' · BEST ' + toPar(rec2.best)}</span>`;
+    $('againBtn').textContent = 'TRY AGAIN';
+  }
+  shareCard = !window.CBShare || R.practice || !full ? null : {
+    id: 'world-tour-golf', game: 'World Tour Golf', daily: D ? D.label : null,
+    headline: D ? `${toPar(d)} on today's three at ${th.name}` : R.format === 'stroke' ? `${total} (${toPar(d)}) at ${th.name}` : `${r.textContent.toLowerCase().replace(/^./, x => x.toUpperCase())} at ${th.name}`,
+    sub: `${D ? 'Holes ' + R.list.map(h => h + 1).join(', ') : R.res.length + ' holes'} · par ${par} · ${C.HOLE.tees[RS.tee].name} tees · wind ${Math.round(R.windMph)} mph`,
+    big: toPar(d), bigLabel: D ? 'Daily 3' : 'To par', bigNote: `${total} strokes`, bigColor: d < 0 ? '#d8ff3d' : d > R.res.length ? '#ff7245' : '#f3f6f1',
+    stats: [['Birdies', R.res.filter(x => x.s < x.par).length], ['Fairways', fwN ? `${R.res.filter(x => x.fw).length}/${fwN}` : '—'], ['Greens', `${R.res.filter(x => x.gir).length}/${R.res.length}`], ['Putts', R.res.reduce((a, x) => a + x.putts, 0)]],
+    dare: D ? 'Same three holes for everyone today.' : 'Tee it up free in your browser.',
+    text: D ? `World Tour Golf daily 3, ${D.label}: ${toPar(d)} at ${th.name}. Same holes, pins and wind for everyone today.` : `${total} (${toPar(d)}) at ${th.name} in World Tour Golf. Can you beat it?`,
+    theme: { bg: '#0b0f11', bg2: '#17241c', ink: '#f3f6f1', dim: '#9da8a3', accent: '#d8ff3d' } };
+  $('shareBtn').classList.toggle('hide', !shareCard);
   $('card').classList.remove('hide'); $('hud').classList.add('hide');
 }
 
@@ -965,7 +991,7 @@ $('muteBtn').onclick = () => { settings.muted = !settings.muted; sfx.setMuted(se
 $('againBtn').onclick = () => {
   if (R.ch) return startSkill(R.ch.type);
   if (R.afterEvent) { R.afterEvent = false; return withLoad('Back to the clubhouse…', () => { toMenu(); showTab('pro'); }); }
-  if (!R.active) return withLoad('Walking to the first tee…', () => beginRound());          // after a finished round
+  if (!R.active) { if (R.daily) dailyCfg = dailyOf(); return withLoad('Walking to the first tee…', () => beginRound()); }          // after a finished round
   commitHole();
   if (matchOver()) return finishRound();
   if (R.idx + 1 < R.list.length) { saveRound(); R.idx++; withLoad(`Walking to the ${ordinal(R.list[R.idx] + 1)} tee…`, playHole); }
@@ -973,6 +999,8 @@ $('againBtn').onclick = () => {
   else { R.res = []; R.res2 = []; withLoad('Back to the tee…', playHole); }
 };
 $('newPinBtn').onclick = () => withLoad('Back to the tee…', playHole);
+$('shareBtn').onclick = () => { if (shareCard && window.CBShare) window.CBShare.open(shareCard); };
+$('dailyBtn').onclick = startDaily;
 $('menuBtn').onclick = () => { if (R.active && !R.ch) { commitHole(); if (R.idx + 1 >= R.list.length && R.list.length > 1) return finishRound(); saveRound(); } withLoad('Back to the clubhouse…', toMenu); };
 $('playBtn').onclick = () => { sfx.init(); store.set('wtg.round', null); withLoad('Walking to the first tee…', () => beginRound()); };
 const resumeSaved = key => { const sv = store.get(typeof key === 'string' ? key : 'wtg.round', null); if (!sv) return; sfx.init(); withLoad('Picking up where you left off…', () => beginRound(sv)); };
@@ -1017,6 +1045,12 @@ function renderMenu() {
   const rec = career.courses[th.key];
   $('bestLine').innerHTML = rec && rec.best18 !== null ? `Course record <b style="color:#fff">${rec.best18} (${toPar(rec.best18 - th.par)})</b> · ${rec.rounds} round${rec.rounds === 1 ? '' : 's'}` : `No round in the book here yet. Par is ${th.par}.`;
   const sv = store.get('wtg.round', null), rb = $('resumeRoundBtn');
+  { const D = dailyOf(), box = $('dailyBox');
+    if (!D) box.classList.add('hide'); else {
+      const dc = COURSES[D.ci], dr = store.get('wtg.daily', null), mine = dr && dr.key === D.key ? dr : null;
+      $('dailyLine').innerHTML = `<b>${dc.name}</b> · holes ${D.list.map(h => h + 1).join(', ')} · par ${D.list.reduce((a, h) => a + dc.pars[h], 0)} · wind ${Math.round(D.mph)} mph`;
+      $('dailyMine').textContent = mine ? `Your best today: ${toPar(mine.best)} in ${mine.tries} ${mine.tries === 1 ? 'try' : 'tries'}` : 'Same holes, pins and wind for everyone today.';
+      $('dailyDate').textContent = D.label; box.classList.remove('hide'); } }
   $('wallet').textContent = pro ? money(pro.money) : ''; renderPro(); renderShop();
   $('skillBody').innerHTML = `<p class="howp">Short games on <b>${th.name}</b> (change it on the COURSES tab). Bests are kept per course${pro ? ', and each one played earns 25 XP' : ''}.</p>` + Object.entries(SKILLS).map(([k, sk]) => { const b = career.skills[k + '|' + th.key]; return `<div class="item"><b>${sk.name}</b><p>${sk.d}${b != null ? ` Best here: <b style="color:var(--acc)">${b} ${sk.unit}</b>.` : ''}</p><button class="buy" data-skill="${k}">PLAY</button></div>`; }).join('');
   for (const b of $('skillBody').querySelectorAll('button[data-skill]')) b.onclick = () => startSkill(b.dataset.skill);

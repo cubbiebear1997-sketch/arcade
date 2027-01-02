@@ -55,6 +55,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .seg button i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;border:1px solid rgba(255,255,255,.5);vertical-align:-1px}
 .note{font-size:12px;color:var(--mute);min-height:16px;grid-column:2}
 .play{margin-top:auto;display:flex;gap:12px;align-items:center}
+.daily{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 16px;border-radius:14px;margin-bottom:12px;border:1px solid var(--acc)}
+.daily p{margin:4px 0 2px;font-size:14px;color:var(--ink)}.daily small{color:var(--mute);font-size:12px}.daily .lab{color:var(--acc)}.daily .btn{padding:12px 18px;font-size:13px}
 .btn{padding:15px 26px;border-radius:12px;font-weight:800;letter-spacing:.14em;font-size:15px;background:var(--acc);color:var(--acc-ink);transition:transform .1s,filter .1s}
 .btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
 .btn.ghost{background:rgba(255,255,255,.07);color:var(--ink);border:1px solid var(--line);font-weight:600;letter-spacing:.08em;font-size:13px;padding:13px 18px}
@@ -198,6 +200,10 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
     </div>
 
     <div class="pane" id="tab-play">
+      <div class="daily glass hide" id="dailyBox">
+        <div><div class="lab">Daily 3 · <span id="dailyDate"></span></div><p id="dailyLine"></p><small id="dailyMine"></small></div>
+        <button class="btn" id="dailyBtn">PLAY TODAY'S 3</button>
+      </div>
       <div class="holecard glass">
         <div><div class="lab" id="mcCourse"></div><h2 id="mcHole"></h2></div>
         <div class="nums"><div><span class="lab">Par</span><b id="mcPar"></b></div><div><span class="lab">Yards</span><b id="mcYds"></b></div></div>
@@ -312,7 +318,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
   <div class="grid4" id="cStats"></div>
   <div class="lab">Shot by shot</div><div class="shots" id="cShots"></div>
   <div id="cTable"></div>
-  <div class="acts"><button class="btn" id="againBtn">NEXT HOLE</button><button class="btn ghost" id="newPinBtn">Replay hole</button><button class="btn ghost" id="menuBtn">Save &amp; clubhouse</button></div>
+  <div class="acts"><button class="btn" id="againBtn">NEXT HOLE</button><button class="btn ghost" id="newPinBtn">Replay hole</button><button class="btn ghost hide" id="shareBtn">Share card</button><button class="btn ghost" id="menuBtn">Save &amp; clubhouse</button></div>
 </div></div>
 
 <div id="pause" class="modal hide"><div class="box glass" style="width:min(380px,92vw)">
@@ -322,6 +328,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
   </div>
 </div></div>
 
+<script src="cbshare.js"></script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 /* Offline cache: app shell is cache-first, revalidated in the background. Bump VERSION on each release. */
-const VERSION = 'aree-v16';
+const VERSION = 'aree-v17';
 const SHELL = ['./', './index.html', './css/style.css', './js/vendor/react.production.min.js', './js/vendor/react-dom.production.min.js', './js/vendor/htm.umd.js',
-  './js/data.js', './js/engine.js', './js/venues.js', './js/venues-ui.js', './js/teams.js', './js/teams-ui.js', './js/render.js', './js/ui.js', './js/ios.js', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
+  './cbshare.js', './js/data.js', './js/engine.js', './js/venues.js', './js/venues-ui.js', './js/teams.js', './js/teams-ui.js', './js/render.js', './js/ui.js', './js/ios.js', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

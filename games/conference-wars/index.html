@@ -278,6 +278,7 @@
 <div id="shade"><div id="modal"></div></div>
 <div id="toast"></div>
 
+<script src="cbshare.js"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -2603,14 +2604,15 @@ function showPick(){
     elm.addEventListener("click",()=>{pickEra=+elm.dataset.era;showPick();});
   });
   $("dailyBtn").addEventListener("click",()=>{
-    const d=new Date();
-    const seed=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+    const td=window.CBShare?CBShare.today():null,d=new Date();
+    const seed=td?td.seed:d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+    if(window.CBShare)CBShare.hit("daily-start");
     rng=mulberry32(seed);
     const era=[1989,1999,2005,2026][Math.floor(rng()*4)];
     const dl=playableAt(era).list;
     rng=mulberry32(seed+7);
     const confId=dl[Math.floor(rng()*dl.length)];
-    startGame(confId,(d.getMonth()+1)+"/"+d.getDate()+"/"+d.getFullYear(),era);
+    startGame(confId,td?(+td.key.slice(5,7))+"/"+(+td.key.slice(8))+"/"+td.key.slice(0,4):(d.getMonth()+1)+"/"+d.getDate()+"/"+d.getFullYear(),era);
   });
   $("modal").querySelectorAll("[data-c]").forEach(elm=>{
     elm.addEventListener("click",()=>{rng=Math.random;startGame(elm.dataset.c,null,pickEra);});
@@ -2813,7 +2815,7 @@ function endScreen(){
     <div class="body reveal" style="margin-top:12px;color:#c9d8ef;animation-delay:2s">${epilogueText(g)}</div>
     ${req?`<div class="reveal" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;animation-delay:2.2s"><span class="kbd" style="padding-top:4px">FALLEN LEAGUES:</span>${req}</div>`:""}
     <div class="recap reveal" style="animation-delay:2.4s">${recap}</div>
-    <div class="btnRow reveal" style="animation-delay:2.6s"><button id="shareBtn">📋 COPY RESULT</button>${g.dead?"":'<button class="btn-gold" id="contBtn">KEEP PLAYING — 10 MORE SEASONS ▸</button>'}<button class="btn-cta" id="againBtn">RUN IT BACK</button></div>`);
+    <div class="btnRow reveal" style="animation-delay:2.6s"><button class="btn-cta" id="cardBtn">🖼 SHARE CARD</button><button id="shareBtn">📋 COPY RESULT</button>${g.dead?"":'<button class="btn-gold" id="contBtn">KEEP PLAYING — 10 MORE SEASONS ▸</button>'}<button class="btn-cta" id="againBtn">RUN IT BACK</button></div>`);
   // score count-up
   const target=g.dead?0:g.score;
   let cur=0;
@@ -2826,6 +2828,19 @@ function endScreen(){
     try{navigator.clipboard.writeText(share);toast("Copied — go start an argument.");}
     catch(e){toast(share);}
   };
+  const cardBtn=$("cardBtn");
+  if(!window.CBShare)cardBtn.style.display="none";
+  else cardBtn.onclick=()=>CBShare.open({
+    id:"conference-wars",game:"Conference Wars",daily:S.daily||null,
+    headline:g.dead?`The ${c.name} died on my watch`:`I ran the ${c.name}, ${S.startYear} to ${S.year}`,
+    sub:g.dead?`Started #${S.startRank} in ${S.startYear} · dissolved ${c.diedYr||S.year}`:`Started #${S.startRank} · averaged #${g.avgRank.toFixed(1)} nationally`+(bd.length?` · ${bd[0][1]}`:""),
+    big:g.dead?"F":g.grade,bigLabel:"Money grade",bigNote:g.dead?"Conference dissolved":`${g.score} / 100`,
+    bigColor:g.dead?"#f87171":g.grade==="S"?"#f5b83d":g.grade[0]==="A"?"#4ade80":g.grade[0]==="B"?"#2dd4bf":g.grade[0]==="C"?"#f5b83d":"#f87171",
+    stats:g.dead?[["Seasons",S.year-S.startYear],["Titles",S.titles]]:[["Soul",g.soulGrade],["Per school",fmtM(payoutOf(S,S.player))],["Titles",S.titles],["Schools",members(S,S.player).length]],
+    dare:S.daily?"Same league for everyone today. Beat it.":"Pick a league. Survive realignment.",
+    text:S.daily?`Conference Wars daily ${S.daily}: ${g.dead?"my league died":"Money "+g.grade+", Soul "+g.soulGrade} running the ${c.name}. Same league and timeline for everyone today.`
+      :`I ran the ${c.name} from ${S.startYear} to ${S.year} in Conference Wars. ${g.dead?"The league died.":"Money "+g.grade+", Soul "+g.soulGrade+"."} Can you do better?`,
+    theme:{bg:"#08111f",bg2:"#10233d",ink:"#eaf1fb",dim:"#8fa6c4",accent:"#2dd4bf"}});
   const cont=$("contBtn");
   if(cont)cont.onclick=()=>{
     S.over=false;S.overtime=true;S.endYear+=10;
