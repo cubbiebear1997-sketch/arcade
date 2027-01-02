@@ -33,4 +33,4 @@ The Free Play shelf opens with a "Start here" row of three games for first-time 
 
 A game opens a card with `CBShare.open({ id, game, headline, sub, big, bigLabel, stats, text, theme, daily })`. The card links to `?from=share#play-<id>`, so visits from shared cards show as their own source on the traffic page, which also counts daily challenges started, cards opened and cards saved or posted.
 
-Games with a card: Conference Wars (end screen; daily challenge), American Real Estate Empire (sidebar, promotions, bankruptcy; five-year daily deal in its own save slot), World Tour Golf (round scorecard; Daily 3).
+Games with a card: Conference Wars (end screen; daily challenge), American Real Estate Empire (sidebar, promotions, bankruptcy; five-year daily deal in its own save slot), World Tour Golf (round scorecard; Daily 3). Card only, no daily yet: Saturday Dynasty (retirement, firing and the career wrap-up), The Circuit (Legacy panel), Road to Williamsport (end-of-summer ledger), Peak Season (end screen).

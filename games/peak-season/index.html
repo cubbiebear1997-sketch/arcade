@@ -541,6 +541,7 @@ footer .hint{font-size:12.5px;opacity:.9;flex:1;min-width:180px}
 <canvas id="confetti"></canvas>
 <div id="toast"></div>
 
+<script src="cbshare.js"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -2052,6 +2053,7 @@ function endGame(kind){
     <div style="display:flex;gap:10px;justify-content:flex-end;align-items:center;margin-top:18px;flex-wrap:wrap">
       ${S.terminal ? `<span style="flex:1;font-size:12.5px;color:var(--ink3);min-width:180px">This run is finished &mdash; the company isn't yours any more.</span>`
         : `<span style="flex:1;font-size:12.5px;color:var(--ink3);min-width:180px">Nothing is locked in. You can keep running it as long as you like.</span>`}
+      ${window.CBShare?`<button class="ghost" id="end-share">Share card</button>`:""}
       <button class="ghost" id="end-new">${S.terminal ? "Play again" : "New run"}</button>
       ${!S.terminal ? `<button class="bigbtn" id="end-continue">${kind==="horizon"?"Keep the lifts turning":"One more season"}</button>`:""}
     </div>
@@ -2061,6 +2063,15 @@ function endGame(kind){
   const cont = $("end-continue");
   if(cont) cont.addEventListener("click", ()=>{ S.over=false; closeModal(); render(); toast("Still your mountain. Keep going."); });
   $("end-new").addEventListener("click", ()=>{ closeModal(); clearSave(); location.reload(); });
+  const sh = $("end-share");
+  if(sh) sh.addEventListener("click", ()=>CBShare.open({ id:"peak-season", game:"Peak Season",
+    headline:`${title}: ${own.length} mountain${own.length===1?"":"s"}, 1995 to ${S.year}`,
+    sub:`${kfmt(S.members)} pass members · ${Math.round(share*100)}% of the market · ${indies().length+allied().length} hills still independent`,
+    big:mg, bigLabel:"Money grade", bigNote:`Soul ${sg}`, bigColor:"#3fbf86",
+    stats:[["Soul",sg],["Value",money(ev)],["Mountains",own.length],["Seasons",S.seasonsRun]],
+    dare:"Get big without getting hated.",
+    text:`Peak Season: Money ${mg}, Soul ${sg}. "${title}." I ran a ski company from 1995 to ${S.year}. Can you get big without getting hated?`,
+    theme:{bg:"#0f2a22",bg2:"#173f33",ink:"#f4f1e6",dim:"#a9bdb2",accent:"#f0b84a"} }));
 }
 
 /* ---------- confetti ---------- */

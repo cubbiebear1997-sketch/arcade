@@ -315,6 +315,7 @@ input[type=text],select{font-family:Archivo; font-size:15px; padding:9px 11px; b
 <main id="app"></main>
 <div id="modalRoot"></div>
 
+<script src="cbshare.js"></script>
 <script>
 /* THE CIRCUIT — a pro golf career sim. Single file, vanilla JS. */
 (function(){
@@ -2183,13 +2184,27 @@ const LEGACY_TIERS=[
   {at:140,n:"Star"},{at:210,n:"Hall of Fame"},{at:300,n:"All-time great"}];
 function legacyTier(v){ let t=LEGACY_TIERS[0]; LEGACY_TIERS.forEach(x=>{ if(v>=x.at) t=x; }); return t; }
 function nextTier(v){ return LEGACY_TIERS.find(x=>x.at>v)||null; }
+function shareCareer(){
+  if(!window.CBShare) return;
+  const p=S.p, v=Math.round(legacyScore()), tier=legacyTier(v), wins=tourWinCount(), done=!!p.retireReason;
+  CBShare.open({ id:"the-circuit", game:"The Circuit",
+    headline: done ? `${p.name}: ${wins} PGA Tour win${wins===1?"":"s"}, ${p.majors} major${p.majors===1?"":"s"}` : `${p.name} at ${p.age}: ${wins} PGA Tour win${wins===1?"":"s"} so far`,
+    sub:`${p.home}${p.school?" · "+p.school:""} · turned pro ${p.proYear}${done?" · "+p.retireReason+" at "+p.age:""}`,
+    big:v, bigLabel:"Legacy score", bigNote: v>=210 ? "Hall of Fame" : tier.n+" · HOF line 210", bigColor: v>=210 ? "#d9a441" : "#c8643c",
+    stats:[["Tour wins",wins],["Majors",p.majors],["Career money",moneyK(p.careerEarn)],["Cup teams",(p.cups||[]).length]],
+    dare:"Mini-tours to majors. Don't go broke.",
+    text:`${p.name}'s career in The Circuit: ${wins} PGA Tour wins, ${p.majors} majors, legacy ${v}${v>=210?" (Hall of Fame)":""}. Can you make it off the mini-tours?`,
+    theme:{bg:"#1b2228",bg2:"#2a343c",ink:"#f2f0ea",dim:"#a6b0b6",accent:"#c8643c"} });
+}
+window.shareCareer=shareCareer;   /* the Share card button calls this from outside the closure */
 function legacyPanel(){
   const v=legacyScore(), tier=legacyTier(v), nx=nextTier(v);
   const items=legacyItems().filter(i=>i.v>0.01||i.hero);
   const hofPct=clamp(v/210*100,0,100);
   let h=`<div class="legacy-top">
     <div><span class="label">Legacy score</span><div class="legacy-num">${Math.round(v)}</div>
-      <div class="legacy-tier">${tier.n}</div></div>
+      <div class="legacy-tier">${tier.n}</div>
+      ${window.CBShare?'<button class="btn ghost" style="margin-top:8px" onclick="shareCareer()">Share card</button>':''}</div>
     <div class="legacy-bar-wrap">
       <div class="label" style="margin-bottom:5px">Hall of Fame line — 210</div>
       <div class="legacy-bar"><i style="width:${hofPct}%"></i><u style="left:100%"></u></div>

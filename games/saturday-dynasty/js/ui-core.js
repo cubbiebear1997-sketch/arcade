@@ -266,6 +266,17 @@ ${g.phase === 'season' || g.phase === 'preseason' ? `<button class="go sm" data-
   // ---------- actions ----------
   const A = (U.actions = {});
   A.wrap = (d) => { const p = d && d.p !== undefined ? +d.p : 0; if (d && d.from === 'fired') U.nextModal = SD.views.fired; U.wpage = p; U.modal(SD.views.wrap()); if (p === SD.views.WRAPN - 1) U.confetti(); };
+  A.share = () => {
+    if (!window.CBShare) return; const g = G(), c = E.career(), n = E.legacy(), s = D.byId[g.me], stops = (g.stops || []).length || 1;
+    CBShare.open({ id: 'saturday-dynasty', game: 'Saturday Dynasty',
+      headline: g.over ? `Fired after ${c.seasons} seasons as an athletic director` : stops > 1 ? `${c.seasons} seasons, ${stops} schools, last stop ${s.name}` : `${c.seasons} seasons running ${s.name} athletics`,
+      sub: `No. ${E.adRank()} of ${D.schools.length} on the all-time AD leaderboard · ${c.w}–${c.l} on the field`,
+      big: n, bigLabel: 'Legacy score', bigNote: E.legacyTier(n), bigColor: '#f2b84b',
+      stats: [['Natl titles', g.titles], ['Conf titles', g.ctitles], ['Projects', g.built], ['Schools', stops]],
+      dare: 'Run a real FBS athletic department.',
+      text: `Saturday Dynasty: ${c.seasons} seasons as an athletic director, ${g.titles} national title${g.titles === 1 ? '' : 's'}, legacy ${n} (${E.legacyTier(n)}). Can you top the AD leaderboard?`,
+      theme: { bg: '#0d1520', bg2: '#182636', ink: '#f1f4f8', dim: '#9aa9bb', accent: '#f2b84b' } });
+  };
   A.guide = (d) => { U.gpage = d && d.p !== undefined ? +d.p : 0; U.modal(SD.views.guide()); };
   A.starteroff = () => { G().starterOff = 1; U.render(); };
   A.tab = (d) => { U.tab = d.t; U.siting = null; if (G()) { G().seen = G().seen || {}; G().seen[d.t] = 1; } if (!$('#modal').hidden && document.body.classList.contains('mob') && U.moreOpen) { U.moreOpen = 0; U.close(); } U.render(); };

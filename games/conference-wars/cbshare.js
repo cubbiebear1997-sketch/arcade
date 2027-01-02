@@ -88,10 +88,12 @@
     var stats = (o.stats || []).slice(0, 4);
     if (stats.length) {
       var gap = 14, tw = (colW - gap * (stats.length - 1)) / stats.length, ty = 398, th = 112;
+      var ls = 17, lf = function (z) { return "700 " + z + "px " + T.font; };
+      spaced(c, 2); for (var q = 0; q < stats.length; q++) ls = Math.min(ls, fit(c, String(stats[q][0]).toUpperCase(), tw - 32, 17, 11, lf)); spaced(c, 0);
       for (var k = 0; k < stats.length; k++) {
         var tx = L + k * (tw + gap);
         c.fillStyle = T.panel; rr(c, tx, ty, tw, th, 14); c.fill();
-        c.fillStyle = T.dim; spaced(c, 2); fit(c, String(stats[k][0]).toUpperCase(), tw - 32, 17, 11, function (s) { return "700 " + s + "px " + T.font; });
+        c.fillStyle = T.dim; spaced(c, 2); c.font = lf(ls);
         c.fillText(String(stats[k][0]).toUpperCase(), tx + 16, ty + 36); spaced(c, 0);
         c.fillStyle = T.ink; fit(c, String(stats[k][1]), tw - 32, 42, 18, function (s) { return "800 " + s + "px " + disp; });
         c.fillText(String(stats[k][1]), tx + 16, ty + 88);

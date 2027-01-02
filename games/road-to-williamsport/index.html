@@ -387,6 +387,7 @@ table.t.dark tr:hover td{background:rgba(243,236,217,.05)}
 <div id="app"></div>
 <div id="toasts"></div>
 
+<script src="cbshare.js"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -4730,6 +4731,18 @@ function screenFired(){
   ${endingSummary(lv, tier)}`;
 }
 
+function shareSummer(){
+  if(!window.CBShare) return;
+  const lv = legacyScore(), tier = legacyTier(lv), you = myTeam(), st = S.ladder[S.ladderPos], won = !!S.pins.world;
+  CBShare.open({ id:"road-to-williamsport", game:"Road to Williamsport",
+    headline: won ? `${S.teamName} won the Little League World Series` : `${S.teamName}: a ${you.w}–${you.l} summer that ended at ${st ? st.name : "the tournament"}`,
+    sub:`${S.town} · ${S.year} · ${S.banners.length} banner${S.banners.length===1?"":"s"} · ${S.roster.filter(p=>!p.quit).length} of 13 kids finished`,
+    big:lv, bigLabel:"Legacy", bigNote:tier.t, bigColor: won ? "#f2c14e" : "#e2733f",
+    stats:[["Record",`${you.w}–${you.l}`],["Banners",S.banners.length],["Pins",`${Object.keys(S.pins).length}/${PIN_DEFS.length}`],["Arms",S.armAbuse<4?"Protected":S.armAbuse<9?"Mostly":"Ridden"]],
+    dare:"Thirteen kids. One summer.",
+    text: won ? `${S.teamName} from ${S.town} just won the Little League World Series in Road to Williamsport. Legacy ${lv}.` : `My Little League summer in Road to Williamsport: ${you.w}–${you.l}, legacy ${lv} (${tier.t}). Can you get them to Williamsport?`,
+    theme:{bg:"#12261a",bg2:"#1d3b28",ink:"#f3efe2",dim:"#aab8a6",accent:"#e2733f"} });
+}
 function endingSummary(lv, tier){
   const you = myTeam();
   const bat = S.roster.filter(p=>p.career.pa>3).sort((a,b)=>(b.career.h/Math.max(1,b.career.ab))-(a.career.h/Math.max(1,a.career.ab)));
@@ -4740,7 +4753,8 @@ function endingSummary(lv, tier){
       <div class="row" style="gap:20px;margin-top:8px;flex-wrap:wrap">
         <div><div class="lbl">Legacy</div><div class="display" style="font-size:38px;color:var(--clay)">${lv}</div>
           <div style="font-weight:900;font-size:15px">${esc(tier.t)}</div>
-          <div class="small muted">${esc(tier.d)}</div></div>
+          <div class="small muted">${esc(tier.d)}</div>
+          ${window.CBShare?'<button class="btn ghost" style="margin-top:10px" onclick="shareSummer()">Share card</button>':''}</div>
         <div style="flex:1;min-width:150px">
           <div class="kv"><span class="k">Record</span><span class="v">${you.w}–${you.l}</span></div>
           <div class="kv"><span class="k">Banners</span><span class="v gold">${S.banners.length}</span></div>
